@@ -140,6 +140,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         Publishers.CombineLatest4(settings.$focusSoundEnabled, settings.$soundscape, settings.$focusVolume, settings.$featureSounds)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.syncFocusSound() } }
             .store(in: &cancellables)
+        // Picking a sound (or switching it on) with no timer running plays a
+        // short preview, so you hear what you chose.
+        Publishers.Merge(settings.$soundscape.dropFirst().map { _ in true },
+                         settings.$focusSoundEnabled.dropFirst().filter { $0 })
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.previewFocusSound() } }
+            .store(in: &cancellables)
+        // After sleep the audio output may have changed under us.
+        NSWorkspace.shared.notificationCenter
+            .publisher(for: NSWorkspace.didWakeNotification)
+            .sink { [weak self] _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    self?.focusSound.restartIfStopped()
+                    self?.syncFocusSound()
+                }
+            }
+            .store(in: &cancellables)
         settings.$betweenBlocks
             .dropFirst()
             .sink { [weak self] _ in DispatchQueue.main.async { self?.syncNotifications() } }
@@ -282,11 +298,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         notifications.sync(timers: store.timers, enabled: settings.notifications, handoff: settings.betweenBlocks.delay)
     }
 
-    /// Focus sound plays while any timer runs — except during Pomodoro breaks.
+    /// Until when a sound picked with no timer running keeps playing.
+    private var previewUntil: Date?
+
+    private var focusing: Bool {
+        store.timers.contains { $0.isRunning && $0.pomodoro?.isBreak != true }
+    }
+
+    private func previewFocusSound() {
+        guard settings.featureSounds, settings.focusSoundEnabled, !focusing else { return }
+        let until = Date().addingTimeInterval(6)
+        previewUntil = until
+        syncFocusSound()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6.1) { [weak self] in
+            guard let self, self.previewUntil == until else { return }
+            self.previewUntil = nil
+            self.syncFocusSound()
+        }
+    }
+
+    /// Focus sound plays while any timer runs — except during Pomodoro breaks —
+    /// and for a few seconds as a preview when you pick one.
     private func syncFocusSound() {
-        let focusing = store.timers.contains { $0.isRunning && $0.pomodoro?.isBreak != true }
+        let previewing = previewUntil.map { $0 > Date() } ?? false
         focusSound.update(
-            shouldPlay: settings.featureSounds && settings.focusSoundEnabled && focusing,
+            shouldPlay: settings.featureSounds && settings.focusSoundEnabled && (focusing || previewing),
             soundscape: settings.soundscape,
             volume: settings.focusVolume
         )

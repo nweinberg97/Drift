@@ -115,11 +115,41 @@ final class FocusSoundPlayer {
     private var targetVolume: Float = 0
     private(set) var isPlaying = false
     private var soundscape: Soundscape = .rain
+    private var configObserver: NSObjectProtocol?
+
+    init() {
+        // macOS stops an audio engine on its own when the output changes:
+        // headphones plugged in, AirPods connecting, the Mac waking from
+        // sleep. Without this the sound went silent until Temro restarted.
+        configObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in self.restartIfStopped(force: true) }
+        }
+    }
+
+    /// Rebuilds the engine when the system stopped it behind our back.
+    func restartIfStopped(force: Bool = false) {
+        guard isPlaying else { return }
+        if !force, engine?.isRunning == true { return }
+        let volume = targetVolume
+        engine?.stop()
+        engine = nil
+        isPlaying = false
+        start(soundscape)
+        engine?.mainMixerNode.outputVolume = volume
+        currentVolume = volume
+    }
 
     /// Brings playback in line with the desired state, fading in or out.
     func update(shouldPlay: Bool, soundscape: Soundscape, volume: Double) {
         let volume = Float(max(0, min(1, volume)))
         if shouldPlay {
+            if isPlaying, engine?.isRunning != true {
+                targetVolume = volume
+                restartIfStopped()
+            }
             if !isPlaying || self.soundscape != soundscape {
                 start(soundscape)
             }

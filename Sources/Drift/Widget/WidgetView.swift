@@ -831,7 +831,7 @@ private struct FocusSoundRow: View {
         }
         .padding(.horizontal, 13 * scale)
         .frame(height: 32)
-        .help("Plays softly while a timer runs. Pauses during breaks.")
+        .help("Plays softly while a timer runs, and pauses during breaks. Pick one to hear a preview.")
     }
 }
 
