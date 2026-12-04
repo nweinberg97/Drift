@@ -764,6 +764,24 @@
   }
   @media (max-width: 600px) { .nav-get { display: none; } .bk-stage { padding: 32px 14px 18px; } }
 
+  /* try, v3.1 */
+  .try3 { text-align: center; }
+  .try3 h2, .try3 .sub { margin-left: auto; margin-right: auto; }
+  .try3 h2 { text-wrap: balance; }
+  .try-stage { position: relative; margin: 48px auto 0; max-width: 920px; border-radius: 24px; padding: 64px clamp(16px, 6vw, 96px) 36px; text-align: left; border: 1px solid var(--line); overflow: hidden;
+    background: radial-gradient(70% 70% at 85% 115%, rgba(201,119,74,.55), transparent 70%), radial-gradient(60% 60% at 0% 110%, rgba(242,163,110,.22), transparent 70%), linear-gradient(170deg, #23201D, #191614); }
+  .try-menubar { position: absolute; inset: 0 0 auto 0; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 12.5px; color: var(--muted); background: rgba(255,255,255,.03); border-bottom: 1px solid var(--line); }
+  .try-menubar b { color: var(--cream); font-weight: 600; background: rgba(255,255,255,.08); padding: 1px 7px; border-radius: 5px; }
+  .try-stage .launcher { box-shadow: 0 30px 70px -20px rgba(0,0,0,.75); }
+  .try-ideas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; }
+  .ti-label { font-size: 13px; color: var(--faint); margin-right: 2px; }
+  .try-ideas button.phrase { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--cream); padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); transition: background .15s, border-color .15s; }
+  .try-ideas button.phrase:hover { background: rgba(255,255,255,.11); }
+  .try-ideas button.phrase.on { background: var(--ember-wash); border-color: rgba(242,163,110,.5); color: var(--ember-hot); }
+  .try-ideas button.phrase:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  .try3 .try-note { text-align: center; margin-top: 16px; }
+  @media (max-width: 600px) { .try-stage { padding: 52px 12px 22px; border-radius: 18px; } .try-ideas { gap: 6px; } .try-ideas button.phrase { font-size: 13px; padding: 6px 11px; } }
+
 </style>
 </head>
 <body>
@@ -803,22 +821,11 @@
 
 <main class="wrap">
 
-  <section id="try">
-    <div class="try">
-      <div>
-        <h2>Write it the way you'd say it.</h2>
-        <p class="sub">This is the real launcher. Type a task and how long, press Return, and a working timer appears in the corner of this page, just like on your Mac.</p>
-        <p class="pb-h">Tap one to try it</p>
-        <div class="phrasebook">
-          <button type="button" class="phrase" data-say="Reply to emails 25m"><code>Reply to emails 25m</code><span>Starts now, <b>25:00</b></span></button>
-          <button type="button" class="phrase" data-say="Morning startup: inbox 10m, plan the day 10m, review calendar 5m"><code>Morning startup: inbox 10m, plan the day 10m, review calendar 5m</code><span>3 time blocks, <b>25:00</b> in all</span></button>
-          <button type="button" class="phrase" data-say="Client call at 2pm for 30m"><code>Client call at 2pm for 30m</code><span>Later today, <b>2:00–2:30 PM</b></span></button>
-          <button type="button" class="phrase" data-say="Deep work 9-10:30 weekdays"><code>Deep work 9-10:30 weekdays</code><span>A routine, <b>every weekday</b></span></button>
-          <button type="button" class="phrase" data-say="pomodoro"><code>pomodoro</code><span><b>25:00</b> focus, then a break</span></button>
-          <button type="button" class="phrase" data-say="Tea 10s"><code>Tea 10s</code><span>What happens when <b>time's up</b></span></button>
-        </div>
-      </div>
-      <div>
+  <section id="try" class="try3">
+    <h2>Write it the way you'd say it.</h2>
+    <p class="sub">This is the real launcher. Type a task and how long, press Return, and a timer appears in the corner of this page, just like on your Mac.</p>
+    <div class="try-stage">
+      <div class="try-menubar" aria-hidden="true"><b>⌥ Space</b><span>from any app</span></div>
         <form class="launcher" id="launcher" autocomplete="off">
           <label>
             <span class="ed" aria-hidden="true"></span>
@@ -839,9 +846,9 @@
             <span class="hint">esc to clear</span>
           </div>
         </form>
-        <p class="try-note"><span class="tn-key">Return</span> starts it. Watch the top-left corner of the page. List a few tasks with commas and they run back to back.</p>
-      </div>
+      <div class="try-ideas" role="group" aria-label="Examples to try"><span class="ti-label">Try</span><button type="button" class="phrase" data-say="Reply to emails 25m">Reply to emails 25m</button><button type="button" class="phrase" data-say="Inbox 10m, plan the day 10m, review calendar 5m">A morning session</button><button type="button" class="phrase" data-say="Client call at 2pm for 30m">Later today</button><button type="button" class="phrase" data-say="Deep work 9-10:30 weekdays">A routine</button><button type="button" class="phrase" data-say="pomodoro">Pomodoro</button><button type="button" class="phrase" data-say="Tea 10s">Time's up in 10s</button></div>
     </div>
+    <p class="try-note">Durations light up in orange, times of day in blue. List a few tasks with commas and they run back to back.</p>
   </section>
 
 
