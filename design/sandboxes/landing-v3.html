@@ -862,6 +862,33 @@
   @media (max-width: 900px) { .snd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .snd-bar { grid-template-columns: auto minmax(0, 1fr) auto; } .snd-wave { display: none; } }
   @media (max-width: 600px) { .snd-grid { gap: 8px; } .snd-grid button { grid-template-columns: 1fr; justify-items: start; row-gap: 10px; padding: 14px; } .snd-grid .sv { grid-row: auto; } .snd-grid button > span:last-child { display: none; } .snd-vol input { width: 80px; } }
 
+  /* widget extras: session blocks, Pomodoro, Today */
+  .f-x, .f-today { border-top: 0.5px solid rgba(255,255,255,0.1); padding: 6px 8px 7px; display: grid; gap: 1px; }
+  .f-x[hidden], .f-today[hidden] { display: none; }
+  .float.min .f-x, .float.min .f-today { display: none !important; }
+  .fx-h { display: flex; align-items: baseline; gap: 6px; padding: 2px 6px 4px; font-size: 12px; color: var(--faint); }
+  .fx-h b { color: var(--cream); font-weight: 600; font-size: 12.5px; }
+  .fx-r { display: flex; align-items: center; gap: 9px; padding: 4px 6px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+  .fx-r.now { background: rgba(242,163,110,0.12); color: var(--cream); }
+  .fx-r.now .fx-len { color: var(--ember); font-weight: 600; }
+  .fx-r.done { opacity: .55; }
+  .fx-r.done .fx-n { text-decoration: line-through; }
+  .fx-at { width: 34px; flex: none; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .fx-r.done .fx-at { color: var(--ember); }
+  .fx-at.wide { width: 58px; }
+  .fx-n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx-n em { font-style: normal; font-size: 11px; color: var(--faint); margin-left: 3px; }
+  .fx-len { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .float .fx-b { width: auto; height: auto; border-radius: 7px; padding: 4px 9px; font: 600 12px var(--sans); color: var(--cream); background: rgba(255,255,255,0.09); }
+  .float .fx-b:hover { background: rgba(255,255,255,0.16); }
+  .fx-pomo { display: flex; align-items: center; gap: 9px; padding: 3px 6px; font-size: 12.5px; color: var(--muted); }
+  .fx-pomo .dots { display: inline-flex; gap: 4px; }
+  .fx-pomo .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.16); }
+  .fx-pomo .dots i.done { background: rgba(242,163,110,0.55); }
+  .fx-pomo .dots i.now { background: var(--ember); width: 16px; border-radius: 4px; }
+  .fx-l { flex: 1; min-width: 0; }
+  .float .f-seg { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -1400,7 +1427,9 @@
     <button id="f-close" aria-label="Dismiss demo timer"><svg viewBox="0 0 10 10"><path d="M1.5 2.6L2.6 1.5 5 3.9l2.4-2.4 1.1 1.1L6.1 5l2.4 2.4-1.1 1.1L5 6.1 2.6 8.5 1.5 7.4 3.9 5z"/></svg></button>
   </div>
   <div class="f-seg" id="f-seg" hidden></div>
+  <div class="f-x" id="f-x" hidden></div>
   <div class="f-others" id="f-others" hidden></div>
+  <div class="f-today" id="f-today" hidden></div>
   <div class="f-sound" id="f-sound" hidden>
     <svg viewBox="0 0 20 20" class="f-hp" aria-hidden="true"><path d="M3.5 12.5V10a6.5 6.5 0 0 1 13 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.5" y="11.5" width="3.5" height="5" rx="1.2" fill="currentColor"/><rect x="14" y="11.5" width="3.5" height="5" rx="1.2" fill="currentColor"/></svg>
     <span class="f-sl">Focus sound</span>
@@ -2367,15 +2396,20 @@
   const fTime = $('f-time'), fName = $('f-name'), fIcon = $('f-icon'), fToggle = $('f-toggle');
   const PAUSE = '<path d="M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z"/>', PLAY = '<path d="M2 1l7 4-7 4z"/>';
   // state: off, run, pause, wait (between time blocks), done
-  const F = { state: 'off', end: 0, left: 0, dur: 0, name: '', steps: null, idx: 0, title: '', prev: '', wait: 0, sched: null, at: '', shakeUntil: 0, key: '', t: 0 };
+  var TODAY = [], pausedForBreak = false;
+  const F = { pomo: false, state: 'off', end: 0, left: 0, dur: 0, name: '', steps: null, idx: 0, title: '', prev: '', wait: 0, sched: null, at: '', shakeUntil: 0, key: '', t: 0 };
   function fShow(on) {
     fl.classList.toggle('on', on); fl.setAttribute('aria-hidden', on ? 'false' : 'true');
     if (!on) { fl.classList.remove('shake'); clearTimeout(F.t); }
   }
+  function fIdle() { if (TODAY.length) fShow(true); else fShow(false); }
+  const POMO = [['Focus', 1500, 0], ['Move break', 300, 'move'], ['Focus', 1500, 0], ['Hydrate break', 300, 'hydrate'], ['Focus', 1500, 0], ['Breathe break', 300, 'breathe'], ['Focus', 1500, 0], ['Walk break', 900, 'walk']];
+  function fStartPomo() { stash(); F.sched = null; F.undo = null; F.pomo = true; F.steps = POMO.map(([name, secs, brk]) => ({ name, secs, brk })); F.title = 'Pomodoro'; F.idx = 0; F.dur = 1500; fRun(1500); fl.classList.remove('shake'); fShow(true); fRender(); }
   function fRun(secs) { F.left = secs; F.end = Date.now() + secs * 1000; F.state = 'run'; }
-  function fStart(sec, name) { stash(); F.sched = null; F.undo = null; F.steps = null; F.name = name || ''; F.dur = sec; fRun(sec); fl.classList.remove('shake'); fShow(true); fRender(); }
-  function fStartSession(ss) { stash(); F.sched = null; F.undo = null; F.steps = ss.steps.map(x => ({ ...x })); F.title = ss.name; F.idx = 0; F.dur = F.steps[0].secs; fRun(F.dur); fl.classList.remove('shake'); fShow(true); fRender(); }
+  function fStart(sec, name) { stash(); F.pomo = false; F.sched = null; F.undo = null; F.steps = null; F.name = name || ''; F.dur = sec; fRun(sec); fl.classList.remove('shake'); fShow(true); fRender(); }
+  function fStartSession(ss) { stash(); F.pomo = false; F.sched = null; F.undo = null; F.steps = ss.steps.map(x => ({ ...x })); F.title = ss.name; F.idx = 0; F.dur = F.steps[0].secs; fRun(F.dur); fl.classList.remove('shake'); fShow(true); fRender(); }
   function fBlockDone() {
+    if (F.pomo) { F.idx = (F.idx + 1) % F.steps.length; F.dur = F.steps[F.idx].secs; fRun(F.dur); return; }
     if (F.steps && F.idx < F.steps.length - 1) {
       F.prev = F.steps[F.idx].name; F.idx++; F.dur = F.left = F.steps[F.idx].secs; F.state = 'wait'; F.wait = Date.now() + 10000;
     } else {
@@ -2418,11 +2452,12 @@
     fToggle.setAttribute('aria-label', F.state === 'run' ? 'Pause' : 'Resume');
     fSeg.hidden = !F.steps || F.state === 'done' || F.state === 'off';
     if (!fSeg.hidden) fSeg.innerHTML = F.steps.map((x, i) => `<i style="--f:${x.secs}" class="${i < F.idx ? 'done' : i === F.idx ? 'now' : ''}"></i>`).join('');
+    renderX();
     if (F.state === 'run') F.t = setTimeout(fRender, ((F.left % 1) * 1000 || 1000) + 5);
     else if (F.state === 'wait' || fl.classList.contains('shake')) F.t = setTimeout(fRender, 250);
     else if (F.undo) {
       // The Undo bar goes after ~6 seconds, and the widget with it if nothing else is showing.
-      if (now >= F.undo.until) { F.undo = null; if (F.state === 'off' && !F.sched) fShow(false); }
+      if (now >= F.undo.until) { F.undo = null; if (F.state === 'off' && !F.sched) fIdle(); }
       else F.t = setTimeout(fRender, F.undo.until - now + 20);
     }
   }
@@ -2433,14 +2468,59 @@
     const updated = editing !== null;
     editing = null; F.undo = null;
     F.sched = { html: schedCardHTML(m, realCtx(), 'button', updated), text, name: m.kind === 'session' ? m.ss.name : m.spec.name, n: ++schedN };
+    addToday(m, F.sched.n);
     if (F.state === 'done') { F.state = 'off'; fl.classList.remove('shake'); }
     fShow(true); fRender();
   }
   function fClear() {
     F.state = 'off'; F.sched = null; F.steps = null; F.undo = null;
     if (OTHERS.length) { promote(0); return; }
-    fShow(false); fRender(); if (window.temroSound && soundFromWidget) { window.temroSound.stop(); soundFromWidget = false; }
+    fIdle(); fRender(); if (window.temroSound && soundFromWidget) { window.temroSound.stop(); soundFromWidget = false; }
   }
+  /* What's under the timer: the session's blocks, the Pomodoro round, and today's plan. */
+  function addToday(m, n) {
+    const e = m.kind === 'session' ? { name: m.ss.name, start: m.ss.sched.start, secs: m.ss.total, days: m.ss.sched.days, dayOff: m.ss.sched.dayOff, steps: m.ss.steps } : { name: m.spec.name, start: m.spec.start, secs: m.spec.dur, days: m.spec.days, dayOff: m.spec.dayOff, steps: null };
+    e.n = n; e.routine = !!(e.days && e.days.length);
+    TODAY = TODAY.filter(t => !(t.name === e.name && t.start === e.start)); TODAY.push(e); TODAY.sort((a, b) => a.start - b.start);
+  }
+  const fX = $('f-x'), fToday = $('f-today');
+  function renderX() {
+    let html = '';
+    const live = F.state === 'run' || F.state === 'pause' || F.state === 'wait';
+    if (live && F.pomo) {
+      const st = F.steps[F.idx], round = Math.floor(F.idx / 2) + 1;
+      const dots = [0, 1, 2, 3].map(i => `<i class="${i < round - 1 || (i === round - 1 && st.brk) ? 'done' : i === round - 1 ? 'now' : ''}"></i>`).join('');
+      html = `<div class="fx-pomo"><span class="dots">${dots}</span><span class="fx-l">${st.brk ? `${esc(st.name)}, then focus ${round === 4 ? 1 : round + 1} of 4` : `Focus ${round} of 4 · ${esc(F.steps[F.idx + 1].name.toLowerCase())} next`}</span><button type="button" class="fx-b" data-x="skip">${st.brk ? 'Skip break' : 'Skip to break'}</button></div>`;
+    } else if (live && F.steps) {
+      const now = realCtx().now, elapsed = (F.dur - F.left) / 60;
+      let t = now - elapsed;
+      for (let i = F.idx - 1; i >= 0; i--) t -= F.steps[i].secs / 60;
+      html = `<div class="fx-h"><b>${esc(F.title || 'Session')}</b><span>block ${F.idx + 1} of ${F.steps.length}</span></div>` + F.steps.map((x, i) => {
+        const at = t; t += x.secs / 60;
+        const cls = i < F.idx ? 'done' : i === F.idx ? 'now' : '';
+        return `<div class="fx-r ${cls}"><span class="fx-at">${i < F.idx ? '✓' : fmtT(at, false)}</span><span class="fx-n">${esc(x.name)}</span><span class="fx-len">${i === F.idx ? clockText(F.left) : compact(x.secs)}</span></div>`;
+      }).join('');
+    }
+    if (fX.innerHTML !== html) fX.innerHTML = html;
+    fX.hidden = !html;
+    const th = TODAY.length ? `<div class="fx-h"><b>Today</b><span>${TODAY.length} planned</span></div>` + TODAY.map((e, i) => `<div class="fx-r"><span class="fx-at wide">${fmtT(e.start)}</span><span class="fx-n">${esc(e.name)}${e.routine ? ' <em>↻</em>' : ''}${e.steps ? ` <em>${e.steps.length} blocks</em>` : ''}</span><button type="button" class="fx-b" data-t="${i}">Start</button></div>`).join('') : '';
+    if (fToday.innerHTML !== th) fToday.innerHTML = th;
+    fToday.hidden = !th;
+    // Focus sound rests on Pomodoro breaks, like the app.
+    const ts = window.temroSound;
+    if (ts && F.pomo && live) {
+      const brk = !!F.steps[F.idx].brk;
+      if (brk && ts.playing) { ts.stop(); pausedForBreak = true; }
+      else if (!brk && pausedForBreak && F.state === 'run') { pausedForBreak = false; ts.start(ts.current); }
+    }
+  }
+  fX.addEventListener('click', e => { const b = e.target.closest('[data-x="skip"]'); if (!b) return; e.stopPropagation(); fBlockDone(); fRender(); });
+  fToday.addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if (!b) return; e.stopPropagation();
+    const it = TODAY[+b.dataset.t]; if (!it) return;
+    if (!it.routine) TODAY.splice(+b.dataset.t, 1);
+    if (it.steps) fStartSession({ name: it.name, steps: it.steps }); else fStart(it.secs, it.name);
+  });
   /* Several timers at once: the newest in front, the rest listed underneath. Click one to bring it forward. */
   var OTHERS = [];
   let soundFromWidget = false;
@@ -2528,19 +2608,19 @@
   fCard.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
-    if (a === 'done') { F.state = 'off'; F.steps = null; fl.classList.remove('shake'); if (!F.sched) { fShow(false); } }
+    if (a === 'done') { F.state = 'off'; F.steps = null; F.pomo = false; fl.classList.remove('shake'); if (OTHERS.length) { promote(0); return; } if (!F.sched) fIdle(); }
     else if (a === 'plus') { F.dur += 300; fRun(300); fl.classList.remove('shake'); }
     else if (a === 'again') { fl.classList.remove('shake'); if (F.steps) { F.idx = 0; F.dur = F.steps[0].secs; fRun(F.dur); } else fRun(F.dur); }
     else if (a === 'go') fRun(F.left);
     else if (a === 'hold') F.wait = Infinity;
     else if (a === 'ok' || a === 'undo' || a === 'edit' || a === 'delete') {
       if (a === 'edit') { editing = F.sched; q.value = F.sched.text; preview(); q.focus(); }
-      if (a === 'delete') F.undo = { ...F.sched, until: Date.now() + 6000, n: ++schedN };
-      F.sched = null; if (F.state === 'off' && !F.undo) fShow(false);
+      if (a === 'delete' || a === 'edit') { F.undo = a === 'delete' ? { ...F.sched, until: Date.now() + 6000, n: ++schedN } : null; const k = F.sched.n; TODAY = TODAY.filter(t => t.n !== k); }
+      F.sched = null; if (F.state === 'off' && !F.undo) fIdle();
     }
     else if (a === 'restore' && F.undo) {
       const u = F.undo; F.undo = null;
-      F.sched = { ...u, html: schedCardHTML(model(u.text), realCtx(), 'button'), n: ++schedN };
+      F.sched = { ...u, html: schedCardHTML(model(u.text), realCtx(), 'button'), n: ++schedN }; addToday(model(u.text), F.sched.n);
     }
     fRender();
   });
@@ -2591,7 +2671,7 @@
     const m = model(q.value);
     if (m.kind === 'empty') fStart(DEFAULT, '');
     else if (m.kind === 'start') fStart(m.secs, m.name);
-    else if (m.kind === 'pomo') fStart(1500, 'Focus');
+    else if (m.kind === 'pomo') fStartPomo();
     else if (m.kind === 'session' && !m.ss.sched) fStartSession(m.ss);
     else if (m.kind === 'session' || m.kind === 'sched') fSchedule(m, q.value);
     else if (m.kind === 'add' && F.state !== 'off') {
