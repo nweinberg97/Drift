@@ -510,7 +510,7 @@
   .features span { display: block; font-size: 14px; color: var(--faint); margin-top: 3px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .35s, opacity .3s; }
   .features .active { background: rgba(244,238,230,0.05); }
   .features .active b { color: var(--cream); }
-  .features .active span { max-height: 84px; opacity: 1; color: var(--muted); }
+  .features .active span { max-height: 120px; opacity: 1; color: var(--muted); }
   .features i { position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px; background: rgba(244,238,230,0.08); opacity: 0; }
   .features .active i { opacity: 1; }
   .features i::after { content: ""; position: absolute; inset: 0; width: var(--p, 0%); background: var(--ember); border-radius: 2px; }
@@ -576,6 +576,32 @@
   }
   .float.on { transform: none; opacity: 1; visibility: visible; transition: transform .45s cubic-bezier(.2,.9,.3,1.2), opacity .3s; }
   .float.on.shake { animation: shake 2.6s ease-in-out infinite; }
+  .float { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; min-width: 236px; }
+  .float.dragging { cursor: grabbing; transition: none !important; box-shadow: 0 26px 60px -14px rgba(0,0,0,0.9); }
+  .float.moved.on { transform: none; }
+  .f-others { border-top: 0.5px solid rgba(255,255,255,0.1); padding: 4px 6px; display: grid; }
+  .f-others[hidden], .f-sound[hidden] { display: none; }
+  .f-o { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); }
+  .f-o:hover { background: rgba(255,255,255,0.07); color: var(--cream); }
+  .f-o .od { width: 6px; height: 6px; border-radius: 50%; background: var(--ember); opacity: .8; flex: none; }
+  .f-o.paused .od { background: var(--faint); }
+  .f-o .on { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .f-o .ot { font-variant-numeric: tabular-nums; color: var(--cream); }
+  .f-o.fin .ot { color: var(--ember); }
+  .f-o .ox { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; opacity: .6; }
+  .f-o .ox:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+  .f-o .ox svg { width: 8px; height: 8px; fill: currentColor; }
+  .f-sound { border-top: 0.5px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 14px; font-size: 13px; color: var(--muted); }
+  .f-sound .f-hp { width: 14px; height: 14px; color: var(--faint); }
+  .f-sound.on .f-hp { color: var(--ember); }
+  .f-sl { flex: 1; }
+  .float .f-sname { width: auto; height: auto; border-radius: 6px; padding: 3px 7px; font: 500 12.5px var(--sans); color: var(--cream); }
+  .float .f-switch { width: 34px; height: 20px; border-radius: 999px; background: rgba(255,255,255,0.16); position: relative; padding: 0; }
+  .float .f-switch i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .float .f-switch[aria-checked="true"] { background: var(--ember); }
+  .float .f-switch[aria-checked="true"] i { transform: translateX(14px); }
+  .float .f-switch:hover { background: rgba(255,255,255,0.24); }
+  .float .f-switch[aria-checked="true"]:hover { background: var(--ember-hot); }
   .f-row { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 14px; }
   .f-row[hidden], .f-card[hidden], .f-seg[hidden] { display: none; }
   .f-card { width: 300px; max-width: 100%; }
@@ -1014,14 +1040,14 @@
       </div>
 
       <ol class="features" id="features-list">
-        <li><button data-scene="0"><b>Type it, start it</b><span>⌥ Space in any app, type <i>Reply to emails 25m</i>, press Return. A small timer sits in the corner while you work.</span><i></i></button></li>
+        <li><button data-scene="0"><b>Type it, start it</b><span>⌥ Space in any app, type <em>Reply to emails 25m</em>, press Return. A small timer sits in the corner while you work.</span><i></i></button></li>
         <li><button data-scene="2"><b>Or just say it</b><span>Press ⌥ Space twice and talk. “Ten minutes of inbox, then ten to plan the day.” Recognised on your Mac.</span><i></i></button></li>
         <li><button data-scene="4"><b>Line up a session</b><span>Several time blocks in one timer. You see the clock time of each as you type.</span><i></i></button></li>
         <li><button data-scene="6"><b>Blocks hand off on their own</b><span>A card says what's next and starts it. Your day stays on plan.</span><i></i></button></li>
         <li><button data-scene="9"><b>Plan it on a timeline</b><span>Drag a work session into place, resize it, split it into blocks. It starts on time.</span><i></i></button></li>
         <li><button data-scene="7"><b>Routines for your week</b><span>“Deep work 9–10:30 weekdays” repeats on its own.</span><i></i></button></li>
         <li><button data-scene="3"><b>Turn the dial</b><span>Click the time and drag, or double-click and type it.</span><i></i></button></li>
-        <li><button data-scene="13"><b>Focus, then break</b><span>Type <i>pomodoro</i> and it alternates by itself, with soft focus sounds.</span><i></i></button></li>
+        <li><button data-scene="13"><b>Focus, then break</b><span>Type <em>pomodoro</em> and it alternates by itself, with soft focus sounds.</span><i></i></button></li>
         <li><button data-scene="14"><b>Time's up, hard to miss</b><span>A soft chime, a gentle nudge in the widget, and a big Done button.</span><i></i></button></li>
       </ol>
       <p class="feat-cap" id="feat-cap" aria-live="polite"></p>
@@ -1261,11 +1287,13 @@
       btns.forEach(b => b.classList.toggle('on', b.dataset.s === current && playing));
       btns.forEach(b => b.classList.toggle('sel', b.dataset.s === current));
       $('snd-name').textContent = NAMES[current];
-      $('snd-state').textContent = playing ? 'Playing. In the app it fades in when a timer starts.' : 'Paused';
+      $('snd-state').textContent = playing ? 'Playing. Also on the switch in your timer.' : 'Paused';
       $('snd-icon').innerHTML = playing ? '<path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/>' : '<path d="M3 1.5l7 4.5-7 4.5z"/>';
       $('snd-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
       document.getElementById('sounds').classList.toggle('playing', playing);
+      window.dispatchEvent(new Event('temro-sound'));
     }
+    window.temroSound = { start: n => start(n), stop: () => stop(), select: n => { current = n; ui(); }, get playing() { return playing; }, get current() { return current; } };
     btns.forEach(b => b.addEventListener('click', () => (playing && current === b.dataset.s) ? stop() : start(b.dataset.s)));
     $('snd-play').addEventListener('click', () => playing ? stop() : start(current));
     $('snd-vol').addEventListener('input', e => { if (ctx && playing) master.gain.setTargetAtTime(+e.target.value, ctx.currentTime, 0.1); });
@@ -1361,6 +1389,13 @@
     <button id="f-close" aria-label="Dismiss demo timer"><svg viewBox="0 0 10 10"><path d="M1.5 2.6L2.6 1.5 5 3.9l2.4-2.4 1.1 1.1L6.1 5l2.4 2.4-1.1 1.1L5 6.1 2.6 8.5 1.5 7.4 3.9 5z"/></svg></button>
   </div>
   <div class="f-seg" id="f-seg" hidden></div>
+  <div class="f-others" id="f-others" hidden></div>
+  <div class="f-sound" id="f-sound" hidden>
+    <svg viewBox="0 0 20 20" class="f-hp" aria-hidden="true"><path d="M3.5 12.5V10a6.5 6.5 0 0 1 13 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.5" y="11.5" width="3.5" height="5" rx="1.2" fill="currentColor"/><rect x="14" y="11.5" width="3.5" height="5" rx="1.2" fill="currentColor"/></svg>
+    <span class="f-sl">Focus sound</span>
+    <button type="button" class="f-sname" id="f-sname" title="Next sound">Rain</button>
+    <button type="button" class="f-switch" id="f-switch" role="switch" aria-checked="false" aria-label="Focus sound"><i></i></button>
+  </div>
 </div>
 
 <script>
@@ -2327,8 +2362,8 @@
     if (!on) { fl.classList.remove('shake'); clearTimeout(F.t); }
   }
   function fRun(secs) { F.left = secs; F.end = Date.now() + secs * 1000; F.state = 'run'; }
-  function fStart(sec, name) { F.sched = null; F.undo = null; F.steps = null; F.name = name || ''; F.dur = sec; fRun(sec); fl.classList.remove('shake'); fShow(true); fRender(); }
-  function fStartSession(ss) { F.sched = null; F.undo = null; F.steps = ss.steps.map(x => ({ ...x })); F.title = ss.name; F.idx = 0; F.dur = F.steps[0].secs; fRun(F.dur); fl.classList.remove('shake'); fShow(true); fRender(); }
+  function fStart(sec, name) { stash(); F.sched = null; F.undo = null; F.steps = null; F.name = name || ''; F.dur = sec; fRun(sec); fl.classList.remove('shake'); fShow(true); fRender(); }
+  function fStartSession(ss) { stash(); F.sched = null; F.undo = null; F.steps = ss.steps.map(x => ({ ...x })); F.title = ss.name; F.idx = 0; F.dur = F.steps[0].secs; fRun(F.dur); fl.classList.remove('shake'); fShow(true); fRender(); }
   function fBlockDone() {
     if (F.steps && F.idx < F.steps.length - 1) {
       F.prev = F.steps[F.idx].name; F.idx++; F.dur = F.left = F.steps[F.idx].secs; F.state = 'wait'; F.wait = Date.now() + 10000;
@@ -2355,6 +2390,7 @@
   }
   function fRender() {
     clearTimeout(F.t);
+    if (OTHERS) $('f-sound').hidden = !(active() || OTHERS.length);
     const now = Date.now();
     if (F.state === 'run') { F.left = (F.end - now) / 1000; if (F.left <= 0) { F.left = 0; fBlockDone(); } }
     if (F.state === 'wait' && now >= F.wait) fRun(F.left);
@@ -2389,7 +2425,69 @@
     if (F.state === 'done') { F.state = 'off'; fl.classList.remove('shake'); }
     fShow(true); fRender();
   }
-  function fClear() { F.state = 'off'; F.sched = null; F.steps = null; F.undo = null; fShow(false); fRender(); }
+  function fClear() {
+    F.state = 'off'; F.sched = null; F.steps = null; F.undo = null;
+    if (OTHERS.length) { promote(0); return; }
+    fShow(false); fRender(); if (window.temroSound && soundFromWidget) { window.temroSound.stop(); soundFromWidget = false; }
+  }
+  /* Several timers at once: the newest in front, the rest listed underneath. Click one to bring it forward. */
+  var OTHERS = [];
+  let soundFromWidget = false;
+  var fOthers = $('f-others');
+  function snap() { const c = { ...F }; c.steps = F.steps ? F.steps.map(x => ({ ...x })) : null; c.t = 0; return c; }
+  function active() { return F.state === 'run' || F.state === 'pause' || F.state === 'wait'; }
+  function stash() { if (active()) OTHERS.unshift(snap()); renderOthers(); }
+  function promote(i) {
+    const pick = OTHERS.splice(i, 1)[0];
+    if (active()) OTHERS.unshift(snap());
+    clearTimeout(F.t); Object.assign(F, pick); F.key = ''; F.sched = null; F.undo = null;
+    fl.classList.remove('shake'); fShow(true); fRender(); renderOthers();
+  }
+  function oLeft(o) { return o.state === 'run' ? (o.end - Date.now()) / 1000 : o.left; }
+  function renderOthers() {
+    fOthers.hidden = !OTHERS.length;
+    fOthers.innerHTML = OTHERS.map((o, i) => {
+      const left = oLeft(o), fin = o.state === 'run' && left <= 0;
+      const name = o.steps ? `${o.title || 'Session'} · ${o.steps[o.idx].name}` : (o.name || `${compact(o.dur)} timer`);
+      return `<button type="button" class="f-o${o.state !== 'run' ? ' paused' : ''}${fin ? ' fin' : ''}" data-o="${i}"><span class="od"></span><span class="on">${esc(name)}</span><span class="ot">${fin ? 'Done' : clockText(Math.max(0, left))}</span><span class="ox" data-x="${i}" aria-label="Remove"><svg viewBox="0 0 10 10"><path d="M1.5 2.6L2.6 1.5 5 3.9l2.4-2.4 1.1 1.1L6.1 5l2.4 2.4-1.1 1.1L5 6.1 2.6 8.5 1.5 7.4 3.9 5z"/></svg></span></button>`;
+    }).join('');
+    $('f-sound').hidden = !(active() || OTHERS.length);
+  }
+  fOthers.addEventListener('click', e => {
+    const x = e.target.closest('[data-x]'); if (x) { OTHERS.splice(+x.dataset.x, 1); renderOthers(); return; }
+    const o = e.target.closest('[data-o]'); if (o) promote(+o.dataset.o);
+  });
+  setInterval(() => { if (OTHERS.length) renderOthers(); else $('f-sound').hidden = !active(); }, 1000);
+  /* Focus sound switch: the same sounds as the Sounds section below. */
+  const SN = ['rain', 'ocean', 'fire', 'lofi', 'pad', 'hush'], SL = { rain: 'Rain', ocean: 'Ocean', fire: 'Fireplace', lofi: 'Lo-fi', pad: 'Soft Pad', hush: 'Hush' };
+  function syncSound() {
+    const ts = window.temroSound; if (!ts) return;
+    $('f-sname').textContent = SL[ts.current];
+    $('f-switch').setAttribute('aria-checked', ts.playing ? 'true' : 'false');
+    $('f-sound').classList.toggle('on', ts.playing);
+  }
+  window.addEventListener('temro-sound', syncSound);
+  $('f-switch').addEventListener('click', e => { e.stopPropagation(); const ts = window.temroSound; if (!ts) return; if (ts.playing) ts.stop(); else { ts.start(ts.current); soundFromWidget = true; } });
+  $('f-sname').addEventListener('click', e => { e.stopPropagation(); const ts = window.temroSound; if (!ts) return; const nx = SN[(SN.indexOf(ts.current) + 1) % SN.length]; if (ts.playing) ts.start(nx); else ts.select(nx); });
+  /* Drag it anywhere, like the real widget. */
+  (() => {
+    let d = null;
+    fl.addEventListener('pointerdown', e => {
+      if (e.target.closest('button, a, input')) return;
+      const r = fl.getBoundingClientRect();
+      d = { x: e.clientX - r.left, y: e.clientY - r.top, moved: false, id: e.pointerId };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.moved) { d.moved = true; fl.classList.add('dragging', 'moved'); try { fl.setPointerCapture(d.id); } catch (_) {} }
+      const w = fl.offsetWidth, h = fl.offsetHeight;
+      fl.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX - d.x)) + 'px';
+      fl.style.top = Math.max(8, Math.min(innerHeight - h - 8, e.clientY - d.y)) + 'px';
+    });
+    const end = () => { if (d) { fl.classList.remove('dragging'); d = null; } };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    window.addEventListener('resize', () => { if (!fl.classList.contains('moved')) return; const r = fl.getBoundingClientRect(); fl.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, r.left)) + 'px'; fl.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, r.top)) + 'px'; });
+  })();
   fToggle.addEventListener('click', () => {
     if (F.state === 'run') { F.left = (F.end - Date.now()) / 1000; F.state = 'pause'; }
     else if (F.state === 'pause') fRun(F.left);
