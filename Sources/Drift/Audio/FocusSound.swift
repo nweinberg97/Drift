@@ -97,7 +97,7 @@ enum Soundscape: String, CaseIterable, Identifiable {
         case .fireplace: return 1.65
         case .ambient: return 1.34
         case .lofi: return 1.19
-        case .ambientMusic: return 2.02
+        case .ambientMusic: return 1.22
         case .binauralFocus: return 1.64
         case .binauralCalm: return 1.98
         }
@@ -478,6 +478,7 @@ final class SoundGenerator: @unchecked Sendable {
         var pan = 0.5, att = 0.0, attStep = 0.0
     }
     private var notes = [Note](repeating: Note(), count: 32)
+    private static let padPan: [Double] = [0.5, 0.3, 0.7, 0.4, 0.6]
 
     // Lo-fi
     private static let lfChords: [[Double]] = [
@@ -511,6 +512,12 @@ final class SoundGenerator: @unchecked Sendable {
     // Master
     private var dcL = Biquad.highpass(35, 0.707), dcR = Biquad.highpass(35, 0.707)
 
+    /// The sound actually being rendered, and its level while switching.
+    private var playing: Soundscape?
+    private var switchGain = 1.0
+    private static let switchOut = 1 - exp(-1 / (0.06 * fs))   // about 0.25 s to fade out
+    private static let switchIn = 1 - exp(-1 / (0.12 * fs))    // about 0.5 s to come in
+
     init(soundscape: Soundscape) {
         self.soundscape = soundscape
         bnW = Wander(seconds: 19, a: 0.4, b: 0.7)
@@ -526,9 +533,21 @@ final class SoundGenerator: @unchecked Sendable {
               let right = buffers[1].mData?.assumingMemoryBound(to: Float.self)
         else { return }
 
-        let scape = soundscape
-        let gain = scape.gain
+        // Switching sounds dips the old one out and brings the new one in,
+        // instead of cutting over mid-waveform with a click. Everything here
+        // runs on the audio thread; `soundscape` is only read.
+        let wanted = soundscape
+        if playing == nil { playing = wanted }
         for i in 0..<frameCount {
+            if wanted != playing, switchGain <= 0 {
+                for n in notes.indices { notes[n].amp = 0 }   // lo-fi and ambient share notes
+                playing = wanted
+            }
+            let target: Double = wanted == playing ? 1 : 0
+            switchGain += (target - switchGain) * (target > switchGain ? Self.switchIn : Self.switchOut)
+            if target == 0, switchGain < 0.001 { switchGain = 0 }
+            let scape = playing ?? wanted
+            let gain = scape.gain * switchGain
             var (l, r): (Double, Double)
             switch scape {
             case .brownNoise: (l, r) = brownTick()
@@ -649,7 +668,8 @@ final class SoundGenerator: @unchecked Sendable {
         for v in 0..<5 {
             let f = Self.chords[ci][v] * (1 - mix) + Self.chords[ni][v] * mix
             let amp = (0.55 + 0.45 * padW[v].next(&rng)) * (v == 0 ? 0.32 : 0.2)
-            let pan = 0.25 + 0.5 * (Double(v) / 4)
+            // The root sits in the middle; the other voices alternate sides.
+            let pan = Self.padPan[v]
             for d in 0..<2 {
                 let det = d == 0 ? 0.9983 : 1.0017
                 padPhase[v][d] += Self.tau * f * det / Self.fs
@@ -782,7 +802,7 @@ final class SoundGenerator: @unchecked Sendable {
         if amEcho > 0 && amT >= amEcho { noteOn(.bell, amEchoF, 0.15, 0.15 + 0.7 * rnd01()); amEcho = -1 }
         let (nl, nr) = notesTick(wow: 1)
         let d1 = sin(drPh[0]) * (0.018 + 0.018 * amW[0].next(&rng))
-        let d2 = sin(drPh[1]) * (0.014 + 0.014 * amW[1].next(&rng))
+        let d2 = sin(drPh[1]) * (0.018 + 0.018 * amW[1].next(&rng))
         drPh[0] += Self.tau * 73.42 / Self.fs
         drPh[1] += Self.tau * 110.0 / Self.fs
         if drPh[0] > Self.tau { drPh[0] -= Self.tau }

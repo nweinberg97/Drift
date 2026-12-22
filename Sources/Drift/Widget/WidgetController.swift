@@ -371,7 +371,9 @@ final class WidgetController: NSObject, NSWindowDelegate {
     /// Keyboard control when the widget has focus:
     /// space pause/resume · +/− adjust 5 min · return expand · esc collapse/hide
     private func handleKey(_ event: NSEvent) -> Bool {
-        if ui.typingID != nil { return false }
+        // Typing into a block or session name: Space, + and - are letters there,
+        // not pause or ±5 min.
+        if ui.typingID != nil || panel.isEditingText || ui.editingSession != nil { return false }
         if ui.dialID != nil || ui.idleDial {
             let step: TimeInterval = event.modifierFlags.contains(.shift) ? 300 : 60
             switch event.keyCode {
