@@ -398,7 +398,8 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         await renderShot(name: "store-3-planner", headline: "Plan a session.\nDrag it into place.",
                          sub: "Pull either end to resize, drag the middle to move, and click + to add a block. It starts on time.",
                          layout: .side) {
-            w3.fixedSize().scaleEffect(1.25).position(x: 1_060, y: 450)
+            // The editor is tall: keep it whole inside the frame.
+            w3.fixedSize().scaleEffect(0.98).position(x: 1_060, y: 450)
         }
 
         // 4. Today and routines.

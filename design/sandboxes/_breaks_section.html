@@ -1,0 +1,93 @@
+  <section id="breaks">
+    <h2>Breaks that tell you what to do.</h2>
+    <p class="sub">Add a break between your blocks and Temro picks something good to do with it, with a short how-to and a timer. Pick a kind and try one.</p>
+    <div class="bk">
+      <div class="bk-kinds" role="group" aria-label="Kind of break">
+        <button type="button" class="t-move on" data-kind="move"><span class="bk-ic"></span><b>Move</b><span>Stretch, twist, squat</span></button>
+        <button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"></span><b>Walk</b><span>Get up and go somewhere</span></button>
+        <button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"></span><b>Hydrate</b><span>Water, tea, a refill</span></button>
+        <button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"></span><b>Snack</b><span>Something small, away from the screen</span></button>
+        <button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"></span><b>Breathe</b><span>A minute to reset</span></button>
+      </div>
+      <div class="bk-stage">
+        <div class="bk-card t-move" id="bk-card" aria-live="polite"></div>
+        <p class="bk-note">Type <code>move 5m</code> into a session, or tap + Add a break and one goes between every block.</p>
+      </div>
+    </div>
+  </section>
+  <script>
+  (() => {
+    const ICON = {
+      move: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg>',
+      walk: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg>',
+      hydrate: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg>',
+      snack: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg>',
+      breathe: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg>',
+    };
+    const SWAP = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M7.5 1.5L10 4 7.5 6.5M10 8H2M4.5 5.5L2 8l2.5 2.5"/></svg>';
+    const LIB = {
+      move: [['Torso twists', 'Stand tall, feet planted, twist slowly.', ['Hands on hips, feet hip-width', 'Twist left, then right, from the waist', '10 slow twists each side']],
+             ['Shoulder rolls', 'Roll back slowly, then forward.', ['Drop your shoulders', '10 rolls backwards', '10 rolls forwards']],
+             ['Desk squats', 'Ten slow squats, chair behind you.', ['Feet shoulder-width', 'Lower until you touch the chair', 'Stand up, 10 times']],
+             ['Stand and reach', 'Reach up tall, then fold forward.', ['Reach both arms overhead', 'Hold for a slow breath', 'Fold forward and let your arms hang']]],
+      walk: [['Walk around the block', 'Leave your phone on the desk.', []], ['Take the stairs', 'Up and down one flight, twice.', []], ['Walk to the window', 'Look at something far away for a minute.', []]],
+      hydrate: [['Glass of water', 'A full glass, slowly.', []], ['Refill your bottle', 'Fill it to the top and bring it back.', []], ['Make a tea', "Herbal if it's late in the day.", []]],
+      snack: [['Piece of fruit', 'Away from the screen.', []], ['Handful of nuts', 'A small handful, not the bag.', []], ['Yogurt or cheese', 'Something with a bit of protein.', []]],
+      breathe: [['Box breathing', 'In 4, hold 4, out 4, hold 4.', ['Breathe in for 4', 'Hold for 4', 'Out for 4, hold for 4, repeat']], ['Long exhales', 'Breathe out twice as long as in.', []], ['Eyes closed, one minute', 'Just notice your breathing.', []]],
+    };
+    const LEN = { move: 300, walk: 600, hydrate: 180, snack: 300, breathe: 120 };
+    const card = document.getElementById('bk-card'), stage = card.parentElement;
+    const kinds = [...document.querySelectorAll('.bk-kinds button')];
+    kinds.forEach(b => b.querySelector('.bk-ic').innerHTML = ICON[b.dataset.kind]);
+    let kind = 'move', idx = 0, left = LEN.move, mode = 'break', tick = 0, back = 1500;
+    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const title = k => k[0].toUpperCase() + k.slice(1);
+    function render(swap) {
+      if (mode === 'back') {
+        card.className = 'bk-card t-' + kind;
+        card.innerHTML = `<div class="back swapin"><span class="dot"></span><span><b>Editing</b><br><span style="color:var(--muted);font-size:13px">Back to work. The rising chime means go.</span></span><span class="tm2">${clock(back)}</span></div><button class="again" type="button">Take another break</button>`;
+        return;
+      }
+      const [name, det, steps] = LIB[kind][idx % LIB[kind].length];
+      const p = (1 - left / LEN[kind]) * 100;
+      card.className = 'bk-card t-' + kind;
+      card.innerHTML = `<div class="h"><span class="ic">${ICON[kind]}</span><b>${title(kind).toUpperCase()} BREAK</b><span class="tm">${clock(left)}</span></div>
+        <div class="${swap ? 'swapin' : ''}"><div class="act">${name}</div><div class="det">${det}</div>
+        ${steps.length ? `<ol>${steps.map((s, i) => `<li><i>${i + 1}</i>${s}</li>`).join('')}</ol>` : ''}</div>
+        <div class="bar"><i style="--p:${p}%"></i></div>
+        <div class="btns"><button class="done" type="button" data-a="done">Done</button><button type="button" data-a="swap">${SWAP}Swap</button><button type="button" data-a="skip">Skip</button></div>`;
+    }
+    function pick(k) {
+      kind = k; idx = 0; left = LEN[k]; mode = 'break';
+      kinds.forEach(b => b.classList.toggle('on', b.dataset.kind === k));
+      stage.className = 'bk-stage t-' + k;
+      render(true);
+    }
+    kinds.forEach(b => b.addEventListener('click', () => pick(b.dataset.kind)));
+    card.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('again')) { pick(kind); return; }
+      if (b.dataset.a === 'swap') { idx++; render(true); }
+      if (b.dataset.a === 'done' || b.dataset.a === 'skip') { mode = 'back'; back = 1500; render(); }
+    });
+    function step() {
+      if (mode === 'break') {
+        left = Math.max(0, left - 1);
+        const tm = card.querySelector('.tm'), bar = card.querySelector('.bar i');
+        if (tm) tm.textContent = clock(left);
+        if (bar) bar.style.setProperty('--p', (1 - left / LEN[kind]) * 100 + '%');
+        if (left === 0) { mode = 'back'; back = 1500; render(); }
+      } else {
+        back = Math.max(0, back - 1);
+        const t2 = card.querySelector('.tm2'); if (t2) t2.textContent = clock(back);
+      }
+    }
+    let on = false;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !on) { on = true; tick = setInterval(step, 1000); }
+      else if (!e.isIntersecting && on) { on = false; clearInterval(tick); }
+    }, { threshold: 0.2 }).observe(stage);
+    stage.className = 'bk-stage t-move';
+    render();
+  })();
+  </script>
