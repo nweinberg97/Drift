@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Temro</title>
+<title>Temro sandbox</title>
+<meta name="claude:search" content="A playable sandbox of the Temro Mac focus timer on a pretend Mac desktop: type a task and a time into the launcher, and a working timer appears that you can drag, minimize, run several of, and use for sessions, Pomodoro, plans and focus sounds. Guided breaks appear inside the timer with an exercise, drink or snack to follow along with.">
 <meta name="description" content="Temro is a calm focus timer for your Mac. Press ⌥ Space, type what you're working on and for how long, and get back to it. Time blocks, guided breaks, planning and focus sounds.">
 <meta name="theme-color" content="#171513">
 <meta property="og:title" content="Temro: Stay with it.">
@@ -889,10 +890,70 @@
   .fx-l { flex: 1; min-width: 0; }
   .float .f-seg { display: none !important; }
 
+  /* ---------- Sandbox: just Temro on a desktop ---------- */
+  body.sbx { min-height: 100vh; background: radial-gradient(70% 60% at 85% 110%, rgba(201,119,74,.45), transparent 70%), radial-gradient(60% 60% at 0% 100%, rgba(242,163,110,.18), transparent 70%), linear-gradient(170deg, #23201d, #171412) fixed; }
+  body.sbx > nav, body.sbx > header.hero, body.sbx #features, body.sbx #breaks, body.sbx #sounds, body.sbx main > section:not(#try), body.sbx > footer, body.sbx .try3 > h2, body.sbx .try3 > .sub, body.sbx .try-menubar { display: none !important; }
+  body.sbx main.wrap { padding-top: 0; }
+  body.sbx #try { padding: 0; margin: 0; border: 0; }
+  body.sbx .try-stage { margin: 18vh auto 0; background: none; border: 0; padding: 0 16px; max-width: 760px; overflow: visible; }
+  body.sbx .try-note { color: rgba(244,238,230,.55); }
+  .sbx-bar { position: fixed; inset: 0 0 auto 0; height: 30px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: rgba(20,18,16,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #f3eee7; font-size: 13px; z-index: 50; }
+  .sbx-bar b { font-weight: 700; }
+  .sbx-bar span { color: rgba(243,238,231,.7); }
+  .sbx-bar .r { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .sbx-bar kbd { font: 600 11.5px -apple-system, system-ui; background: rgba(255,255,255,.12); border-radius: 5px; padding: 1px 6px; }
+  .sbx-tips { position: fixed; right: 16px; bottom: 16px; width: 300px; max-width: calc(100vw - 32px); background: rgba(31,28,25,.92); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px 16px; color: #f3eee7; font-size: 13.5px; z-index: 40; box-shadow: 0 20px 50px -18px rgba(0,0,0,.7); }
+  .sbx-tips h3 { margin: 0 0 6px; font-size: 14px; }
+  .sbx-tips ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; color: rgba(243,238,231,.75); }
+  .sbx-tips button { all: unset; cursor: pointer; color: #f2a36e; font-weight: 600; font-size: 12.5px; margin-top: 8px; }
+  .sbx-tips.min ul, .sbx-tips.min h3, .sbx-tips.min h3 + p { display: none; } .sbx-tips.min { width: auto; padding: 8px 14px; border-radius: 999px; } .sbx-tips.min button { margin: 0; }
+  .f-x.brk { padding: 6px 4px 4px; }
+  .f-x.brk iframe { display: block; width: 340px; max-width: 100%; height: 252px; border: 0; background: rgb(42,38,35); color-scheme: dark; }
+  body.sbx .float { top: 44px; }
+  body.sbx .float.moved { top: auto; }
+  @media (max-width: 600px) { .sbx-tips { display: none; } body.sbx .try-stage { margin-top: 12vh; } }
+
+  /* sandbox editing */
+  .float .fx-edit { margin-left: auto; }
+  .fx-h { align-items: center; }
+  .fx-h .pri, .float .fx-b.pri { background: var(--ember); color: #1b1714; margin-left: auto; }
+  .fx-r.ed { gap: 5px; padding: 3px 4px; }
+  .float .fx-in { flex: 1; min-width: 0; height: 26px; border: 0; border-radius: 6px; padding: 0 7px; background: rgba(255,255,255,.08); color: var(--cream); font: 13px var(--sans); outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
+  .float .fx-in:focus { box-shadow: 0 0 0 1.5px var(--ember); }
+  .float .fx-s { width: 22px; height: 22px; border-radius: 6px; background: rgba(255,255,255,.08); color: var(--muted); font-size: 12px; font-weight: 700; padding: 0; flex: none; }
+  .float .fx-s:hover { background: rgba(255,255,255,.16); color: var(--cream); }
+  .float .fx-s[disabled] { opacity: .3; pointer-events: none; }
+  .fx-r.ed .fx-len { width: 34px; text-align: center; flex: none; }
+  .fx-gap { width: 76px; flex: none; }
+  .float .fx-in { width: 120px; }
+  .f-x { max-width: 380px; }
+  .fx-foot { display: flex; gap: 6px; padding: 6px 4px 2px; flex-wrap: wrap; }
+  .fx-note { font-size: 11.5px; color: var(--faint); padding: 2px 6px; }
+  .float .fx-open { all: unset; flex: 1; min-width: 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 5px; }
+  .float .fx-open:hover { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+  .fx-te { display: grid; gap: 7px; padding: 8px 6px; margin: 2px 0; border-radius: 9px; background: rgba(255,255,255,.05); }
+  .fx-te-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .fx-te-row label { display: inline-flex; gap: 6px; align-items: center; }
+  .fx-te-row input[type=time], .fx-te-row input[type=number] { height: 26px; border: 0; border-radius: 6px; background: rgba(255,255,255,.08); color: var(--cream); font: 13px var(--sans); padding: 0 6px; color-scheme: dark; cursor: text; }
+  .fx-te-row input[type=number] { width: 54px; }
+  .float .fx-day { width: 24px; height: 24px; border-radius: 50%; padding: 0; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.08); color: var(--muted); }
+  .float .fx-day.on { background: var(--ember); color: #1b1714; }
+  .float .fx-del { color: #f2848f; margin-left: auto; }
+
 </style>
 </head>
 <body>
 
+<aside class="sbx-tips min" id="sbx-tips"><h3>Things to try</h3>
+<ul>
+<li>Type <b>Writing 25m, move 5m, editing 25m</b> and press Return. The middle block is a guided break. Try <b>workout 5m</b> or <b>walk 10m</b> too.</li>
+<li>Type <b>pomodoro</b>, turn on Focus sound, then Skip to break.</li>
+<li>In a running session, click <b>Edit</b>: rename blocks, ±5 min, reorder, delete, add a block or a break.</li>
+<li>Click a plan or routine under <b>Today</b> to change its name, time, length or days.</li>
+<li>Start a few timers; switch between them, minimize, drag.</li>
+<li><b>Client call at 2pm for 30m</b> adds it to Today.</li>
+<li><b>Tea 10s</b> shows what happens when time's up.</li>
+</ul><button type="button" id="sbx-hide">Things to try</button></aside>
 <nav>
   <a class="brand" href="#top"><img src="icon.png" alt="">Temro</a>
   <ul>
@@ -956,7 +1017,7 @@
         </form>
       <div class="try-ideas" role="group" aria-label="Examples to try"><span class="ti-label">Try</span><button type="button" class="phrase" data-say="Reply to emails 25m">Reply to emails 25m</button><button type="button" class="phrase" data-say="Inbox 10m, plan the day 10m, review calendar 5m">A morning session</button><button type="button" class="phrase" data-say="Client call at 2pm for 30m">Later today</button><button type="button" class="phrase" data-say="Deep work 9-10:30 weekdays">A routine</button><button type="button" class="phrase" data-say="pomodoro">Pomodoro</button><button type="button" class="phrase" data-say="Tea 10s">Time's up in 10s</button></div>
     </div>
-    <p class="try-note">Durations light up in orange, times of day in blue. List a few tasks with commas and they run back to back.</p>
+    <p class="try-note">Durations light up in orange, times of day in blue. List a few tasks with commas and they run back to back. Click Edit on a running session to change it.</p>
   </section>
 
 
@@ -1077,7 +1138,7 @@
       <ol class="features" id="features-list">
         <li><button data-scene="0"><b>Type it, start it</b><span>⌥ Space in any app, type <em>Reply to emails 25m</em>, press Return. A small timer sits in the corner while you work.</span><i></i></button></li>
         <li><button data-scene="2"><b>Or just say it</b><span>Press ⌥ Space twice and talk. “Ten minutes of inbox, then ten to plan the day.” Recognised on your Mac.</span><i></i></button></li>
-        <li><button data-scene="4"><b>Line up a session</b><span>Several time blocks in one timer. You see the clock time of each as you type.</span><i></i></button></li>
+        <li><button data-scene="4"><b>Line up a session</b><span>Several time blocks in one timer. Rename, reorder or add a block while it runs.</span><i></i></button></li>
         <li><button data-scene="6"><b>Blocks hand off on their own</b><span>A card says what's next and starts it. Your day stays on plan.</span><i></i></button></li>
         <li><button data-scene="9"><b>Plan it on a timeline</b><span>Drag a work session into place, resize it, split it into blocks. It starts on time.</span><i></i></button></li>
         <li><button data-scene="7"><b>Routines for your week</b><span>“Deep work 9–10:30 weekdays” repeats on its own.</span><i></i></button></li>
@@ -1091,101 +1152,22 @@
 
   <section id="breaks">
     <h2>Breaks that tell you what to do.</h2>
-    <p class="sub">Add a break between your blocks and Temro picks something good to do with it, with a short how-to and a timer. Pick a kind and try one.</p>
-    <div class="bk">
-      <div class="bk-kinds" role="group" aria-label="Kind of break">
-        <button type="button" class="t-move on" data-kind="move"><span class="bk-ic"></span><b>Move</b><span>Stretch, twist, squat</span></button>
-        <button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"></span><b>Walk</b><span>Get up and go somewhere</span></button>
-        <button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"></span><b>Hydrate</b><span>Water, tea, a refill</span></button>
-        <button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"></span><b>Snack</b><span>Something small, away from the screen</span></button>
-        <button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"></span><b>Breathe</b><span>A minute to reset</span></button>
-      </div>
-      <div class="bk-stage">
-        <div class="bk-card t-move" id="bk-card" aria-live="polite"></div>
-        <p class="bk-note">Type <code>move 5m</code> into a session, or tap + Add a break and one goes between every block.</p>
-      </div>
-    </div>
+    <p class="sub">Add a break between your blocks and Temro gives you something specific to do, from a library of 77: stretches, quick workouts, walks, drinks, snacks and breathing. A small figure moves in time with the clock. Pick a kind, swap it, or browse them all.</p>
+    <iframe class="bk2" id="bk2" src="breaks.html#section" title="Guided breaks you can try" loading="lazy"></iframe>
+    <p class="bk-note2">Type <code>move 5m</code>, <code>workout 5m</code> or <code>walk 10m</code> into a session, or tap + Add a break and one goes between every block.</p>
+    <style>
+      .bk2 { display: block; width: 100%; height: 760px; border: 0; margin-top: 26px; background: transparent; color-scheme: dark; }
+      .bk-note2 { margin-top: 12px; font-size: 14px; color: var(--faint); }
+      .bk-note2 code { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink, #f3eee7); }
+    </style>
+    <script>
+      addEventListener('message', e => { if (e.data && e.data.type === 'temro-embed-h') { const f = document.querySelector('.f-x.brk iframe'); if (f) f.style.height = Math.ceil(e.data.h) + 'px'; } });
+      addEventListener('message', e => { if (e.data && e.data.type === 'temro-breaks-h') document.getElementById('bk2').style.height = Math.ceil(e.data.h) + 'px'; });
+    </script>
   </section>
-  <script>
-  (() => {
-    const ICON = {
-      move: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg>',
-      walk: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg>',
-      hydrate: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg>',
-      snack: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg>',
-      breathe: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg>',
-    };
-    const SWAP = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h8M7.5 1.5L10 4 7.5 6.5M10 8H2M4.5 5.5L2 8l2.5 2.5"/></svg>';
-    const LIB = {
-      move: [['Torso twists', 'Stand tall, feet planted, twist slowly.', ['Hands on hips, feet hip-width', 'Twist left, then right, from the waist', '10 slow twists each side']],
-             ['Shoulder rolls', 'Roll back slowly, then forward.', ['Drop your shoulders', '10 rolls backwards', '10 rolls forwards']],
-             ['Desk squats', 'Ten slow squats, chair behind you.', ['Feet shoulder-width', 'Lower until you touch the chair', 'Stand up, 10 times']],
-             ['Stand and reach', 'Reach up tall, then fold forward.', ['Reach both arms overhead', 'Hold for a slow breath', 'Fold forward and let your arms hang']]],
-      walk: [['Walk around the block', 'Leave your phone on the desk.', []], ['Take the stairs', 'Up and down one flight, twice.', []], ['Walk to the window', 'Look at something far away for a minute.', []]],
-      hydrate: [['Glass of water', 'A full glass, slowly.', []], ['Refill your bottle', 'Fill it to the top and bring it back.', []], ['Make a tea', "Herbal if it's late in the day.", []]],
-      snack: [['Piece of fruit', 'Away from the screen.', []], ['Handful of nuts', 'A small handful, not the bag.', []], ['Yogurt or cheese', 'Something with a bit of protein.', []]],
-      breathe: [['Box breathing', 'In 4, hold 4, out 4, hold 4.', ['Breathe in for 4', 'Hold for 4', 'Out for 4, hold for 4, repeat']], ['Long exhales', 'Breathe out twice as long as in.', []], ['Eyes closed, one minute', 'Just notice your breathing.', []]],
-    };
-    const LEN = { move: 300, walk: 600, hydrate: 180, snack: 300, breathe: 120 };
-    const card = document.getElementById('bk-card'), stage = card.parentElement;
-    const kinds = [...document.querySelectorAll('.bk-kinds button')];
-    kinds.forEach(b => b.querySelector('.bk-ic').innerHTML = ICON[b.dataset.kind]);
-    let kind = 'move', idx = 0, left = LEN.move, mode = 'break', tick = 0, back = 1500;
-    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    const title = k => k[0].toUpperCase() + k.slice(1);
-    function render(swap) {
-      if (mode === 'back') {
-        card.className = 'bk-card t-' + kind;
-        card.innerHTML = `<div class="back swapin"><span class="dot"></span><span><b>Editing</b><br><span style="color:var(--muted);font-size:13px">Back to work. The rising chime means go.</span></span><span class="tm2">${clock(back)}</span></div><button class="again" type="button">Take another break</button>`;
-        return;
-      }
-      const [name, det, steps] = LIB[kind][idx % LIB[kind].length];
-      const p = (1 - left / LEN[kind]) * 100;
-      card.className = 'bk-card t-' + kind;
-      card.innerHTML = `<div class="h"><span class="ic">${ICON[kind]}</span><b>${title(kind).toUpperCase()} BREAK</b><span class="tm">${clock(left)}</span></div>
-        <div class="${swap ? 'swapin' : ''}"><div class="act">${name}</div><div class="det">${det}</div>
-        ${steps.length ? `<ol>${steps.map((s, i) => `<li><i>${i + 1}</i>${s}</li>`).join('')}</ol>` : ''}</div>
-        <div class="bar"><i style="--p:${p}%"></i></div>
-        <div class="btns"><button class="done" type="button" data-a="done">Done</button><button type="button" data-a="swap">${SWAP}Swap</button><button type="button" data-a="skip">Skip</button></div>`;
-    }
-    function pick(k) {
-      kind = k; idx = 0; left = LEN[k]; mode = 'break';
-      kinds.forEach(b => b.classList.toggle('on', b.dataset.kind === k));
-      stage.className = 'bk-stage t-' + k;
-      render(true);
-    }
-    kinds.forEach(b => b.addEventListener('click', () => pick(b.dataset.kind)));
-    card.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.classList.contains('again')) { pick(kind); return; }
-      if (b.dataset.a === 'swap') { idx++; render(true); }
-      if (b.dataset.a === 'done' || b.dataset.a === 'skip') { mode = 'back'; back = 1500; render(); }
-    });
-    function step() {
-      if (mode === 'break') {
-        left = Math.max(0, left - 1);
-        const tm = card.querySelector('.tm'), bar = card.querySelector('.bar i');
-        if (tm) tm.textContent = clock(left);
-        if (bar) bar.style.setProperty('--p', (1 - left / LEN[kind]) * 100 + '%');
-        if (left === 0) { mode = 'back'; back = 1500; render(); }
-      } else {
-        back = Math.max(0, back - 1);
-        const t2 = card.querySelector('.tm2'); if (t2) t2.textContent = clock(back);
-      }
-    }
-    let on = false;
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !on) { on = true; tick = setInterval(step, 1000); }
-      else if (!e.isIntersecting && on) { on = false; clearInterval(tick); }
-    }, { threshold: 0.2 }).observe(stage);
-    stage.className = 'bk-stage t-move';
-    render();
-  })();
-  </script>
-
   <section id="sounds">
     <h2>Sounds that help you settle in.</h2>
-    <p class="sub">Focus sounds play softly while a timer runs and pause on breaks. They're made live on your Mac, so they never loop or repeat. Tap one to listen.</p>
+    <p class="sub">Focus sounds play softly while a timer runs and pause on breaks. They're made live on your Mac, so they never loop or repeat, and they fade smoothly when you switch. Tap one to listen.</p>
     <div class="snd">
       <div class="snd-grid" role="group" aria-label="Focus sounds">
         <button type="button" data-s="rain"><span class="sv"></span><b>Rain</b><span>Steady rain with a little room</span></button>
@@ -1413,7 +1395,7 @@
   </section>
 </main>
 
-<footer><img src="icon.png" alt="">Temro. Stay with it. <span class="studio">Built by Forth Ventures · © 2026 Forth Ventures</span><span class="foot-links"><a href="more.html">More info</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></span></footer>
+<footer><img src="icon.png" alt="">Temro. Stay with it. <span class="studio">Made by Forth · © 2026 Forth Ventures</span><span class="foot-links"><a href="more.html">More info</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></span></footer>
 
 <div class="float" id="float" role="timer" aria-live="off" aria-hidden="true">
   <div class="f-card" id="f-card" aria-live="polite" hidden></div>
@@ -2484,38 +2466,157 @@
     TODAY = TODAY.filter(t => !(t.name === e.name && t.start === e.start)); TODAY.push(e); TODAY.sort((a, b) => a.start - b.start);
   }
   const fX = $('f-x'), fToday = $('f-today');
+  function breakKind() {
+    if (F.state !== 'run' && F.state !== 'pause') return null;
+    if (F.pomo) return F.steps[F.idx].brk || null;
+    if (!F.steps) return null;
+    const n = F.steps[F.idx].name.toLowerCase();
+    if (/\b(workout|exercise|squats?|push-?ups?|lunges?|jacks|stairs)\b/.test(n)) return 'workout';
+    if (/\bwalk\b/.test(n)) return 'walk';
+    if (/\b(water|hydrate|drink|tea)\b/.test(n)) return 'hydrate';
+    if (/\b(snack|eat|fruit)\b/.test(n)) return 'snack';
+    if (/\b(breathe|breath|breathing)\b/.test(n)) return 'breathe';
+    if (/\b(move|stretch|break|rest)\b/.test(n)) return 'move';
+    return null;
+  }
   function renderX() {
     let html = '';
     const live = F.state === 'run' || F.state === 'pause' || F.state === 'wait';
+    const bk = breakKind();
+    if (bk) {
+      const key = bk + '-' + Math.round(F.dur) + '-' + F.idx + '-' + (F.title || F.name);
+      fX.classList.add('brk'); fX.hidden = false;
+      if (fX.dataset.key !== key) { fX.dataset.key = key; fX.innerHTML = `<iframe src="breaks.html#embed-${bk}-${Math.round(F.dur)}" title="Guided break"></iframe>`; }
+      return renderPlanned();
+    }
+    if (fX.classList.contains('brk')) { fX.classList.remove('brk'); fX.dataset.key = ''; fX.innerHTML = ''; }
     if (live && F.pomo) {
       const st = F.steps[F.idx], round = Math.floor(F.idx / 2) + 1;
       const dots = [0, 1, 2, 3].map(i => `<i class="${i < round - 1 || (i === round - 1 && st.brk) ? 'done' : i === round - 1 ? 'now' : ''}"></i>`).join('');
       html = `<div class="fx-pomo"><span class="dots">${dots}</span><span class="fx-l">${st.brk ? `${esc(st.name)}, then focus ${round === 4 ? 1 : round + 1} of 4` : `Focus ${round} of 4 · ${esc(F.steps[F.idx + 1].name.toLowerCase())} next`}</span><button type="button" class="fx-b" data-x="skip">${st.brk ? 'Skip break' : 'Skip to break'}</button></div>`;
     } else if (live && F.steps) {
+      if (sessEdit) { renderEditor(); return renderPlanned(); }
       const now = realCtx().now, elapsed = (F.dur - F.left) / 60;
       let t = now - elapsed;
       for (let i = F.idx - 1; i >= 0; i--) t -= F.steps[i].secs / 60;
-      html = `<div class="fx-h"><b>${esc(F.title || 'Session')}</b><span>block ${F.idx + 1} of ${F.steps.length}</span></div>` + F.steps.map((x, i) => {
+      html = `<div class="fx-h"><b>${esc(F.title || 'Session')}</b><span>block ${F.idx + 1} of ${F.steps.length}</span><button type="button" class="fx-b fx-edit" data-x="edit">Edit</button></div>` + F.steps.map((x, i) => {
         const at = t; t += x.secs / 60;
         const cls = i < F.idx ? 'done' : i === F.idx ? 'now' : '';
         return `<div class="fx-r ${cls}"><span class="fx-at">${i < F.idx ? '✓' : fmtT(at, false)}</span><span class="fx-n">${esc(x.name)}</span><span class="fx-len">${i === F.idx ? clockText(F.left) : compact(x.secs)}</span></div>`;
       }).join('');
     }
+    if (fX.dataset.ekey) fX.dataset.ekey = '';
     if (fX.innerHTML !== html) fX.innerHTML = html;
     fX.hidden = !html;
-    const th = TODAY.length ? `<div class="fx-h"><b>Today</b><span>${TODAY.length} planned</span></div>` + TODAY.map((e, i) => `<div class="fx-r"><span class="fx-at wide">${fmtT(e.start)}</span><span class="fx-n">${esc(e.name)}${e.routine ? ' <em>↻</em>' : ''}${e.steps ? ` <em>${e.steps.length} blocks</em>` : ''}</span><button type="button" class="fx-b" data-t="${i}">Start</button></div>`).join('') : '';
+    renderPlanned();
+  }
+  /* ---- Editing a running session, like the app's Edit ---- */
+  var sessEdit = false, editToday = -1;
+  const BRK = /\b(move|stretch|workout|exercise|walk|stairs|water|hydrate|drink|tea|snack|breathe|breath|break|rest)\b/i;
+  function renderEditor() {
+    const key = F.idx + '|' + F.steps.map(x => x.name + ':' + x.secs).join(',');
+    const now = realCtx().now; let t = now - (F.dur - F.left) / 60;
+    for (let i = F.idx - 1; i >= 0; i--) t -= F.steps[i].secs / 60;
+    const starts = F.steps.map(x => { const a = t; t += x.secs / 60; return a; });
+    if (fX.dataset.ekey !== key || fX.classList.contains('brk')) {
+      fX.classList.remove('brk'); fX.hidden = false; fX.dataset.ekey = key;
+      fX.innerHTML = `<div class="fx-h"><b>Editing</b><span>the timer keeps running</span><button type="button" class="fx-b pri" data-x="done">Done</button></div>` +
+        F.steps.map((x, i) => {
+          if (i < F.idx) return `<div class="fx-r done"><span class="fx-at">✓</span><span class="fx-n">${esc(x.name)}</span><span class="fx-len">${compact(x.secs)}</span></div>`;
+          const cur = i === F.idx, up = i > F.idx;
+          return `<div class="fx-r ed${cur ? ' now' : ''}" data-row="${i}"><span class="fx-at" data-at="${i}">${cur ? 'now' : fmtT(starts[i], false)}</span>
+            <input class="fx-in" data-i="${i}" value="${esc(x.name)}" aria-label="Block name">
+            <button type="button" class="fx-s" data-x="minus" data-i="${i}" aria-label="5 minutes less">−</button><span class="fx-len" data-len="${i}">${cur ? Math.ceil(F.left / 60) + 'm' : compact(x.secs)}</span><button type="button" class="fx-s" data-x="plus" data-i="${i}" aria-label="5 minutes more">+</button>
+            ${up ? `<button type="button" class="fx-s" data-x="up" data-i="${i}" aria-label="Move up"${i === F.idx + 1 ? ' disabled' : ''}>↑</button><button type="button" class="fx-s" data-x="down" data-i="${i}" aria-label="Move down"${i === F.steps.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="fx-s" data-x="del" data-i="${i}" aria-label="Delete">×</button>` : '<span class="fx-gap"></span>'}</div>`;
+        }).join('') +
+        `<div class="fx-foot"><button type="button" class="fx-b" data-x="addblock">+ Block</button><button type="button" class="fx-b" data-x="addbreak">+ Break between blocks</button></div><div class="fx-note">Finished blocks are locked.</div>`;
+    } else {
+      F.steps.forEach((x, i) => { const a = fX.querySelector(`[data-at="${i}"]`); if (a && i > F.idx) a.textContent = fmtT(starts[i], false); });
+      const l = fX.querySelector(`[data-len="${F.idx}"]`); if (l) l.textContent = Math.ceil(F.left / 60) + 'm';
+    }
+  }
+  function editStep(x, i) {
+    const st = F.steps;
+    if (x === 'plus' || x === 'minus') {
+      const d = x === 'plus' ? 300 : -300;
+      if (i === F.idx) {
+        if (F.left + d < 60) return;
+        if (F.state === 'run') F.end += d * 1000; F.left += d; F.dur += d; st[i].secs = Math.max(60, st[i].secs + d);
+      } else st[i].secs = Math.max(300, st[i].secs + d);
+    }
+    if (x === 'up' && i > F.idx + 1) [st[i - 1], st[i]] = [st[i], st[i - 1]];
+    if (x === 'down' && i < st.length - 1) [st[i + 1], st[i]] = [st[i], st[i + 1]];
+    if (x === 'del' && i > F.idx) st.splice(i, 1);
+    if (x === 'addblock') st.push({ name: 'New block', secs: 900 });
+    if (x === 'addbreak') {
+      let added = 0;
+      for (let k = st.length - 2; k >= F.idx; k--) if (!BRK.test(st[k].name) && !BRK.test(st[k + 1].name)) { st.splice(k + 1, 0, { name: 'Move break', secs: 300 }); added++; }
+      if (!added) st.push({ name: 'Move break', secs: 300 });
+    }
+    fX.dataset.ekey = ''; fRender();
+  }
+  fX.addEventListener('input', e => {
+    const inp = e.target.closest('.fx-in'); if (!inp || !F.steps) return;
+    const i = +inp.dataset.i; F.steps[i].name = inp.value;
+    fX.dataset.ekey = F.idx + '|' + F.steps.map(x => x.name + ':' + x.secs).join(',');
+    if (i === F.idx) $('f-name').textContent = inp.value || ' ';
+  });
+  fX.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.fx-in')) e.target.blur(); e.stopPropagation(); });
+  function renderPlanned() {
+    const th = TODAY.length ? `<div class="fx-h"><b>Today</b><span>${TODAY.length} planned</span></div>` + TODAY.map((e, i) => i === editToday ? todayEditor(e, i) : `<div class="fx-r"><span class="fx-at wide">${fmtT(e.start)}</span><button type="button" class="fx-n fx-open" data-te="${i}" title="Edit">${esc(e.name)}${e.routine ? ' <em>↻</em>' : ''}${e.steps ? ` <em>${e.steps.length} blocks</em>` : ''}</button><button type="button" class="fx-b" data-t="${i}">Start</button></div>`).join('') : '';
     if (fToday.innerHTML !== th) fToday.innerHTML = th;
     fToday.hidden = !th;
     // Focus sound rests on Pomodoro breaks, like the app.
-    const ts = window.temroSound;
+    const ts = window.temroSound, live = F.state === 'run' || F.state === 'pause' || F.state === 'wait';
     if (ts && F.pomo && live) {
       const brk = !!F.steps[F.idx].brk;
       if (brk && ts.playing) { ts.stop(); pausedForBreak = true; }
       else if (!brk && pausedForBreak && F.state === 'run') { pausedForBreak = false; ts.start(ts.current); }
     }
   }
-  fX.addEventListener('click', e => { const b = e.target.closest('[data-x="skip"]'); if (!b) return; e.stopPropagation(); fBlockDone(); fRender(); });
+  window.addEventListener('message', e => { if (e.data && e.data.type === 'temro-break-done' && breakKind()) { fBlockDone(); fRender(); } });
+  document.getElementById('sbx-hide').addEventListener('click', () => { const t = document.getElementById('sbx-tips'), m = t.classList.toggle('min'); document.getElementById('sbx-hide').textContent = m ? 'Things to try' : 'Hide tips'; });
+  // ⌥ Space focuses the launcher, like on your Mac.
+  window.addEventListener('keydown', e => { if (e.altKey && e.code === 'Space') { e.preventDefault(); q.focus(); const l = $('launcher'); l.classList.remove('nudge'); void l.offsetWidth; l.classList.add('nudge'); } });
+  fX.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return; e.stopPropagation();
+    const x = b.dataset.x;
+    if (x === 'skip') { fBlockDone(); fRender(); return; }
+    if (x === 'edit') { sessEdit = true; fX.dataset.ekey = ''; fRender(); return; }
+    if (x === 'done') { sessEdit = false; F.steps && F.steps.forEach((s, i) => { if (!s.name.trim()) s.name = 'Block ' + (i + 1); }); fX.dataset.ekey = ''; fRender(); return; }
+    editStep(x, +b.dataset.i);
+  });
+  const DN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  function todayEditor(e, i) {
+    const hh = String(Math.floor(e.start / 60)).padStart(2, '0'), mm = String(e.start % 60).padStart(2, '0');
+    const days = e.days || [];
+    return `<div class="fx-te" data-tei="${i}">
+      <input class="fx-in" id="te-name" value="${esc(e.name)}" aria-label="Name">
+      <div class="fx-te-row"><label>Starts <input type="time" id="te-time" value="${hh}:${mm}"></label><label>For <input type="number" id="te-len" min="5" step="5" value="${Math.round(e.secs / 60)}"> min</label></div>
+      <div class="fx-te-row fx-days" role="group" aria-label="Repeats on">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="fx-day${days.includes(d) ? ' on' : ''}" data-day="${d}" aria-pressed="${days.includes(d)}">${DN[d]}</button>`).join('')}<span class="fx-note">${days.length ? 'Repeats' : 'Today only'}</span></div>
+      <div class="fx-te-row"><button type="button" class="fx-b pri" data-te-save>Save</button><button type="button" class="fx-b" data-te-cancel>Cancel</button><button type="button" class="fx-b fx-del" data-te-del>Delete</button></div></div>`;
+  }
+  fToday.addEventListener('keydown', e => e.stopPropagation());
   fToday.addEventListener('click', e => {
+    const o = e.target.closest('[data-te]'); if (o) { e.stopPropagation(); editToday = +o.dataset.te; renderPlanned(); fToday.querySelector('#te-name')?.focus(); return; }
+    const box = e.target.closest('.fx-te');
+    if (box) {
+      e.stopPropagation();
+      const it = TODAY[editToday];
+      const day = e.target.closest('[data-day]');
+      if (day) { day.classList.toggle('on'); day.setAttribute('aria-pressed', day.classList.contains('on')); box.querySelector('.fx-days .fx-note').textContent = box.querySelector('.fx-day.on') ? 'Repeats' : 'Today only'; return; }
+      if (e.target.closest('[data-te-cancel]')) { editToday = -1; renderPlanned(); return; }
+      if (e.target.closest('[data-te-del]')) { TODAY.splice(editToday, 1); editToday = -1; renderPlanned(); if (F.state === 'off' && !TODAY.length) fShow(false); return; }
+      if (e.target.closest('[data-te-save]') && it) {
+        const [h, m] = ($('te-time').value || '09:00').split(':').map(Number);
+        it.name = $('te-name').value.trim() || it.name; it.start = h * 60 + m;
+        it.secs = Math.max(5, +$('te-len').value || 30) * 60;
+        if (it.steps) { const tot = it.steps.reduce((a, s) => a + s.secs, 0); if (tot !== it.secs) it.steps[it.steps.length - 1].secs = Math.max(60, it.steps[it.steps.length - 1].secs + it.secs - tot); }
+        it.days = [...box.querySelectorAll('.fx-day.on')].map(b => +b.dataset.day); it.routine = it.days.length > 0;
+        TODAY.sort((a, b) => a.start - b.start); editToday = -1; renderPlanned();
+      }
+      return;
+    }
     const b = e.target.closest('[data-t]'); if (!b) return; e.stopPropagation();
     const it = TODAY[+b.dataset.t]; if (!it) return;
     if (!it.routine) TODAY.splice(+b.dataset.t, 1);

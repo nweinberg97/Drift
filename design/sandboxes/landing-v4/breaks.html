@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guided breaks v2</title>
+<meta name="claude:search" content="A preview of Temro's guided breaks: each break plays a sequence of named exercises with a small animated figure to follow, a spoken-style cue, reps and a timer. Pick a kind of break, watch the figure move, swap exercises, and see what's coming next. Looks like a dark Mac widget card on a warm desktop.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efebe6,#141210);--ink:light-dark(#1d1a17,#f3eee7);--muted:light-dark(#6b645c,#a59b91);--line:light-dark(rgba(29,26,23,.12),rgba(243,238,231,.1));--ember:light-dark(#b0522a,#f2a36e);--move:#f2a36e;--walk:#8ccb98;--hydrate:#8ec3ea;--snack:#f2848f;--breathe:#b7a9ec}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.page{max-width:1180px;margin:0 auto;padding:28px max(16px,4vw) 64px}
+header h1{font:700 clamp(28px,4vw,42px)/1.08 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.stage{margin-top:26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start}
+.desk{grid-template-columns:minmax(0,1fr);border-radius:20px;padding:44px 24px 28px;display:grid;justify-items:center;gap:16px;background:radial-gradient(70% 60% at 85% 110%,color-mix(in srgb,var(--k) 35%,transparent),transparent 70%),radial-gradient(60% 60% at 0% 100%,rgba(201,119,74,.28),transparent 70%),linear-gradient(160deg,#25211e,#171412);transition:background .6s;--k:var(--move)}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.kinds button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#f3eee7;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:7px;align-items:center;min-height:36px}
+.kinds button i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.kinds button.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.speed{display:flex;gap:4px;font-size:13px;color:#a59b91;align-items:center}
+.speed button{border:0;background:none;color:#a59b91;padding:4px 9px;border-radius:7px;cursor:pointer;font-weight:600}
+.speed button.on{background:rgba(255,255,255,.1);color:#f3eee7}
+</style>
+<style>
+:root:has(body.section){color-scheme:dark}
+body.section{background:transparent}
+.card .safe{font-size:11.5px;line-height:1.4;color:#a59b91;margin-top:9px;text-align:center}.card .safe:empty{display:none}
+body.section header{display:none}
+body.section .page{padding:0;max-width:none}
+body.section .stage{margin-top:0}
+body.section .notes,body.section .speed{display:none}
+body.section .plan{max-height:270px;overflow:auto;padding-right:4px}
+body.section .cat{max-height:232px;overflow:auto;padding-right:4px}
+body.section .desk{min-height:520px;align-content:center}
+</style>
+<div class="page">
+<header>
+  <h1>Guided breaks, take two</h1>
+  <p>Every break is now something specific to do, from a library of 77, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
+</header>
+
+<div class="stage">
+  <div class="desk" id="desk">
+    <div class="kinds" id="kinds" role="group" aria-label="Kind of break"></div>
+<style>
+.card{width:372px;max-width:100%;background:rgba(36,33,30,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 26px 60px -18px rgba(0,0,0,.75);color:#f3eee7;padding:14px 16px 14px;font-size:14px;--k:var(--move)}
+.top{display:flex;align-items:center;gap:8px;color:var(--k)}
+.top .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 18%,transparent)}
+.top .ic svg{width:12px;height:12px}
+.top b{font-size:11.5px;letter-spacing:.05em;font-weight:700}
+.top .area{font-size:11.5px;color:#a59b91;font-weight:500;margin-left:2px}
+.top .tm{margin-left:auto;font:500 24px/1 -apple-system,"SF Pro Rounded",system-ui;color:#f3eee7;font-variant-numeric:tabular-nums}
+.body{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;margin-top:12px;align-items:center}
+.fig{width:104px;height:124px;border-radius:12px;background:color-mix(in srgb,var(--k) 9%,rgba(255,255,255,.03));display:grid;place-items:center;position:relative;overflow:hidden}
+.fig svg{width:96px;height:118px}
+.ex{font:650 18px/1.2 -apple-system,"SF Pro Display",system-ui;letter-spacing:-.01em}
+.why{color:#a59b91;font-size:13px;margin-top:2px}
+.cue{margin-top:10px;font:600 20px/1.2 -apple-system,"SF Pro Display",system-ui;color:var(--k);min-height:1.2em}
+.rep{font-size:12.5px;color:#a59b91;margin-top:2px;font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:3px;margin-top:12px}
+.segs i{flex:var(--f) 1 0;height:3px;border-radius:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.segs i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--k)}
+.next{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;color:#a59b91}
+.next b{color:#f3eee7;font-weight:600}
+.btns{display:flex;gap:6px;margin-top:12px}
+.btns button{border:0;border-radius:8px;height:32px;padding:0 13px;font-weight:600;font-size:13.5px;background:rgba(255,255,255,.08);color:#f3eee7;cursor:pointer}
+.btns button:hover{background:rgba(255,255,255,.14)}
+.btns .done{flex:1;background:var(--k);color:#1b1714}
+.btns .done:hover{filter:brightness(1.06);background:var(--k)}
+.back{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.back .dot{width:8px;height:8px;border-radius:50%;background:var(--ember)}
+.back .tm{margin-left:auto;font:500 24px/1 -apple-system,system-ui;font-variant-numeric:tabular-nums}
+.again{border:0;background:none;color:var(--move);font-weight:600;cursor:pointer;padding:6px 0 0}
+</style>
+    <div class="card" id="card" aria-live="polite"></div>
+    <div class="speed" role="group" aria-label="Demo speed">Demo speed <button data-s="1" class="on">1×</button><button data-s="4">4×</button><button data-s="12">12×</button></div>
+  </div>
+
+<style>
+.side h2{font:650 20px/1.2 -apple-system,"SF Pro Display",system-ui;margin:4px 0 10px}
+.plan{display:grid;gap:6px}
+.plan button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:none;border-radius:12px;padding:10px 12px;cursor:pointer}
+.plan button.now{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 9%,transparent)}
+.plan button.done{opacity:.55}
+.plan .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--line)}
+.plan .t b{display:block;font-weight:600}
+.plan .t span{font-size:13.5px;color:var(--muted)}
+.plan .d{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:6px}
+.cat button{text-align:left;border:1px solid var(--line);background:none;border-radius:11px;padding:9px 11px;cursor:pointer;display:grid;gap:1px;min-height:44px}
+.cat button:hover{border-color:var(--ember)}
+.cat button.on{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 9%,transparent)}
+.cat b{font-size:14.5px;font-weight:600}
+.cat span{font-size:12.5px;color:var(--muted)}
+.notes{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+.notes ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+.notes b{color:var(--ink)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+/* Inside the Temro sandbox's timer: just the card. */
+:root:has(body.embed){color-scheme:dark}
+body.embed{background:rgb(42,38,35)}
+body.embed header,body.embed .side,body.embed .kinds,body.embed .speed{display:none}
+body.embed .page{padding:0}
+body.embed .stage{margin:0;grid-template-columns:minmax(0,1fr)}
+body.embed .desk{background:none;padding:0;border-radius:0}
+body.embed .card{width:100%;box-shadow:none;border:0;background:transparent;padding:4px 4px 6px}
+@media(max-width:420px){.body{grid-template-columns:84px minmax(0,1fr)}.fig{width:84px;height:104px}.fig svg{width:80px;height:98px}.desk{padding:32px 10px 20px}}
+</style>
+  <aside class="side">
+    <h2 id="plan-h">This break</h2>
+    <div class="plan" id="plan"></div>
+    <h2 id="cat-h" style="margin-top:26px">All breaks</h2>
+    <div class="cat" id="cat"></div>
+    <div class="notes">
+      <b>What's new</b>
+      <ul>
+        <li><b>Specific exercises:</b> each has a name, what it helps (neck, back, wrists, eyes) and exact reps or seconds.</li>
+        <li><b>Follow along:</b> the figure and the big cue change in time with the clock, so you don't need to read steps.</li>
+        <li><b>A full routine:</b> a 5-minute Move break strings 3 or 4 exercises together, with what's next always showing.</li>
+        <li><b>Swap</b> changes just the current exercise. Done ends the break.</li>
+        <li><b>A full library:</b> 18 stretches, 16 workouts, 12 walks, 10 drinks, 12 snacks and 9 breathing patterns. Swap steps through them, or pick any one from the list.</li><li>Each has its own picture: the breathing circle follows each pattern's timing, teas steep and steam, snacks disappear bite by bite.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const COL = { move:'#f2a36e', workout:'#f2c86d', walk:'#8ccb98', hydrate:'#8ec3ea', snack:'#f2848f', breathe:'#b7a9ec' };
+const ICON = {
+  move:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg>',
+  workout:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg>',
+  walk:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg>',
+  hydrate:'<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg>',
+  snack:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg>',
+  breathe:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg>'
+};
+
+/* Poses: joints of a front-view figure in a 100 x 130 box. */
+const B = { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[35,52], er:[65,52], hl:[34,70], hr:[66,70], hipl:[44,72], hipr:[56,72], kl:[44,98], kr:[56,98], fl:[44,124], fr:[56,124] };
+const P = (o) => ({ ...B, ...o });
+const POSE = {
+  stand: P({}),
+  hips: P({ el:[28,52], er:[72,52], hl:[43,70], hr:[57,70] }),
+  twistL: P({ head:[46,18], neck:[48,30], sl:[41,34], sr:[58,35], el:[30,50], er:[67,52], hl:[43,70], hr:[57,70] }),
+  twistR: P({ head:[54,18], neck:[52,30], sl:[42,35], sr:[59,34], el:[33,52], er:[70,50], hl:[43,70], hr:[57,70] }),
+  neckL: P({ head:[43,21] }), neckR: P({ head:[57,21] }), chin: P({ head:[50,25] }),
+  shrug: P({ sl:[38,28], sr:[62,28], el:[35,47], er:[65,47], hl:[34,65], hr:[66,65] }),
+  rollBack: P({ sl:[36,32], sr:[64,32], el:[33,51], er:[67,51] }),
+  open: P({ head:[50,16], sl:[36,34], sr:[64,34], el:[33,54], er:[67,54], hl:[46,75], hr:[54,75] }),
+  reach: P({ el:[38,16], er:[62,16], hl:[42,1], hr:[58,1] }),
+  squat: P({ head:[50,34], neck:[50,46], sl:[38,50], sr:[62,50], el:[38,64], er:[62,64], hl:[44,66], hr:[56,66], hipl:[43,86], hipr:[57,86], kl:[36,102], kr:[64,102] }),
+  toes: P({ head:[50,12], neck:[50,24], sl:[38,28], sr:[62,28], el:[35,46], er:[65,46], hl:[34,64], hr:[66,64], hipl:[44,66], hipr:[56,66], kl:[44,93], kr:[56,93], fl:[44,121], fr:[56,121] }),
+  wristA: P({ el:[36,54], er:[64,54], hl:[40,42], hr:[60,42] }),
+  wristB: P({ el:[36,54], er:[64,54], hl:[44,46], hr:[56,46] }),
+  fist: P({ el:[30,50], er:[70,50], hl:[22,40], hr:[78,40] }),
+  lungeL: P({ head:[50,24], neck:[50,36], sl:[38,40], sr:[62,40], el:[35,58], er:[65,58], hl:[44,76], hr:[56,76], hipl:[44,80], hipr:[56,80], kl:[36,100], fl:[34,124], kr:[60,114], fr:[66,124] }),
+  lungeR: P({ head:[50,24], neck:[50,36], sl:[38,40], sr:[62,40], el:[35,58], er:[65,58], hl:[44,76], hr:[56,76], hipl:[44,80], hipr:[56,80], kl:[40,114], fl:[34,124], kr:[64,100], fr:[66,124] }),
+  walkA: P({ el:[32,50], er:[67,50], hl:[30,66], hr:[64,68], kl:[42,97], fl:[40,123], kr:[58,96], fr:[60,120] }),
+  walkB: P({ el:[33,50], er:[68,50], hl:[36,68], hr:[70,66], kl:[42,96], fl:[40,120], kr:[58,97], fr:[60,123] }),
+  sip: P({ el:[66,52], er:[66,52], hr:[54,28], hl:[34,70] }),
+  sipDown: P({ er:[67,54], hr:[62,62] }),
+  far: P({ head:[50,17], el:[30,44], hl:[40,34] }),
+  sideL: P({ head:[41,20], neck:[45,31], sl:[34,37], sr:[57,31], el:[28,52], hl:[43,70], er:[52,14], hr:[36,6] }),
+  sideR: P({ head:[59,20], neck:[55,31], sl:[43,31], sr:[66,37], er:[72,52], hr:[57,70], el:[48,14], hl:[64,6] }),
+  tpose: P({ el:[22,34], er:[78,34], hl:[8,34], hr:[92,34] }),
+  circA: P({ el:[22,31], er:[78,31], hl:[8,28], hr:[92,28] }),
+  circB: P({ el:[22,37], er:[78,37], hl:[8,40], hr:[92,40] }),
+  marchL: P({ kl:[38,86], fl:[42,108], el:[40,50], hl:[46,62], er:[68,50], hr:[64,66] }),
+  marchR: P({ kr:[62,86], fr:[58,108], er:[60,50], hr:[54,62], el:[32,50], hl:[36,66] }),
+  jack: P({ el:[26,20], er:[74,20], hl:[22,6], hr:[78,6], kl:[38,98], kr:[62,98], fl:[32,124], fr:[68,124] }),
+  triL: P({ el:[40,10], hl:[52,22], er:[60,20], hr:[45,11] }),
+  triR: P({ er:[60,10], hr:[48,22], el:[40,20], hl:[55,11] }),
+  crossL: P({ el:[50,40], hl:[70,40], er:[63,48], hr:[54,41] }),
+  crossR: P({ er:[50,40], hr:[30,40], el:[37,48], hl:[46,41] }),
+  quadL: P({ kl:[44,100], fl:[30,90], hl:[30,88], el:[32,62], er:[74,44], hr:[86,50] }),
+  quadR: P({ kr:[56,100], fr:[70,90], hr:[70,88], er:[68,62], el:[26,44], hl:[14,50] }),
+  hug: P({ head:[50,22], el:[32,46], er:[68,46], hl:[46,48], hr:[54,48] }),
+  tuck: P({ head:[50,21] }),
+  hipCL: P({ el:[26,52], er:[68,52], hl:[39,70], hr:[53,70], hipl:[40,72], hipr:[52,72], kl:[42,98], kr:[55,98] }),
+  hipCR: P({ el:[32,52], er:[74,52], hl:[47,70], hr:[61,70], hipl:[48,72], hipr:[60,72], kl:[45,98], kr:[58,98] }),
+  pushIn: P({ head:[50,22], el:[22,46], er:[78,46], hl:[33,38], hr:[67,38] }),
+  pushOut: P({ el:[30,38], er:[70,38], hl:[34,36], hr:[66,36] }),
+  punchL: P({ el:[50,38], hl:[67,36], er:[64,46], hr:[60,33] }),
+  punchR: P({ er:[50,38], hr:[33,36], el:[36,46], hl:[40,33] }),
+  kickL: P({ kl:[44,100], fl:[32,90], el:[30,48], hl:[36,60], er:[68,52], hr:[64,66] }),
+  kickR: P({ kr:[56,100], fr:[68,90], er:[70,48], hr:[64,60], el:[32,52], hl:[36,66] }),
+  crunchL: P({ head:[48,20], kl:[47,84], fl:[49,106], er:[53,70], hr:[64,58], el:[30,30], hl:[36,14] }),
+  crunchR: P({ head:[52,20], kr:[53,84], fr:[51,106], el:[47,70], hl:[36,58], er:[70,30], hr:[64,14] }),
+  fold: P({ head:[50,100], neck:[50,86], sl:[39,88], sr:[61,88], el:[40,104], er:[60,104], hl:[43,120], hr:[57,120], hipl:[44,68], hipr:[56,68], kl:[44,97], kr:[56,97] })
+};
+/* Exercises: name, what it's for, cue list [text, seconds, pose, alt pose for a rhythm] repeated reps times. */
+const EX = {
+  move: [
+    { name:'Neck release', area:'Neck', why:'Eases the strain from looking at a screen.', rep:[['Right ear to right shoulder', 6, 'neckR'], ['Back to centre', 2, 'stand'], ['Left ear to left shoulder', 6, 'neckL'], ['Back to centre', 2, 'stand']], reps:2, tail:['Chin to chest, slow breath', 6, 'chin'] },
+    { name:'Shoulder rolls', area:'Shoulders', why:'Undoes the hunch.', rep:[['Shoulders up', 1.2, 'shrug'], ['Roll back and down', 1.8, 'rollBack']], reps:10 },
+    { name:'Torso twists', area:'Back', why:'Loosens the spine after sitting.', setup:['Feet hip-width, hands on hips', 3, 'hips'], rep:[['Twist left', 2, 'twistL'], ['Twist right', 2, 'twistR']], reps:8 },
+    { name:'Chest opener', area:'Posture', why:'Opens the chest and pulls shoulders back.', setup:['Clasp hands behind you', 3, 'open'], rep:[['Lift your chest, squeeze', 5, 'open'], ['Relax', 3, 'stand']], reps:4 },
+    { name:'Side bends', area:'Sides', why:'Stretches the muscles along your ribs and waist.', rep:[['Reach over to the left', 4, 'sideL'], ['Back to centre', 1.5, 'stand'], ['Reach over to the right', 4, 'sideR'], ['Back to centre', 1.5, 'stand']], reps:4 },
+    { name:'Wrist reset', area:'Wrists', why:'For hours of keyboard and trackpad.', rep:[['Circle your wrists', 4, 'wristA', 'wristB'], ['Other direction', 4, 'wristB', 'wristA'], ['Spread fingers wide', 3, 'fist']], reps:2 },
+    { name:'Chin tucks', area:'Neck', why:'Undoes \u201cscreen neck\u201d by pulling your head back over your shoulders.', rep:[['Glide your chin straight back', 3, 'tuck'], ['Relax', 2, 'stand']], reps:8 },
+    { name:'Cross-body shoulder stretch', area:'Shoulders', why:'Stretches the back of the shoulder.', rep:[['Left arm across, hold it at the elbow', 15, 'crossL'], ['Switch to the right arm', 15, 'crossR']], reps:1 },
+    { name:'Hip circles', area:'Hips', why:'Loosens hips that have been folded in a chair.', setup:['Hands on hips', 3, 'hips'], rep:[['Slow circles one way', 8, 'hipCL', 'hipCR'], ['Now the other way', 8, 'hipCR', 'hipCL']], reps:2 },
+    { name:'Triceps stretch', area:'Arms', why:'Stretches the backs of your arms and your sides.', rep:[['Left hand behind your head, press the elbow', 15, 'triL'], ['Switch sides', 15, 'triR']], reps:1 },
+    { name:'Upper back stretch', area:'Upper back', why:'Rounds out the tight spot between your shoulder blades.', rep:[['Arms forward, round your upper back', 8, 'hug'], ['Relax', 3, 'stand']], reps:3 },
+    { name:'Standing quad stretch', area:'Thighs', why:'Stretches the fronts of your legs. Hold a desk for balance.', rep:[['Left heel to your seat, hold the ankle', 15, 'quadL'], ['Switch legs', 15, 'quadR']], reps:1 },
+    { name:'Shoulder blade squeeze', area:'Upper back', why:'Wakes up the muscles that hold you upright.', rep:[['Squeeze shoulder blades together', 3, 'open'], ['Release', 2, 'stand']], reps:10 },
+    { name:'Reach and lengthen', area:'Whole body', why:'A full stretch, top to bottom.', rep:[['Reach up tall', 4, 'reach'], ['Arms down, shake out', 2, 'stand']], reps:5 },
+    { name:'Lunge stretch', area:'Hips', why:'Lengthens the hip flexors that sitting shortens.', rep:[['Left foot forward, sink down', 15, 'lungeL'], ['Switch sides', 15, 'lungeR']], reps:1 },
+    { name:'Arm circles', area:'Shoulders', why:'Warms up stiff shoulders.', setup:['Arms out to the sides', 3, 'tpose'], rep:[['Small circles forward', 8, 'circA', 'circB'], ['Now backward', 8, 'circB', 'circA']], reps:2 },
+    { name:'Forward fold', area:'Hamstrings', why:'Lengthens the backs of your legs and your lower back.', rep:[['Fold forward, soft knees', 8, 'fold'], ['Roll up slowly', 4, 'stand']], reps:3 },
+    { viz:'eyes', name:'20-20-20 eye reset', area:'Eyes', why:'Look 20 feet away for 20 seconds to relax your focus.', rep:[['Look at something far away', 20, 'far'], ['Blink slowly', 5, 'stand']], reps:2 }
+  ],
+  workout: [
+    { name:'Bodyweight squats', area:'Legs', why:'The biggest muscles you have, woken up in a minute.', setup:['Feet shoulder-width', 3, 'stand'], rep:[['Sit back and down', 1.6, 'squat'], ['Drive up', 1.4, 'stand']], reps:15 },
+    { name:'Wall push-ups', area:'Chest and arms', why:'Push-ups without the floor. Step further back to make them harder.', setup:['Hands on the wall, shoulder-width', 4, 'pushOut'], rep:[['Bend your elbows, chest to the wall', 1.6, 'pushIn'], ['Push back', 1.4, 'pushOut']], reps:12 },
+    { name:'Step jacks', area:'Cardio', why:'Jumping jacks without the jump. Quiet enough for an office.', rep:[['Step out, arms up', 1.4, 'jack'], ['Step in, arms down', 1.4, 'stand']], reps:15 },
+    { name:'Alternating lunges', area:'Legs', why:'One leg at a time, for balance and strength.', rep:[['Left foot forward, lower', 2, 'lungeL'], ['Back to standing', 1, 'stand'], ['Right foot forward, lower', 2, 'lungeR'], ['Back to standing', 1, 'stand']], reps:8 },
+    { name:'High knees', area:'Cardio', why:'Knees up to hip height, as fast as feels good.', rep:[['Left knee up', .5, 'marchL'], ['Right knee up', .5, 'marchR']], reps:30 },
+    { name:'Standing knee to elbow', area:'Core', why:'A standing crunch. Bring knee and opposite elbow together.', rep:[['Left knee to right elbow', 1.2, 'crunchL'], ['Right knee to left elbow', 1.2, 'crunchR']], reps:12 },
+    { name:'Calf raises', area:'Calves', why:'Gets blood moving back up from your legs.', rep:[['Up on your toes', 1.5, 'toes'], ['Slowly down', 1.5, 'stand']], reps:15 },
+    { name:'Shadow boxing', area:'Cardio', why:'Light, quick punches. Keep your knees soft.', rep:[['Left jab', .6, 'punchL'], ['Right cross', .6, 'punchR']], reps:30 },
+    { name:'Chair squats', area:'Legs', why:'Squats with a chair behind you, so you know how low to go.', setup:['Chair behind you, feet shoulder-width', 3, 'stand'], rep:[['Lower until you touch the chair', 2, 'squat'], ['Stand up tall', 2, 'stand']], reps:10 },
+    { name:'Desk push-ups', area:'Chest and arms', why:'Hands on a sturdy desk edge. Check it won\u2019t slide first.', setup:['Hands on the desk edge, body straight', 4, 'pushOut'], rep:[['Lower your chest', 1.6, 'pushIn'], ['Push back up', 1.4, 'pushOut']], reps:10 },
+    { name:'Jumping jacks', area:'Cardio', why:'A quick heart-rate lift. Use step jacks if someone is below you.', rep:[['Jump out, arms up', .7, 'jack'], ['Jump in, arms down', .7, 'stand']], reps:30 },
+    { name:'Wall sit', area:'Legs', why:'Back against the wall, thighs level. Harder than it looks.', setup:['Back to the wall, slide down', 4, 'squat'], rep:[['Hold', 30, 'squat'], ['Stand and shake out', 10, 'stand']], reps:2 },
+    { name:'Butt kicks', area:'Cardio', why:'Jog in place and kick your heels up behind you.', rep:[['Left heel up', .5, 'kickL'], ['Right heel up', .5, 'kickR']], reps:30 },
+    { name:'Squat to calf raise', area:'Legs', why:'A squat, then up onto your toes at the top.', rep:[['Squat down', 1.6, 'squat'], ['Stand and rise onto your toes', 1.6, 'toes']], reps:10 },
+    { name:'March in place', area:'Cardio', why:'Raises your heart rate a little, no space needed.', rep:[['Left knee up', .9, 'marchL'], ['Right knee up', .9, 'marchR']], reps:20 },
+    { viz:'stairs', name:'Stair climb', area:'Legs and heart', why:'Up and down a flight of stairs, at a steady pace. Hold the rail.', rep:[['Steady steps', 4, 'walk']], reps:30 }
+  ],
+  walk: [
+    { viz:'walk', scene:'out', name:'Walk around the block', area:'Outside', why:'Leave your phone on the desk.', rep:[['Walk at an easy pace', 4, 'walk']], reps:120 },
+    { viz:'walk', scene:'sun', pace:.85, name:'Step outside', area:'Daylight', why:'A few minutes of daylight helps your mood and your sleep.', rep:[['Walk slowly, look up', 10, 'walk']], reps:30 },
+    { viz:'walk', scene:'out', pace:.6, name:'Mindful walk', area:'Calm', why:'Walk slowly and let your senses lead.', rep:[['Notice five things you can see', 30, 'walk'], ['Four things you can hear', 30, 'walk'], ['Three things you can feel', 30, 'walk']], reps:4 },
+    { viz:'walk', scene:'in', name:'Lap of the house', area:'Indoors', why:'Every room, no stopping to tidy.', rep:[['Keep moving', 4, 'walk']], reps:60 },
+    { viz:'walk', scene:'hall', name:'Hallway laps', area:'Indoors', why:'Back and forth down a hallway. Turn at each end.', rep:[['Walk to the end, turn around', 8, 'walk']], reps:40 },
+    { viz:'walk', scene:'in', name:'Office loop', area:'Indoors', why:'A loop of your floor. Say hi to someone on the way.', rep:[['Keep an easy pace', 4, 'walk']], reps:60 },
+    { viz:'walk', scene:'out', name:'Walking call', area:'Connection', why:'Call someone you like and walk while you talk.', rep:[['Walk and talk', 4, 'walk']], reps:120 },
+    { viz:'walk', scene:'out', pace:1.5, name:'Brisk walk', area:'Heart', why:'Fast enough that talking takes a little effort.', rep:[['Pick up the pace', 4, 'walk']], reps:120 },
+    { viz:'walk', scene:'out', name:'Walk while you think', area:'Thinking', why:'Take one problem with you. Don\u2019t solve it at your desk.', rep:[['Walk and let it turn over', 4, 'walk']], reps:120 },
+    { viz:'walk', scene:'in', name:'One-song walk', area:'Music', why:'Put on one song you love and walk until it ends.', rep:[['Walk to the beat', 4, 'walk']], reps:60 },
+    { viz:'walk', scene:'in', name:'The long way round', area:'Indoors', why:'To the kitchen, bathroom or printer, by the longest route.', rep:[['Take the long way', 4, 'walk']], reps:60 },
+    { viz:'walk', scene:'sun', name:'Gratitude walk', area:'Mood', why:'Think of three good things from today as you go.', rep:[['One good thing', 40, 'walk'], ['Another', 40, 'walk'], ['And one more', 40, 'walk']], reps:2 }
+  ],
+  hydrate: [
+    { viz:'glass', tint:'water', name:'A full glass of water', area:'Water', why:'Most afternoon slumps are partly thirst.', setup:['Fill a glass', 10, 'fill'], rep:[['Slow sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
+    { viz:'glass', tint:'sparkling', name:'Sparkling water', area:'Water', why:'All the fizz of a soda, none of the sugar.', setup:['Pour a glass', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
+    { viz:'glass', tint:'lemon', name:'Lemon water', area:'Water', why:'A slice of lemon makes plain water easier to finish.', setup:['Add a slice of lemon', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
+    { viz:'glass', tint:'cucumber', name:'Cucumber and mint water', area:'Water', why:'Cool and fresh, no sugar.', setup:['A few slices and a sprig of mint', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
+    { viz:'mug', tint:'mint', name:'Peppermint tea', area:'Herbal tea', why:'Caffeine-free and good after a meal.', setup:['Steep for a few minutes', 20, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Hold the mug, breathe', 5, 'rest']], reps:8 },
+    { viz:'mug', tint:'chamomile', name:'Chamomile tea', area:'Herbal tea', why:'Caffeine-free. Good later in the day.', setup:['Steep for a few minutes', 20, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Hold the mug, breathe', 5, 'rest']], reps:8 },
+    { viz:'mug', tint:'green', name:'Green tea', area:'Tea', why:'Gentle caffeine for a morning lift.', setup:['Steep about two minutes', 15, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Breathe', 5, 'rest']], reps:8 },
+    { viz:'mug', tint:'ginger', name:'Warm water with ginger', area:'Warm drink', why:'Warming and settling.', setup:['A few slices of ginger, hot water', 15, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Breathe', 5, 'rest']], reps:8 },
+    { viz:'glass', tint:'coconut', name:'Coconut water', area:'Electrolytes', why:'Natural electrolytes after a workout or a hot day.', setup:['Pour a glass', 6, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
+    { viz:'bottle', name:'Refill your bottle', area:'Water', why:'Fill it to the top and bring it back.', setup:['Walk to the tap', 20, 'walk'], rep:[['Fill it to the top', 4, 'fill']], reps:5 }
+  ],
+  snack: [
+    { viz:'apple', name:'An apple', area:'Fruit', why:'Fibre and a little natural sugar. Eat it away from the screen.', rep:[['Slow bite', 6, 'bite'], ['Chew, look around the room', 6, 'chew']], reps:8 },
+    { viz:'banana', name:'A banana', area:'Fruit', why:'Quick energy and potassium.', rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:6 },
+    { viz:'berries', name:'A bowl of berries', area:'Fruit', why:'Sweet, full of fibre and antioxidants.', rep:[['A few berries', 5, 'bite'], ['Chew slowly', 5, 'chew']], reps:9 },
+    { viz:'orange', name:'An orange', area:'Fruit', why:'Vitamin C, and peeling it is a break in itself.', setup:['Peel it slowly', 20, 'peel'], rep:[['One segment', 5, 'bite'], ['Chew', 5, 'chew']], reps:8 },
+    { viz:'nuts', name:'Handful of nuts', area:'Protein and fats', why:'A small handful, not the bag. Steady energy for hours.', rep:[['Take one', 5, 'bite'], ['Chew slowly', 5, 'chew']], reps:10 },
+    { viz:'carrots', name:'Carrots and hummus', area:'Vegetables', why:'Crunchy, filling, and the hummus adds protein.', rep:[['Dip and bite', 6, 'bite'], ['Chew', 5, 'chew']], reps:6 },
+    { viz:'yogurt', name:'Greek yogurt', area:'Protein', why:'Protein that keeps you full until the next meal.', rep:[['A spoonful', 6, 'bite'], ['Savour it', 5, 'chew']], reps:8 },
+    { viz:'egg', name:'A boiled egg', area:'Protein', why:'Simple protein, ready in the fridge.', rep:[['Bite', 6, 'bite'], ['Chew', 6, 'chew']], reps:4 },
+    { viz:'edamame', name:'Edamame', area:'Protein', why:'Plant protein you pop straight from the pod.', rep:[['Pop a pod', 5, 'bite'], ['Chew', 4, 'chew']], reps:8 },
+    { viz:'chocolate', name:'Two squares of dark chocolate', area:'Treat', why:'70% or darker. Let it melt slowly.', rep:[['Let a square melt', 15, 'bite'], ['Notice the taste', 10, 'chew']], reps:2 },
+    { viz:'cucumber', name:'Cucumber slices', area:'Vegetables', why:'Mostly water, so it hydrates too.', rep:[['A slice', 4, 'bite'], ['Chew', 4, 'chew']], reps:10 },
+    { viz:'ricecake', name:'Rice cake with peanut butter', area:'Carbs and protein', why:'Crunchy, light and filling.', rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:5 }
+  ],
+  breathe: [
+    { name:'Box breathing', area:'Calm', why:'In, hold, out, hold for four each. Used by pilots and athletes to steady nerves.', rep:[['Breathe in', 4, 'in'], ['Hold', 4, 'hold'], ['Breathe out', 4, 'out'], ['Hold', 4, 'hold0']], reps:6 },
+    { name:'4-7-8 breathing', area:'Sleepy calm', why:'In for 4, hold for 7, out for 8. A deep settle.', rep:[['Breathe in through your nose', 4, 'in'], ['Hold', 7, 'hold'], ['Out through your mouth', 8, 'out']], reps:5 },
+    { name:'Physiological sigh', area:'Fast reset', why:'Two breaths in, one long breath out. The quickest way to calm down.', rep:[['Breathe in', 2, 'inP'], ['Top up with a short sip of air', 1, 'in2'], ['Long, slow breath out', 6, 'out']], reps:10 },
+    { name:'Coherent breathing', area:'Balance', why:'About five and a half seconds in and out. Evens out your heart rate.', rep:[['Breathe in', 5.5, 'in'], ['Breathe out', 5.5, 'out']], reps:10 },
+    { name:'Alternate nostril', area:'Focus', why:'Breathe through one side at a time. Calming and focusing.', rep:[['Close the right side, in through the left', 4, 'inL'], ['Hold', 4, 'holdN'], ['Out through the right', 4, 'outR'], ['In through the right', 4, 'inR'], ['Hold', 4, 'holdN'], ['Out through the left', 4, 'outL']], reps:4 },
+    { name:'Humming breath', area:'Calm', why:'Hum as you breathe out, like a bee. The vibration slows you down.', rep:[['Breathe in', 4, 'in'], ['Hum as you breathe out', 8, 'hum']], reps:8 },
+    { name:'Long exhales', area:'Calm', why:'Out twice as long as in. Signals your body to settle.', rep:[['Breathe in', 4, 'in'], ['Long breath out', 8, 'out']], reps:8 },
+    { name:'Belly breathing', area:'Calm', why:'Hand on your belly. Let it rise, not your chest.', rep:[['Belly rises', 4, 'in'], ['Belly falls', 6, 'out']], reps:10 },
+    { name:'Triangle breathing', area:'Steady', why:'In, hold, out, three counts each. Easy to remember.', rep:[['Breathe in', 3, 'in'], ['Hold', 3, 'hold'], ['Breathe out', 3, 'out']], reps:12 }
+  ]
+};
+const LEN = { move:300, workout:300, walk:600, hydrate:180, snack:300, breathe:120 };
+
+/* Build a break: a routine of exercises that fills its length. */
+function expand(ex) {
+  const cues = [];
+  const cue = (c, n) => ({ text: c[0], secs: c[1], pose: c[2], alt: c[3] || null, n });
+  if (ex.setup) cues.push(cue(ex.setup, 0));
+  for (let r = 0; r < ex.reps; r++) ex.rep.forEach(c => cues.push(cue(c, r + 1)));
+  if (ex.tail) cues.push(cue(ex.tail, 0));
+  return cues;
+}
+const dur = ex => expand(ex).reduce((a, c) => a + c.secs, 0);
+function routine(kind, start = 0) {
+  const list = EX[kind], out = []; let t = 0, i = start;
+  while (t < LEN[kind] && out.length < 6) {
+    const ex = list[i % list.length], d = Math.min(dur(ex), LEN[kind] - t);
+    out.push({ ex, d }); t += d; i++;
+    if (!MULTI(kind)) break;
+  }
+  if (!MULTI(kind)) out[0].d = LEN[kind];
+  return out;
+}
+
+const MULTI = k => k === 'move' || k === 'workout';
+let kind = 'move', plan = routine('move'), pi = 0, t = 0, speed = 1, back = null, offset = 0;
+const card = $('card'), desk = $('desk');
+$('kinds').innerHTML = Object.keys(EX).map(k => `<button type="button" data-k="${k}" style="--c:${COL[k]}" class="${k === kind ? 'on' : ''}"><i></i>${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+
+/* figure drawing */
+const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+const ease = f => f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+function figureSVG(p, col) {
+  const L = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  const hip = lerp(p.hipl, p.hipr, .5);
+  return `<svg viewBox="0 0 100 130" aria-hidden="true"><g stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">${L(p.neck, hip)}${L(p.sl, p.sr)}${L(p.sl, p.el)}${L(p.el, p.hl)}${L(p.sr, p.er)}${L(p.er, p.hr)}${L(p.hipl, p.hipr)}${L(p.hipl, p.kl)}${L(p.kl, p.fl)}${L(p.hipr, p.kr)}${L(p.kr, p.fr)}</g><circle cx="${p.head[0]}" cy="${p.head[1]}" r="9" fill="${col}"/></svg>`;
+}
+/* Breathing: the circle follows each pattern's own tempo. */
+function breathFig(c, ci, prev, col, t) {
+  const f = Math.min(1, ci / c.secs), k = c.pose;
+  let s = 0, side = '', hum = false;
+  if (k === 'in' || k === 'inL' || k === 'inR') s = ease(f);
+  else if (k === 'inP') s = .75 * ease(f);
+  else if (k === 'in2') s = .75 + .25 * ease(f);
+  else if (k === 'out' || k === 'outL' || k === 'outR' || k === 'hum') s = 1 - ease(f);
+  else if (k === 'hold' || k === 'holdN') s = 1;
+  else s = 0;
+  if (k === 'inL' || k === 'outL') side = 'L'; if (k === 'inR' || k === 'outR') side = 'R';
+  hum = k === 'hum';
+  const r = 14 + 30 * s;
+  const waves = hum ? [0, 1, 2].map(j => { const o = ((t * 30 + j * 10) % 30); return `<circle cx="50" cy="56" r="${r + 4 + o}" fill="none" stroke="${col}" stroke-width="2" stroke-opacity="${.55 * (1 - o / 30)}"/>`; }).join('') : '';
+  const nose = (k === 'inL' || k === 'inR' || k === 'outL' || k === 'outR' || k === 'holdN')
+    ? `<g transform="translate(50 116)"><path d="M-14 0 q14 -14 28 0" fill="none" stroke="${col}" stroke-width="2.5" stroke-opacity=".5"/><circle cx="-7" cy="2" r="4" fill="${col}" fill-opacity="${side === 'L' ? 1 : .2}"/><circle cx="7" cy="2" r="4" fill="${col}" fill-opacity="${side === 'R' ? 1 : .2}"/></g>`
+    : '';
+  return `<svg viewBox="0 0 100 130" aria-hidden="true">${waves}<circle cx="50" cy="56" r="44" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2"/><circle cx="50" cy="56" r="${r}" fill="${col}" fill-opacity=".85"/>${nose}</svg>`;
+}
+function breathSVG(scale, col) {
+  return `<svg viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="65" r="44" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2"/><circle cx="50" cy="65" r="${14 + 30 * scale}" fill="${col}" fill-opacity=".85"/></svg>`;
+}
+
+/* Visuals for breaks that aren't a standing figure. ctx: { c, ci, i, cues, col, t } */
+const D = a => a * Math.PI / 180;
+const VIZ = {
+  walk(x) { return walker(x.t, x.col, x.ex.scene || 'out', x.ex.pace || 1); },
+  stairs(x) { return walker(x.t, x.col, 'stairs', 1); },
+  eyes(x) {
+    const blink = x.c.pose === 'stand' ? Math.max(0, Math.sin(x.ci * Math.PI * 1.2)) : 0;
+    const lid = 14 * (1 - blink * .95);
+    return `<svg viewBox="0 0 100 130" aria-hidden="true">
+      <rect x="14" y="10" width="72" height="50" rx="4" fill="none" stroke="${x.col}" stroke-opacity=".5" stroke-width="2.5"/>
+      <line x1="50" y1="10" x2="50" y2="60" stroke="${x.col}" stroke-opacity=".5" stroke-width="2"/>
+      <path d="M16 50 L34 34 L46 44 L62 26 L84 48 L84 58 L16 58 Z" fill="${x.col}" fill-opacity=".35"/>
+      <circle cx="72" cy="22" r="4" fill="${x.col}" fill-opacity=".7"/>
+      <path d="M22 95 Q50 ${95 - lid * 2} 78 95 Q50 ${95 + lid * 2} 22 95 Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
+      ${lid > 3 ? `<circle cx="${52 + 3 * Math.sin(x.t)}" cy="${95 - 3}" r="${Math.min(8, lid * .6)}" fill="${x.col}"/>` : ''}
+      <text x="50" y="124" text-anchor="middle" font-size="11" font-weight="600" fill="${x.col}">20 ft away</text></svg>`;
+  },
+  glass(x) {
+    const sips = x.cues.slice(0, x.i).filter(c => c.pose === 'sip').length;
+    const per = 1 / 8;
+    let level = x.c.pose === 'fill' ? Math.min(1, x.ci / (x.c.secs * .8)) : 1 - sips * per;
+    let tilt = 0;
+    if (x.c.pose === 'sip') { const f = Math.min(1, x.ci / x.c.secs); tilt = -32 * Math.sin(f * Math.PI); level -= per * Math.min(1, f * 1.3); }
+    level = Math.max(0, level);
+    const top = 24, bot = 112, h = (bot - top) * level;
+    return `<svg viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="gl"><path d="M28 ${top} L72 ${top} L66 ${bot} L34 ${bot} Z"/></clipPath></defs>
+      <g transform="rotate(${tilt} 50 ${bot})"><rect x="20" y="${bot - h}" width="60" height="${h + 2}" fill="${x.col}" fill-opacity=".75" clip-path="url(#gl)"/>
+      <path d="M28 ${top} L72 ${top} L66 ${bot} L34 ${bot} Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
+      ${level > .05 ? [0, 1, 2].map(k => `<circle cx="${40 + k * 9}" cy="${bot - 6 - ((x.t * 14 + k * 11) % Math.max(4, h - 6))}" r="1.8" fill="#fff" fill-opacity=".6" clip-path="url(#gl)"/>`).join('') : ''}</g>
+      <text x="50" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="${x.col}">${Math.max(0, 8 - sips)} ${8 - sips === 1 ? 'sip' : 'sips'} left</text></svg>`;
+  },
+  bottle(x) {
+    const fills = x.cues.slice(0, x.i).filter(c => c.pose === 'fill').length;
+    if (x.c.pose === 'walk') return walker(x.t, x.col, 'in', 1);
+    const level = Math.min(1, (fills + Math.min(1, x.ci / x.c.secs)) / 5);
+    const top = 36, bot = 116, h = (bot - top) * level;
+    return `<svg viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="bt"><path d="M36 ${top} Q36 28 44 26 L44 16 L56 16 L56 26 Q64 28 64 ${top} L64 ${bot - 6} Q64 ${bot} 58 ${bot} L42 ${bot} Q36 ${bot} 36 ${bot - 6} Z"/></clipPath></defs>
+      <rect x="30" y="${bot - h}" width="40" height="${h + 2}" fill="${x.col}" fill-opacity=".75" clip-path="url(#bt)"/>
+      <path d="M36 ${top} Q36 28 44 26 L44 16 L56 16 L56 26 Q64 28 64 ${top} L64 ${bot - 6} Q64 ${bot} 58 ${bot} L42 ${bot} Q36 ${bot} 36 ${bot - 6} Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="42" y="9" width="16" height="7" rx="2" fill="${x.col}"/>
+      <path d="M50 2 L50 ${bot - h}" stroke="${x.col}" stroke-opacity="${level < 1 ? .6 : 0}" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+  },
+  apple(x) {
+    const bites = x.cues.slice(0, x.i).filter(c => c.pose === 'bite').length + (x.c.pose === 'bite' && x.ci > x.c.secs * .4 ? 1 : 0);
+    const spots = [[74, 62], [28, 70], [70, 92], [32, 96], [52, 112], [50, 40], [80, 78], [22, 84]];
+    const chew = x.c.pose === 'chew' ? 1 + .03 * Math.sin(x.t * 9) : 1;
+    return `<svg viewBox="0 0 100 130" aria-hidden="true"><defs><mask id="bm"><rect width="100" height="130" fill="#fff"/>${spots.slice(0, bites).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="13" fill="#000"/>`).join('')}</mask></defs>
+      <g transform="translate(50 76) scale(${chew}) translate(-50 -76)"><path d="M50 46 C40 36 18 40 18 66 C18 92 36 114 50 108 C64 114 82 92 82 66 C82 40 60 36 50 46 Z" fill="${x.col}" mask="url(#bm)"/></g>
+      <path d="M50 46 C50 38 52 30 56 26" stroke="${x.col}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M55 32 C62 24 72 26 74 28 C68 34 60 36 55 32 Z" fill="${x.col}" fill-opacity=".6"/></svg>`;
+  },
+  nuts(x) {
+    const taken = x.cues.slice(0, x.i).filter(c => c.pose === 'bite').length + (x.c.pose === 'bite' && x.ci > x.c.secs * .4 ? 1 : 0);
+    const pile = [[50, 96], [38, 100], [62, 100], [44, 88], [56, 88], [30, 106], [70, 106], [50, 78], [40, 110], [60, 110]];
+    return `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="114" rx="40" ry="8" fill="${x.col}" fill-opacity=".18"/>
+      ${pile.slice(0, Math.max(0, pile.length - taken)).map(([a, b], k) => `<ellipse cx="${a}" cy="${b}" rx="8" ry="5.5" transform="rotate(${(k * 37) % 70 - 35} ${a} ${b})" fill="${x.col}" fill-opacity="${.65 + (k % 3) * .12}"/>`).join('')}
+      <text x="50" y="40" text-anchor="middle" font-size="11" font-weight="600" fill="${x.col}">${Math.max(0, pile.length - taken)} left</text></svg>`;
+  }
+};
+/* A walking figure seen from the side, with a scene: out (trees), sun, in (doorways), hall (turns at each end), stairs. */
+function walker(t0, col, scene, pace) {
+  const hall = scene === 'hall', seg = 8, dir = hall && Math.floor(t0 / seg) % 2 ? -1 : 1;
+  const turning = hall && (t0 % seg) > seg - .6;
+  const t = t0 * pace;
+  const ph = t * Math.PI * 2 / 1.1, hipY = 70 + 1.6 * Math.abs(Math.sin(ph));
+  const hip = [50, hipY], sh = [50, hipY - 36], head = [52, hipY - 50];
+  const leg = s => { const a = D(26 * Math.sin(ph + s)), k = [hip[0] + 27 * Math.sin(a), hip[1] + 27 * Math.cos(a)];
+    const bend = D(Math.max(0, 32 * Math.sin(ph + s - 1.2))); const b = a - bend; return [k, [k[0] + 27 * Math.sin(b), k[1] + 27 * Math.cos(b)]]; };
+  const arm = s => { const a = D(-22 * Math.sin(ph + s)), e = [sh[0] + 17 * Math.sin(a), sh[1] + 17 * Math.cos(a)]; const b = a + D(25); return [e, [e[0] + 16 * Math.sin(b), e[1] + 16 * Math.cos(b)]]; };
+  const L = (a, b, w = 6, o = 1) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}" stroke-opacity="${o}"/>`;
+  const [k1, f1] = leg(0), [k2, f2] = leg(Math.PI), [e1, h1] = arm(0), [e2, h2] = arm(Math.PI);
+  const shift = (t * 30) % 20, far = (t * 10) % 60;
+  let back = '';
+  if (scene === 'stairs') back = Array.from({ length: 7 }, (_, i) => { const x0 = -10 + i * 20 - shift, y0 = 130 - i * 10 + shift / 2; return `<path d="M${x0} ${y0} h20 v-10" fill="none" stroke="${col}" stroke-opacity=".45" stroke-width="2.5"/>`; }).join('');
+  else {
+    back = Array.from({ length: 7 }, (_, i) => `<line x1="${i * 20 - shift}" y1="126" x2="${i * 20 - shift + 10}" y2="126" stroke="${col}" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/>`).join('');
+    if (scene === 'out' || scene === 'sun') back = Array.from({ length: 3 }, (_, i) => { const x = i * 60 - far + 10; return `<line x1="${x}" y1="122" x2="${x}" y2="98" stroke="${col}" stroke-opacity=".22" stroke-width="3"/><circle cx="${x}" cy="88" r="13" fill="${col}" fill-opacity=".16"/>`; }).join('') + back;
+    if (scene === 'sun') back = `<circle cx="84" cy="16" r="7" fill="${col}" fill-opacity=".55"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k * Math.PI / 4; return `<line x1="${84 + 10 * Math.cos(a)}" y1="${16 + 10 * Math.sin(a)}" x2="${84 + 13 * Math.cos(a)}" y2="${16 + 13 * Math.sin(a)}" stroke="${col}" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`; }).join('')}` + back;
+    if (scene === 'in') back = Array.from({ length: 3 }, (_, i) => { const x = i * 60 - far + 6; return `<path d="M${x} 124 V40 H${x + 24} V124" fill="none" stroke="${col}" stroke-opacity=".2" stroke-width="2.5"/>`; }).join('') + back;
+    if (hall) back = `<path d="M4 124 V30 M96 124 V30" stroke="${col}" stroke-opacity=".3" stroke-width="3"/>` + back;
+  }
+  const fig = `<g stroke="${col}" stroke-linecap="round" fill="none">
+    ${L(hip, k2, 6, .55)}${L(k2, f2, 6, .55)}${L(sh, e2, 5, .55)}${L(e2, h2, 5, .55)}
+    ${L(sh, hip)}${L(hip, k1)}${L(k1, f1)}${L(sh, e1, 5)}${L(e1, h1, 5)}</g><circle cx="${head[0]}" cy="${head[1]}" r="9" fill="${col}"/>`;
+  const flip = dir < 0 ? 'transform="translate(100 0) scale(-1 1)"' : '';
+  return `<svg viewBox="0 0 100 130" aria-hidden="true"><g ${flip}>${back}<g opacity="${turning ? .5 : 1}">${fig}</g></g></svg>`;
+}
+
+/* More visuals for the full catalog. */
+const bitesOf = x => x.cues.slice(0, x.i).filter(c => c.pose === 'bite').length + (x.c.pose === 'bite' && x.ci > x.c.secs * .4 ? 1 : 0);
+const totalBites = x => x.cues.filter(c => c.pose === 'bite').length;
+const label = (txt, col, y = 126) => `<text x="50" y="${y}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}">${txt}</text>`;
+const svg = inner => `<svg viewBox="0 0 100 130" aria-hidden="true">${inner}</svg>`;
+function biteMask(id, n, spots) { return `<mask id="${id}"><rect width="100" height="130" fill="#fff"/>${spots.slice(0, n).map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r || 12}" fill="#000"/>`).join('')}</mask>`; }
+const TINT = { water: ['#8ec3ea', .7], sparkling: ['#bfe3f7', .6], lemon: ['#f3e48a', .55], cucumber: ['#a9dcb0', .55], coconut: ['#efe7d6', .75], mint: ['#9fd8a8', .8], chamomile: ['#f1cd72', .85], green: ['#b9cf7a', .85], ginger: ['#f0c48c', .8] };
+Object.assign(VIZ, {
+  glass(x) {
+    const [tc, to] = TINT[x.ex.tint || 'water'];
+    const sips = x.cues.slice(0, x.i).filter(c => c.pose === 'sip').length, n = x.cues.filter(c => c.pose === 'sip').length || 8, per = 1 / n;
+    let level = x.c.pose === 'fill' ? Math.min(1, x.ci / (x.c.secs * .8)) : 1 - sips * per, tilt = 0;
+    if (x.c.pose === 'sip') { const f = Math.min(1, x.ci / x.c.secs); tilt = -32 * Math.sin(f * Math.PI); level -= per * Math.min(1, f * 1.3); }
+    level = Math.max(0, level);
+    const top = 24, bot = 112, h = (bot - top) * level, wl = bot - h;
+    const extra = x.ex.tint === 'lemon' ? `<circle cx="58" cy="${Math.max(top + 10, wl + 8)}" r="9" fill="#f3e48a" stroke="#d9c24a" stroke-width="1.5"/><path d="M58 ${Math.max(top + 10, wl + 8) - 9}v18M49 ${Math.max(top + 10, wl + 8)}h18" stroke="#d9c24a" stroke-width="1"/>`
+      : x.ex.tint === 'cucumber' ? `<circle cx="44" cy="${Math.max(top + 12, wl + 12)}" r="7" fill="#cfeccf" stroke="#6fae74" stroke-width="2"/><path d="M58 ${Math.max(top + 4, wl - 2)} q6 -8 12 -4 q-4 6 -12 4z" fill="#6fae74"/>` : '';
+    const bubbles = (x.ex.tint === 'sparkling' ? 7 : 3);
+    return svg(`<defs><clipPath id="gl"><path d="M28 ${top} L72 ${top} L66 ${bot} L34 ${bot} Z"/></clipPath></defs>
+      <g transform="rotate(${tilt} 50 ${bot})"><rect x="20" y="${wl}" width="60" height="${h + 2}" fill="${tc}" fill-opacity="${to}" clip-path="url(#gl)"/>
+      ${level > .05 ? Array.from({ length: bubbles }, (_, k) => `<circle cx="${36 + (k * 7) % 28}" cy="${bot - 6 - ((x.t * (14 + k * 3) + k * 11) % Math.max(4, h - 6))}" r="${x.ex.tint === 'sparkling' ? 1.4 : 1.8}" fill="#fff" fill-opacity=".7" clip-path="url(#gl)"/>`).join('') : ''}
+      <g clip-path="url(#gl)">${level > .1 ? extra : ''}</g>
+      <path d="M28 ${top} L72 ${top} L66 ${bot} L34 ${bot} Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/></g>
+      ${label(`${Math.max(0, n - sips)} ${n - sips === 1 ? 'sip' : 'sips'} left`, x.col)}`);
+  },
+  mug(x) {
+    const [tc] = TINT[x.ex.tint || 'mint'];
+    const sips = x.cues.slice(0, x.i).filter(c => c.pose === 'sip').length, n = x.cues.filter(c => c.pose === 'sip').length || 8;
+    const steeping = x.c.pose === 'steep', f = steeping ? Math.min(1, x.ci / x.c.secs) : 1;
+    let level = 1 - sips / n; if (x.c.pose === 'sip') level -= Math.min(1, x.ci / x.c.secs) / n;
+    const top = 50, bot = 110, h = (bot - top - 4) * Math.max(0, level);
+    const steam = [0, 1, 2].map(k => { const o = (x.t * 12 + k * 9) % 26; return `<path d="M${38 + k * 12} ${44 - o} q-5 -6 0 -12 q5 -6 0 -12" fill="none" stroke="${x.col}" stroke-width="2.5" stroke-linecap="round" stroke-opacity="${.7 * (1 - o / 26)}"/>`; }).join('');
+    return svg(`${steam}<defs><clipPath id="mg"><rect x="24" y="${top}" width="48" height="${bot - top}" rx="7"/></clipPath></defs>
+      <rect x="20" y="${bot - h}" width="56" height="${h + 2}" fill="${tc}" fill-opacity="${.25 + .6 * f}" clip-path="url(#mg)"/>
+      ${steeping ? `<path d="M52 ${top - 14} L52 ${top + 26}" stroke="${x.col}" stroke-width="1.5"/><rect x="45" y="${top + 24}" width="14" height="16" rx="2" fill="${x.col}" fill-opacity=".8"/><rect x="47" y="${top - 18}" width="10" height="6" rx="1" fill="${x.col}"/>` : ''}
+      <rect x="24" y="${top}" width="48" height="${bot - top}" rx="7" fill="none" stroke="${x.col}" stroke-width="3"/>
+      <path d="M72 ${top + 12} q16 0 16 16 q0 16 -16 16" fill="none" stroke="${x.col}" stroke-width="3"/>
+      ${label(steeping ? 'Steeping…' : `${Math.max(0, n - sips)} sips left`, x.col)}`);
+  },
+  sun(x) {
+    const r = 18 + 1.5 * Math.sin(x.t * 1.5), rays = Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5 + x.t * .2; return `<line x1="${50 + Math.cos(a) * (r + 6)}" y1="${46 + Math.sin(a) * (r + 6)}" x2="${50 + Math.cos(a) * (r + 15)}" y2="${46 + Math.sin(a) * (r + 15)}" stroke="${x.col}" stroke-width="3" stroke-linecap="round"/>`; }).join('');
+    return svg(`${rays}<circle cx="50" cy="46" r="${r}" fill="${x.col}"/><path d="M4 112 Q30 96 50 106 T96 100 L96 124 L4 124Z" fill="${x.col}" fill-opacity=".35"/>`);
+  },
+  banana(x) {
+    const b = bitesOf(x), n = totalBites(x), cut = Math.min(1, b / n);
+    return svg(`<defs><clipPath id="bn"><rect x="${10 + cut * 76}" y="0" width="100" height="130"/></clipPath></defs>
+      <path clip-path="url(#bn)" d="M14 58 C26 96 70 108 90 76 C92 72 88 70 86 72 C68 92 34 84 22 54 Z" fill="${x.col}"/>
+      <path d="M14 58 l-4 -6" stroke="${x.col}" stroke-width="4" stroke-linecap="round" opacity="${cut < .05 ? 1 : 0}"/>${label(`${n - b} bites left`, x.col)}`);
+  },
+  berries(x) {
+    const b = bitesOf(x), spots = [[38,82],[50,78],[62,82],[44,88],[56,88],[32,90],[68,90],[50,70],[40,74],[60,74],[50,90],[44,96],[56,96],[38,96],[62,96],[50,64],[44,66],[56,66]];
+    const left = Math.max(0, spots.length - b * 2);
+    return svg(`<path d="M18 90 Q50 128 82 90 Z" fill="${x.col}" fill-opacity=".25" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
+      ${spots.slice(0, left).map(([a, c], k) => `<circle cx="${a}" cy="${c}" r="5.5" fill="${x.col}" fill-opacity="${.65 + (k % 3) * .12}"/>`).join('')}`);
+  },
+  orange(x) {
+    if (x.c.pose === 'peel') { const f = Math.min(1, x.ci / x.c.secs); return svg(`<circle cx="50" cy="68" r="34" fill="${x.col}" fill-opacity="${.9 - .4 * f}"/><path d="M50 34 a34 34 0 0 1 ${34 * Math.sin(f * 6.28)} ${34 - 34 * Math.cos(f * 6.28)}" fill="none" stroke="${x.col}" stroke-width="6" stroke-linecap="round" opacity=".6"/>${label('Peeling…', x.col)}`); }
+    const b = bitesOf(x), n = 10, left = Math.max(0, n - b);
+    return svg(`${Array.from({ length: left }, (_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2, a2 = a + Math.PI * 2 / n - .08; return `<path d="M50 68 L${50 + 34 * Math.cos(a)} ${68 + 34 * Math.sin(a)} A34 34 0 0 1 ${50 + 34 * Math.cos(a2)} ${68 + 34 * Math.sin(a2)} Z" fill="${x.col}" fill-opacity="${.7 + (k % 2) * .15}"/>`; }).join('')}${label(`${left} segments left`, x.col)}`);
+  },
+  carrots(x) {
+    const b = bitesOf(x), n = totalBites(x), left = Math.max(0, n - b);
+    return svg(`<ellipse cx="66" cy="96" rx="22" ry="10" fill="#e9dcc0" stroke="${x.col}" stroke-width="2.5"/><ellipse cx="66" cy="94" rx="15" ry="5" fill="#d8c08f"/>
+      ${Array.from({ length: left }, (_, k) => `<path d="M${16 + k * 7} ${106} L${26 + k * 7} ${46 + (k % 2) * 6} L${30 + k * 7} ${48 + (k % 2) * 6} L${22 + k * 7} 108 Z" fill="${x.col}"/>`).join('')}${label(`${left} left`, x.col)}`);
+  },
+  yogurt(x) {
+    const b = bitesOf(x), n = totalBites(x), level = 1 - b / n, top = 50, bot = 108, h = (bot - top - 6) * level;
+    return svg(`<defs><clipPath id="yg"><path d="M26 ${top} L74 ${top} L68 ${bot} L32 ${bot} Z"/></clipPath></defs><rect x="20" y="${bot - h}" width="60" height="${h}" fill="#f4efe6" clip-path="url(#yg)"/>
+      <path d="M26 ${top} L74 ${top} L68 ${bot} L32 ${bot} Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
+      <g transform="rotate(${x.c.pose === 'bite' ? -10 : 20} 70 40)"><ellipse cx="70" cy="${x.c.pose === 'bite' ? 30 : 44}" rx="6" ry="4" fill="${x.col}"/><line x1="72" y1="${x.c.pose === 'bite' ? 32 : 46}" x2="88" y2="${x.c.pose === 'bite' ? 6 : 18}" stroke="${x.col}" stroke-width="3" stroke-linecap="round"/></g>${label(`${n - b} spoonfuls left`, x.col)}`);
+  },
+  egg(x) {
+    const b = bitesOf(x);
+    return svg(`<defs>${biteMask('em', b, [[50, 30, 16], [36, 54, 14], [64, 62, 14], [50, 90, 18]])}</defs><g mask="url(#em)"><ellipse cx="50" cy="66" rx="26" ry="34" fill="#f6f1e7"/><circle cx="50" cy="70" r="13" fill="${x.col}"/></g>${label(`${4 - b} bites left`, x.col)}`);
+  },
+  edamame(x) {
+    const b = bitesOf(x), left = Math.max(0, 8 - b);
+    return svg(`<ellipse cx="50" cy="104" rx="40" ry="9" fill="${x.col}" fill-opacity=".18"/>${Array.from({ length: left }, (_, k) => { const cx = 26 + (k % 4) * 16, cy = 58 + Math.floor(k / 4) * 24; return `<g transform="rotate(${(k * 29) % 50 - 25} ${cx} ${cy})"><rect x="${cx - 7}" y="${cy - 16}" width="14" height="32" rx="7" fill="${x.col}" fill-opacity=".8"/>${[0, 1, 2].map(j => `<circle cx="${cx}" cy="${cy - 9 + j * 9}" r="3.6" fill="${x.col}"/>`).join('')}</g>`; }).join('')}${label(`${left} pods left`, x.col)}`);
+  },
+  chocolate(x) {
+    const b = bitesOf(x), melt = x.c.pose === 'bite' ? Math.min(1, x.ci / x.c.secs) : 0;
+    return svg(`${[0, 1].map(k => k < 2 - b ? `<g transform="translate(${22 + k * 30} ${46 + (k === 2 - b - 1 ? melt * 6 : 0)}) scale(${k === 2 - b - 1 ? 1 - melt * .5 : 1})"><rect width="26" height="26" rx="3" fill="${x.col}"/><rect x="4" y="4" width="18" height="18" rx="2" fill="#000" fill-opacity=".18"/></g>` : '').join('')}${label(`${2 - b} ${2 - b === 1 ? 'square' : 'squares'} left`, x.col, 110)}`);
+  },
+  cucumber(x) {
+    const b = bitesOf(x), left = Math.max(0, 10 - b);
+    return svg(`${Array.from({ length: left }, (_, k) => { const cx = 24 + (k % 4) * 17 + (Math.floor(k / 4) % 2) * 8, cy = 50 + Math.floor(k / 4) * 22; return `<circle cx="${cx}" cy="${cy}" r="9" fill="#d9f0d4" stroke="${x.col}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="${x.col}" fill-opacity=".35"/>`; }).join('')}${label(`${left} slices left`, x.col)}`);
+  },
+  ricecake(x) {
+    const b = bitesOf(x);
+    return svg(`<defs>${biteMask('rc', b, [[80, 52, 14], [22, 70, 14], [78, 92, 14], [30, 104, 16], [50, 40, 16]])}</defs><g mask="url(#rc)"><circle cx="50" cy="72" r="34" fill="#efe3c8"/><circle cx="50" cy="72" r="28" fill="${x.col}" fill-opacity=".6"/>${Array.from({ length: 14 }, (_, k) => `<circle cx="${30 + (k * 13) % 40}" cy="${54 + (k * 17) % 36}" r="1.5" fill="#fff" fill-opacity=".5"/>`).join('')}</g>${label(`${5 - b} bites left`, x.col)}`);
+  }
+});
+
+function cueAt(ex, tt) {
+  const cues = expand(ex); let acc = 0;
+  for (let i = 0; i < cues.length; i++) { if (tt < acc + cues[i].secs) return { c: cues[i], i, into: tt - acc, prev: cues[i - 1] }; acc += cues[i].secs; }
+  const c = cues[cues.length - 1]; return { c, i: cues.length - 1, into: c.secs, prev: cues[cues.length - 2] };
+}
+function exStart(i) { return plan.slice(0, i).reduce((a, p) => a + p.d, 0); }
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function frame() {
+  const col = COL[kind];
+  if (back !== null) return;
+  const total = LEN[kind], left = Math.max(0, total - t);
+  while (pi < plan.length - 1 && t >= exStart(pi + 1)) pi++;
+  const cur = plan[pi], into = t - exStart(pi), ex = cur.ex;
+  // loop a single-exercise break's cues across the whole break
+  const cycle = dur(ex), local = MULTI(kind) ? into : into % cycle;
+  const { c, into: ci, prev } = cueAt(ex, local);
+  let pose, fig;
+  const ixc = cueAt(ex, local);
+  if (ex.viz && VIZ[ex.viz]) {
+    fig = VIZ[ex.viz]({ c, ci, i: ixc.i, cues: expand(ex), col, t, ex });
+  } else if (kind === 'breathe') {
+    fig = breathFig(c, ci, prev, col, t);
+  } else {
+    const target = POSE[c.pose] || POSE.stand;
+    let from = prev ? (POSE[prev.alt && prev.secs > 0 ? prev.pose : prev.pose] || POSE.stand) : POSE.stand, to = target;
+    let f = Math.min(1, ci / Math.min(.9, c.secs * .6));
+    if (c.alt) { const half = Math.floor(ci) % 2; from = POSE[half ? c.pose : c.alt]; to = POSE[half ? c.alt : c.pose]; f = ci % 1; }
+    const p = {}; for (const j in B) p[j] = lerp(from[j], to[j], ease(f));
+    fig = figureSVG(p, col);
+  }
+  const rep = c.n && ex.reps > 1 && ex.reps <= 20 ? `${c.n} of ${ex.reps}` : '';
+  const nx = plan[pi + 1];
+  card.style.setProperty('--k', col);
+  if (!card.querySelector('.body')) {
+    card.innerHTML = `<div class="top"><span class="ic"></span><b></b><span class="area"></span><span class="tm"></span></div>
+    <div class="body"><div class="fig"></div><div><div class="ex"></div><div class="why"></div><div class="cue"></div><div class="rep"></div></div></div>
+    <div class="segs"></div><div class="next"></div>
+    <div class="btns"><button type="button" class="done" data-a="done">Done</button><button type="button" data-a="swap">Swap</button><button type="button" data-a="skip">Skip</button></div><div class="safe"></div>`;
+  }
+  const q = sel => card.querySelector(sel);
+  const set = (sel, html) => { const el = q(sel); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
+  set('.ic', ICON[kind]); set('.top b', kind.toUpperCase() + ' BREAK'); set('.area', '· ' + ex.area); set('.tm', clock(left));
+  q('.fig').innerHTML = fig;
+  set('.safe', MULTI(kind) || ex.viz === 'stairs' ? 'Ideas, not medical advice. Go at your own pace, skip anything that doesn\u2019t suit you, and stop if it hurts.' : '');
+  set('.ex', ex.name); set('.why', ex.why); set('.cue', c.text); set('.rep', rep);
+  const segEls = q('.segs');
+  if (segEls.children.length !== plan.length) segEls.innerHTML = plan.map(p => `<i style="--f:${p.d}"></i>`).join('');
+  plan.forEach((p, i) => { const pr = Math.max(0, Math.min(1, (t - exStart(i)) / p.d)); segEls.children[i].style.setProperty('--p', pr * 100 + '%'); segEls.children[i].style.setProperty('--f', p.d); });
+  set('.next', nx ? `<span>Next · <b>${nx.ex.name}</b></span><span>${clock(nx.d)}</span>` : `<span>Last one. Back to work after this.</span><span></span>`);
+  const planHTML = plan.map((p, i) => `<button type="button" data-i="${i}" class="${i === pi ? 'now' : i < pi ? 'done' : ''}"><span class="n">${i < pi ? '✓' : i + 1}</span><span class="t"><b>${p.ex.name}</b><span>${p.ex.area} · ${p.ex.why}</span></span><span class="d">${clock(p.d)}</span></button>`).join('');
+  if (frame.planKey !== planHTML) {
+    frame.planKey = planHTML; $('plan').innerHTML = planHTML;
+    $('cat-h').textContent = `All ${kind} breaks (${EX[kind].length})`;
+    $('cat').innerHTML = EX[kind].map((x, i) => `<button type="button" data-c="${i}" class="${x === ex ? 'on' : ''}"><b>${x.name}</b><span>${x.area}</span></button>`).join('');
+  }
+  if (left <= 0) finish();
+}
+const EMBED = /^#embed-(\w+)(?:-(\d+))?/.exec(location.hash);
+function finish() {
+  if (EMBED) { parent.postMessage({ type: 'temro-break-done' }, '*'); back = 0; card.innerHTML = ''; return; }
+  back = 25 * 60; frame.planKey = null; renderBack();
+}
+function renderBack() {
+  card.innerHTML = `<div class="back"><span class="dot"></span><span><b>Editing</b><br><span style="color:#a59b91;font-size:13px">Back to work. The rising chime means go.</span></span><span class="tm">${clock(back)}</span></div><button class="again" type="button" data-a="again">Take another break</button>`;
+}
+function setKind(k) {
+  kind = k; offset = 0; plan = routine(k); pi = 0; t = 0; back = null;
+  desk.style.setProperty('--k', COL[k]);
+  document.querySelectorAll('#kinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  frame();
+}
+$('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.k); });
+card.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+  if (a === 'done' || a === 'skip') finish();
+  if (a === 'again') setKind(kind);
+  if (a === 'swap') {
+    const list = EX[kind], cur = plan[pi].ex, used = new Set(plan.map(p => p.ex));
+    const alt = MULTI(kind) ? (list.find(x => !used.has(x)) || list[(list.indexOf(cur) + 1) % list.length]) : list[(list.indexOf(cur) + 1) % list.length];
+    frame.planKey = null; card.innerHTML = '';
+    const st = exStart(pi); plan[pi] = { ex: alt, d: plan[pi].d }; t = st; frame();
+  }
+});
+$('cat').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const pick = EX[kind][+b.dataset.c]; back = null;
+  if (MULTI(kind)) { const st = exStart(pi); plan[pi] = { ex: pick, d: Math.min(dur(pick), plan[pi].d + 30) }; t = st; }
+  else { plan = [{ ex: pick, d: LEN[kind] }]; pi = 0; t = 0; }
+  frame.planKey = null; card.innerHTML = ''; frame();
+  document.querySelector('#desk').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+$('plan').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || back !== null) return; pi = +b.dataset.i; t = exStart(pi); frame(); });
+document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => { speed = +b.dataset.s; document.querySelectorAll('.speed button').forEach(x => x.classList.toggle('on', x === b)); }));
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000) * speed; last = now;
+  if (back !== null) { const b = back; back = Math.max(0, back - dt); if (Math.floor(b) !== Math.floor(back)) { const el = card.querySelector('.tm'); if (el) el.textContent = clock(back); } }
+  else { t += dt; frame(); }
+  requestAnimationFrame(loop);
+}
+if (EMBED && EX[EMBED[1]]) {
+  document.body.classList.add('embed');
+  if (EMBED[2]) LEN[EMBED[1]] = +EMBED[2];
+  setKind(EMBED[1]);
+} else setKind('move');
+requestAnimationFrame(loop);
+}
+</script>
+<script>
+if (location.hash.startsWith('#embed-')) {
+  const sendE = () => parent.postMessage({ type: 'temro-embed-h', h: document.getElementById('card').scrollHeight + 6 }, '*');
+  new ResizeObserver(sendE).observe(document.getElementById('card'));
+}
+if (location.hash === '#section') {
+  document.body.classList.add('section');
+  const send = () => parent.postMessage({ type: 'temro-breaks-h', h: document.querySelector('.page').scrollHeight + 4 }, '*');
+  new ResizeObserver(send).observe(document.querySelector('.page')); addEventListener('load', send);
+}
+</script>
+</body>
+</html>
