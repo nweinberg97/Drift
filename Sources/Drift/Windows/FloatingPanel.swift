@@ -59,6 +59,12 @@ class FloatingPanel: NSPanel {
         guard draggable else { return super.sendEvent(event) }
         switch event.type {
         case .leftMouseDown:
+            // A click on a text field (a block name, a session name) must give
+            // it the keyboard. A non-activating panel that hasn't been key since
+            // launch, or for a while, otherwise swallows that first click and
+            // the field can't be edited. Clicks anywhere else still leave the
+            // keyboard with the app you're working in.
+            if !isKeyWindow, hitsEditableText(event) { makeKey() }
             if let canStartDrag, !canStartDrag(event.locationInWindow) {
                 mouseDownEvent = nil
             } else {
@@ -82,6 +88,25 @@ class FloatingPanel: NSPanel {
         default:
             super.sendEvent(event)
         }
+    }
+
+    /// True when the press lands on something you can type into.
+    private func hitsEditableText(_ event: NSEvent) -> Bool {
+        guard let content = contentView else { return false }
+        let point = content.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+        var view = content.hitTest(point)
+        while let v = view {
+            if let field = v as? NSTextField, field.isEditable { return true }
+            if let text = v as? NSTextView, text.isEditable { return true }
+            view = v.superview
+        }
+        return false
+    }
+
+    /// True while a text field has the keyboard, so typing goes to it.
+    var isEditingText: Bool {
+        if let text = firstResponder as? NSTextView, text.isEditable { return true }
+        return false
     }
 }
 
