@@ -249,7 +249,9 @@ static void pad_tick(double *l, double *r) {
   for (int v = 0; v < PV; v++) {
     double f = chords[ci][v] * (1 - mix) + chords[ni][v] * mix; // gentle glide between chords
     double amp = (0.55 + 0.45 * wander(&padW[v])) * (v == 0 ? 0.32 : 0.2);
-    double pan = 0.25 + 0.5 * ((double)v / (PV - 1));
+    // The root sits in the middle; the other voices spread left to right.
+    static const double padPan[5] = {0.5, 0.3, 0.7, 0.4, 0.6};
+    double pan = padPan[v];
     for (int d = 0; d < 2; d++) {
       double det = d == 0 ? 0.9983 : 1.0017;
       padPh[0][v][d] += TAU * f * det / FS;
@@ -386,7 +388,7 @@ static void ambient_tick(double *l, double *r) {
   }
   if (amEcho > 0 && amT >= amEcho) { note_on(1, amEchoF, 0.15, 0.15 + 0.7 * rnd01()); amEcho = -1; }
   double nl = 0, nr = 0; notes_tick(1.0, &nl, &nr);
-  double d1 = sin(drPh[0]) * (0.018 + 0.018 * wander(&amW[0])), d2 = sin(drPh[1]) * (0.014 + 0.014 * wander(&amW[1]));
+  double d1 = sin(drPh[0]) * (0.018 + 0.018 * wander(&amW[0])), d2 = sin(drPh[1]) * (0.018 + 0.018 * wander(&amW[1]));
   drPh[0] += TAU * 73.42 / FS; drPh[1] += TAU * 110.0 / FS;
   if (drPh[0] > TAU) drPh[0] -= TAU; if (drPh[1] > TAU) drPh[1] -= TAU;
   double wl = rv_channel(&amRv, 0, (nl + nr) * 0.03), wr = rv_channel(&amRv, 1, (nl + nr) * 0.03);
