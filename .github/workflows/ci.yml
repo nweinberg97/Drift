@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
     # One Mac machine at a time: GitHub's Apple-silicon pool is often short,
     # and parallel jobs were left waiting until they were cancelled.
     needs: build-oldest-xcode
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -103,7 +103,7 @@ jobs:
   # catches code that only builds with the newest compiler.
   build-oldest-xcode:
     needs: build
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -124,7 +124,7 @@ jobs:
   snapshots:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: xcode-archive
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     permissions:
       contents: write
