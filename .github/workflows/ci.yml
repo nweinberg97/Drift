@@ -3,8 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    # Website, sandboxes and docs don't need the Mac builds.
+    paths-ignore: ['docs/**', 'design/**', 'appstore/**', '**/*.md']
   pull_request:
+    paths-ignore: ['docs/**', 'design/**', 'appstore/**', '**/*.md']
   workflow_dispatch:
+  # A quiet nightly check on main, when GitHub's Mac machines are least busy
+  # (2:23 am Pacific).
+  schedule:
+    - cron: '23 10 * * *'
 
 # Least privilege: the workflow can read the repo and nothing else.
 permissions:
@@ -59,6 +66,9 @@ jobs:
   # The App Store build: archives Drift.xcodeproj (unsigned here; you sign
   # with your team in Xcode) and checks the bundle has what App Review needs.
   xcode-archive:
+    # One Mac machine at a time: GitHub's Apple-silicon pool is often short,
+    # and parallel jobs were left waiting until they were cancelled.
+    needs: snapshots
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -92,6 +102,7 @@ jobs:
   # Oldest toolchain GitHub still offers (macos-14 and Xcode 15 are retired):
   # catches code that only builds with the newest compiler.
   build-oldest-xcode:
+    needs: build
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -112,6 +123,7 @@ jobs:
   # images. Only on main; the branch is overwritten each run.
   snapshots:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build-oldest-xcode
     runs-on: macos-15
     timeout-minutes: 20
     permissions:
