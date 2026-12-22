@@ -1,0 +1,39 @@
+name: Retry when no Mac was free
+
+# GitHub sometimes runs out of Apple-silicon Mac machines. A CI job that
+# never got one is cancelled with "The job was not acquired by Runner", and
+# GitHub emails a failure even though nothing in the code is wrong. This waits
+# a while and re-runs just those jobs, up to three tries in all.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Re-run jobs that never got a Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Only retry when a job was cancelled without ever getting a machine.
+          # A real failure (a compile error, a failing test) is left alone.
+          starved=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "")] | length')
+          failed=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "failure")] | length')
+          echo "Jobs that never got a Mac: $starved. Jobs that really failed: $failed."
+          if [ "$starved" -eq 0 ] || [ "$failed" -ne 0 ]; then exit 0; fi
+          sleep 900   # give GitHub's Mac pool 15 minutes to free up
+          gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
+          echo "Asked GitHub to re-run the jobs that never started."
