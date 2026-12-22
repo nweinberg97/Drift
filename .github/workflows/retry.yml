@@ -26,6 +26,11 @@ jobs:
           RUN: ${{ github.event.workflow_run.id }}
           REPO: ${{ github.repository }}
         run: |
+          # Never bring back an old run: a newer run on the same branch has
+          # replaced it, and re-running the old one would cancel the new one.
+          BRANCH='${{ github.event.workflow_run.head_branch }}'
+          newest=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=$BRANCH&per_page=1" --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN" ]; then echo "A newer run exists ($newest); leaving $RUN alone."; exit 0; fi
           # Only retry when a job was cancelled without ever getting a machine.
           # A real failure (a compile error, a failing test) is left alone.
           starved=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" \
@@ -35,5 +40,7 @@ jobs:
           echo "Jobs that never got a Mac: $starved. Jobs that really failed: $failed."
           if [ "$starved" -eq 0 ] || [ "$failed" -ne 0 ]; then exit 0; fi
           sleep 900   # give GitHub's Mac pool 15 minutes to free up
+          newest=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=$BRANCH&per_page=1" --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN" ]; then echo "A newer run started while waiting; leaving $RUN alone."; exit 0; fi
           gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
           echo "Asked GitHub to re-run the jobs that never started."
