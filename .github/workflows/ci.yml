@@ -68,7 +68,7 @@ jobs:
   xcode-archive:
     # One Mac machine at a time: GitHub's Apple-silicon pool is often short,
     # and parallel jobs were left waiting until they were cancelled.
-    needs: snapshots
+    needs: build-oldest-xcode
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -123,7 +123,7 @@ jobs:
   # images. Only on main; the branch is overwritten each run.
   snapshots:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    needs: build-oldest-xcode
+    needs: xcode-archive
     runs-on: macos-15
     timeout-minutes: 20
     permissions:
