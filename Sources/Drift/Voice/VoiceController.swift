@@ -129,7 +129,12 @@ final class VoiceController: ObservableObject {
                 guard !self.delivered else { return }
                 if let text, !text.isEmpty {
                     self.transcript = text
-                    self.armSilenceTimer()
+                    if SpokenText.saysDone(text) {
+                        self.finish()
+                        return
+                    }
+                    // Wait longer when it sounds unfinished, so a whole session fits.
+                    self.armSilenceTimer(interval: SpokenText.pauseAllowance(after: text))
                 }
                 if isFinal || (failed && !self.transcript.isEmpty) {
                     self.deliver()
@@ -140,9 +145,10 @@ final class VoiceController: ObservableObject {
             }
         }
 
-        // Stop on our own if nothing is said, and never listen for long.
-        armSilenceTimer(interval: 4)
-        limitTimer = Timer.scheduledTimer(withTimeInterval: 12, repeats: false) { [weak self] _ in
+        // Stop on our own if nothing is said. A whole session can take a while
+        // to say, so allow up to a minute.
+        armSilenceTimer(interval: 6)
+        limitTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: false) { [weak self] _ in
             guard let self else { return }
             Task { @MainActor in self.finish() }
         }

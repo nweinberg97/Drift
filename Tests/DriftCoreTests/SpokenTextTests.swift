@@ -42,4 +42,20 @@ final class SpokenTextTests: XCTestCase {
         let spec = try XCTUnwrap(ScheduleParser.parse(text, now: monday1pm, calendar: calendar))
         XCTAssertEqual(spec.duration, 3600)
     }
+
+    func testDonePhrases() {
+        XCTAssertTrue(SpokenText.saysDone("emails for 10 minutes then planning for 20 minutes that's it"))
+        XCTAssertTrue(SpokenText.saysDone("writing for 25 minutes, go"))
+        XCTAssertFalse(SpokenText.saysDone("emails for 10 minutes then"))
+        XCTAssertFalse(SpokenText.saysDone("walk to the dojo for 10 minutes"))
+        XCTAssertEqual(SpokenText.clean("Emails for 10 minutes then planning for 20 minutes, that's it."), "Emails for 10 minutes then planning for 20 minutes")
+    }
+
+    func testWaitsLongerWhenUnfinished() {
+        XCTAssertEqual(SpokenText.pauseAllowance(after: "inbox for ten minutes then"), 4.5)
+        XCTAssertEqual(SpokenText.pauseAllowance(after: "inbox for ten minutes,"), 4.5)
+        XCTAssertEqual(SpokenText.pauseAllowance(after: "deep work for"), 4.5)
+        XCTAssertEqual(SpokenText.pauseAllowance(after: "inbox for ten minutes then plan the day for twenty minutes"), 3)
+        XCTAssertEqual(SpokenText.pauseAllowance(after: "writing for 25 minutes"), 1.8)
+    }
 }
