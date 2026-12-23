@@ -493,7 +493,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let hosting = NSHostingView(rootView: canvas)
         hosting.appearance = NSAppearance(named: .darkAqua)
         hosting.frame = NSRect(x: 0, y: 0, width: 1_440, height: 900)
-        let window = NSWindow(contentRect: NSRect(x: -5_000, y: -5_000, width: 1_440, height: 900),
+        let window = SnapshotWindow(contentRect: NSRect(x: -5_000, y: -5_000, width: 1_440, height: 900),
                               styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .darkAqua)
         window.contentView = hosting
@@ -535,7 +535,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let size = hosting.fittingSize
         hosting.frame = NSRect(origin: .zero, size: size)
 
-        let window = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: size.width, height: size.height),
+        let window = SnapshotWindow(contentRect: NSRect(x: -4000, y: -4000, width: size.width, height: size.height),
                               styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = appearance
         window.contentView = hosting
@@ -558,5 +558,12 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         }
         window.orderOut(nil)
     }
+}
+
+/// GitHub's Macs have standard-resolution screens, so views there draw at 1x and
+/// enlarged widgets come out soft. This window says it's on a high-resolution
+/// screen, so every layer draws with enough pixels for a sharp 2880x1800 shot.
+final class SnapshotWindow: NSWindow {
+    override var backingScaleFactor: CGFloat { 4 }
 }
 #endif
