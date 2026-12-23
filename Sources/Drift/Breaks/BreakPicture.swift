@@ -1,30 +1,156 @@
+import AppKit
 import DriftCore
 import SwiftUI
 
 /// The moving picture on a break card: a figure to follow for stretches and
 /// workouts, a walker for walks, a breathing circle, or the drink or snack
-/// going down sip by sip and bite by bite. Drawn in a 100 x 130 box.
-struct BreakPicture: View {
+/// going down sip by sip and bite by bite. Drawn in a 100 x 130 box with Core
+/// Graphics, so it needs no graphics hardware.
+struct BreakPicture: NSViewRepresentable {
     let exercise: BreakExercise
     let color: Color
     /// Seconds into the break at a given moment.
     let elapsed: (Date) -> Double
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeNSView(context: Context) -> BreakPictureView { BreakPictureView() }
 
-    var body: some View {
-        // A plain timer, not the display's frame clock: no graphics hardware needed.
-        TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 1.0 / 30)) { timeline in
-            let t = max(0, elapsed(timeline.date))
-            Canvas { context, size in
-                let k = min(size.width / 100, size.height / 130)
-                var ctx = context
-                ctx.translateBy(x: (size.width - 100 * k) / 2, y: (size.height - 130 * k) / 2)
-                ctx.scaleBy(x: k, y: k)
-                BreakDraw(exercise: exercise, color: color, t: t).draw(in: ctx)
+    func updateNSView(_ view: BreakPictureView, context: Context) {
+        view.exercise = exercise
+        view.color = color
+        view.elapsed = elapsed
+        view.needsDisplay = true
+    }
+}
+
+final class BreakPictureView: NSView {
+    var exercise: BreakExercise?
+    var color: Color = .orange
+    var elapsed: (Date) -> Double = { _ in 0 }
+    private var tick: Timer?
+
+    override var isFlipped: Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        tick?.invalidate()
+        tick = nil
+        guard window != nil else { return }
+        let interval = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 1 : 1.0 / 30
+        tick = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in self.needsDisplay = true }
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let exercise, !exercise.steps.isEmpty, let cg = NSGraphicsContext.current?.cgContext else { return }
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let t = max(0, self.elapsed(Date()))
+            let k = min(self.bounds.width / 100, self.bounds.height / 130)
+            var pen = Pen(cg: cg)
+            pen.translateBy(x: (self.bounds.width - 100 * k) / 2, y: (self.bounds.height - 130 * k) / 2)
+            pen.scaleBy(x: k, y: k)
+            BreakDraw(exercise: exercise, color: self.color, t: t).draw(in: pen)
+        }
+    }
+}
+
+/// What to paint with: a colour, or a top-to-bottom gradient.
+enum Ink {
+    case color(Color)
+    case linearGradient(Gradient, startPoint: CGPoint, endPoint: CGPoint)
+}
+
+/// A small drawing context over Core Graphics. Copies keep their own
+/// transform and clip, like SwiftUI's GraphicsContext.
+struct Pen {
+    let cg: CGContext
+    private var transform = CGAffineTransform.identity
+    private var clips: [(CGPath, Bool)] = []
+
+    init(cg: CGContext) { self.cg = cg }
+
+    mutating func translateBy(x: CGFloat, y: CGFloat) { transform = transform.translatedBy(x: x, y: y) }
+    mutating func scaleBy(x: CGFloat, y: CGFloat) { transform = transform.scaledBy(x: x, y: y) }
+    mutating func rotate(by angle: Angle) { transform = transform.rotated(by: CGFloat(angle.radians)) }
+
+    mutating func clip(to path: Path, style: FillStyle = FillStyle()) {
+        clips.append((path.applying(transform).cgPath, style.isEOFilled))
+    }
+
+    private func drawing(_ body: () -> Void) {
+        cg.saveGState()
+        for (path, evenOdd) in clips {
+            cg.addPath(path)
+            cg.clip(using: evenOdd ? .evenOdd : .winding)
+        }
+        cg.concatenate(transform)
+        body()
+        cg.restoreGState()
+    }
+
+    private static func cgColor(_ c: Color) -> CGColor { NSColor(c).cgColor }
+
+    private static func cgGradient(_ g: Gradient) -> CGGradient? {
+        CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                   colors: g.stops.map { cgColor($0.color) } as CFArray,
+                   locations: g.stops.map(\.location))
+    }
+
+    func fill(_ path: Path, with ink: Ink) {
+        drawing {
+            cg.addPath(path.cgPath)
+            switch ink {
+            case let .color(c):
+                cg.setFillColor(Self.cgColor(c))
+                cg.fillPath()
+            case let .linearGradient(g, start, end):
+                cg.clip()
+                if let grad = Self.cgGradient(g) {
+                    cg.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+                }
             }
         }
-        .accessibilityHidden(true)
+    }
+
+    func stroke(_ path: Path, with ink: Ink, style: StrokeStyle) {
+        drawing {
+            cg.setLineWidth(style.lineWidth)
+            cg.setLineCap(style.lineCap)
+            cg.setLineJoin(style.lineJoin)
+            if !style.dash.isEmpty { cg.setLineDash(phase: style.dashPhase, lengths: style.dash) }
+            cg.addPath(path.cgPath)
+            switch ink {
+            case let .color(c):
+                cg.setStrokeColor(Self.cgColor(c))
+                cg.strokePath()
+            case let .linearGradient(g, start, end):
+                cg.replacePathWithStrokedPath()
+                cg.clip()
+                if let grad = Self.cgGradient(g) {
+                    cg.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+                }
+            }
+        }
+    }
+
+    func stroke(_ path: Path, with ink: Ink, lineWidth: CGFloat) {
+        stroke(path, with: ink, style: StrokeStyle(lineWidth: lineWidth))
+    }
+
+    /// Centred text, like a caption under the picture.
+    func text(_ string: String, at point: CGPoint, color: Color, size: CGFloat) {
+        drawing {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
+            let text = NSAttributedString(string: string, attributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: .semibold),
+                .foregroundColor: NSColor(color),
+            ])
+            let sz = text.size()
+            text.draw(at: CGPoint(x: point.x - sz.width / 2, y: point.y - sz.height / 2))
+            NSGraphicsContext.restoreGraphicsState()
+        }
     }
 }
 
@@ -44,7 +170,7 @@ private struct BreakDraw {
     private var cue: BreakCue { step.cue }
     private var into: Double { pos.into }
 
-    func draw(in ctx: GraphicsContext) {
+    func draw(in ctx: Pen) {
         if exercise.kind == .breathe { return breath(ctx) }
         switch exercise.viz {
         case "walk": walker(ctx, scene: exercise.scene ?? "out", pace: exercise.pace)
@@ -74,19 +200,19 @@ private struct BreakDraw {
     private static func ease(_ f: Double) -> CGFloat { CGFloat(-(cos(Double.pi * f) - 1) / 2) }
     private static func rad(_ deg: Double) -> Double { deg * Double.pi / 180 }
 
-    private func line(_ ctx: GraphicsContext, _ a: CGPoint, _ b: CGPoint, _ w: CGFloat, _ opacity: Double = 1) {
+    private func line(_ ctx: Pen, _ a: CGPoint, _ b: CGPoint, _ w: CGFloat, _ opacity: Double = 1) {
         var p = Path()
         p.move(to: a)
         p.addLine(to: b)
         ctx.stroke(p, with: .color(color.opacity(opacity)), style: StrokeStyle(lineWidth: w, lineCap: .round))
     }
 
-    private func dot(_ ctx: GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ fill: Color) {
+    private func dot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ fill: Color) {
         ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(fill))
     }
 
-    private func label(_ ctx: GraphicsContext, _ text: String, y: CGFloat = 122) {
-        ctx.draw(Text(text).font(.system(size: 10.5, weight: .semibold)).foregroundColor(color), at: CGPoint(x: 50, y: y), anchor: .center)
+    private func label(_ ctx: Pen, _ text: String, y: CGFloat = 122) {
+        ctx.text(text, at: CGPoint(x: 50, y: y), color: color, size: 10.5)
     }
 
     /// How many of a pose have happened so far (bites taken, sips sipped).
@@ -106,7 +232,7 @@ private struct BreakDraw {
     }
 
     /// Draws `shape`, then punches out bite marks.
-    private func bitten(_ ctx: GraphicsContext, bites: Int, spots: [(CGFloat, CGFloat, CGFloat)], _ shape: (GraphicsContext) -> Void) {
+    private func bitten(_ ctx: Pen, bites: Int, spots: [(CGFloat, CGFloat, CGFloat)], _ shape: (Pen) -> Void) {
         var l = ctx
         for (x, y, r) in spots.prefix(bites) {
             var hole = Path(CGRect(x: -50, y: -50, width: 200, height: 230))
@@ -118,7 +244,7 @@ private struct BreakDraw {
 
     // MARK: Figure
 
-    private func figure(_ ctx: GraphicsContext) {
+    private func figure(_ ctx: Pen) {
         let poses = Pose.poses
         var from = pos.index > 0 ? (poses[exercise.steps[pos.index - 1].cue.pose] ?? .stand) : .stand
         var to = poses[cue.pose] ?? .stand
@@ -130,7 +256,7 @@ private struct BreakDraw {
             f = Self.ease(into.truncatingRemainder(dividingBy: 1))
         }
         let p = from.mix(to, f)
-        let shade = GraphicsContext.Shading.linearGradient(
+        let shade = Ink.linearGradient(
             Gradient(stops: [.init(color: color, location: 0), .init(color: color.opacity(0.72), location: 1)]),
             startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
         func limb(_ a: Pt, _ b: Pt, _ c: Pt, _ w: CGFloat, _ o: Double) {
@@ -138,7 +264,7 @@ private struct BreakDraw {
             path.move(to: a.cg)
             path.addLine(to: b.cg)
             path.addLine(to: c.cg)
-            let tinted = GraphicsContext.Shading.linearGradient(
+            let tinted = Ink.linearGradient(
                 Gradient(stops: [.init(color: color.opacity(o), location: 0), .init(color: color.opacity(0.72 * o), location: 1)]),
                 startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
             ctx.stroke(path, with: tinted, style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
@@ -168,7 +294,7 @@ private struct BreakDraw {
 
     // MARK: Walker
 
-    private func walker(_ base: GraphicsContext, scene: String, pace: Double) {
+    private func walker(_ base: Pen, scene: String, pace: Double) {
         let hall = scene == "hall", seg = 8.0
         let back = hall && Int(t / seg) % 2 == 1
         let turning = hall && t.truncatingRemainder(dividingBy: seg) > seg - 0.6
@@ -252,7 +378,7 @@ private struct BreakDraw {
 
     // MARK: Breathing
 
-    private func breath(_ ctx: GraphicsContext) {
+    private func breath(_ ctx: Pen) {
         let f = min(1, into / max(0.1, cue.secs)), k = cue.pose
         let e = Double(Self.ease(f))
         var s = 0.0
@@ -287,7 +413,7 @@ private struct BreakDraw {
 
     // MARK: Eyes
 
-    private func eyes(_ ctx: GraphicsContext) {
+    private func eyes(_ ctx: Pen) {
         let blink = cue.pose == "stand" ? max(0, sin(into * Double.pi * 1.2)) : 0
         let lid = CGFloat(14 * (1 - blink * 0.95))
         ctx.stroke(Path(roundedRect: CGRect(x: 14, y: 10, width: 72, height: 50), cornerRadius: 4), with: .color(color.opacity(0.5)), lineWidth: 2.5)
@@ -317,7 +443,7 @@ private struct BreakDraw {
         "ginger": (Color(red: 0.941, green: 0.769, blue: 0.549), 0.8),
     ]
 
-    private func glass(_ ctx: GraphicsContext) {
+    private func glass(_ ctx: Pen) {
         let (tc, to) = Self.tints[exercise.tint ?? "water"] ?? Self.tints["water"]!
         let n = max(1, total("sip")), sips = count("sip", partWay: false), per = 1 / Double(n)
         var level = cue.pose == "fill" ? min(1, into / (cue.secs * 0.8)) : 1 - Double(sips) * per
@@ -364,7 +490,7 @@ private struct BreakDraw {
         label(ctx, "\(left) \(left == 1 ? "sip" : "sips") left", y: 124)
     }
 
-    private func mug(_ ctx: GraphicsContext) {
+    private func mug(_ ctx: Pen) {
         let (tc, _) = Self.tints[exercise.tint ?? "mint"] ?? Self.tints["mint"]!
         let n = max(1, total("sip")), sips = count("sip", partWay: false)
         let steeping = cue.pose == "steep", f = steeping ? min(1, into / cue.secs) : 1
@@ -400,7 +526,7 @@ private struct BreakDraw {
         label(ctx, steeping ? "Steeping…" : "\(max(0, n - sips)) sips left", y: 124)
     }
 
-    private func bottle(_ ctx: GraphicsContext) {
+    private func bottle(_ ctx: Pen) {
         if cue.pose == "walk" { return walker(ctx, scene: "in", pace: 1) }
         let fills = count("fill", partWay: false)
         let level = CGFloat(min(1, (Double(fills) + min(1, into / cue.secs)) / Double(max(1, total("fill")))))
@@ -434,7 +560,7 @@ private struct BreakDraw {
 
     // MARK: Snacks
 
-    private func apple(_ ctx: GraphicsContext) {
+    private func apple(_ ctx: Pen) {
         let spots: [(CGFloat, CGFloat, CGFloat)] = [(74, 62, 13), (28, 70, 13), (70, 92, 13), (32, 96, 13), (52, 112, 13), (50, 40, 13), (80, 78, 13), (22, 84, 13)]
         let chew = cue.pose == "chew" ? 1 + 0.03 * CGFloat(sin(t * 9)) : 1
         var body = Path()
@@ -462,7 +588,7 @@ private struct BreakDraw {
         ctx.fill(leaf, with: .color(color.opacity(0.6)))
     }
 
-    private func banana(_ ctx: GraphicsContext) {
+    private func banana(_ ctx: Pen) {
         let n = max(1, total("bite")), b = count("bite"), cut = CGFloat(min(1, Double(b) / Double(n)))
         var p = Path()
         p.move(to: CGPoint(x: 14, y: 58))
@@ -479,7 +605,7 @@ private struct BreakDraw {
         label(ctx, "\(n - b) bites left")
     }
 
-    private func berries(_ ctx: GraphicsContext) {
+    private func berries(_ ctx: Pen) {
         let spots: [(CGFloat, CGFloat)] = [(38, 82), (50, 78), (62, 82), (44, 88), (56, 88), (32, 90), (68, 90), (50, 70), (40, 74), (60, 74), (50, 90), (44, 96), (56, 96), (38, 96), (62, 96), (50, 64), (44, 66), (56, 66)]
         var bowl = Path()
         bowl.move(to: CGPoint(x: 18, y: 90))
@@ -491,7 +617,7 @@ private struct BreakDraw {
         for (k, s) in spots.prefix(left).enumerated() { dot(ctx, CGPoint(x: s.0, y: s.1), 5.5, color.opacity(0.65 + Double(k % 3) * 0.12)) }
     }
 
-    private func orange(_ ctx: GraphicsContext) {
+    private func orange(_ ctx: Pen) {
         let c = CGPoint(x: 50, y: 68)
         if cue.pose == "peel" {
             let f = min(1, into / cue.secs)
@@ -513,7 +639,7 @@ private struct BreakDraw {
         label(ctx, "\(left) segments left")
     }
 
-    private func nuts(_ ctx: GraphicsContext) {
+    private func nuts(_ ctx: Pen) {
         let pile: [(CGFloat, CGFloat)] = [(50, 96), (38, 100), (62, 100), (44, 88), (56, 88), (30, 106), (70, 106), (50, 78), (40, 110), (60, 110)]
         ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 106, width: 80, height: 16)), with: .color(color.opacity(0.18)))
         let left = max(0, pile.count - count("bite"))
@@ -526,7 +652,7 @@ private struct BreakDraw {
         label(ctx, "\(left) left", y: 40)
     }
 
-    private func carrots(_ ctx: GraphicsContext) {
+    private func carrots(_ ctx: Pen) {
         let left = max(0, total("bite") - count("bite"))
         ctx.fill(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(Color(red: 0.914, green: 0.863, blue: 0.753)))
         ctx.stroke(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(color), lineWidth: 2.5)
@@ -544,7 +670,7 @@ private struct BreakDraw {
         label(ctx, "\(left) left")
     }
 
-    private func yogurt(_ ctx: GraphicsContext) {
+    private func yogurt(_ ctx: Pen) {
         let n = max(1, total("bite")), b = count("bite")
         let top: CGFloat = 50, bot: CGFloat = 108, h = (bot - top - 6) * CGFloat(1 - Double(b) / Double(n))
         var cup = Path()
@@ -572,7 +698,7 @@ private struct BreakDraw {
         label(ctx, "\(n - b) spoonfuls left")
     }
 
-    private func egg(_ ctx: GraphicsContext) {
+    private func egg(_ ctx: Pen) {
         let b = count("bite")
         bitten(ctx, bites: b, spots: [(50, 30, 16), (36, 54, 14), (64, 62, 14), (50, 90, 18)]) { l in
             l.fill(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(Color(red: 0.965, green: 0.945, blue: 0.906)))
@@ -581,7 +707,7 @@ private struct BreakDraw {
         label(ctx, "\(max(0, 4 - b)) bites left")
     }
 
-    private func edamame(_ ctx: GraphicsContext) {
+    private func edamame(_ ctx: Pen) {
         let left = max(0, 8 - count("bite"))
         ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 95, width: 80, height: 18)), with: .color(color.opacity(0.18)))
         for k in 0..<left {
@@ -595,7 +721,7 @@ private struct BreakDraw {
         label(ctx, "\(left) pods left")
     }
 
-    private func chocolate(_ ctx: GraphicsContext) {
+    private func chocolate(_ ctx: Pen) {
         let b = count("bite"), melt = cue.pose == "bite" ? CGFloat(min(1, into / cue.secs)) : 0
         for k in 0..<2 where k < 2 - b {
             let current = k == 2 - b - 1
@@ -610,7 +736,7 @@ private struct BreakDraw {
         label(ctx, "\(left) \(left == 1 ? "square" : "squares") left", y: 106)
     }
 
-    private func cucumber(_ ctx: GraphicsContext) {
+    private func cucumber(_ ctx: Pen) {
         let left = max(0, 10 - count("bite"))
         for k in 0..<left {
             let row = k / 4
@@ -622,7 +748,7 @@ private struct BreakDraw {
         label(ctx, "\(left) slices left")
     }
 
-    private func ricecake(_ ctx: GraphicsContext) {
+    private func ricecake(_ ctx: Pen) {
         let b = count("bite")
         bitten(ctx, bites: b, spots: [(80, 52, 14), (22, 70, 14), (78, 92, 14), (30, 104, 16), (50, 40, 16)]) { l in
             dot(l, CGPoint(x: 50, y: 72), 34, Color(red: 0.937, green: 0.89, blue: 0.784))
