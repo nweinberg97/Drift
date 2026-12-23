@@ -13,7 +13,8 @@ struct BreakPicture: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30, paused: false)) { timeline in
+        // A plain timer, not the display's frame clock: no graphics hardware needed.
+        TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 1.0 / 30)) { timeline in
             let t = max(0, elapsed(timeline.date))
             Canvas { context, size in
                 let k = min(size.width / 100, size.height / 130)
@@ -106,12 +107,13 @@ private struct BreakDraw {
 
     /// Draws `shape`, then punches out bite marks.
     private func bitten(_ ctx: GraphicsContext, bites: Int, spots: [(CGFloat, CGFloat, CGFloat)], _ shape: (GraphicsContext) -> Void) {
-        ctx.drawLayer { layer in
-            shape(layer)
-            var cut = layer
-            cut.blendMode = .destinationOut
-            for (x, y, r) in spots.prefix(bites) { dot(cut, CGPoint(x: x, y: y), r, .black) }
+        var l = ctx
+        for (x, y, r) in spots.prefix(bites) {
+            var hole = Path(CGRect(x: -50, y: -50, width: 200, height: 230))
+            hole.addEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            l.clip(to: hole, style: FillStyle(eoFill: true))
         }
+        shape(l)
     }
 
     // MARK: Figure
@@ -136,9 +138,10 @@ private struct BreakDraw {
             path.move(to: a.cg)
             path.addLine(to: b.cg)
             path.addLine(to: c.cg)
-            var l = ctx
-            l.opacity = o
-            l.stroke(path, with: shade, style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
+            let tinted = GraphicsContext.Shading.linearGradient(
+                Gradient(stops: [.init(color: color.opacity(o), location: 0), .init(color: color.opacity(0.72 * o), location: 1)]),
+                startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
+            ctx.stroke(path, with: tinted, style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
         }
         let feetY = max(p.fl.y, p.fr.y)
         ctx.fill(Path(ellipseIn: CGRect(x: (p.fl.x + p.fr.x) / 2 - 22, y: min(128, feetY + 3) - 2.6, width: 44, height: 5.2)),
@@ -238,14 +241,13 @@ private struct BreakDraw {
                 line(ctx, CGPoint(x: x, y: 126), CGPoint(x: x + 10, y: 126), 2.5, 0.45)
             }
         }
-        var body = ctx
-        body.opacity = turning ? 0.5 : 1
+        let fade = turning ? 0.5 : 1.0
         let (k1, f1) = leg(0), (k2, f2) = leg(Double.pi), (e1, h1) = arm(0), (e2, h2) = arm(Double.pi)
-        line(body, hip, k2, 7.6, 0.55); line(body, k2, f2, 7.6, 0.55)
-        line(body, sh, e2, 6.6, 0.55); line(body, e2, h2, 6.6, 0.55)
-        line(body, sh, hip, 7.6); line(body, hip, k1, 7.6); line(body, k1, f1, 7.6)
-        line(body, sh, e1, 6.6); line(body, e1, h1, 6.6)
-        dot(body, head, 9.5, color)
+        line(ctx, hip, k2, 7.6, 0.55 * fade); line(ctx, k2, f2, 7.6, 0.55 * fade)
+        line(ctx, sh, e2, 6.6, 0.55 * fade); line(ctx, e2, h2, 6.6, 0.55 * fade)
+        line(ctx, sh, hip, 7.6, fade); line(ctx, hip, k1, 7.6, fade); line(ctx, k1, f1, 7.6, fade)
+        line(ctx, sh, e1, 6.6, fade); line(ctx, e1, h1, 6.6, fade)
+        dot(ctx, head, 9.5, color.opacity(fade))
     }
 
     // MARK: Breathing
@@ -337,7 +339,8 @@ private struct BreakDraw {
         g.translateBy(x: 50, y: bot)
         g.rotate(by: .degrees(tilt))
         g.translateBy(x: -50, y: -bot)
-        g.drawLayer { l in
+        do {
+            var l = g
             l.clip(to: shape)
             l.fill(Path(CGRect(x: 20, y: bot - h, width: 60, height: h + 2)), with: .color(tc.opacity(to)))
             if level > 0.05 {
@@ -378,7 +381,8 @@ private struct BreakDraw {
             ctx.stroke(p, with: .color(color.opacity(Double(0.7 * (1 - o / 26)))), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
         }
         let body = Path(roundedRect: CGRect(x: 24, y: top, width: 48, height: bot - top), cornerRadius: 7)
-        ctx.drawLayer { l in
+        do {
+            var l = ctx
             l.clip(to: body)
             l.fill(Path(CGRect(x: 20, y: bot - h, width: 56, height: h + 2)), with: .color(tc.opacity(0.25 + 0.6 * f)))
         }
@@ -413,7 +417,8 @@ private struct BreakDraw {
         shape.addLine(to: CGPoint(x: 42, y: bot))
         shape.addQuadCurve(to: CGPoint(x: 36, y: bot - 6), control: CGPoint(x: 36, y: bot))
         shape.closeSubpath()
-        ctx.drawLayer { l in
+        do {
+            var l = ctx
             l.clip(to: shape)
             l.fill(Path(CGRect(x: 30, y: bot - h, width: 40, height: h + 2)), with: .color(color.opacity(0.75)))
         }
@@ -465,7 +470,8 @@ private struct BreakDraw {
         p.addCurve(to: CGPoint(x: 86, y: 72), control1: CGPoint(x: 92, y: 72), control2: CGPoint(x: 88, y: 70))
         p.addCurve(to: CGPoint(x: 22, y: 54), control1: CGPoint(x: 68, y: 92), control2: CGPoint(x: 34, y: 84))
         p.closeSubpath()
-        ctx.drawLayer { l in
+        do {
+            var l = ctx
             l.clip(to: Path(CGRect(x: 10 + cut * 76, y: 0, width: 100, height: 130)))
             l.fill(p, with: .color(color))
         }
@@ -547,7 +553,8 @@ private struct BreakDraw {
         cup.addLine(to: CGPoint(x: 68, y: bot))
         cup.addLine(to: CGPoint(x: 32, y: bot))
         cup.closeSubpath()
-        ctx.drawLayer { l in
+        do {
+            var l = ctx
             l.clip(to: cup)
             l.fill(Path(CGRect(x: 20, y: bot - h, width: 60, height: h)), with: .color(Color(red: 0.957, green: 0.937, blue: 0.902)))
         }
