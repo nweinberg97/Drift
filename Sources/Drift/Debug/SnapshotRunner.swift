@@ -133,15 +133,26 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let moveBreak = running(nil, total: 300, left: 214.4, pomodoro: moveRest)
         var waterRest = moveRest
         waterRest.breakKind = .hydrate
-        waterRest.activity = "Glass of water"
+        waterRest.activity = "A glass of water"
         let waterBreak = running(nil, total: 300, left: 132.4, pomodoro: waterRest)
+        func rest(_ kind: BreakKind, _ activity: String, left: TimeInterval) -> DriftTimer {
+            var c = moveRest
+            c.breakKind = kind
+            c.activity = activity
+            return running(nil, total: 300, left: left, pomodoro: c)
+        }
+        let workoutBreak = rest(.workout, "Squats", left: 291.2)
+        let walkBreak = rest(.walk, "Walk around the block", left: 250.6)
+        let breatheBreak = rest(.breathe, "Box breathing", left: 287.0)
+        let snackBreak = rest(.snack, "An apple", left: 260.0)
+        let reachBreak = rest(.move, "Reach for the sky", left: 296.5)
         var focusNext = PomodoroCycle()
         focusNext.round = 2
         focusNext.breakKind = .walk
         let pomoNext = running(nil, total: 1_500, left: 931.4, pomodoro: focusNext)
         var withBreaks = running("Writing sprint", total: 180, left: 121.4)
         withBreaks.steps = [TimeBlock(name: "Writing", seconds: 1_500),
-                            TimeBlock(name: "Move break", seconds: 180, isBreak: true, breakKind: .move, activity: "Leg swings"),
+                            TimeBlock(name: "Move break", seconds: 180, isBreak: true, breakKind: .move, activity: "Shoulder rolls"),
                             TimeBlock(name: "Editing", seconds: 1_500),
                             TimeBlock(name: "Hydrate break", seconds: 120, isBreak: true, breakKind: .hydrate)]
         withBreaks.stepIndex = 1
@@ -184,6 +195,11 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "33c-plan-editor-blocks", timers: [], blocks: plan(), editBlock: 3),
             Scenario(name: "80-break-move", timers: [moveBreak], primary: moveBreak.id),
             Scenario(name: "81-break-hydrate-dark", timers: [waterBreak], primary: waterBreak.id, dark: true),
+            Scenario(name: "80b-break-workout", timers: [workoutBreak], primary: workoutBreak.id),
+            Scenario(name: "80c-break-walk", timers: [walkBreak], primary: walkBreak.id),
+            Scenario(name: "80d-break-breathe-dark", timers: [breatheBreak], primary: breatheBreak.id, dark: true),
+            Scenario(name: "80e-break-snack", timers: [snackBreak], primary: snackBreak.id),
+            Scenario(name: "80f-break-reach-dark", timers: [reachBreak], primary: reachBreak.id, dark: true),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
             Scenario(name: "87-session-editing-breaks-dark", timers: [withBreaks], primary: withBreaks.id, expanded: true, dark: true, editingSession: true),

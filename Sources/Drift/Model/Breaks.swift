@@ -27,33 +27,23 @@ struct BreakActivity: Codable, Identifiable, Equatable {
         BreakActivity(kind, "custom-\(UUID().uuidString.prefix(8))", name, "Your own.", custom: true)
     }
 
-    /// The starter library.
-    static let starters: [BreakActivity] = [
-        BreakActivity(.move, "torso", "Torso twists", "Stand tall, feet planted, twist slowly.",
-                      steps: ["Hands on hips, feet hip-width", "Twist left, then right, from the waist", "10 slow twists each side"]),
-        BreakActivity(.move, "legs", "Leg swings", "Hold the desk, swing each leg.",
-                      steps: ["One hand on your desk", "10 forward-and-back swings", "Switch legs"]),
-        BreakActivity(.move, "shoulders", "Shoulder rolls", "Roll back slowly, then forward.",
-                      steps: ["Drop your shoulders", "10 rolls backwards", "10 rolls forwards"]),
-        BreakActivity(.move, "reach", "Stand and reach", "Reach up tall, then fold forward.",
-                      steps: ["Reach both arms overhead", "Hold for a slow breath", "Fold forward and let your arms hang"]),
-        BreakActivity(.move, "squats", "Desk squats", "Ten slow squats, chair behind you.",
-                      steps: ["Feet shoulder-width", "Lower until you touch the chair", "Stand up, 10 times"]),
-        BreakActivity(.walk, "block", "Walk around the block", "Leave your phone on the desk."),
-        BreakActivity(.walk, "stairs", "Take the stairs", "Up and down one flight, twice."),
-        BreakActivity(.walk, "window", "Walk to the window", "Look at something far away for a minute."),
-        BreakActivity(.walk, "lap", "Lap of the house", "Every room, no stopping to tidy."),
-        BreakActivity(.hydrate, "glass", "Glass of water", "A full glass, slowly."),
-        BreakActivity(.hydrate, "refill", "Refill your bottle", "Fill it to the top and bring it back."),
-        BreakActivity(.hydrate, "tea", "Make a tea", "Herbal if it's late in the day."),
-        BreakActivity(.snack, "fruit", "Piece of fruit", "Away from the screen."),
-        BreakActivity(.snack, "nuts", "Handful of nuts", "A small handful, not the bag."),
-        BreakActivity(.snack, "protein", "Yogurt or cheese", "Something with a bit of protein."),
-        BreakActivity(.breathe, "box", "Box breathing", "In 4, hold 4, out 4, hold 4.",
-                      steps: ["Breathe in for 4", "Hold for 4", "Out for 4, hold for 4, repeat"]),
-        BreakActivity(.breathe, "exhale", "Long exhales", "Breathe out twice as long as in."),
-        BreakActivity(.breathe, "eyes", "Eyes closed, one minute", "Just notice your breathing."),
-    ]
+    /// The library: every activity in the guided-break catalog.
+    static let starters: [BreakActivity] = BreakCatalog.all.map {
+        BreakActivity($0.kind, $0.slug, $0.name, $0.why)
+    }
+
+    /// Brings a saved list up to date with the library: keeps your own
+    /// activities and which ones you switched off, and drops ones the library
+    /// no longer has.
+    static func merged(with stored: [BreakActivity]) -> [BreakActivity] {
+        var list = starters.map { starter -> BreakActivity in
+            var s = starter
+            if let old = stored.first(where: { $0.kind == s.kind && $0.name == s.name && !$0.custom }) { s.enabled = old.enabled }
+            return s
+        }
+        list += stored.filter(\.custom)
+        return list
+    }
 }
 
 /// What's showing on a break card.

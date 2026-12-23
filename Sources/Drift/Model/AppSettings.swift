@@ -208,17 +208,14 @@ final class AppSettings: ObservableObject {
 
         guidedBreaks = defaults.object(forKey: "guidedBreaks") as? Bool ?? true
         if let data = defaults.data(forKey: "breakActivities"),
-           var stored = try? JSONDecoder().decode([BreakActivity].self, from: data) {
-            // Starters added in later versions show up too.
-            for starter in BreakActivity.starters where !stored.contains(where: { $0.id == starter.id }) {
-                stored.append(starter)
-            }
-            breakActivities = stored
+           let stored = try? JSONDecoder().decode([BreakActivity].self, from: data) {
+            // The library changes between versions; your own activities and choices carry over.
+            breakActivities = BreakActivity.merged(with: stored)
         } else {
             breakActivities = BreakActivity.starters
         }
         let kinds = (defaults.array(forKey: "breakShortKinds") as? [String] ?? []).compactMap(BreakKind.init(rawValue:))
-        breakShortKinds = kinds.isEmpty ? [.move, .hydrate, .breathe] : kinds
+        breakShortKinds = kinds.isEmpty ? [.move, .workout, .hydrate, .breathe] : kinds
         breakLongKind = BreakKind(rawValue: defaults.string(forKey: "breakLongKind") ?? "") ?? .walk
         breakMix = defaults.object(forKey: "breakMix") as? Bool ?? false
 
