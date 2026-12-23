@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Temro</title>
-<meta name="claude:search" content="Temro, a calm focus timer for your Mac. Try the launcher and voice right on the page, see guided breaks, focus sounds and pricing, and join the waitlist.">
+<meta name="claude:search" content="Temro, a calm focus timer for your Mac. Watch it work, try voice right on the page, see guided breaks, focus sounds and the launch offer, and join the waitlist.">
 <meta name="description" content="Temro is a calm focus timer for your Mac. Press ⌥ Space, type what you're working on and for how long, and get back to it. Time blocks, guided breaks, planning and focus sounds.">
 <meta name="theme-color" content="#171513">
 <meta property="og:title" content="Temro: Stay with it.">
@@ -102,7 +102,9 @@
   kbd { font: 500 0.92em var(--sans); }
 
   /* ---------- Section heads ---------- */
-  section { padding: 120px 0 0; }
+  section { padding: 152px 0 0; }
+  main > section#features { padding-top: 48px; }
+  .hero { padding-bottom: 48px !important; }
   h2 {
     font: 650 clamp(34px, 5vw, 56px)/1.02 var(--display);
     letter-spacing: -0.035em;
@@ -113,6 +115,7 @@
 
   /* ---------- Demo ---------- */
   .demo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; margin-top: 56px; align-items: start; }
+  .scene-cover { position: absolute; inset: 0; background: #1b1714; opacity: 0; pointer-events: none; z-index: 5; }
   .stage-wrap {
     position: relative; width: 100%; aspect-ratio: 800 / 500;
     border-radius: 18px; overflow: hidden;
@@ -774,7 +777,7 @@
   /* pricing */
   .price-card { margin-top: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 48px; border-radius: 24px; border: 1px solid rgba(242,163,110,.25);
     background: radial-gradient(60% 80% at 100% 0%, rgba(242,163,110,.14), transparent 70%), var(--coal); }
-  .price-card .tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #1B1714; background: var(--ember); border-radius: 999px; padding: 4px 10px; margin-bottom: 18px; }
+  .price-card .tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #1B1714; background: var(--ember); border-radius: 999px; padding: 4px 11px; margin-bottom: 18px; }
   .price-card h2 { margin: 0; }
   .pc-price { display: flex; align-items: baseline; gap: 12px; }
   .pc-price b { font: 700 64px/1 var(--display); letter-spacing: -.03em; }
@@ -798,8 +801,8 @@
   @media (max-width: 600px) { .nav-get { display: none; } .bk-stage { padding: 32px 14px 18px; } }
 
   /* try, v3.1 */
-  .try3 { text-align: center; }
-  .try3 h2, .try3 .sub { margin-left: auto; margin-right: auto; }
+  .try3 { text-align: left; }
+  .try3 h2, .try3 .sub { margin-left: 0; margin-right: 0; }
   .try3 h2 { text-wrap: balance; }
   .try-stage { position: relative; margin: 48px auto 0; max-width: 920px; border-radius: 24px; padding: 64px clamp(16px, 6vw, 96px) 36px; text-align: left; border: 1px solid var(--line); overflow: hidden;
     background: radial-gradient(70% 70% at 85% 115%, rgba(201,119,74,.55), transparent 70%), radial-gradient(60% 60% at 0% 110%, rgba(242,163,110,.22), transparent 70%), linear-gradient(170deg, #23201D, #191614); }
@@ -807,6 +810,22 @@
   .try-menubar b { color: var(--cream); font-weight: 600; background: rgba(255,255,255,.08); padding: 1px 7px; border-radius: 5px; }
   .try-stage .launcher { box-shadow: 0 30px 70px -20px rgba(0,0,0,.75); }
 
+
+  /* Say it: the mic leads */
+  #try .try-stage { padding: 56px clamp(20px, 8vw, 150px) 40px; max-width: none; }
+  #try .launcher { max-width: 760px; margin-left: auto; margin-right: auto; }
+  #try .voice { margin: 0 0 30px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 10px; }
+  #try .voice .v-hint { flex-basis: 100%; }
+  .v-start { all: unset; box-sizing: border-box; cursor: pointer; height: 72px; padding: 0 30px; border-radius: 999px; background: var(--cream); color: #1b1714; font: 650 18px var(--display); }
+  .v-start:hover { filter: brightness(.96); }
+  .v-start:focus-visible, .mic:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  .v-start[hidden] { display: none; }
+  #try .mic { padding: 10px 28px 10px 10px; font-size: 18px; gap: 14px; }
+  #try .mic .mi { width: 52px; height: 52px; }
+  #try .mic .mi svg { width: 20px; height: 20px; }
+  #try .v-say { margin-top: 26px; }
+  #try .v-hint { font-size: 14px; }
+  @media (max-width: 600px) { #try .try-stage { padding: 30px 14px 24px; } #try .mic { font-size: 16px; } }
   .voice { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 30px; }
   .feat-try { all: unset; box-sizing: border-box; cursor: pointer; margin: 14px 0 0 16px; font-weight: 600; font-size: 15px; color: var(--ember); }
   .feat-try:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -826,9 +845,9 @@
   @keyframes vpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,163,110,.45) } 50% { box-shadow: 0 0 0 7px rgba(242,163,110,0) } }
   .v-say { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 760px; }
   .v-say .vl { font-size: 14px; color: var(--faint); margin-right: 2px; }
-  .v-say .vs { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); color: var(--cream); font-style: italic; }
+  .v-say .vs { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); color: var(--cream); }
   .v-say .vs:hover { border-color: rgba(242,163,110,.5); }
-  .v-say .vs::before { content: "\201C"; } .v-say .vs::after { content: "\201D"; }
+  .v-say .vs.on { border-color: rgba(242,163,110,.6); background: rgba(242,163,110,.1); }
   .v-hint { margin: 0; font-size: 13.5px; color: var(--faint); text-align: center; max-width: 560px; }
   .v-msg { margin: 0; font-size: 14px; color: var(--muted); text-align: center; max-width: 560px; }
   .try-ideas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; }
@@ -837,7 +856,7 @@
   .try-ideas button.phrase:hover { background: rgba(255,255,255,.11); }
   .try-ideas button.phrase.on { background: var(--ember-wash); border-color: rgba(242,163,110,.5); color: var(--ember-hot); }
   .try-ideas button.phrase:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-  .try3 .try-note { text-align: center; margin-top: 16px; }
+  .try3 .try-note { text-align: left; margin-top: 18px; }
   @media (max-width: 600px) { .try-stage { padding: 52px 12px 22px; border-radius: 18px; } .try-ideas { gap: 6px; } .try-ideas button.phrase { font-size: 13px; padding: 6px 11px; } }
 
   /* closing card (as on the live site) */
@@ -854,19 +873,33 @@
   .final .final-more a { color: var(--ember); text-decoration: none; font-weight: 600; }
   .final .final-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-  /* The name */
-  .install { padding-bottom: 0 !important; }
-  .name-sec { padding: 24px 0 140px; }
-  .ns-mark { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .ns-mark img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 24px 60px -20px rgba(242,163,110,.45), 0 0 0 1px rgba(255,255,255,.06); }
-  .ns-app { margin-top: 18px; font: 700 34px/1.1 var(--display); letter-spacing: -.02em; color: var(--cream); }
-  .ns-tag { margin-top: 6px; font: 500 17px var(--display); color: var(--ember); }
-  .ns-split { display: grid; grid-template-columns: 1fr 1fr; max-width: 880px; margin: 72px auto 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .ns-half { padding: 48px 48px 52px; }
-  .ns-half + .ns-half { border-left: 1px solid var(--line); }
-  .ns-word { display: block; font: 700 clamp(64px, 8vw, 104px)/.9 var(--display); letter-spacing: -.045em; color: var(--cream); }
-  .ns-mean { display: block; margin-top: 14px; font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ember); }
-  .ns-half p { margin: 18px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 27em; }
+  /* Waitlist in the hero */
+  .hero-wl-box { width: min(480px, 100%); margin: 56px auto 0; }
+  .hero-wl-box h3 { margin: 0; font: 650 22px/1.2 var(--display); letter-spacing: -.01em; color: var(--cream); }
+  .hero-wl-box .hw-sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .hero-wl-box .wl { margin-top: 18px; text-align: left; }
+  .hero-wl-box .wl-msg { text-align: center; }
+  main > section#pricing { padding-top: 104px; padding-bottom: 120px; }
+  .closing { padding-bottom: 0 !important; }
+  /* Threads: a thin line of time connecting the last sections */
+  .thread { width: 1px; height: 120px; margin: 120px auto 0; background: linear-gradient(to bottom, transparent, rgba(242,163,110,.65) 55%, rgba(242,163,110,.15)); }
+  #pricing .thread { margin: 0 auto 40px; height: 96px; background: linear-gradient(to bottom, rgba(242,163,110,.15), rgba(242,163,110,.6) 45%, transparent); }
+  main > section.install { padding-top: 40px !important; position: relative; }
+  main > section.install::before { content: ""; position: absolute; inset: -80px -30vw 0; background: radial-gradient(42% 46% at 50% 30%, rgba(242,163,110,.14), transparent 70%); pointer-events: none; z-index: -1; }
+  main > section#pricing { padding-top: 8px !important; }
+  #pricing .price-card { text-align: left; }
+  /* Closing */
+  .closing { text-align: center; padding: 8px 0 104px; display: flex; flex-direction: column; align-items: center; }
+  .cl-icon { width: 128px; height: 128px; filter: drop-shadow(0 30px 50px rgba(242,163,110,.28)); }
+  .cl-name { margin: 26px 0 0 !important; font-size: clamp(56px, 7vw, 84px) !important; line-height: 1 !important; letter-spacing: -.045em; max-width: none !important; }
+  .cl-tag { margin: 12px 0 0; font: 500 22px var(--display); color: var(--ember); }
+  .cl-def { margin: 44px 0 0; font: 500 24px/1.3 var(--display); color: var(--cream); letter-spacing: -.01em; }
+  .cl-def b { font-weight: 700; color: var(--ember); }
+  .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
+  .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
+  .cl-wl .wl { margin-top: 24px; }
+  .cl-wl .wl-msg { text-align: center; }
   /* Waitlist */
   .wl-sec { padding: 0 0 140px; }
   .wl-band { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; padding: 64px 64px; border-radius: 28px; border: 1px solid var(--line);
@@ -1040,8 +1073,8 @@
 <nav>
   <a class="brand" href="#top"><img src="icon.png" alt="">Temro</a>
   <ul>
+    <li><a href="#features">How it works</a></li>
     <li><a href="#try">Try it</a></li>
-    <li><a href="#features">Features</a></li>
     <li><a href="#breaks">Breaks</a></li>
     <li><a href="#sounds">Sounds</a></li>
     <li><a href="#pricing">Pricing</a></li>
@@ -1062,53 +1095,26 @@
         <p class="hero-time"><b class="num" id="hero-time">18:00</b> left on this one</p>
       </div>
     </div>
-    <p class="lede">A calm focus timer for your Mac. Press <kbd>⌥ Space</kbd> in any app, type what you're working on and for how long, and get back to it.</p>
+    <p class="lede">A calm focus timer for your Mac. Say what you're working on and for how long. Temro keeps the time in a quiet corner of your screen while you work.</p>
     <div class="actions">
-      <a class="btn btn-ember" href="#try">Try it right here</a>
-      <a class="btn btn-ghost" href="#features">Watch it work</a>
+      <a class="btn btn-ember" href="#features">Watch it work</a>
+      <a class="btn btn-ghost" href="#try" id="hero-say">Try saying it</a>
     </div>
-    <p class="hero-note">Coming soon to the Mac App Store · <a href="#waitlist" class="hero-wl">Join the waitlist</a></p>
+    <div class="hero-wl-box" id="waitlist">
+      <h3>Be first when it launches.</h3>
+      <p class="hw-sub">Coming soon to the Mac App Store.</p>
+      <form class="wl" id="wl-form" novalidate>
+        <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+        <button type="submit" class="wl-btn">Join the waitlist</button>
+      </form>
+      <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
 
-  <section id="try" class="try3">
-    <h2>Write it the way you'd say it.</h2>
-    <p class="sub">This is the real launcher. Type a task and how long, or press the button and say it. A timer appears in the corner of this page, just like on your Mac.</p>
-    <div class="try-stage">
-      <div class="try-menubar" aria-hidden="true"><b>⌥ Space</b><span>from any app</span></div>
-        <form class="launcher" id="launcher" autocomplete="off">
-          <label>
-            <span class="ed" aria-hidden="true"></span>
-            <span class="field"><span class="mirror" id="q-mirror" aria-hidden="true"></span><textarea id="q" rows="1" placeholder="Try: Reply to emails 25m" aria-label="What are you working on, and for how long? Starts a demo timer" spellcheck="false"></textarea></span>
-            <button type="button" class="lx" id="q-clear" aria-label="Clear" hidden><svg viewBox="0 0 10 10"><path d="M1.5 2.6L2.6 1.5 5 3.9l2.4-2.4 1.1 1.1L6.1 5l2.4 2.4-1.1 1.1L5 6.1 2.6 8.5 1.5 7.4 3.9 5z"/></svg></button>
-          </label>
-          <div class="pre" aria-live="polite" id="what"></div>
-          <div class="l-steps" id="q-steps" hidden></div>
-          <div class="l-when" id="q-when" role="group" aria-label="When: start now, later today, or a routine" hidden></div>
-          <div class="chips" id="q-chips">
-            <button type="button" data-q="10s">10s</button>
-            <button type="button" data-q="5m">5m</button>
-            <button type="button" data-q="10m">10m</button>
-            <button type="button" data-q="15m">15m</button>
-            <button type="button" data-q="25m">25m</button>
-            <button type="button" data-q="45m">45m</button>
-            <button type="button" data-q="1h">1h</button>
-            <span class="hint">esc to clear</span>
-          </div>
-        </form>
-      <div class="try-ideas" role="group" aria-label="Examples to try"><span class="ti-label">Try</span><button type="button" class="phrase" data-say="Reply to emails 25m">Reply to emails 25m</button><button type="button" class="phrase" data-say="Inbox 10m, plan the day 10m, review calendar 5m">A morning session</button><button type="button" class="phrase" data-say="Client call at 2pm for 30m">Later today</button><button type="button" class="phrase" data-say="Deep work 9-10:30 weekdays">A routine</button><button type="button" class="phrase" data-say="pomodoro">Pomodoro</button><button type="button" class="phrase" data-say="Tea 10s">Time's up in 10s</button></div>
-    </div>
-    <div class="voice" id="voice">
-      <div class="v-or"><span>or say it</span></div>
-      <button type="button" class="mic" id="mic" aria-pressed="false"><span class="mi"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg></span><span id="mic-l">Press to speak</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-      <div class="v-say" role="group" aria-label="Things to say"><span class="vl">Say something like</span><button type="button" class="vs">Writing for 25 minutes</button><button type="button" class="vs">Emails for 10 minutes, then planning for 20 minutes, then a 5 minute walk</button><button type="button" class="vs">Deep work for an hour at 2 pm</button><button type="button" class="vs">Pomodoro</button></div>
-      <p class="v-hint">Take your time. Pauses are fine, and it waits if you end on “then”. Say “that’s it” when you’re done.</p>
-      <p class="v-msg" id="v-msg" aria-live="polite" hidden></p>
-    </div>
-    <p class="try-note">Durations light up in orange, times of day in blue. List a few tasks with commas and they run back to back. Click Edit on a running session to change it.</p>
-  </section>
+
 
 
   <section id="features">
@@ -1117,6 +1123,7 @@
 
     <div class="demo">
       <div class="stage-wrap" id="stage-wrap">
+        <div class="scene-cover" id="scene-cover" aria-hidden="true"></div>
         <div class="screen" id="screen" aria-hidden="true">
           <div class="s-menubar">
             <div class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Insert</span><span>Format</span><span>View</span></div>
@@ -1243,11 +1250,46 @@
     </div>
   </section>
 
+  <section id="try" class="try3">
+    <h2>Say it. It starts.</h2>
+    <p class="sub">Press the button and say what you're working on and for how long. A timer appears in the corner of this page, just like it does on your Mac.</p>
+    <div class="try-stage">
+      <div class="voice" id="voice">
+        <button type="button" class="mic" id="mic" aria-pressed="false"><span class="mi"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg></span><span id="mic-l">Press and talk</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+        <button type="button" class="v-start" id="v-start" hidden>Start</button>
+        <p class="v-hint">Press to talk, press again to stop. Nothing starts until you press Start.</p>
+      </div>
+        <form class="launcher" id="launcher" autocomplete="off">
+          <label>
+            <span class="ed" aria-hidden="true"></span>
+            <span class="field"><span class="mirror" id="q-mirror" aria-hidden="true"></span><textarea id="q" rows="1" placeholder="Try: Reply to emails 25m" aria-label="What are you working on, and for how long? Starts a demo timer" spellcheck="false"></textarea></span>
+            <button type="button" class="lx" id="q-clear" aria-label="Clear" hidden><svg viewBox="0 0 10 10"><path d="M1.5 2.6L2.6 1.5 5 3.9l2.4-2.4 1.1 1.1L6.1 5l2.4 2.4-1.1 1.1L5 6.1 2.6 8.5 1.5 7.4 3.9 5z"/></svg></button>
+          </label>
+          <div class="pre" aria-live="polite" id="what"></div>
+          <div class="l-steps" id="q-steps" hidden></div>
+          <div class="l-when" id="q-when" role="group" aria-label="When: start now, later today, or a routine" hidden></div>
+          <div class="chips" id="q-chips">
+            <button type="button" data-q="10s">10s</button>
+            <button type="button" data-q="5m">5m</button>
+            <button type="button" data-q="10m">10m</button>
+            <button type="button" data-q="15m">15m</button>
+            <button type="button" data-q="25m">25m</button>
+            <button type="button" data-q="45m">45m</button>
+            <button type="button" data-q="1h">1h</button>
+            <span class="hint">esc to clear</span>
+          </div>
+        </form>
+      <div class="v-say" role="group" aria-label="Try a mode"><span class="vl">Try a mode</span><button type="button" class="vs" data-say="Reply to emails for 25 minutes">One timer</button><button type="button" class="vs" data-say="Inbox for 10 minutes, then plan the day for 10 minutes, then review my calendar for 5 minutes">A session</button><button type="button" class="vs" data-say="Client call at 2 pm for 30 minutes">Later today</button><button type="button" class="vs" data-say="Deep work 9 to 10:30 weekdays">A routine</button><button type="button" class="vs" data-say="Pomodoro">Pomodoro</button><button type="button" class="vs" data-say="Tea for 10 seconds">Time's up</button></div>
+      <p class="v-msg" id="v-msg" aria-live="polite" hidden></p>
+    </div>
+    <p class="try-note">Rather type? Click the box and write it the way you'd say it. Once a timer is running, click Edit in the corner to rename, reorder or add blocks.</p>
+  </section>
+
   <section id="breaks">
     <h2>Breaks that tell you what to do.</h2>
     <p class="sub">Add a break between your blocks and Temro gives you something specific to do, with a small figure that moves in time with the clock. Pick a kind and tap Swap to see a few. The app has 77 in all.</p>
     <div class="bk">
-      <div class="bk-kinds" role="group" aria-label="Kind of break"><button type="button" class="t-move on" data-kind="move"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg></span><b>Move</b><span>Neck stretches, shoulder rolls, touch your toes</span></button><button type="button" class="t-workout" data-kind="workout"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg></span><b>Workout</b><span>Squats, jumping jacks, push-ups</span></button><button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg></span><b>Walk</b><span>Around the block, or just outside</span></button><button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg></span><b>Hydrate</b><span>A glass of water, a tea, a refill</span></button><button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg></span><b>Snack</b><span>An apple, a banana, some nuts</span></button><button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg></span><b>Breathe</b><span>Deep breaths, box breathing</span></button></div>
+      <div class="bk-kinds" role="group" aria-label="Kind of break"><button type="button" class="t-move on" data-kind="move"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg></span><b>Move</b><span>Shoulder rolls, side bends, a good reach</span></button><button type="button" class="t-workout" data-kind="workout"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg></span><b>Workout</b><span>Squats, jumping jacks, push-ups</span></button><button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg></span><b>Walk</b><span>Around the block, or just outside</span></button><button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg></span><b>Hydrate</b><span>A glass of water, a tea, a refill</span></button><button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg></span><b>Snack</b><span>An apple, a banana, some nuts</span></button><button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg></span><b>Breathe</b><span>Deep breaths, box breathing</span></button></div>
       <div class="bk-stage t-move">
         <iframe class="bk2" id="bk2" src="breaks.html#stage-move" title="A guided break you can try"></iframe>
         <p class="bk-note">Type <code>move 5m</code>, <code>workout 5m</code> or <code>walk 10m</code> into a session, or tap + Add a break and one goes between every block.</p>
@@ -1440,17 +1482,17 @@
   })();
   </script>
 
-  <section>
-    <h2>Nothing to sign up for.</h2>
-    <p class="sub">Temro is a timer, not a productivity platform.</p>
-    <div class="without" aria-label="Things Temro doesn't have: accounts, streaks, dashboards, ads, analytics, nagging">
-      <s>Accounts</s><s>Streaks</s><s>Dashboards</s><s>Ads</s><s>Analytics</s><s>Nagging</s>
+  <section id="just">
+    <h2>Just a timer.</h2>
+    <p class="sub">Temro keeps the time and stays out of your way. That's the whole job.</p>
+    <div class="without" aria-label="Things Temro doesn't have: ads, streaks, dashboards, nagging">
+      <s>Ads</s><s>Streaks</s><s>Dashboards</s><s>Nagging</s>
     </div>
     <div class="facts">
       <div>
         <svg viewBox="0 0 24 24"><path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10.2 16.4a3 3 0 0 1 3.6 0M3 3l18 18"/></svg>
         <h3>Offline, always</h3>
-        <p>The app has no network access at all. Timers, sessions and settings stay on your Mac.</p>
+        <p>No network access at all. Your timers, sessions and settings stay on your Mac.</p>
       </div>
       <div>
         <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
@@ -1460,25 +1502,12 @@
       <div>
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M14 13h4"/></svg>
         <h3>Only what you use</h3>
-        <p>No Dock icon and no windows to manage. Don't plan your day or use Pomodoro, focus sounds or voice? Switch them off in Settings and they're gone from every menu. Nothing is deleted.</p>
+        <p>No Dock icon, no windows to manage. Switch off what you don't use and it leaves every menu.</p>
       </div>
     </div>
+    <div class="thread" aria-hidden="true"></div>
   </section>
 
-  <section id="pricing">
-    <div class="price-card">
-      <div>
-        <span class="tag">Launch offer</span>
-        <h2>Get in at launch.<br>Keep it for life.</h2>
-        <p class="sub">Everyone who gets Temro during the launch pays once and keeps it forever. Every feature, every future update, Family Sharing included.</p>
-      </div>
-      <div class="pc-right">
-        <div class="pc-price"><b>$4.99</b><span>once, for life</span></div>
-        <p class="pc-after">After launch: <b>$1.99</b> a month or <b>$9.99</b> a year.</p>
-        <p class="pc-fine">Paid through the Mac App Store. Temro never sees your payment details. Your App Store shows your local price.</p>
-      </div>
-    </div>
-  </section>
 
   <section class="install" id="install"><span id="get"></span>
     <!-- Shown instead of "Coming soon" once APP_STORE_URL is set (bottom of the page). -->
@@ -1490,45 +1519,24 @@
         <p>macOS 13 Ventura or newer · Apple silicon and Intel</p>
       </div>
     </div>
-    <div class="name-sec" id="coming-soon">
-      <div class="ns-mark">
-        <img src="icon.png" alt="" width="96" height="96">
-        <span class="ns-app">Temro</span>
-        <span class="ns-tag">Stay with it.</span>
-      </div>
-      <div class="ns-split" role="group" aria-label="What the name means">
-        <div class="ns-half">
-          <span class="ns-word">Tem</span>
-          <span class="ns-mean">for time</span>
-          <p>From the Latin <i>tempus</i>, time, the root of tempo. The steady beat you work to.</p>
-        </div>
-        <div class="ns-half">
-          <span class="ns-word">Ro</span>
-          <span class="ns-mean">for calm</span>
-          <p>Peace and quiet in the Scandinavian languages. In Japanese, 炉 is the hearth.</p>
-        </div>
-      </div>
+    <div class="closing" id="coming-soon">
+      <img class="cl-icon" src="icon.png" alt="" width="128" height="128">
+      <h2 class="cl-name">Temro</h2>
+      <p class="cl-tag">Stay with it.</p>
+      <p class="cl-def"><b>Tem</b>, for time. <b>Ro</b>, for calm.</p>
+      <p class="cl-origin">Tem is from the Latin <i>tempus</i>, the root of tempo. Ro means peace and quiet in the Scandinavian languages, and in Japanese 炉 is the hearth.</p>
     </div>
   </section>
-
-  <section class="wl-sec" id="waitlist">
-    <div class="wl-band">
-      <div class="wl-copy">
-        <span class="wl-kicker">Coming soon to the Mac App Store</span>
-        <h2>Be first when it launches.</h2>
-        <p>One email on launch day, with the launch price. Nothing else.</p>
+  <section id="pricing">
+    <div class="thread" aria-hidden="true"></div>
+    <div class="price-card">
+      <div>
+        <span class="tag">Launch offer</span>
+        <h2>Get in at launch.<br>Keep it for life.</h2>
       </div>
-      <div class="wl-side">
-        <form class="wl" id="wl-form" novalidate>
-          <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
-          <button type="submit" class="wl-btn">Join the waitlist</button>
-        </form>
-        <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
-        <ul class="wl-facts">
-          <li>macOS 13 Ventura or newer</li>
-          <li>Apple silicon and Intel</li>
-          <li><a href="more.html">See everything it does →</a></li>
-        </ul>
+      <div class="pc-right">
+        <div class="pc-price"><b>$4.99</b><span>once, for life</span></div>
+        <p class="pc-fine">The launch price, for the first 30 days on the Mac App Store. After that, $24.99.</p>
       </div>
     </div>
   </section>
@@ -1538,9 +1546,9 @@
   <div class="ft-in">
     <div class="ft-row">
       <a class="ft-brand" href="#top"><img src="icon.png" alt=""><span><b>Temro</b><em>Stay with it.</em></span></a>
-      <div class="ft-links" role="navigation" aria-label="Footer"><a href="more.html">More info</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+      <div class="ft-links" role="navigation" aria-label="Footer"><a href="more.html">Everything it does</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
     </div>
-    <div class="ft-row ft-small"><span>Made by Forth</span><span>© 2026 Forth Ventures</span></div>
+    <div class="ft-row ft-small"><span>For macOS 13 Ventura or newer, on Apple silicon and Intel.</span><span>Made by Forth. © 2026 Forth Ventures</span></div>
   </div>
 </footer>
 
@@ -2495,7 +2503,7 @@
       if (ft) { ft.dataset.say = TRY[sc] || ''; ft.firstChild.textContent = TRY[sc] === 'voice' ? 'Try saying it yourself ' : 'Try it yourself '; } }
     const cap = document.getElementById('feat-cap'); if (cap) cap.innerHTML = items[i].querySelector('span').innerHTML;
     reset();
-    if (!reduce) screen.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+    if (!reduce) { const cv = document.getElementById('scene-cover'); if (cv) cv.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }); }
     const bar = items[i].querySelector('i');
     items.forEach(b => b.querySelector('i').style.setProperty('--p', '0%'));
     const started = performance.now();
@@ -2953,72 +2961,67 @@
       q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus({ preventScroll: true });
       const l = $('launcher'); l.classList.remove('nudge'); void l.offsetWidth; l.classList.add('nudge');
     }); }
-  /* ---------------- Voice: press to speak ---------------- */
+  /* ---------------- Voice: press to talk, press to stop ---------------- */
+  { const hs = $('hero-say'); if (hs) hs.addEventListener('click', e => { e.preventDefault(); $('try').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
+  // Kept simple on purpose: nothing starts or stops on its own. Press to talk,
+  // press again to stop, check what it heard, then press Start.
   (() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const mic = $('mic'), micL = $('mic-l'), vmsg = $('v-msg');
-    let rec = null, live = false, listening = false, heard = false, sim = 0, base = '', quiet = null, limit = null;
-    const DONE = /[\s,]*\b(?:that['’]?s it|that['’]?s all|i['’]?m done|let['’]?s go|start it|go)[\s.!]*$/i;
-    const UNFINISHED = /(?:,|\b(?:then|and|for|at|to|of|a|an|the|with|plus|from|until|till|called|named|followed by|after that|starting|about))\s*$/i;
-    const clean = t => {
-      t = t.replace(DONE, '');
-      const opener = /^(?:(?:hey\s+)?temro[,\s]+|okay[,\s]+|ok[,\s]+|so[,\s]+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?(?:do\s+|set\s+|put\s+)?|i(?:\s+(?:want|need|would\s+like)|['’]d\s+like)\s+to\s+(?:do\s+|work\s+on\s+)?|let'?s\s+(?:do\s+)?|let me\s+(?:do\s+)?|please\s+)/i;
-      t = t.trim().replace(opener, '');
-      t = t.replace(/\b(?:um+|uh+|erm+|hmm+|you know|(?<!['’]d )(?<!would )like)\b,?\s*/gi, '').replace(/\s{2,}/g, ' ').replace(/^[\s,]+/, '').replace(opener, '');
-      t = t.replace(/[\s.!?…]+$/, '');
+    const mic = $('mic'), micL = $('mic-l'), vmsg = $('v-msg'), vstart = $('v-start');
+    let rec = null, listening = false, base = '', said = '', sim = 0, limit = null;
+    const tidy = t => {
+      t = t.replace(/\b(?:um+|uh+|erm+|hmm+)\b,?\s*/gi, '').replace(/\s{2,}/g, ' ').trim().replace(/[.!?…]+$/, '');
       return t ? t[0].toUpperCase() + t.slice(1) : t;
     };
-    const join = (b, t) => { b = b.trim(); t = t.trim(); if (!b) return t; if (!t) return b; return b.endsWith(',') ? b + ' ' + t : b + ', ' + t.charAt(0).toLowerCase() + t.slice(1); };
-    const pauseFor = t => { t = t.trim(); if (!t) return 6000; if (UNFINISHED.test(t)) return 4500; if (/,|\bthen\b/i.test(t)) return 3000; return 1800; };
+    const join = (b, t) => { b = b.trim(); t = t.trim(); if (!b) return t; if (!t) return b; return b + (b.endsWith(',') ? ' ' : ', ') + t.charAt(0).toLowerCase() + t.slice(1); };
     const put = t => { q.value = t; q.dispatchEvent(new Event('input', { bubbles: true })); };
-    const ui = () => { mic.classList.toggle('on', listening); mic.setAttribute('aria-pressed', listening); micL.textContent = listening ? 'Listening\u2026 tap when done' : (q.value.trim() ? 'Add more' : 'Press to speak'); };
     const say = m => { vmsg.textContent = m || ''; vmsg.hidden = !m; };
-    const inView = () => { const lr = $('launcher').getBoundingClientRect(); if (lr.top < 60 || lr.bottom > innerHeight - 20) $('launcher').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-    // A session or a plan waits for Return so you can check it; a single timer just starts.
-    function finished() {
-      listening = false; ui();
-      if (!q.value.trim()) return;
-      const m = model(q.value);
-      if (m.kind === 'session' || m.kind === 'sched') { say('Check it, then press Return to start. Tap the mic to add more.'); q.focus({ preventScroll: true }); return; }
-      say(''); setTimeout(() => { if (q.value.trim()) form.requestSubmit(); }, 800);
-    }
-    async function simulate(text) {
-      const id = ++sim; if (rec) try { rec.abort(); } catch (e) {}
-      listening = true; base = ''; ui(); put(''); inView();
-      await new Promise(r => setTimeout(r, 500));
-      const parts = text.split(/(?<=,)\s+/); let t = '';
-      for (const part of parts) {
-        for (const w of part.split(' ')) { if (id !== sim) return; t += (t ? ' ' : '') + w; put(t); await new Promise(r => setTimeout(r, 170 + Math.random() * 110)); }
-        await new Promise(r => setTimeout(r, 650)); // a natural pause between blocks
-      }
-      if (id !== sim) return;
-      put(clean(t)); finished();
-    }
-    function stop() { clearTimeout(quiet); clearTimeout(limit); if (rec) try { rec.stop(); } catch (e) {} }
-    function listen() {
-      if (!SR) { say('Voice works in Chrome and Safari. Here\u2019s how it sounds:'); return simulate('Emails for 10 minutes, then planning for 20 minutes'); }
-      say(''); sim++; heard = false; base = q.value;
-      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      rec.onresult = e => {
-        let t = ''; for (const res of e.results) t += res[0].transcript;
-        heard = true; put(join(base, clean(t)));
-        clearTimeout(quiet);
-        if (DONE.test(t.trim())) return stop();
-        quiet = setTimeout(stop, pauseFor(t));
-      };
+    const ui = () => {
+      mic.classList.toggle('on', listening); mic.setAttribute('aria-pressed', listening);
+      micL.textContent = listening ? 'Stop' : (q.value.trim() ? 'Talk again' : 'Press to talk');
+      vstart.hidden = listening || !q.value.trim();
+      if (q.value.trim()) { const m = model(q.value); vstart.textContent = (m.kind === 'sched' || (m.kind === 'session' && m.ss && m.ss.sched)) ? 'Add to Today' : 'Start'; }
+    };
+    function begin() {
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
+      rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; put(join(base, tidy(said + ' ' + t))); };
       rec.onerror = e => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say('Your browser blocked the microphone here. Allow it and try again, or tap a phrase below to see how it works.');
-        else if (e.error === 'no-speech') say('I didn\u2019t catch that. Tap and try again.');
-        else if (e.error !== 'aborted') say('Voice isn\u2019t available right now. Tap a phrase below to see how it works.');
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; say('The microphone is blocked here. Allow it in your browser to talk, or tap a phrase below to see how it works.'); }
+        else if (e.error !== 'no-speech' && e.error !== 'aborted') { listening = false; say('Voice isn\u2019t available in this browser. Tap a phrase below to see how it works.'); }
       };
-      rec.onend = () => { live = false; clearTimeout(quiet); clearTimeout(limit); if (heard) finished(); else { listening = false; ui(); } };
-      inView();
-      try { rec.start(); live = true; listening = true; ui(); quiet = setTimeout(stop, 6000); limit = setTimeout(stop, 60000); } catch (e) { simulate('Writing for 25 minutes'); }
+      // Browsers end recognition after a silence. While you're still "talking", carry on.
+      rec.onend = () => { if (listening) { said = q.value.slice(base ? base.length + 2 : 0); try { begin(); } catch (e) { stop(); } } else ui(); };
+      rec.start();
     }
-    mic.addEventListener('click', () => { if (listening) { if (live) stop(); else { sim++; listening = false; ui(); } } else listen(); });
+    function start() {
+      sim++; say('');
+      if (!SR) { say('Voice works in Chrome and Safari. Tap a phrase below to see how it works.'); return; }
+      base = q.value; said = ''; listening = true; ui();
+      try { begin(); } catch (e) { listening = false; ui(); return; }
+      limit = setTimeout(stop, 90000);
+      const lr = $('launcher').getBoundingClientRect(); if (lr.top < 60 || lr.bottom > innerHeight - 20) $('launcher').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    function stop() {
+      listening = false; clearTimeout(limit);
+      if (rec) try { rec.stop(); } catch (e) {}
+      put(q.value.trim()); ui();
+      if (q.value.trim()) { say(''); q.focus({ preventScroll: true }); }
+    }
+    async function play(text) {
+      if (listening) stop();
+      const id = ++sim; say(''); put(''); mic.classList.add('on'); micL.textContent = 'Listening\u2026';
+      const lr = $('launcher').getBoundingClientRect(); if (lr.top < 60 || lr.bottom > innerHeight - 20) $('launcher').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      let t = '';
+      for (const w of text.split(' ')) { if (id !== sim) return; t += (t ? ' ' : '') + w; put(t); await new Promise(r => setTimeout(r, 140 + Math.random() * 90)); }
+      if (id !== sim) return;
+      mic.classList.remove('on'); ui(); q.focus({ preventScroll: true });
+    }
+    mic.addEventListener('click', () => listening ? stop() : start());
+    vstart.addEventListener('click', () => { if (q.value.trim()) form.requestSubmit(); ui(); });
     q.addEventListener('input', () => { if (!listening) ui(); });
-    document.querySelectorAll('.v-say .vs').forEach(b => b.addEventListener('click', () => { say(''); simulate(b.textContent); }));
-    window.temroListen = listen;
+    form.addEventListener('submit', () => setTimeout(ui, 0));
+    document.querySelectorAll('.v-say .vs').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.v-say .vs').forEach(x => x.classList.toggle('on', x === b)); play(b.dataset.say); }));
+    ui();
   })();
 
   /* ---------------- Waitlist ---------------- */

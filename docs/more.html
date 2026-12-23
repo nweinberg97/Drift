@@ -65,7 +65,7 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a class="home" href="./"><img src="icon.png" alt=""><b>Temro</b></a><a class="btn" href="./#get">Get Temro</a></header>
+  <header class="top"><a class="home" href="index.html"><img src="icon.png" alt=""><b>Temro</b></a><a class="btn" href="index.html#waitlist">Join the waitlist</a></header>
   <div class="grid">
     <nav class="toc" aria-label="Contents">
       <a href="#name">Why "Temro"</a><a href="#start">Start a timer</a><a href="#widget">The widget</a><a href="#sessions">Time blocks</a><a href="#plan">Plans and routines</a><a href="#timesup">Time's up</a><a href="#breaks">Guided breaks</a><a href="#pomodoro">Pomodoro and sounds</a><a href="#yours">Make it yours</a><a href="#pricing">Pricing</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
@@ -81,11 +81,12 @@
 
       <section class="feat" id="start">
         <h2>Start a timer</h2>
-        <p>Press <kbd>⌥ Space</kbd> in any app. Write what you're doing and for how long, then press Return.</p>
+        <p>Say what you're doing and for how long, or type it. Press <kbd>⌥ V</kbd> to talk, or <kbd>⌥ Space</kbd> to type, from any app.</p>
         <img src="shots/store-1-launcher.jpg" alt="The launcher" width="1440" height="900" loading="lazy">
         <ul class="do">
-          <li><span><b>Write it the way you'd say it.</b> Durations light up orange, times of day blue, so you can see Temro understood.</span></li>
-          <li><span><b>Or say it.</b> Press <kbd>⌥ Space</kbd> twice, or click the mic. Speech is recognised on your Mac.</span></li>
+          <li><span><b>Say it.</b> "Emails for 10 minutes, then planning for 20." Pauses are fine, and it waits if you end on "then". Say "that's it" or press the mic when you're done.</span></li>
+          <li><span><b>Check it first.</b> A session or a plan waits for you to press Return, and the mic adds more. A single timer just starts.</span></li>
+          <li><span><b>Or type it the way you'd say it.</b> Durations light up orange and times of day blue, so you can see Temro understood.</span></li>
           <li><span><b>One tap from the widget.</b> With nothing running, choose Start now, Pomodoro or Plan; Start 25m or a quick length starts straight away.</span></li>
           <li><span><b>Name it later.</b> Click "Name it" on a running timer and type, or tap the mic and say what it's for.</span></li>
         </ul>
@@ -101,6 +102,7 @@
         <p>A small timer in the corner of your screen. It never takes focus from the app you're working in.</p>
         <img src="shots/store-5-dial.jpg" alt="The time dial" width="1440" height="900" loading="lazy">
         <ul class="do">
+          <li><span><b>Edit while it runs.</b> Click Edit on a session to rename blocks, give them more or less time, reorder or delete what's left, or add a block or a break.</span></li>
           <li><span><b>Change the time without stopping.</b> Click it for the dial, double-click to type, or use −5 / +5 min.</span></li>
           <li><span><b>Run several timers at once.</b> The others line up underneath.</span></li>
           <li><span><b>Hide it with <kbd>⌥ T</kbd>.</b> The time moves to the menu bar until you bring it back.</span></li>
@@ -146,8 +148,10 @@
         <h2>Guided breaks</h2>
         <p>Breaks that tell you what to do, so there's nothing to decide and nothing to scroll.</p>
         <ul class="do">
-          <li><span><b>Five kinds:</b> Move, Walk, Hydrate, Snack and Breathe, each with a starter set like leg swings, a glass of water or box breathing.</span></li>
-          <li><span><b>A break card</b> shows what to do, a one-line how-to (with short steps for movements) and the time left. Swap for something else, or Done to get back to it.</span></li>
+          <li><span><b>Six kinds, 77 activities:</b> Move (stretches), Workout (squats, push-ups, jumping jacks), Walk, Hydrate, Snack and Breathe (from deep belly breaths to 4-7-8).</span></li>
+          <li><span><b>Follow along.</b> A small figure moves in time with the clock, with the cue in big type, so there's nothing to read mid-stretch. Breathing follows each pattern's own tempo.</span></li>
+          <li><span><b>Swap</b> for something else, <b>Done</b> to get back to it. Move and Workout breaks string a few exercises together.</span></li>
+          <li><span><b>Ideas, not medical advice.</b> Go at your own pace, skip anything that doesn't suit you, and stop if it hurts.</span></li>
           <li><span><b>In a session,</b> type <code>move 3m</code> or <code>water break 2m</code> between blocks, or use <b>+ Add a break</b> in the planner.</span></li>
           <li><span><b>In a Pomodoro,</b> short breaks rotate through the kinds you pick, and the long break is a walk.</span></li>
           <li><span><b>Make them yours:</b> switch activities off, or add your own, in Settings › Breaks.</span></li>
@@ -159,8 +163,8 @@
         <h2>Pomodoro and focus sounds</h2>
         <img src="shots/store-6-pomodoro.jpg" alt="A pomodoro round with focus sound" width="1440" height="900" loading="lazy">
         <ul class="do">
-          <li><span><b>25/5, 50/10 or 90/15</b> cycles, with a long break after four rounds.</span></li>
-          <li><span><b>Focus sounds made live on your Mac:</b> rain, ocean, fireplace, lo-fi, Hush and more, with their own volume.</span></li>
+          <li><span><b>25 minutes on, 5 off</b> by default, with a long break after four rounds. Say or type other lengths, like "pomodoro 50/10".</span></li>
+          <li><span><b>Focus sounds made live on your Mac:</b> rain, ocean, fireplace, lo-fi, ambient, soft pad, Hush and two binaural tones, with their own volume. They pause on breaks and fade smoothly when you switch.</span></li>
         </ul>
       </section>
 
@@ -179,7 +183,8 @@
         <p>Every plan includes every feature. You choose a plan before your first timer.</p>
         <div class="tbl"><table>
           <tr><th>Plan</th><th>Price</th><th>Good to know</th></tr>
-          <tr><td>Lifetime</td><td>$4.99 once</td><td>Launch offer only. Yours forever, with every update.</td></tr>
+          <tr><td>Lifetime, at launch</td><td>$4.99 once</td><td>The first 30 days after launch. Yours forever, with every update.</td></tr>
+          <tr><td>Lifetime</td><td>$24.99 once</td><td>After the launch offer ends.</td></tr>
           <tr><td>Yearly</td><td>$9.99 / year</td><td>Less than a dollar a month.</td></tr>
           <tr><td>Monthly</td><td>$1.99 / month</td><td>Cancel any time in the App Store.</td></tr>
         </table></div>
@@ -193,7 +198,7 @@
       <section class="feat" id="privacy">
         <h2>Privacy</h2>
         <ul class="do">
-          <li><span><b>No account, no analytics, no ads.</b></span></li>
+          <li><span><b>No sign-up, no analytics, no ads.</b> There's no Temro account. The only account involved is the Apple ID you buy it with.</span></li>
           <li><span><b>No network access.</b> The app can't reach the internet. Timers, plans and settings stay on your Mac.</span></li>
           <li><span><b>Voice stays local:</b> recognised on-device, only while you're talking, never stored.</span></li>
           <li><span><b>Purchases go through Apple.</b> Temro never sees your Apple ID or payment details.</span></li>
@@ -202,7 +207,7 @@
 
       <section class="feat faq" id="faq">
         <h2>Questions</h2>
-        <details><summary>Is $4.99 lifetime really forever?</summary><p>Yes, including every future update. It's only offered during the launch; after that Temro is $1.99/month or $9.99/year, and lifetime buyers keep it.</p></details>
+        <details><summary>Is $4.99 lifetime really forever?</summary><p>Yes, including every future update. The $4.99 price is for the first 30 days after launch. After that, Lifetime is $24.99, or $1.99 a month or $9.99 a year. If you bought at launch, you keep it.</p></details>
         <details><summary>Is there a free trial?</summary><p>No. The download is free, and you choose a plan before your first timer. Every plan includes every feature.</p></details>
         <details><summary>How do I cancel a subscription?</summary><p>In the App Store: your name → Account Settings → Subscriptions. You keep Temro until the end of the period you paid for.</p></details>
         <details><summary>Which Macs does it run on?</summary><p>macOS 13 Ventura or newer, on Apple silicon and Intel Macs.</p></details>
@@ -210,7 +215,7 @@
       </section>
     </main>
   </div>
-  <footer><span>Temro · Built by Forth Ventures · © 2026 Forth Ventures</span><a href="./">Home</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a></footer>
+  <footer><span>Temro · Made by Forth · © 2026 Forth Ventures</span><a href="index.html">Home</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a></footer>
 </div>
 </body>
 </html>

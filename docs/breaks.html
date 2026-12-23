@@ -40,6 +40,7 @@ body.stagem .page{padding:4px 12px 30px;max-width:none}
 body.stagem .stage{margin:0;grid-template-columns:minmax(0,1fr)}
 body.stagem .desk{background:none;padding:0;border-radius:0;min-height:0}
 body.stagem .card{width:100%}
+body.stagem .rep,body.stagem .next{display:none}
 body.stagem .body{grid-template-columns:118px minmax(0,1fr)}
 body.stagem .fig{width:118px;height:140px}
 body.stagem .fig svg{width:110px;height:134px}
@@ -165,7 +166,7 @@ const POSE = {
   hips: P({ el:[28,52], er:[72,52], hl:[43,70], hr:[57,70] }),
   twistL: P({ head:[46,18], neck:[48,30], sl:[41,34], sr:[58,35], el:[30,50], er:[67,52], hl:[43,70], hr:[57,70] }),
   twistR: P({ head:[54,18], neck:[52,30], sl:[42,35], sr:[59,34], el:[33,52], er:[70,50], hl:[43,70], hr:[57,70] }),
-  neckL: P({ head:[43,21] }), neckR: P({ head:[57,21] }), chin: P({ head:[50,25] }),
+  neckL: P({ head:[46,19.5] }), neckR: P({ head:[54,19.5] }), chin: P({ head:[50,22] }),
   shrug: P({ sl:[38,28], sr:[62,28], el:[35,47], er:[65,47], hl:[34,65], hr:[66,65] }),
   rollBack: P({ sl:[36,32], sr:[64,32], el:[33,51], er:[67,51] }),
   open: P({ head:[50,16], sl:[36,34], sr:[64,34], el:[33,54], er:[67,54], hl:[46,75], hr:[54,75] }),
@@ -182,8 +183,8 @@ const POSE = {
   sip: P({ el:[66,52], er:[66,52], hr:[54,28], hl:[34,70] }),
   sipDown: P({ er:[67,54], hr:[62,62] }),
   far: P({ head:[50,17], el:[30,44], hl:[40,34] }),
-  sideL: P({ head:[41,20], neck:[45,31], sl:[34,37], sr:[57,31], el:[28,52], hl:[43,70], er:[52,14], hr:[36,6] }),
-  sideR: P({ head:[59,20], neck:[55,31], sl:[43,31], sr:[66,37], er:[72,52], hr:[57,70], el:[48,14], hl:[64,6] }),
+  sideL: P({ head:[41,21], neck:[44,32], sl:[34,38], sr:[56,32], el:[30,54], hl:[42,70], er:[60,12], hr:[44,1] }),
+  sideR: P({ head:[59,21], neck:[56,32], sl:[44,32], sr:[66,38], er:[70,54], hr:[58,70], el:[40,12], hl:[56,1] }),
   tpose: P({ el:[22,34], er:[78,34], hl:[8,34], hr:[92,34] }),
   circA: P({ el:[22,31], er:[78,31], hl:[8,28], hr:[92,28] }),
   circB: P({ el:[22,37], er:[78,37], hl:[8,40], hr:[92,40] }),
@@ -208,17 +209,18 @@ const POSE = {
   kickR: P({ kr:[56,100], fr:[68,90], er:[70,48], hr:[64,60], el:[32,52], hl:[36,66] }),
   crunchL: P({ head:[48,20], kl:[47,84], fl:[49,106], er:[53,70], hr:[64,58], el:[30,30], hl:[36,14] }),
   crunchR: P({ head:[52,20], kr:[53,84], fr:[51,106], el:[47,70], hl:[36,58], er:[70,30], hr:[64,14] }),
-  fold: P({ head:[50,100], neck:[50,86], sl:[39,88], sr:[61,88], el:[40,104], er:[60,104], hl:[43,120], hr:[57,120], hipl:[44,68], hipr:[56,68], kl:[44,97], kr:[56,97] })
+  fold: P({ head:[50,62], neck:[50,53], sl:[40,52], sr:[60,52], el:[41,82], er:[59,82], hl:[44,112], hr:[56,112], hipl:[44,68], hipr:[56,68], kl:[44,97], kr:[56,97] })
 };
 /* Exercises: name, what it's for, cue list [text, seconds, pose, alt pose for a rhythm] repeated reps times. */
 const EX = {
   move: [
-    { name:'Neck stretch', area:'Neck', why:'Eases the strain from looking at a screen.', rep:[['Right ear to right shoulder', 6, 'neckR'], ['Back to centre', 2, 'stand'], ['Left ear to left shoulder', 6, 'neckL'], ['Back to centre', 2, 'stand']], reps:2, tail:['Chin to chest, slow breath', 6, 'chin'] },
     { name:'Shoulder rolls', area:'Shoulders', why:'Undoes the hunch.', rep:[['Shoulders up', 1.2, 'shrug'], ['Roll back and down', 1.8, 'rollBack']], reps:10 },
     { name:'Reach for the sky', area:'Whole body', why:'A full stretch, top to bottom.', rep:[['Reach up tall', 4, 'reach'], ['Arms down, shake out', 2, 'stand']], reps:5 },
-    { name:'Touch your toes', area:'Hamstrings', why:'Lengthens the backs of your legs and your lower back.', rep:[['Fold forward, soft knees', 8, 'fold'], ['Roll up slowly', 4, 'stand']], reps:3 },
     { name:'Side bends', area:'Sides', why:'Stretches the muscles along your ribs and waist.', rep:[['Reach over to the left', 4, 'sideL'], ['Back to centre', 1.5, 'stand'], ['Reach over to the right', 4, 'sideR'], ['Back to centre', 1.5, 'stand']], reps:4 },
     { name:'Torso twists', area:'Back', why:'Loosens the spine after sitting.', setup:['Feet hip-width, hands on hips', 3, 'hips'], rep:[['Twist left', 2, 'twistL'], ['Twist right', 2, 'twistR']], reps:8 },
+    { name:'Arm circles', area:'Shoulders', why:'Warms up stiff shoulders.', setup:['Arms out to the sides', 3, 'tpose'], rep:[['Small circles forward', 8, 'circA', 'circB'], ['Now backward', 8, 'circB', 'circA']], reps:2 },
+    { name:'Touch your toes', area:'Hamstrings', why:'Lengthens the backs of your legs and your lower back.', rep:[['Fold forward, soft knees', 8, 'fold'], ['Roll up slowly', 4, 'stand']], reps:3 },
+    { name:'Neck stretch', area:'Neck', why:'Eases the strain from looking at a screen.', rep:[['Right ear to right shoulder', 6, 'neckR'], ['Back to centre', 2, 'stand'], ['Left ear to left shoulder', 6, 'neckL'], ['Back to centre', 2, 'stand']], reps:2, tail:['Chin to chest, slow breath', 6, 'chin'] },
     { name:'Chest opener', area:'Posture', why:'Opens the chest and pulls shoulders back.', setup:['Clasp hands behind you', 3, 'open'], rep:[['Lift your chest, squeeze', 5, 'open'], ['Relax', 3, 'stand']], reps:4 },
     { name:'Wrist reset', area:'Wrists', why:'For hours of keyboard and trackpad.', rep:[['Circle your wrists', 4, 'wristA', 'wristB'], ['Other direction', 4, 'wristB', 'wristA'], ['Spread fingers wide', 3, 'fist']], reps:2 },
     { name:'Chin tucks', area:'Neck', why:'Undoes \u201cscreen neck\u201d by pulling your head back over your shoulders.', rep:[['Glide your chin straight back', 3, 'tuck'], ['Relax', 2, 'stand']], reps:8 },
@@ -229,7 +231,6 @@ const EX = {
     { name:'Standing quad stretch', area:'Thighs', why:'Stretches the fronts of your legs. Hold a desk for balance.', rep:[['Left heel to your seat, hold the ankle', 15, 'quadL'], ['Switch legs', 15, 'quadR']], reps:1 },
     { name:'Shoulder blade squeeze', area:'Upper back', why:'Wakes up the muscles that hold you upright.', rep:[['Squeeze shoulder blades together', 3, 'open'], ['Release', 2, 'stand']], reps:10 },
     { name:'Lunge stretch', area:'Hips', why:'Lengthens the hip flexors that sitting shortens.', rep:[['Left foot forward, sink down', 15, 'lungeL'], ['Switch sides', 15, 'lungeR']], reps:1 },
-    { name:'Arm circles', area:'Shoulders', why:'Warms up stiff shoulders.', setup:['Arms out to the sides', 3, 'tpose'], rep:[['Small circles forward', 8, 'circA', 'circB'], ['Now backward', 8, 'circB', 'circA']], reps:2 },
     { viz:'eyes', name:'20-20-20 eye reset', area:'Eyes', why:'Look 20 feet away for 20 seconds to relax your focus.', rep:[['Look at something far away', 20, 'far'], ['Blink slowly', 5, 'stand']], reps:2 }
   ],
   workout: [
@@ -325,14 +326,15 @@ function routine(kind, start = 0) {
   return out;
 }
 
-const MULTI = k => k === 'move' || k === 'workout';
+// On the landing page each card is one clear activity; in the app a Move or Workout break strings several together.
+const MULTI = k => !location.hash.startsWith('#stage-') && (k === 'move' || k === 'workout');
 let kind = 'move', plan = routine('move'), pi = 0, t = 0, speed = 1, back = null, offset = 0;
 const card = $('card'), desk = $('desk');
 $('kinds').innerHTML = Object.keys(EX).map(k => `<button type="button" data-k="${k}" style="--c:${COL[k]}" class="${k === kind ? 'on' : ''}"><i></i>${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
 
 /* figure drawing */
 const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-const ease = f => f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+const ease = f => -(Math.cos(Math.PI * f) - 1) / 2;
 let figN = 0;
 function figureSVG(p, col) {
   const id = 'fg' + (++figN % 1000);
@@ -579,7 +581,7 @@ function frame() {
   } else {
     const target = POSE[c.pose] || POSE.stand;
     let from = prev ? (POSE[prev.alt && prev.secs > 0 ? prev.pose : prev.pose] || POSE.stand) : POSE.stand, to = target;
-    let f = Math.min(1, ci / Math.min(.9, c.secs * .6));
+    let f = Math.min(1, ci / Math.min(1.3, c.secs * .7));
     if (c.alt) { const half = Math.floor(ci) % 2; from = POSE[half ? c.pose : c.alt]; to = POSE[half ? c.alt : c.pose]; f = ci % 1; }
     const p = {}; for (const j in B) p[j] = lerp(from[j], to[j], ease(f));
     fig = figureSVG(p, col);
