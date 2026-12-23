@@ -1,4 +1,5 @@
 import AVFoundation
+import DriftCore
 import Foundation
 import Speech
 
@@ -163,7 +164,7 @@ final class VoiceController: ObservableObject {
     private func deliver() {
         guard !delivered else { return }
         delivered = true
-        let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = SpokenText.clean(transcript)
         teardown()
         if text.isEmpty {
             phase = .failed("Didn't hear anything.")
