@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Temro sandbox</title>
-<meta name="claude:search" content="A playable sandbox of the Temro Mac focus timer on a pretend Mac desktop: type a task and a time into the launcher, and a working timer appears that you can drag, minimize, run several of, and use for sessions, Pomodoro, plans and focus sounds. Guided breaks appear inside the timer with an exercise, drink or snack to follow along with.">
+<title>Temro</title>
+<meta name="claude:search" content="Temro, a calm focus timer for your Mac. Try the launcher and voice right on the page, see guided breaks, focus sounds and pricing, and join the waitlist.">
 <meta name="description" content="Temro is a calm focus timer for your Mac. Press ⌥ Space, type what you're working on and for how long, and get back to it. Time blocks, guided breaks, planning and focus sounds.">
 <meta name="theme-color" content="#171513">
 <meta property="og:title" content="Temro: Stay with it.">
@@ -728,7 +728,7 @@
   #features .features button:not(.active):hover b { color: var(--cream); }
 
   /* guided breaks */
-  .t-move { --t: #F2A36E; } .t-walk { --t: #8CCB98; } .t-hydrate { --t: #8EC3EA; } .t-snack { --t: #F2848F; } .t-breathe { --t: #B7A9EC; }
+  .t-move { --t: #F2A36E; } .t-walk { --t: #8CCB98; } .t-hydrate { --t: #8EC3EA; } .t-snack { --t: #F2848F; } .t-breathe { --t: #B7A9EC; } .t-workout { --t: #AAB6C6; }
   .bk { margin-top: 56px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
   .bk-kinds { display: grid; gap: 8px; }
   .bk-kinds button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; cursor: pointer; border: 1px solid transparent; transition: background .2s, border-color .2s, transform .2s; }
@@ -785,7 +785,7 @@
   .tem { color: var(--ember); font-weight: 600; }
   @media (max-width: 900px) {
     .bk { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .bk-kinds { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .bk-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .bk-kinds button { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 10px 4px; row-gap: 6px; }
     .bk-kinds .bk-ic { grid-row: auto; }
     .bk-kinds button span:last-child { display: none; }
@@ -806,6 +806,30 @@
   .try-menubar { position: absolute; inset: 0 0 auto 0; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 12.5px; color: var(--muted); background: rgba(255,255,255,.03); border-bottom: 1px solid var(--line); }
   .try-menubar b { color: var(--cream); font-weight: 600; background: rgba(255,255,255,.08); padding: 1px 7px; border-radius: 5px; }
   .try-stage .launcher { box-shadow: 0 30px 70px -20px rgba(0,0,0,.75); }
+
+  .voice { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 30px; }
+  .feat-try { all: unset; box-sizing: border-box; cursor: pointer; margin: 14px 0 0 16px; font-weight: 600; font-size: 15px; color: var(--ember); }
+  .feat-try:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .v-or { display: flex; align-items: center; gap: 14px; width: min(420px, 100%); color: var(--faint); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .v-or::before, .v-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .mic { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; padding: 9px 22px 9px 9px; border-radius: 999px; background: var(--ember); color: #1b1714; font: 650 16px var(--display); box-shadow: 0 14px 34px -14px rgba(242,163,110,.7); transition: transform .15s, background .2s; }
+  .mic:hover { transform: translateY(-1px); }
+  .mic:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+  .mic .mi { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(27,23,20,.14); }
+  .mic .bars { display: none; gap: 3px; align-items: center; height: 18px; }
+  .mic .bars i { width: 3px; height: 6px; border-radius: 2px; background: currentColor; animation: vbar .9s ease-in-out infinite; }
+  .mic .bars i:nth-child(2) { animation-delay: .12s } .mic .bars i:nth-child(3) { animation-delay: .24s } .mic .bars i:nth-child(4) { animation-delay: .36s } .mic .bars i:nth-child(5) { animation-delay: .48s }
+  .mic.on { background: var(--cream); box-shadow: 0 0 0 6px rgba(242,163,110,.18), 0 14px 34px -14px rgba(0,0,0,.6); }
+  .mic.on .bars { display: inline-flex; }
+  .mic.on .mi { animation: vpulse 1.4s ease-in-out infinite; background: rgba(242,163,110,.35); }
+  @keyframes vbar { 0%, 100% { height: 5px } 50% { height: 17px } }
+  @keyframes vpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,163,110,.45) } 50% { box-shadow: 0 0 0 7px rgba(242,163,110,0) } }
+  .v-say { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 760px; }
+  .v-say .vl { font-size: 14px; color: var(--faint); margin-right: 2px; }
+  .v-say .vs { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); color: var(--cream); font-style: italic; }
+  .v-say .vs:hover { border-color: rgba(242,163,110,.5); }
+  .v-say .vs::before { content: "\201C"; } .v-say .vs::after { content: "\201D"; }
+  .v-msg { margin: 0; font-size: 14px; color: var(--muted); text-align: center; max-width: 560px; }
   .try-ideas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; }
   .ti-label { font-size: 13px; color: var(--faint); margin-right: 2px; }
   .try-ideas button.phrase { all: unset; box-sizing: border-box; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--cream); padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); transition: background .15s, border-color .15s; }
@@ -828,6 +852,47 @@
   .final .final-more { margin: 22px 0 0; font-size: 15px; }
   .final .final-more a { color: var(--ember); text-decoration: none; font-weight: 600; }
   .final .final-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* The name */
+  .name-sec { text-align: center; padding: 40px 0 120px; }
+  .name-sec .ns-icon { width: 64px; height: 64px; }
+  .name-sec h2 { margin: 18px auto 0; max-width: none; }
+  .ns-lede { margin: 14px 0 0; color: var(--muted); font-size: 18px; }
+  .ns-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 860px; margin: 56px auto 0; text-align: left; }
+  .ns-card { padding: 36px 34px 34px; border-radius: 24px; background: var(--coal); border: 1px solid var(--line); }
+  .ns-word { display: block; font: 700 clamp(56px, 7vw, 84px)/1 var(--display); letter-spacing: -.04em; color: var(--cream); }
+  .ns-mean { display: block; margin-top: 10px; font: 500 20px var(--display); color: var(--ember); }
+  .ns-card p { margin: 22px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 30em; }
+  /* Waitlist */
+  .final .fl-sub { margin: 14px auto 0; max-width: 30em; font-size: 17px; }
+  .wl { display: flex; gap: 8px; max-width: 460px; margin: 30px auto 0; padding: 6px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .wl input { flex: 1; min-width: 0; border: 0; background: none; color: var(--cream); font: 400 16px var(--sans); padding: 0 12px; outline: none; }
+  .wl input::placeholder { color: var(--faint); }
+  .wl:focus-within { border-color: rgba(242,163,110,.55); }
+  .wl-btn { all: unset; box-sizing: border-box; cursor: pointer; height: 46px; padding: 0 20px; border-radius: 11px; background: var(--ember); color: #1b1714; font: 650 15px var(--sans); white-space: nowrap; }
+  .wl-btn:hover { filter: brightness(1.06); }
+  .wl-msg { min-height: 1.4em; margin: 12px 0 0 !important; font-size: 14.5px; }
+  .wl-msg.ok { color: var(--cream); } .wl-msg.err { color: #f2848f; }
+  .wl.done { display: none; }
+  .fl-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin: 26px 0 0 !important; font-size: 14px; }
+  .soon-sm { display: inline-flex; align-items: center; gap: 7px; color: var(--cream); }
+  .soon-sm svg { width: 15px; height: 15px; }
+  .hero-wl { color: var(--ember); text-decoration: none; font-weight: 600; }
+  .hero-wl:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* Footer */
+  footer { border-top: 1px solid var(--line); padding: 56px 24px 48px !important; text-align: left !important; }
+  .ft-in { max-width: 1072px; margin: 0 auto; display: grid; gap: 34px; }
+  .ft-row { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; }
+  .ft-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+  .ft-brand img { width: 36px !important; height: 36px !important; margin: 0 !important; vertical-align: 0 !important; }
+  .ft-brand span { display: grid; line-height: 1.25; }
+  .ft-brand b { color: var(--cream); font: 650 17px var(--display); }
+  .ft-brand em { font-style: normal; color: var(--muted); font-size: 14px; }
+  .ft-links { display: flex; flex-wrap: wrap; gap: 10px 30px; }
+  .ft-links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  .ft-links a:hover { color: var(--cream); }
+  .ft-small { padding-top: 26px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13.5px; }
+  @media (max-width: 700px) { .ns-grid { grid-template-columns: minmax(0, 1fr); } .ns-card { padding: 28px 24px; } .name-sec { padding-bottom: 80px; } .wl { flex-direction: column; } .wl input { height: 46px; } .ft-row { flex-direction: column; align-items: flex-start; } }
   .soon { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 14px; background: var(--cream); color: #1B1714; font: 600 16px var(--sans); }
   .soon svg { width: 20px; height: 20px; }
 
@@ -962,7 +1027,7 @@
     <li><a href="#breaks">Breaks</a></li>
     <li><a href="#sounds">Sounds</a></li>
     <li><a href="#pricing">Pricing</a></li>
-    <li><a class="nav-get" href="#install">Get Temro</a></li>
+    <li><a class="nav-get" href="#waitlist">Join the waitlist</a></li>
   </ul>
 </nav>
 
@@ -984,7 +1049,7 @@
       <a class="btn btn-ember" href="#try">Try it right here</a>
       <a class="btn btn-ghost" href="#features">Watch it work</a>
     </div>
-    <p class="hero-note">Coming soon to the Mac App Store</p>
+    <p class="hero-note">Coming soon to the Mac App Store · <a href="#waitlist" class="hero-wl">Join the waitlist</a></p>
   </div>
 </header>
 
@@ -992,7 +1057,7 @@
 
   <section id="try" class="try3">
     <h2>Write it the way you'd say it.</h2>
-    <p class="sub">This is the real launcher. Type a task and how long, press Return, and a timer appears in the corner of this page, just like on your Mac.</p>
+    <p class="sub">This is the real launcher. Type a task and how long, or press the button and say it. A timer appears in the corner of this page, just like on your Mac.</p>
     <div class="try-stage">
       <div class="try-menubar" aria-hidden="true"><b>⌥ Space</b><span>from any app</span></div>
         <form class="launcher" id="launcher" autocomplete="off">
@@ -1017,13 +1082,19 @@
         </form>
       <div class="try-ideas" role="group" aria-label="Examples to try"><span class="ti-label">Try</span><button type="button" class="phrase" data-say="Reply to emails 25m">Reply to emails 25m</button><button type="button" class="phrase" data-say="Inbox 10m, plan the day 10m, review calendar 5m">A morning session</button><button type="button" class="phrase" data-say="Client call at 2pm for 30m">Later today</button><button type="button" class="phrase" data-say="Deep work 9-10:30 weekdays">A routine</button><button type="button" class="phrase" data-say="pomodoro">Pomodoro</button><button type="button" class="phrase" data-say="Tea 10s">Time's up in 10s</button></div>
     </div>
+    <div class="voice" id="voice">
+      <div class="v-or"><span>or say it</span></div>
+      <button type="button" class="mic" id="mic" aria-pressed="false"><span class="mi"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg></span><span id="mic-l">Press to speak</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+      <div class="v-say" role="group" aria-label="Things to say"><span class="vl">Say something like</span><button type="button" class="vs">Writing for 25 minutes</button><button type="button" class="vs">Emails for 10 minutes, then planning for 20 minutes</button><button type="button" class="vs">Deep work for an hour at 2 pm</button><button type="button" class="vs">Pomodoro</button></div>
+      <p class="v-msg" id="v-msg" aria-live="polite" hidden></p>
+    </div>
     <p class="try-note">Durations light up in orange, times of day in blue. List a few tasks with commas and they run back to back. Click Edit on a running session to change it.</p>
   </section>
 
 
   <section id="features">
     <h2>Watch it work.</h2>
-    <p class="sub">Temro lives in the corner of your screen and stays out of the way. It plays through on its own; <b>click any feature</b> to jump to it.</p>
+    <p class="sub">Temro lives in the corner of your screen and stays out of the way. It plays through on its own. Click a feature to watch it, then try it yourself.</p>
 
     <div class="demo">
       <div class="stage-wrap" id="stage-wrap">
@@ -1135,6 +1206,7 @@
         </div>
       </div>
 
+      <div class="feat-col">
       <ol class="features" id="features-list">
         <li><button data-scene="0"><b>Type it, start it</b><span>⌥ Space in any app, type <em>Reply to emails 25m</em>, press Return. A small timer sits in the corner while you work.</span><i></i></button></li>
         <li><button data-scene="2"><b>Or just say it</b><span>Press ⌥ Space twice and talk. “Ten minutes of inbox, then ten to plan the day.” Recognised on your Mac.</span><i></i></button></li>
@@ -1146,23 +1218,39 @@
         <li><button data-scene="13"><b>Focus, then break</b><span>Type <em>pomodoro</em> and it alternates by itself, with soft focus sounds.</span><i></i></button></li>
         <li><button data-scene="14"><b>Time's up, hard to miss</b><span>A soft chime, a gentle nudge in the widget, and a big Done button.</span><i></i></button></li>
       </ol>
+      <button type="button" class="feat-try" id="feat-try">Try it yourself <span aria-hidden="true">→</span></button>
+      </div>
       <p class="feat-cap" id="feat-cap" aria-live="polite"></p>
     </div>
   </section>
 
   <section id="breaks">
     <h2>Breaks that tell you what to do.</h2>
-    <p class="sub">Add a break between your blocks and Temro gives you something specific to do, from a library of 77: stretches, quick workouts, walks, drinks, snacks and breathing. A small figure moves in time with the clock. Pick a kind, swap it, or browse them all.</p>
-    <iframe class="bk2" id="bk2" src="breaks.html#section" title="Guided breaks you can try" loading="lazy"></iframe>
-    <p class="bk-note2">Type <code>move 5m</code>, <code>workout 5m</code> or <code>walk 10m</code> into a session, or tap + Add a break and one goes between every block.</p>
+    <p class="sub">Add a break between your blocks and Temro gives you something specific to do, from a library of 77. A small figure moves in time with the clock. Pick a kind, then tap Swap for another.</p>
+    <div class="bk">
+      <div class="bk-kinds" role="group" aria-label="Kind of break"><button type="button" class="t-move on" data-kind="move"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg></span><b>Move</b><span>18 stretches for neck, back and hips</span></button><button type="button" class="t-workout" data-kind="workout"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg></span><b>Workout</b><span>16 quick exercises, no gear</span></button><button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg></span><b>Walk</b><span>12 walks, inside or out</span></button><button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg></span><b>Hydrate</b><span>10 drinks, from water to tea</span></button><button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg></span><b>Snack</b><span>12 small snacks, away from the screen</span></button><button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg></span><b>Breathe</b><span>9 patterns, box to 4-7-8</span></button></div>
+      <div class="bk-stage t-move">
+        <iframe class="bk2" id="bk2" src="breaks.html#stage-move" title="A guided break you can try"></iframe>
+        <p class="bk-note">Type <code>move 5m</code>, <code>workout 5m</code> or <code>walk 10m</code> into a session, or tap + Add a break and one goes between every block.</p>
+      </div>
+    </div>
     <style>
-      .bk2 { display: block; width: 100%; height: 760px; border: 0; margin-top: 26px; background: transparent; color-scheme: dark; }
-      .bk-note2 { margin-top: 12px; font-size: 14px; color: var(--faint); }
-      .bk-note2 code { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink, #f3eee7); }
+      .bk2 { display: block; width: 430px; max-width: 100%; height: 300px; border: 0; background: transparent; color-scheme: dark; position: relative; }
     </style>
     <script>
-      addEventListener('message', e => { if (e.data && e.data.type === 'temro-embed-h') { const f = document.querySelector('.f-x.brk iframe'); if (f) f.style.height = Math.ceil(e.data.h) + 'px'; } });
-      addEventListener('message', e => { if (e.data && e.data.type === 'temro-breaks-h') document.getElementById('bk2').style.height = Math.ceil(e.data.h) + 'px'; });
+      (() => {
+        const fr = document.getElementById('bk2'), btns = [...document.querySelectorAll('.bk-kinds button')];
+        btns.forEach(b => b.addEventListener('click', () => {
+          btns.forEach(x => x.classList.toggle('on', x === b));
+          fr.contentWindow.postMessage({ type: 'temro-kind', kind: b.dataset.kind }, '*');
+          document.querySelector('.bk-stage').className = 'bk-stage t-' + b.dataset.kind;
+        }));
+        addEventListener('message', e => {
+          if (!e.data) return;
+          if (e.data.type === 'temro-stage-h') fr.style.height = Math.ceil(e.data.h) + 'px';
+          if (e.data.type === 'temro-embed-h') { const f = document.querySelector('.f-x.brk iframe'); if (f) f.style.height = Math.ceil(e.data.h) + 'px'; }
+        });
+      })();
     </script>
   </section>
   <section id="sounds">
@@ -1383,19 +1471,47 @@
         <p>macOS 13 Ventura or newer · Apple silicon and Intel</p>
       </div>
     </div>
-    <div class="final" id="coming-soon">
-      <img src="icon.png" alt="">
+    <div class="name-sec" id="coming-soon">
+      <img src="icon.png" alt="" class="ns-icon">
       <h2>Stay with it.</h2>
-      <p class="name-story"><b>Tem</b>, for time. <b>Ro</b>, for calm.</p>
-      <p class="name-origin"><b>Tem</b> comes from the Latin <i>tempus</i>, time, the root of tempo. <b>Ro</b> means peace and quiet in the Scandinavian languages, and in Japanese 炉 (<i>ro</i>) is the hearth, the small steady fire the ring is drawn from.</p>
-      <p>For macOS 13 Ventura or newer, on Apple silicon and Intel.</p>
-      <span class="soon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Coming soon to the Mac App Store</span>
+      <p class="ns-lede">The name says what it's for.</p>
+      <div class="ns-grid">
+        <div class="ns-card">
+          <span class="ns-word">Tem</span>
+          <span class="ns-mean">for time</span>
+          <p>From the Latin <i>tempus</i>, time. The root of tempo.</p>
+        </div>
+        <div class="ns-card">
+          <span class="ns-word">Ro</span>
+          <span class="ns-mean">for calm</span>
+          <p>Peace and quiet in the Scandinavian languages. In Japanese, 炉 (<i>ro</i>) is the hearth, the small steady fire the ring is drawn from.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="final" id="waitlist">
+      <h2>Be first when it launches.</h2>
+      <p class="fl-sub">Join the waitlist and we'll email you once, on launch day, with the launch price.</p>
+      <form class="wl" id="wl-form" novalidate>
+        <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+        <button type="submit" class="wl-btn">Join the waitlist</button>
+      </form>
+      <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
+      <p class="fl-meta"><span class="soon-sm"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Coming soon to the Mac App Store</span><span>macOS 13 Ventura or newer · Apple silicon and Intel</span></p>
       <p class="final-more"><a href="more.html">See everything it does →</a></p>
     </div>
   </section>
 </main>
 
-<footer><img src="icon.png" alt="">Temro. Stay with it. <span class="studio">Made by Forth · © 2026 Forth Ventures</span><span class="foot-links"><a href="more.html">More info</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></span></footer>
+<footer>
+  <div class="ft-in">
+    <div class="ft-row">
+      <a class="ft-brand" href="#top"><img src="icon.png" alt=""><span><b>Temro</b><em>Stay with it.</em></span></a>
+      <div class="ft-links" role="navigation" aria-label="Footer"><a href="more.html">More info</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+    </div>
+    <div class="ft-row ft-small"><span>Made by Forth</span><span>© 2026 Forth Ventures</span></div>
+  </div>
+</footer>
 
 <div class="float" id="float" role="timer" aria-live="off" aria-hidden="true">
   <div class="f-card" id="f-card" aria-live="polite" hidden></div>
@@ -2344,6 +2460,8 @@
     current = i;
     const sc = +items[i].dataset.scene;
     items.forEach((b, j) => b.classList.toggle('active', j === i));
+    { const ft = document.getElementById('feat-try'), TRY = { 0: 'Reply to emails 25m', 2: 'voice', 4: 'Inbox 10m, plan the day 10m, review calendar 5m', 6: 'Code review 30m, then reply to emails 15m', 9: 'Client call at 2pm for 30m', 7: 'Deep work 9-10:30 weekdays', 3: '25m', 13: 'pomodoro', 14: 'Tea 10s' };
+      if (ft) { ft.dataset.say = TRY[sc] || ''; ft.firstChild.textContent = TRY[sc] === 'voice' ? 'Try saying it yourself ' : 'Try it yourself '; } }
     const cap = document.getElementById('feat-cap'); if (cap) cap.innerHTML = items[i].querySelector('span').innerHTML;
     reset();
     if (!reduce) screen.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
@@ -2796,6 +2914,74 @@
     const l = $('launcher'); l.classList.remove('nudge'); void l.offsetWidth; l.classList.add('nudge');
   }));
 
+
+  { const ft = $('feat-try'); if (ft) ft.addEventListener('click', () => {
+      const v = ft.dataset.say || 'Reply to emails 25m';
+      $('try').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (v === 'voice') { setTimeout(() => $('mic').click(), 0); return; }
+      q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus({ preventScroll: true });
+      const l = $('launcher'); l.classList.remove('nudge'); void l.offsetWidth; l.classList.add('nudge');
+    }); }
+  /* ---------------- Voice: press to speak ---------------- */
+  (() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mic = $('mic'), micL = $('mic-l'), vmsg = $('v-msg');
+    let rec = null, listening = false, heard = false, sim = 0;
+    const clean = t => {
+      t = t.replace(/\b(um+|uh+|erm|hmm|you know|like)\b,?\s*/gi, '').replace(/\s{2,}/g, ' ').trim();
+      t = t.replace(/^(?:hey temro,?\s*|temro,?\s*|okay,?\s*|ok,?\s*|so,?\s*)/i, '');
+      t = t.replace(/^(?:(?:can|could|would) you\s+(?:please\s+)?(?:do\s+|set\s+|put\s+)?|i (?:want|need|'d like|would like) to\s+(?:do\s+|work on\s+)?|let'?s\s+(?:do\s+)?|let me\s+(?:do\s+)?|please\s+)/i, '');
+      t = t.replace(/[.?!]+$/, '');
+      return t ? t[0].toUpperCase() + t.slice(1) : t;
+    };
+    const put = t => { q.value = t; q.dispatchEvent(new Event('input', { bubbles: true })); };
+    const ui = () => { mic.classList.toggle('on', listening); mic.setAttribute('aria-pressed', listening); micL.textContent = listening ? 'Listening\u2026 tap to stop' : 'Press to speak'; };
+    const say = m => { vmsg.textContent = m || ''; vmsg.hidden = !m; };
+    const go = () => setTimeout(() => { if (q.value.trim()) form.requestSubmit(); }, 900);
+    async function simulate(text) {
+      const id = ++sim; if (rec) try { rec.abort(); } catch (e) {}
+      listening = true; ui(); put('');
+      const lr = $('launcher').getBoundingClientRect(); if (lr.top < 60 || lr.bottom > innerHeight - 20) $('launcher').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      await new Promise(r => setTimeout(r, 500));
+      let t = '';
+      for (const w of text.split(' ')) { if (id !== sim) return; t += (t ? ' ' : '') + w; put(t); await new Promise(r => setTimeout(r, 170 + Math.random() * 120)); }
+      await new Promise(r => setTimeout(r, 350)); if (id !== sim) return;
+      listening = false; ui(); go();
+    }
+    function listen() {
+      if (!SR) { say('Voice works in Chrome and Safari. Here\u2019s how it sounds:'); return simulate('Emails for 10 minutes, then planning for 20 minutes'); }
+      say(''); sim++; heard = false;
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onresult = e => { let t = ''; for (const res of e.results) t += res[0].transcript; heard = true; put(clean(t)); };
+      rec.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { say('Your browser blocked the microphone here. Allow it and try again, or tap a phrase below to see how it works.'); }
+        else if (e.error === 'no-speech') say('I didn\u2019t catch that. Tap and try again.');
+        else if (e.error !== 'aborted') say('Voice isn\u2019t available right now. Tap a phrase below to see how it works.');
+      };
+      rec.onend = () => { listening = false; ui(); if (heard) go(); };
+      { const lr = $('launcher').getBoundingClientRect(); if (lr.top < 60 || lr.bottom > innerHeight - 20) $('launcher').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      try { put(''); rec.start(); listening = true; ui(); } catch (e) { simulate('Writing for 25 minutes'); }
+    }
+    mic.addEventListener('click', () => { if (listening) { sim++; if (rec) rec.stop(); listening = false; ui(); } else listen(); });
+    document.querySelectorAll('.v-say .vs').forEach(b => b.addEventListener('click', () => { say(''); simulate(b.textContent); }));
+    window.temroListen = listen;
+  })();
+
+
+  /* ---------------- Waitlist ---------------- */
+  // Paste the endpoint that stores sign-ups here (a form service or your own).
+  // Until it's set, the form checks the address and says thanks, but saves nothing.
+  const WAITLIST_URL = '';
+  { const f = $('wl-form'), em = $('wl-email'), msg = $('wl-msg');
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const v = em.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.className = 'wl-msg err'; msg.textContent = 'That email doesn\u2019t look right. Check it and try again.'; em.focus(); return; }
+      if (WAITLIST_URL) { try { await fetch(WAITLIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v }) }); } catch (err) { msg.className = 'wl-msg err'; msg.textContent = 'Couldn\u2019t reach the list. Try again in a moment.'; return; } }
+      f.classList.add('done'); msg.className = 'wl-msg ok'; msg.textContent = WAITLIST_URL ? 'You\u2019re on the list. We\u2019ll email you on launch day.' : 'Thanks. The waitlist isn\u2019t open yet, so nothing was saved. Check back here at launch.';
+    });
+  }
+
   /* ---------------- App Store switch ---------------- */
   // Paste the App Store link here when Temro is live: "Coming soon" is
   // replaced by an App Store button, and "Get Temro" links point to the store.
@@ -2804,7 +2990,8 @@
     $('store-install').hidden = false;
     $('coming-soon').hidden = true;
     $('store-link').href = APP_STORE_URL;
-    document.querySelectorAll('a[href="#install"]').forEach(a => { a.href = APP_STORE_URL; if (a.textContent.trim() === 'Get Temro') a.textContent = 'Get it on the Mac App Store'; });
+    document.querySelectorAll('a[href="#install"], a[href="#waitlist"]').forEach(a => { a.href = APP_STORE_URL; if (a.classList.contains('nav-get')) a.textContent = 'Get Temro'; });
+    $('waitlist').hidden = true;
   }
 
 })();

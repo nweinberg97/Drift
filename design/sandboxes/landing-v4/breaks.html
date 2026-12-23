@@ -33,6 +33,16 @@ header p{margin:0;color:var(--muted);max-width:64ch}
 <style>
 :root:has(body.section){color-scheme:dark}
 body.section{background:transparent}
+:root:has(body.stagem){color-scheme:dark}
+body.stagem{background:transparent;overflow:hidden}
+body.stagem header,body.stagem .side,body.stagem .kinds,body.stagem .speed{display:none}
+body.stagem .page{padding:4px 12px 30px;max-width:none}
+body.stagem .stage{margin:0;grid-template-columns:minmax(0,1fr)}
+body.stagem .desk{background:none;padding:0;border-radius:0;min-height:0}
+body.stagem .card{width:100%}
+body.stagem .body{grid-template-columns:118px minmax(0,1fr)}
+body.stagem .fig{width:118px;height:140px}
+body.stagem .fig svg{width:110px;height:134px}
 .card .safe{font-size:11.5px;line-height:1.4;color:#a59b91;margin-top:9px;text-align:center}.card .safe:empty{display:none}
 body.section header{display:none}
 body.section .page{padding:0;max-width:none}
@@ -137,7 +147,7 @@ body.embed .card{width:100%;box-shadow:none;border:0;background:transparent;padd
 <script>
 {
 const $ = id => document.getElementById(id);
-const COL = { move:'#f2a36e', workout:'#f2c86d', walk:'#8ccb98', hydrate:'#8ec3ea', snack:'#f2848f', breathe:'#b7a9ec' };
+const COL = { move:'#f2a36e', workout:'#aab6c6', walk:'#8ccb98', hydrate:'#8ec3ea', snack:'#f2848f', breathe:'#b7a9ec' };
 const ICON = {
   move:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg>',
   workout:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg>',
@@ -323,10 +333,21 @@ $('kinds').innerHTML = Object.keys(EX).map(k => `<button type="button" data-k="$
 /* figure drawing */
 const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
 const ease = f => f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+let figN = 0;
 function figureSVG(p, col) {
-  const L = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
-  const hip = lerp(p.hipl, p.hipr, .5);
-  return `<svg viewBox="0 0 100 130" aria-hidden="true"><g stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">${L(p.neck, hip)}${L(p.sl, p.sr)}${L(p.sl, p.el)}${L(p.el, p.hl)}${L(p.sr, p.er)}${L(p.er, p.hr)}${L(p.hipl, p.hipr)}${L(p.hipl, p.kl)}${L(p.kl, p.fl)}${L(p.hipr, p.kr)}${L(p.kr, p.fr)}</g><circle cx="${p.head[0]}" cy="${p.head[1]}" r="9" fill="${col}"/></svg>`;
+  const id = 'fg' + (++figN % 1000);
+  const pt = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+  const limb = (a, b, c, w, o) => `<path d="M${pt(a)} L${pt(b)} L${pt(c)}" stroke-width="${w}" stroke-opacity="${o}"/>`;
+  const shMid = lerp(p.sl, p.sr, .5), s1 = lerp(p.sl, p.sr, .14), s2 = lerp(p.sl, p.sr, .86), h1 = lerp(p.hipl, p.hipr, .1), h2 = lerp(p.hipl, p.hipr, .9);
+  const feetY = Math.max(p.fl[1], p.fr[1]);
+  return `<svg viewBox="0 0 100 130" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="128"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="color-mix(in srgb, ${col} 72%, #000)"/></linearGradient></defs>
+    <ellipse cx="${(p.fl[0] + p.fr[0]) / 2}" cy="${Math.min(128, feetY + 3)}" rx="22" ry="2.6" fill="${col}" fill-opacity=".16"/>
+    <g stroke="url(#${id})" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      ${limb(p.hipl, p.kl, p.fl, 8, .82)}${limb(p.sl, p.el, p.hl, 6.5, .82)}
+      <path d="M${pt(s1)} L${pt(s2)} L${pt(h2)} L${pt(h1)} Z" fill="url(#${id})" stroke-width="7"/>
+      <path d="M${pt(p.neck)} L${pt(shMid)}" stroke-width="6"/>
+      ${limb(p.hipr, p.kr, p.fr, 8, 1)}${limb(p.sr, p.er, p.hr, 6.5, 1)}
+    </g><circle cx="${p.head[0]}" cy="${p.head[1]}" r="9.5" fill="${col}"/></svg>`;
 }
 /* Breathing: the circle follows each pattern's own tempo. */
 function breathFig(c, ci, prev, col, t) {
@@ -420,7 +441,7 @@ function walker(t0, col, scene, pace) {
   const leg = s => { const a = D(26 * Math.sin(ph + s)), k = [hip[0] + 27 * Math.sin(a), hip[1] + 27 * Math.cos(a)];
     const bend = D(Math.max(0, 32 * Math.sin(ph + s - 1.2))); const b = a - bend; return [k, [k[0] + 27 * Math.sin(b), k[1] + 27 * Math.cos(b)]]; };
   const arm = s => { const a = D(-22 * Math.sin(ph + s)), e = [sh[0] + 17 * Math.sin(a), sh[1] + 17 * Math.cos(a)]; const b = a + D(25); return [e, [e[0] + 16 * Math.sin(b), e[1] + 16 * Math.cos(b)]]; };
-  const L = (a, b, w = 6, o = 1) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}" stroke-opacity="${o}"/>`;
+  const L = (a, b, w = 6, o = 1) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w + 1.6}" stroke-opacity="${o}"/>`;
   const [k1, f1] = leg(0), [k2, f2] = leg(Math.PI), [e1, h1] = arm(0), [e2, h2] = arm(Math.PI);
   const shift = (t * 30) % 20, far = (t * 10) % 60;
   let back = '';
@@ -434,7 +455,7 @@ function walker(t0, col, scene, pace) {
   }
   const fig = `<g stroke="${col}" stroke-linecap="round" fill="none">
     ${L(hip, k2, 6, .55)}${L(k2, f2, 6, .55)}${L(sh, e2, 5, .55)}${L(e2, h2, 5, .55)}
-    ${L(sh, hip)}${L(hip, k1)}${L(k1, f1)}${L(sh, e1, 5)}${L(e1, h1, 5)}</g><circle cx="${head[0]}" cy="${head[1]}" r="9" fill="${col}"/>`;
+    ${L(sh, hip)}${L(hip, k1)}${L(k1, f1)}${L(sh, e1, 5)}${L(e1, h1, 5)}</g><circle cx="${head[0]}" cy="${head[1]}" r="9.5" fill="${col}"/>`;
   const flip = dir < 0 ? 'transform="translate(100 0) scale(-1 1)"' : '';
   return `<svg viewBox="0 0 100 130" aria-hidden="true"><g ${flip}>${back}<g opacity="${turning ? .5 : 1}">${fig}</g></g></svg>`;
 }
@@ -633,7 +654,9 @@ function loop(now) {
   else { t += dt; frame(); }
   requestAnimationFrame(loop);
 }
-if (EMBED && EX[EMBED[1]]) {
+const STAGE = /^#stage-(\w+)/.exec(location.hash);
+addEventListener('message', e => { if (e.data && e.data.type === 'temro-kind' && EX[e.data.kind]) setKind(e.data.kind); });
+if (STAGE && EX[STAGE[1]]) setKind(STAGE[1]); else if (EMBED && EX[EMBED[1]]) {
   document.body.classList.add('embed');
   if (EMBED[2]) LEN[EMBED[1]] = +EMBED[2];
   setKind(EMBED[1]);
@@ -645,6 +668,11 @@ requestAnimationFrame(loop);
 if (location.hash.startsWith('#embed-')) {
   const sendE = () => parent.postMessage({ type: 'temro-embed-h', h: document.getElementById('card').scrollHeight + 6 }, '*');
   new ResizeObserver(sendE).observe(document.getElementById('card'));
+}
+if (location.hash.startsWith('#stage-')) {
+  document.body.classList.add('stagem');
+  const sendS = () => parent.postMessage({ type: 'temro-stage-h', h: document.getElementById('card').getBoundingClientRect().height + 40 }, '*');
+  new ResizeObserver(sendS).observe(document.getElementById('card'));
 }
 if (location.hash === '#section') {
   document.body.classList.add('section');
