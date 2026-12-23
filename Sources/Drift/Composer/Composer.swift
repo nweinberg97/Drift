@@ -7,6 +7,19 @@ import SwiftUI
 final class ComposerModel: ObservableObject {
     @Published var text = ""
     @Published var error: String?
+    /// A calm hint under the field, e.g. after a spoken session that waits for Return.
+    @Published var note: String?
+    /// What was already in the field when voice started; new speech is added to it.
+    @Published var voiceBase = ""
+
+    /// The field's text with what's being said added on.
+    static func join(_ base: String, _ spoken: String) -> String {
+        let b = base.trimmingCharacters(in: .whitespacesAndNewlines)
+        let t = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
+        if b.isEmpty { return t }
+        if t.isEmpty { return b }
+        return b.hasSuffix(",") ? b + " " + t : b + ", " + t
+    }
     @Published var focusToken = 0
 }
 
@@ -104,7 +117,7 @@ final class ComposerController: NSObject, NSWindowDelegate {
             panel.makeKey()
         }
         model.focusToken += 1
-        if listening && !voice.isListening { voice.start() }
+        if listening && !voice.isListening { startVoice() }
     }
 
     func toggle(listening: Bool = false) {
@@ -132,7 +145,7 @@ final class ComposerController: NSObject, NSWindowDelegate {
             return
         }
         if settings.featureVoice && model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            voice.start()
+            startVoice()
         } else {
             model.focusToken += 1
         }
@@ -144,6 +157,8 @@ final class ComposerController: NSObject, NSWindowDelegate {
         panel.orderOut(nil)
         model.text = ""
         model.error = nil
+        model.note = nil
+        model.voiceBase = ""
     }
 
     // MARK: - Actions
@@ -184,20 +199,40 @@ final class ComposerController: NSObject, NSWindowDelegate {
 
     private func toggleVoice() {
         model.error = nil
-        voice.toggle()
+        if voice.isListening { voice.finish() } else { startVoice() }
+    }
+
+    /// Starts listening. Anything already in the field stays, and what you say is added to it.
+    private func startVoice() {
+        model.error = nil
+        model.note = nil
+        model.voiceBase = model.text
+        voice.start()
     }
 
     private func handleTranscript(_ transcript: String) {
-        model.text = transcript
-        let preview = runner.preview(transcript)
+        let text = ComposerModel.join(model.voiceBase, transcript)
+        model.voiceBase = ""
+        model.text = text
+        let preview = runner.preview(text)
         guard preview.isValid else {
             model.error = "Heard “\(transcript)”. Try “twenty five minutes for email”."
             model.focusToken += 1
             return
         }
+        // A session or a plan is worth a look before it starts: it waits for
+        // Return, and the mic adds more. A single timer just starts.
+        switch runner.plan(text) {
+        case .session, .schedule:
+            model.note = "Check it, then press Return. Click the mic to add more."
+            model.focusToken += 1
+            return
+        default:
+            break
+        }
         // A beat so you can see what was understood, then do it.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-            guard let self, self.panel.isVisible, self.model.text == transcript else { return }
+            guard let self, self.panel.isVisible, self.model.text == text else { return }
             self.submit()
         }
     }
@@ -255,8 +290,12 @@ struct ComposerView: View {
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// What's in the field, or while listening, that plus what's being said.
+    private var liveText: String {
+        voice.isListening ? ComposerModel.join(model.voiceBase, voice.transcript) : model.text
+    }
     private var currentPlan: CommandRunner.Plan {
-        plan(voice.isListening && model.text.isEmpty ? voice.transcript : model.text)
+        plan(liveText)
     }
     private var showRecents: Bool { model.text.isEmpty && !voice.isListening && !settings.recents.isEmpty }
     private var showCoach: Bool { model.text.isEmpty && !voice.isListening && !settings.hasWrittenTask }
@@ -273,7 +312,7 @@ struct ComposerView: View {
         if case let .session(s) = currentPlan { return s }
         return nil
     }
-    private var isLong: Bool { (voice.isListening && model.text.isEmpty ? voice.transcript : model.text).count > 44 }
+    private var isLong: Bool { liveText.count > 44 }
     private var fieldFont: Font { isLong ? Self.longFieldFont : Self.fieldFont }
 
     var body: some View {
@@ -327,13 +366,13 @@ struct ComposerView: View {
                 .accessibilityHidden(true)
 
             ZStack(alignment: .topLeading) {
-                if voice.isListening && model.text.isEmpty {
-                    Text(voice.transcript.isEmpty ? "Listening…" : voice.transcript)
+                if voice.isListening {
+                    Text(liveText.isEmpty ? "Listening…" : liveText)
                         .font(fieldFont)
-                        .foregroundStyle(voice.transcript.isEmpty ? Theme.tertiaryText : Theme.primaryText)
+                        .foregroundStyle(liveText.isEmpty ? Theme.tertiaryText : Theme.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityLabel(voice.transcript.isEmpty ? "Listening" : voice.transcript)
+                        .accessibilityLabel(liveText.isEmpty ? "Listening" : liveText)
                 } else {
                     FieldHighlight(text: model.text, plan: currentPlan, suggestion: TimeFormatter.compact(settings.defaultDuration), font: fieldFont)
                     // Wraps onto more lines, so a long list stays in view.
@@ -418,6 +457,11 @@ struct ComposerView: View {
             } else if voice.isListening && voice.transcript.isEmpty {
                 Text("Say what and how long: “twenty five minutes for email”")
                     .foregroundStyle(Theme.tertiaryText)
+            } else if let note = model.note {
+                Image(systemName: "checkmark.circle")
+                    .foregroundStyle(Theme.accent)
+                Text(note)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 switch currentPlan {
                 case .empty:
