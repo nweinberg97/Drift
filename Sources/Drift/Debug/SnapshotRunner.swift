@@ -135,17 +135,17 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         waterRest.breakKind = .hydrate
         waterRest.activity = "A glass of water"
         let waterBreak = running(nil, total: 300, left: 132.4, pomodoro: waterRest)
-        func rest(_ kind: BreakKind, _ activity: String, left: TimeInterval) -> DriftTimer {
+        func breakShot(_ kind: BreakKind, _ activity: String, left: TimeInterval) -> DriftTimer {
             var c = moveRest
             c.breakKind = kind
             c.activity = activity
             return running(nil, total: 300, left: left, pomodoro: c)
         }
-        let workoutBreak = rest(.workout, "Squats", left: 291.2)
-        let walkBreak = rest(.walk, "Walk around the block", left: 250.6)
-        let breatheBreak = rest(.breathe, "Box breathing", left: 287.0)
-        let snackBreak = rest(.snack, "An apple", left: 260.0)
-        let reachBreak = rest(.move, "Reach for the sky", left: 296.5)
+        let workoutBreak = breakShot(.workout, "Squats", left: 291.2)
+        let walkBreak = breakShot(.walk, "Walk around the block", left: 250.6)
+        let breatheBreak = breakShot(.breathe, "Box breathing", left: 287.0)
+        let snackBreak = breakShot(.snack, "An apple", left: 260.0)
+        let reachBreak = breakShot(.move, "Reach for the sky", left: 296.5)
         var focusNext = PomodoroCycle()
         focusNext.round = 2
         focusNext.breakKind = .walk
