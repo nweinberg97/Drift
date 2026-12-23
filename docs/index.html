@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Temro</title>
-<meta name="claude:search" content="A playable sandbox of the Temro Mac focus timer on a pretend Mac desktop: type a task and a time into the launcher, and a working timer appears that you can drag, minimize, run several of, and use for sessions, Pomodoro, plans and focus sounds. Guided breaks appear inside the timer with an exercise, drink or snack to follow along with.">
+<meta name="claude:search" content="Temro, a calm focus timer for your Mac. Try the launcher and voice right on the page, see guided breaks, focus sounds and pricing, and join the waitlist.">
 <meta name="description" content="Temro is a calm focus timer for your Mac. Press ⌥ Space, type what you're working on and for how long, and get back to it. Time blocks, guided breaks, planning and focus sounds.">
 <meta name="theme-color" content="#171513">
 <meta property="og:title" content="Temro: Stay with it.">
@@ -3031,7 +3031,7 @@
       const v = em.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.className = 'wl-msg err'; msg.textContent = 'That email doesn\u2019t look right. Check it and try again.'; em.focus(); return; }
       if (WAITLIST_URL) { try { await fetch(WAITLIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v }) }); } catch (err) { msg.className = 'wl-msg err'; msg.textContent = 'Couldn\u2019t reach the list. Try again in a moment.'; return; } }
-      f.classList.add('done'); msg.className = 'wl-msg ok'; msg.textContent = 'You\u2019re on the list. We\u2019ll email you on launch day.';
+      f.classList.add('done'); msg.className = 'wl-msg ok'; msg.textContent = WAITLIST_URL ? 'You\u2019re on the list. We\u2019ll email you on launch day.' : 'Thanks. The waitlist isn\u2019t open yet, so nothing was saved. Check back here at launch.';
     });
   }
 
