@@ -110,6 +110,12 @@ final class SessionTests: XCTestCase {
 
     // MARK: Guided breaks
 
+    func testWorkoutBreak() throws {
+        let s = try XCTUnwrap(parse("Writing 25m, workout 5m, editing 25m"))
+        XCTAssertEqual(s.steps.map(\.breakKind), [nil, .workout, nil])
+        XCTAssertEqual(s.steps[1].name, "Workout break")
+    }
+
     func testTypedBreaks() throws {
         let s = try XCTUnwrap(parse("Writing 25m, move 3m, editing 25m, water break 2m, breathe 1m"))
         XCTAssertEqual(s.steps.map(\.isBreak), [false, true, false, true, true])

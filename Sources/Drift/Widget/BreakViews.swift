@@ -9,6 +9,7 @@ extension BreakKind {
     var color: Color {
         switch self {
         case .move: return Theme.accent
+        case .workout: return Self.dynamic(0x55657A, 0xAAB6C6)
         case .walk: return Self.dynamic(0x3F7D4E, 0x8CCB98)
         case .hydrate: return Self.dynamic(0x2F6F9E, 0x8EC3EA)
         case .snack: return Self.dynamic(0xC23A4B, 0xF2848F)
@@ -19,6 +20,7 @@ extension BreakKind {
     var symbol: String {
         switch self {
         case .move: return "figure.flexibility"
+        case .workout: return "dumbbell.fill"
         case .walk: return "figure.walk"
         case .hydrate: return "drop.fill"
         case .snack: return "fork.knife"
@@ -283,34 +285,65 @@ struct BreakCard: View {
             }
             .foregroundStyle(kind.color)
 
-            Text(now.activity.name)
-                .font(.system(size: 17 * s, weight: .semibold))
-                .foregroundStyle(Theme.primaryText)
-                .padding(.top, 7)
-                .id(now.activity.name)
-                .transition(.opacity)
-            Text(now.activity.detail)
-                .font(.system(size: 12 * s))
-                .foregroundStyle(Theme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-            if !now.activity.steps.isEmpty {
-                VStack(alignment: .leading, spacing: 3) {
-                    ForEach(Array(now.activity.steps.enumerated()), id: \.offset) { i, step in
-                        HStack(alignment: .firstTextBaseline, spacing: 7) {
-                            Text("\(i + 1)")
-                                .font(.system(size: 9.5 * s, weight: .bold))
+            if let exercise = BreakCatalog.find(kind: kind, name: now.activity.name) {
+                // The library's activities: a picture to follow and the cue in big type.
+                let elapsed: (Date) -> Double = { date in max(0, timer.duration - timer.remaining(at: date)) }
+                HStack(alignment: .center, spacing: 12 * s) {
+                    BreakPicture(exercise: exercise, color: kind.color, elapsed: elapsed)
+                        .frame(width: 84 * s, height: 104 * s)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(kind.color.opacity(0.09)))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(exercise.name)
+                            .font(.system(size: 16 * s, weight: .semibold))
+                            .foregroundStyle(Theme.primaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(exercise.why)
+                            .font(.system(size: 11.5 * s))
+                            .foregroundStyle(Theme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        TimelineView(.periodic(from: .now, by: 0.25)) { tl in
+                            Text(breakCue(exercise, at: elapsed(tl.date))?.cue.text ?? "")
+                                .font(.system(size: 15 * s, weight: .semibold))
                                 .foregroundStyle(kind.color)
-                                .frame(width: 15 * s, height: 15 * s)
-                                .background(Circle().fill(kind.color.opacity(0.16)))
-                            Text(step)
-                                .font(.system(size: 12 * s))
-                                .foregroundStyle(Theme.primaryText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
+                        .padding(.top, 6)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.top, 8)
+                .padding(.top, 9)
+                .id(now.activity.name)
+                .transition(.opacity)
+            } else {
+                Text(now.activity.name)
+                    .font(.system(size: 17 * s, weight: .semibold))
+                    .foregroundStyle(Theme.primaryText)
+                    .padding(.top, 7)
+                    .id(now.activity.name)
+                    .transition(.opacity)
+                Text(now.activity.detail)
+                    .font(.system(size: 12 * s))
+                    .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                if !now.activity.steps.isEmpty {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(Array(now.activity.steps.enumerated()), id: \.offset) { i, step in
+                            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                                Text("\(i + 1)")
+                                    .font(.system(size: 9.5 * s, weight: .bold))
+                                    .foregroundStyle(kind.color)
+                                    .frame(width: 15 * s, height: 15 * s)
+                                    .background(Circle().fill(kind.color.opacity(0.16)))
+                                Text(step)
+                                    .font(.system(size: 12 * s))
+                                    .foregroundStyle(Theme.primaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .padding(.top, 8)
+                }
             }
 
             GeometryReader { geo in
@@ -338,6 +371,14 @@ struct BreakCard: View {
                     .help("Skip this break")
             }
             .padding(.top, 11)
+            if BreakCatalog.isExercise(kind) {
+                Text("Ideas, not medical advice. Go at your own pace and stop if it hurts.")
+                    .font(.system(size: 10.5 * s))
+                    .foregroundStyle(Theme.tertiaryText)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 8)
+            }
         }
         .padding(.horizontal, 14 * scale)
         .padding(.vertical, 12 * scale)
@@ -402,7 +443,7 @@ struct BreakSettingsSection: View {
             Toggle(isOn: $settings.guidedBreaks) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Guided breaks")
-                    Text("Breaks tell you what to do: move, walk, hydrate, snack or breathe.")
+                    Text("Breaks tell you what to do: a stretch, a quick workout, a walk, a drink, a snack or a breath, with a picture to follow.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

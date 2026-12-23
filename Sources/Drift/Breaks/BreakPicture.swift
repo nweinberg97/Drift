@@ -1,0 +1,760 @@
+import AppKit
+import DriftCore
+import SwiftUI
+
+/// The moving picture on a break card: a figure to follow for stretches and
+/// workouts, a walker for walks, a breathing circle, or the drink or snack
+/// going down sip by sip and bite by bite. Drawn in a 100 x 130 box with Core
+/// Graphics, so it needs no graphics hardware.
+struct BreakPicture: NSViewRepresentable {
+    let exercise: BreakExercise
+    let color: Color
+    /// Seconds into the break at a given moment.
+    let elapsed: (Date) -> Double
+
+    func makeNSView(context: Context) -> BreakPictureView { BreakPictureView() }
+
+    func updateNSView(_ view: BreakPictureView, context: Context) {
+        view.exercise = exercise
+        view.color = color
+        view.elapsed = elapsed
+        view.needsDisplay = true
+    }
+}
+
+final class BreakPictureView: NSView {
+    var exercise: BreakExercise?
+    var color: Color = .orange
+    var elapsed: (Date) -> Double = { _ in 0 }
+    private var tick: Timer?
+
+    override var isFlipped: Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        tick?.invalidate()
+        tick = nil
+        guard window != nil else { return }
+        let interval = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 1 : 1.0 / 30
+        tick = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in self.needsDisplay = true }
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let exercise, !exercise.steps.isEmpty, let cg = NSGraphicsContext.current?.cgContext else { return }
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let t = max(0, self.elapsed(Date()))
+            let k = min(self.bounds.width / 100, self.bounds.height / 130)
+            var pen = Pen(cg: cg)
+            pen.translateBy(x: (self.bounds.width - 100 * k) / 2, y: (self.bounds.height - 130 * k) / 2)
+            pen.scaleBy(x: k, y: k)
+            BreakDraw(exercise: exercise, color: self.color, t: t).draw(in: pen)
+        }
+    }
+}
+
+/// What to paint with: a colour, or a top-to-bottom gradient.
+enum Ink {
+    case color(Color)
+    case linearGradient(Gradient, startPoint: CGPoint, endPoint: CGPoint)
+}
+
+/// A small drawing context over Core Graphics. Copies keep their own
+/// transform and clip, like SwiftUI's GraphicsContext.
+struct Pen {
+    let cg: CGContext
+    private var transform = CGAffineTransform.identity
+    private var clips: [(CGPath, Bool)] = []
+
+    init(cg: CGContext) { self.cg = cg }
+
+    mutating func translateBy(x: CGFloat, y: CGFloat) { transform = transform.translatedBy(x: x, y: y) }
+    mutating func scaleBy(x: CGFloat, y: CGFloat) { transform = transform.scaledBy(x: x, y: y) }
+    mutating func rotate(by angle: Angle) { transform = transform.rotated(by: CGFloat(angle.radians)) }
+
+    mutating func clip(to path: Path, style: FillStyle = FillStyle()) {
+        clips.append((path.applying(transform).cgPath, style.isEOFilled))
+    }
+
+    private func drawing(_ body: () -> Void) {
+        cg.saveGState()
+        for (path, evenOdd) in clips {
+            cg.addPath(path)
+            cg.clip(using: evenOdd ? .evenOdd : .winding)
+        }
+        cg.concatenate(transform)
+        body()
+        cg.restoreGState()
+    }
+
+    private static func cgColor(_ c: Color) -> CGColor { NSColor(c).cgColor }
+
+    private static func cgGradient(_ g: Gradient) -> CGGradient? {
+        CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                   colors: g.stops.map { cgColor($0.color) } as CFArray,
+                   locations: g.stops.map(\.location))
+    }
+
+    func fill(_ path: Path, with ink: Ink) {
+        drawing {
+            cg.addPath(path.cgPath)
+            switch ink {
+            case let .color(c):
+                cg.setFillColor(Self.cgColor(c))
+                cg.fillPath()
+            case let .linearGradient(g, start, end):
+                cg.clip()
+                if let grad = Self.cgGradient(g) {
+                    cg.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+                }
+            }
+        }
+    }
+
+    func stroke(_ path: Path, with ink: Ink, style: StrokeStyle) {
+        drawing {
+            cg.setLineWidth(style.lineWidth)
+            cg.setLineCap(style.lineCap)
+            cg.setLineJoin(style.lineJoin)
+            if !style.dash.isEmpty { cg.setLineDash(phase: style.dashPhase, lengths: style.dash) }
+            cg.addPath(path.cgPath)
+            switch ink {
+            case let .color(c):
+                cg.setStrokeColor(Self.cgColor(c))
+                cg.strokePath()
+            case let .linearGradient(g, start, end):
+                cg.replacePathWithStrokedPath()
+                cg.clip()
+                if let grad = Self.cgGradient(g) {
+                    cg.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+                }
+            }
+        }
+    }
+
+    func stroke(_ path: Path, with ink: Ink, lineWidth: CGFloat) {
+        stroke(path, with: ink, style: StrokeStyle(lineWidth: lineWidth))
+    }
+
+    /// Centred text, like a caption under the picture.
+    func text(_ string: String, at point: CGPoint, color: Color, size: CGFloat) {
+        drawing {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
+            let text = NSAttributedString(string: string, attributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: .semibold),
+                .foregroundColor: NSColor(color),
+            ])
+            let sz = text.size()
+            text.draw(at: CGPoint(x: point.x - sz.width / 2, y: point.y - sz.height / 2))
+            NSGraphicsContext.restoreGraphicsState()
+        }
+    }
+}
+
+/// The cue on screen at a moment: "Twist left".
+func breakCue(_ exercise: BreakExercise, at t: Double) -> BreakExercise.Step? {
+    guard !exercise.steps.isEmpty else { return nil }
+    return exercise.steps[exercise.position(at: t).index]
+}
+
+private struct BreakDraw {
+    let exercise: BreakExercise
+    let color: Color
+    let t: Double
+
+    private var pos: (index: Int, into: Double) { exercise.position(at: t) }
+    private var step: BreakExercise.Step { exercise.steps[pos.index] }
+    private var cue: BreakCue { step.cue }
+    private var into: Double { pos.into }
+
+    func draw(in ctx: Pen) {
+        if exercise.kind == .breathe { return breath(ctx) }
+        switch exercise.viz {
+        case "walk": walker(ctx, scene: exercise.scene ?? "out", pace: exercise.pace)
+        case "stairs": walker(ctx, scene: "stairs", pace: 1)
+        case "eyes": eyes(ctx)
+        case "glass": glass(ctx)
+        case "mug": mug(ctx)
+        case "bottle": bottle(ctx)
+        case "apple": apple(ctx)
+        case "banana": banana(ctx)
+        case "berries": berries(ctx)
+        case "orange": orange(ctx)
+        case "nuts": nuts(ctx)
+        case "carrots": carrots(ctx)
+        case "yogurt": yogurt(ctx)
+        case "egg": egg(ctx)
+        case "edamame": edamame(ctx)
+        case "chocolate": chocolate(ctx)
+        case "cucumber": cucumber(ctx)
+        case "ricecake": ricecake(ctx)
+        default: figure(ctx)
+        }
+    }
+
+    // MARK: Helpers
+
+    private static func ease(_ f: Double) -> CGFloat { CGFloat(-(cos(Double.pi * f) - 1) / 2) }
+    private static func rad(_ deg: Double) -> Double { deg * Double.pi / 180 }
+
+    private func line(_ ctx: Pen, _ a: CGPoint, _ b: CGPoint, _ w: CGFloat, _ opacity: Double = 1) {
+        var p = Path()
+        p.move(to: a)
+        p.addLine(to: b)
+        ctx.stroke(p, with: .color(color.opacity(opacity)), style: StrokeStyle(lineWidth: w, lineCap: .round))
+    }
+
+    private func dot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ fill: Color) {
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(fill))
+    }
+
+    private func label(_ ctx: Pen, _ text: String, y: CGFloat = 122) {
+        ctx.text(text, at: CGPoint(x: 50, y: y), color: color, size: 10.5)
+    }
+
+    /// How many of a pose have happened so far (bites taken, sips sipped).
+    private func count(_ pose: String, partWay: Bool = true) -> Int {
+        let done = exercise.steps.prefix(pos.index).filter { $0.cue.pose == pose }.count
+        return done + (partWay && cue.pose == pose && into > cue.secs * 0.4 ? 1 : 0)
+    }
+
+    private func total(_ pose: String) -> Int { exercise.steps.filter { $0.cue.pose == pose }.count }
+
+    /// Points around an arc, for wedges and peel.
+    private func arc(_ c: CGPoint, _ r: CGFloat, from a: Double, to b: Double, steps n: Int = 12) -> [CGPoint] {
+        (0...n).map { i in
+            let ang = a + (b - a) * Double(i) / Double(n)
+            return CGPoint(x: c.x + r * CGFloat(cos(ang)), y: c.y + r * CGFloat(sin(ang)))
+        }
+    }
+
+    /// Draws `shape`, then punches out bite marks.
+    private func bitten(_ ctx: Pen, bites: Int, spots: [(CGFloat, CGFloat, CGFloat)], _ shape: (Pen) -> Void) {
+        var l = ctx
+        for (x, y, r) in spots.prefix(bites) {
+            var hole = Path(CGRect(x: -50, y: -50, width: 200, height: 230))
+            hole.addEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            l.clip(to: hole, style: FillStyle(eoFill: true))
+        }
+        shape(l)
+    }
+
+    // MARK: Figure
+
+    private func figure(_ ctx: Pen) {
+        let poses = Pose.poses
+        var from = pos.index > 0 ? (poses[exercise.steps[pos.index - 1].cue.pose] ?? .stand) : .stand
+        var to = poses[cue.pose] ?? .stand
+        var f = Self.ease(min(1, into / min(1.3, cue.secs * 0.7)))
+        if let alt = cue.alt {
+            let second = Int(into) % 2 == 1
+            from = poses[second ? cue.pose : alt] ?? .stand
+            to = poses[second ? alt : cue.pose] ?? .stand
+            f = Self.ease(into.truncatingRemainder(dividingBy: 1))
+        }
+        let p = from.mix(to, f)
+        let shade = Ink.linearGradient(
+            Gradient(stops: [.init(color: color, location: 0), .init(color: color.opacity(0.72), location: 1)]),
+            startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
+        func limb(_ a: Pt, _ b: Pt, _ c: Pt, _ w: CGFloat, _ o: Double) {
+            var path = Path()
+            path.move(to: a.cg)
+            path.addLine(to: b.cg)
+            path.addLine(to: c.cg)
+            let tinted = Ink.linearGradient(
+                Gradient(stops: [.init(color: color.opacity(o), location: 0), .init(color: color.opacity(0.72 * o), location: 1)]),
+                startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
+            ctx.stroke(path, with: tinted, style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
+        }
+        let feetY = max(p.fl.y, p.fr.y)
+        ctx.fill(Path(ellipseIn: CGRect(x: (p.fl.x + p.fr.x) / 2 - 22, y: min(128, feetY + 3) - 2.6, width: 44, height: 5.2)),
+                 with: .color(color.opacity(0.16)))
+        limb(p.hipl, p.kl, p.fl, 8, 0.82)
+        limb(p.sl, p.el, p.hl, 6.5, 0.82)
+        let s1 = p.sl.mix(p.sr, 0.14), s2 = p.sl.mix(p.sr, 0.86), h1 = p.hipl.mix(p.hipr, 0.1), h2 = p.hipl.mix(p.hipr, 0.9)
+        var torso = Path()
+        torso.move(to: s1.cg)
+        torso.addLine(to: s2.cg)
+        torso.addLine(to: h2.cg)
+        torso.addLine(to: h1.cg)
+        torso.closeSubpath()
+        ctx.fill(torso, with: shade)
+        ctx.stroke(torso, with: shade, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+        var neck = Path()
+        neck.move(to: p.neck.cg)
+        neck.addLine(to: p.sl.mix(p.sr, 0.5).cg)
+        ctx.stroke(neck, with: shade, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+        limb(p.hipr, p.kr, p.fr, 8, 1)
+        limb(p.sr, p.er, p.hr, 6.5, 1)
+        dot(ctx, p.head.cg, 9.5, color)
+    }
+
+    // MARK: Walker
+
+    private func walker(_ base: Pen, scene: String, pace: Double) {
+        let hall = scene == "hall", seg = 8.0
+        let back = hall && Int(t / seg) % 2 == 1
+        let turning = hall && t.truncatingRemainder(dividingBy: seg) > seg - 0.6
+        let tt = t * pace
+        let ph = tt * Double.pi * 2 / 1.1
+        let hipY = 70 + 1.6 * abs(sin(ph))
+        let hip = CGPoint(x: 50, y: hipY), sh = CGPoint(x: 50, y: hipY - 36), head = CGPoint(x: 52, y: hipY - 50)
+        func leg(_ s: Double) -> (CGPoint, CGPoint) {
+            let a = Self.rad(26 * sin(ph + s))
+            let k = CGPoint(x: hip.x + 27 * CGFloat(sin(a)), y: hip.y + 27 * CGFloat(cos(a)))
+            let b = a - Self.rad(max(0, 32 * sin(ph + s - 1.2)))
+            return (k, CGPoint(x: k.x + 27 * CGFloat(sin(b)), y: k.y + 27 * CGFloat(cos(b))))
+        }
+        func arm(_ s: Double) -> (CGPoint, CGPoint) {
+            let a = Self.rad(-22 * sin(ph + s))
+            let e = CGPoint(x: sh.x + 17 * CGFloat(sin(a)), y: sh.y + 17 * CGFloat(cos(a)))
+            let b = a + Self.rad(25)
+            return (e, CGPoint(x: e.x + 16 * CGFloat(sin(b)), y: e.y + 16 * CGFloat(cos(b))))
+        }
+        var ctx = base
+        if back {
+            ctx.translateBy(x: 100, y: 0)
+            ctx.scaleBy(x: -1, y: 1)
+        }
+        let shift = CGFloat((tt * 30).truncatingRemainder(dividingBy: 20))
+        let far = CGFloat((tt * 10).truncatingRemainder(dividingBy: 60))
+        let faint = StrokeStyle(lineWidth: 2.5, lineCap: .round)
+        if scene == "stairs" {
+            for i in 0..<7 {
+                let x0 = -10 + CGFloat(i) * 20 - shift, y0 = 130 - CGFloat(i) * 10 + shift / 2
+                var p = Path()
+                p.move(to: CGPoint(x: x0, y: y0))
+                p.addLine(to: CGPoint(x: x0 + 20, y: y0))
+                p.addLine(to: CGPoint(x: x0 + 20, y: y0 - 10))
+                ctx.stroke(p, with: .color(color.opacity(0.45)), style: faint)
+            }
+        } else {
+            if scene == "sun" {
+                dot(ctx, CGPoint(x: 84, y: 16), 7, color.opacity(0.55))
+                for k in 0..<8 {
+                    let a = Double(k) * Double.pi / 4
+                    line(ctx, CGPoint(x: 84 + 10 * CGFloat(cos(a)), y: 16 + 10 * CGFloat(sin(a))),
+                         CGPoint(x: 84 + 13 * CGFloat(cos(a)), y: 16 + 13 * CGFloat(sin(a))), 2, 0.5)
+                }
+            }
+            if scene == "out" || scene == "sun" {
+                for i in 0..<3 {
+                    let x = CGFloat(i) * 60 - far + 10
+                    line(ctx, CGPoint(x: x, y: 122), CGPoint(x: x, y: 98), 3, 0.22)
+                    dot(ctx, CGPoint(x: x, y: 88), 13, color.opacity(0.16))
+                }
+            }
+            if scene == "in" {
+                for i in 0..<3 {
+                    let x = CGFloat(i) * 60 - far + 6
+                    var p = Path()
+                    p.move(to: CGPoint(x: x, y: 124))
+                    p.addLine(to: CGPoint(x: x, y: 40))
+                    p.addLine(to: CGPoint(x: x + 24, y: 40))
+                    p.addLine(to: CGPoint(x: x + 24, y: 124))
+                    ctx.stroke(p, with: .color(color.opacity(0.2)), style: faint)
+                }
+            }
+            if hall {
+                line(ctx, CGPoint(x: 4, y: 124), CGPoint(x: 4, y: 30), 3, 0.3)
+                line(ctx, CGPoint(x: 96, y: 124), CGPoint(x: 96, y: 30), 3, 0.3)
+            }
+            for i in 0..<7 {
+                let x = CGFloat(i) * 20 - shift
+                line(ctx, CGPoint(x: x, y: 126), CGPoint(x: x + 10, y: 126), 2.5, 0.45)
+            }
+        }
+        let fade = turning ? 0.5 : 1.0
+        let (k1, f1) = leg(0), (k2, f2) = leg(Double.pi), (e1, h1) = arm(0), (e2, h2) = arm(Double.pi)
+        line(ctx, hip, k2, 7.6, 0.55 * fade); line(ctx, k2, f2, 7.6, 0.55 * fade)
+        line(ctx, sh, e2, 6.6, 0.55 * fade); line(ctx, e2, h2, 6.6, 0.55 * fade)
+        line(ctx, sh, hip, 7.6, fade); line(ctx, hip, k1, 7.6, fade); line(ctx, k1, f1, 7.6, fade)
+        line(ctx, sh, e1, 6.6, fade); line(ctx, e1, h1, 6.6, fade)
+        dot(ctx, head, 9.5, color.opacity(fade))
+    }
+
+    // MARK: Breathing
+
+    private func breath(_ ctx: Pen) {
+        let f = min(1, into / max(0.1, cue.secs)), k = cue.pose
+        let e = Double(Self.ease(f))
+        var s = 0.0
+        switch k {
+        case "in", "inL", "inR": s = e
+        case "inP": s = 0.75 * e
+        case "in2": s = 0.75 + 0.25 * e
+        case "out", "outL", "outR", "hum": s = 1 - e
+        case "hold", "holdN": s = 1
+        default: s = 0
+        }
+        let r = CGFloat(14 + 30 * s), c = CGPoint(x: 50, y: 56)
+        if k == "hum" {
+            for j in 0..<3 {
+                let o = CGFloat((t * 30 + Double(j) * 10).truncatingRemainder(dividingBy: 30))
+                ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r - 4 - o, y: c.y - r - 4 - o, width: (r + 4 + o) * 2, height: (r + 4 + o) * 2)),
+                           with: .color(color.opacity(Double(0.55 * (1 - o / 30)))), lineWidth: 2)
+            }
+        }
+        ctx.stroke(Path(ellipseIn: CGRect(x: 6, y: 12, width: 88, height: 88)), with: .color(color.opacity(0.25)), lineWidth: 2)
+        dot(ctx, c, r, color.opacity(0.85))
+        if ["inL", "inR", "outL", "outR", "holdN"].contains(k) {
+            let side = k.hasSuffix("L") ? "L" : k.hasSuffix("R") ? "R" : ""
+            var nose = Path()
+            nose.move(to: CGPoint(x: 36, y: 116))
+            nose.addQuadCurve(to: CGPoint(x: 64, y: 116), control: CGPoint(x: 50, y: 102))
+            ctx.stroke(nose, with: .color(color.opacity(0.5)), lineWidth: 2.5)
+            dot(ctx, CGPoint(x: 43, y: 118), 4, color.opacity(side == "L" ? 1 : 0.2))
+            dot(ctx, CGPoint(x: 57, y: 118), 4, color.opacity(side == "R" ? 1 : 0.2))
+        }
+    }
+
+    // MARK: Eyes
+
+    private func eyes(_ ctx: Pen) {
+        let blink = cue.pose == "stand" ? max(0, sin(into * Double.pi * 1.2)) : 0
+        let lid = CGFloat(14 * (1 - blink * 0.95))
+        ctx.stroke(Path(roundedRect: CGRect(x: 14, y: 10, width: 72, height: 50), cornerRadius: 4), with: .color(color.opacity(0.5)), lineWidth: 2.5)
+        line(ctx, CGPoint(x: 50, y: 10), CGPoint(x: 50, y: 60), 2, 0.5)
+        var hills = Path()
+        hills.move(to: CGPoint(x: 16, y: 50))
+        for (x, y) in [(34, 34), (46, 44), (62, 26), (84, 48), (84, 58), (16, 58)] as [(CGFloat, CGFloat)] { hills.addLine(to: CGPoint(x: x, y: y)) }
+        hills.closeSubpath()
+        ctx.fill(hills, with: .color(color.opacity(0.35)))
+        dot(ctx, CGPoint(x: 72, y: 22), 4, color.opacity(0.7))
+        var eye = Path()
+        eye.move(to: CGPoint(x: 22, y: 95))
+        eye.addQuadCurve(to: CGPoint(x: 78, y: 95), control: CGPoint(x: 50, y: 95 - lid * 2))
+        eye.addQuadCurve(to: CGPoint(x: 22, y: 95), control: CGPoint(x: 50, y: 95 + lid * 2))
+        ctx.stroke(eye, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        if lid > 3 { dot(ctx, CGPoint(x: 52 + 3 * CGFloat(sin(t)), y: 92), min(8, lid * 0.6), color) }
+        label(ctx, "20 ft away")
+    }
+
+    // MARK: Drinks
+
+    private static let tints: [String: (Color, Double)] = [
+        "water": (Color(red: 0.557, green: 0.765, blue: 0.918), 0.7), "sparkling": (Color(red: 0.75, green: 0.89, blue: 0.97), 0.6),
+        "lemon": (Color(red: 0.953, green: 0.894, blue: 0.541), 0.55), "cucumber": (Color(red: 0.663, green: 0.863, blue: 0.69), 0.55),
+        "coconut": (Color(red: 0.937, green: 0.906, blue: 0.839), 0.75), "mint": (Color(red: 0.624, green: 0.847, blue: 0.659), 0.8),
+        "chamomile": (Color(red: 0.945, green: 0.804, blue: 0.447), 0.85), "green": (Color(red: 0.725, green: 0.812, blue: 0.478), 0.85),
+        "ginger": (Color(red: 0.941, green: 0.769, blue: 0.549), 0.8),
+    ]
+
+    private func glass(_ ctx: Pen) {
+        let (tc, to) = Self.tints[exercise.tint ?? "water"] ?? Self.tints["water"]!
+        let n = max(1, total("sip")), sips = count("sip", partWay: false), per = 1 / Double(n)
+        var level = cue.pose == "fill" ? min(1, into / (cue.secs * 0.8)) : 1 - Double(sips) * per
+        var tilt = 0.0
+        if cue.pose == "sip" {
+            let f = min(1, into / cue.secs)
+            tilt = -32 * sin(f * Double.pi)
+            level -= per * min(1, f * 1.3)
+        }
+        level = max(0, level)
+        let top: CGFloat = 24, bot: CGFloat = 112, h = (bot - top) * CGFloat(level)
+        var shape = Path()
+        shape.move(to: CGPoint(x: 28, y: top))
+        shape.addLine(to: CGPoint(x: 72, y: top))
+        shape.addLine(to: CGPoint(x: 66, y: bot))
+        shape.addLine(to: CGPoint(x: 34, y: bot))
+        shape.closeSubpath()
+        var g = ctx
+        g.translateBy(x: 50, y: bot)
+        g.rotate(by: .degrees(tilt))
+        g.translateBy(x: -50, y: -bot)
+        do {
+            var l = g
+            l.clip(to: shape)
+            l.fill(Path(CGRect(x: 20, y: bot - h, width: 60, height: h + 2)), with: .color(tc.opacity(to)))
+            if level > 0.05 {
+                let bubbles = exercise.tint == "sparkling" ? 7 : 3
+                for k in 0..<bubbles {
+                    let y = bot - 6 - CGFloat((t * Double(14 + k * 3) + Double(k * 11)).truncatingRemainder(dividingBy: Double(max(4, h - 6))))
+                    dot(l, CGPoint(x: 36 + CGFloat((k * 7) % 28), y: y), exercise.tint == "sparkling" ? 1.4 : 1.8, .white.opacity(0.7))
+                }
+            }
+            if level > 0.1, exercise.tint == "lemon" {
+                let y = max(top + 10, bot - h + 8)
+                dot(l, CGPoint(x: 58, y: y), 9, Color(red: 0.953, green: 0.894, blue: 0.541))
+            }
+            if level > 0.1, exercise.tint == "cucumber" {
+                let y = max(top + 12, bot - h + 12)
+                dot(l, CGPoint(x: 44, y: y), 7, Color(red: 0.81, green: 0.925, blue: 0.81))
+            }
+        }
+        g.stroke(shape, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        let left = max(0, n - sips)
+        label(ctx, "\(left) \(left == 1 ? "sip" : "sips") left", y: 124)
+    }
+
+    private func mug(_ ctx: Pen) {
+        let (tc, _) = Self.tints[exercise.tint ?? "mint"] ?? Self.tints["mint"]!
+        let n = max(1, total("sip")), sips = count("sip", partWay: false)
+        let steeping = cue.pose == "steep", f = steeping ? min(1, into / cue.secs) : 1
+        var level = 1 - Double(sips) / Double(n)
+        if cue.pose == "sip" { level -= min(1, into / cue.secs) / Double(n) }
+        let top: CGFloat = 50, bot: CGFloat = 110, h = (bot - top - 4) * CGFloat(max(0, level))
+        for k in 0..<3 {
+            let o = CGFloat((t * 12 + Double(k) * 9).truncatingRemainder(dividingBy: 26))
+            let x = 38 + CGFloat(k) * 12, y = 44 - o
+            var p = Path()
+            p.move(to: CGPoint(x: x, y: y))
+            p.addQuadCurve(to: CGPoint(x: x, y: y - 12), control: CGPoint(x: x - 5, y: y - 6))
+            p.addQuadCurve(to: CGPoint(x: x, y: y - 24), control: CGPoint(x: x + 5, y: y - 18))
+            ctx.stroke(p, with: .color(color.opacity(Double(0.7 * (1 - o / 26)))), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+        }
+        let body = Path(roundedRect: CGRect(x: 24, y: top, width: 48, height: bot - top), cornerRadius: 7)
+        do {
+            var l = ctx
+            l.clip(to: body)
+            l.fill(Path(CGRect(x: 20, y: bot - h, width: 56, height: h + 2)), with: .color(tc.opacity(0.25 + 0.6 * f)))
+        }
+        if steeping {
+            line(ctx, CGPoint(x: 52, y: top - 14), CGPoint(x: 52, y: top + 26), 1.5)
+            ctx.fill(Path(roundedRect: CGRect(x: 45, y: top + 24, width: 14, height: 16), cornerRadius: 2), with: .color(color.opacity(0.8)))
+            ctx.fill(Path(roundedRect: CGRect(x: 47, y: top - 18, width: 10, height: 6), cornerRadius: 1), with: .color(color))
+        }
+        ctx.stroke(body, with: .color(color), lineWidth: 3)
+        var handle = Path()
+        handle.move(to: CGPoint(x: 72, y: top + 12))
+        handle.addQuadCurve(to: CGPoint(x: 88, y: top + 28), control: CGPoint(x: 88, y: top + 12))
+        handle.addQuadCurve(to: CGPoint(x: 72, y: top + 44), control: CGPoint(x: 88, y: top + 44))
+        ctx.stroke(handle, with: .color(color), lineWidth: 3)
+        label(ctx, steeping ? "Steeping…" : "\(max(0, n - sips)) sips left", y: 124)
+    }
+
+    private func bottle(_ ctx: Pen) {
+        if cue.pose == "walk" { return walker(ctx, scene: "in", pace: 1) }
+        let fills = count("fill", partWay: false)
+        let level = CGFloat(min(1, (Double(fills) + min(1, into / cue.secs)) / Double(max(1, total("fill")))))
+        let top: CGFloat = 36, bot: CGFloat = 116, h = (bot - top) * level
+        var shape = Path()
+        shape.move(to: CGPoint(x: 36, y: top))
+        shape.addQuadCurve(to: CGPoint(x: 44, y: 26), control: CGPoint(x: 36, y: 28))
+        shape.addLine(to: CGPoint(x: 44, y: 16))
+        shape.addLine(to: CGPoint(x: 56, y: 16))
+        shape.addLine(to: CGPoint(x: 56, y: 26))
+        shape.addQuadCurve(to: CGPoint(x: 64, y: top), control: CGPoint(x: 64, y: 28))
+        shape.addLine(to: CGPoint(x: 64, y: bot - 6))
+        shape.addQuadCurve(to: CGPoint(x: 58, y: bot), control: CGPoint(x: 64, y: bot))
+        shape.addLine(to: CGPoint(x: 42, y: bot))
+        shape.addQuadCurve(to: CGPoint(x: 36, y: bot - 6), control: CGPoint(x: 36, y: bot))
+        shape.closeSubpath()
+        do {
+            var l = ctx
+            l.clip(to: shape)
+            l.fill(Path(CGRect(x: 30, y: bot - h, width: 40, height: h + 2)), with: .color(color.opacity(0.75)))
+        }
+        ctx.stroke(shape, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        ctx.fill(Path(roundedRect: CGRect(x: 42, y: 9, width: 16, height: 7), cornerRadius: 2), with: .color(color))
+        if level < 1 {
+            var stream = Path()
+            stream.move(to: CGPoint(x: 50, y: 2))
+            stream.addLine(to: CGPoint(x: 50, y: bot - h))
+            ctx.stroke(stream, with: .color(color.opacity(0.6)), style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
+        }
+    }
+
+    // MARK: Snacks
+
+    private func apple(_ ctx: Pen) {
+        let spots: [(CGFloat, CGFloat, CGFloat)] = [(74, 62, 13), (28, 70, 13), (70, 92, 13), (32, 96, 13), (52, 112, 13), (50, 40, 13), (80, 78, 13), (22, 84, 13)]
+        let chew = cue.pose == "chew" ? 1 + 0.03 * CGFloat(sin(t * 9)) : 1
+        var body = Path()
+        body.move(to: CGPoint(x: 50, y: 46))
+        body.addCurve(to: CGPoint(x: 18, y: 66), control1: CGPoint(x: 40, y: 36), control2: CGPoint(x: 18, y: 40))
+        body.addCurve(to: CGPoint(x: 50, y: 108), control1: CGPoint(x: 18, y: 92), control2: CGPoint(x: 36, y: 114))
+        body.addCurve(to: CGPoint(x: 82, y: 66), control1: CGPoint(x: 64, y: 114), control2: CGPoint(x: 82, y: 92))
+        body.addCurve(to: CGPoint(x: 50, y: 46), control1: CGPoint(x: 82, y: 40), control2: CGPoint(x: 60, y: 36))
+        body.closeSubpath()
+        bitten(ctx, bites: count("bite"), spots: spots) { l in
+            var g = l
+            g.translateBy(x: 50, y: 76)
+            g.scaleBy(x: chew, y: chew)
+            g.translateBy(x: -50, y: -76)
+            g.fill(body, with: .color(color))
+        }
+        var stem = Path()
+        stem.move(to: CGPoint(x: 50, y: 46))
+        stem.addCurve(to: CGPoint(x: 56, y: 26), control1: CGPoint(x: 50, y: 38), control2: CGPoint(x: 52, y: 30))
+        ctx.stroke(stem, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        var leaf = Path()
+        leaf.move(to: CGPoint(x: 55, y: 32))
+        leaf.addCurve(to: CGPoint(x: 74, y: 28), control1: CGPoint(x: 62, y: 24), control2: CGPoint(x: 72, y: 26))
+        leaf.addCurve(to: CGPoint(x: 55, y: 32), control1: CGPoint(x: 68, y: 34), control2: CGPoint(x: 60, y: 36))
+        ctx.fill(leaf, with: .color(color.opacity(0.6)))
+    }
+
+    private func banana(_ ctx: Pen) {
+        let n = max(1, total("bite")), b = count("bite"), cut = CGFloat(min(1, Double(b) / Double(n)))
+        var p = Path()
+        p.move(to: CGPoint(x: 14, y: 58))
+        p.addCurve(to: CGPoint(x: 90, y: 76), control1: CGPoint(x: 26, y: 96), control2: CGPoint(x: 70, y: 108))
+        p.addCurve(to: CGPoint(x: 86, y: 72), control1: CGPoint(x: 92, y: 72), control2: CGPoint(x: 88, y: 70))
+        p.addCurve(to: CGPoint(x: 22, y: 54), control1: CGPoint(x: 68, y: 92), control2: CGPoint(x: 34, y: 84))
+        p.closeSubpath()
+        do {
+            var l = ctx
+            l.clip(to: Path(CGRect(x: 10 + cut * 76, y: 0, width: 100, height: 130)))
+            l.fill(p, with: .color(color))
+        }
+        if cut < 0.05 { line(ctx, CGPoint(x: 14, y: 58), CGPoint(x: 10, y: 52), 4) }
+        label(ctx, "\(n - b) bites left")
+    }
+
+    private func berries(_ ctx: Pen) {
+        let spots: [(CGFloat, CGFloat)] = [(38, 82), (50, 78), (62, 82), (44, 88), (56, 88), (32, 90), (68, 90), (50, 70), (40, 74), (60, 74), (50, 90), (44, 96), (56, 96), (38, 96), (62, 96), (50, 64), (44, 66), (56, 66)]
+        var bowl = Path()
+        bowl.move(to: CGPoint(x: 18, y: 90))
+        bowl.addQuadCurve(to: CGPoint(x: 82, y: 90), control: CGPoint(x: 50, y: 128))
+        bowl.closeSubpath()
+        ctx.fill(bowl, with: .color(color.opacity(0.25)))
+        ctx.stroke(bowl, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        let left = max(0, spots.count - count("bite") * 2)
+        for (k, s) in spots.prefix(left).enumerated() { dot(ctx, CGPoint(x: s.0, y: s.1), 5.5, color.opacity(0.65 + Double(k % 3) * 0.12)) }
+    }
+
+    private func orange(_ ctx: Pen) {
+        let c = CGPoint(x: 50, y: 68)
+        if cue.pose == "peel" {
+            let f = min(1, into / cue.secs)
+            dot(ctx, c, 34, color.opacity(0.9 - 0.4 * f))
+            var peel = Path()
+            peel.addLines(arc(c, 34, from: -Double.pi / 2, to: -Double.pi / 2 + f * 2 * Double.pi, steps: 24))
+            ctx.stroke(peel, with: .color(color.opacity(0.6)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            return label(ctx, "Peeling…")
+        }
+        let n = 10, left = max(0, n - count("bite"))
+        for k in 0..<left {
+            let a = Double(k) / Double(n) * Double.pi * 2 - Double.pi / 2
+            var p = Path()
+            p.move(to: c)
+            p.addLines([c] + arc(c, 34, from: a, to: a + Double.pi * 2 / Double(n) - 0.08, steps: 6))
+            p.closeSubpath()
+            ctx.fill(p, with: .color(color.opacity(0.7 + Double(k % 2) * 0.15)))
+        }
+        label(ctx, "\(left) segments left")
+    }
+
+    private func nuts(_ ctx: Pen) {
+        let pile: [(CGFloat, CGFloat)] = [(50, 96), (38, 100), (62, 100), (44, 88), (56, 88), (30, 106), (70, 106), (50, 78), (40, 110), (60, 110)]
+        ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 106, width: 80, height: 16)), with: .color(color.opacity(0.18)))
+        let left = max(0, pile.count - count("bite"))
+        for (k, s) in pile.prefix(left).enumerated() {
+            var g = ctx
+            g.translateBy(x: s.0, y: s.1)
+            g.rotate(by: .degrees(Double((k * 37) % 70 - 35)))
+            g.fill(Path(ellipseIn: CGRect(x: -8, y: -5.5, width: 16, height: 11)), with: .color(color.opacity(0.65 + Double(k % 3) * 0.12)))
+        }
+        label(ctx, "\(left) left", y: 40)
+    }
+
+    private func carrots(_ ctx: Pen) {
+        let left = max(0, total("bite") - count("bite"))
+        ctx.fill(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(Color(red: 0.914, green: 0.863, blue: 0.753)))
+        ctx.stroke(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(color), lineWidth: 2.5)
+        ctx.fill(Path(ellipseIn: CGRect(x: 51, y: 89, width: 30, height: 10)), with: .color(Color(red: 0.847, green: 0.753, blue: 0.561)))
+        for k in 0..<left {
+            let x = CGFloat(k) * 7, lift = CGFloat(k % 2) * 6
+            var p = Path()
+            p.move(to: CGPoint(x: 16 + x, y: 106))
+            p.addLine(to: CGPoint(x: 26 + x, y: 46 + lift))
+            p.addLine(to: CGPoint(x: 30 + x, y: 48 + lift))
+            p.addLine(to: CGPoint(x: 22 + x, y: 108))
+            p.closeSubpath()
+            ctx.fill(p, with: .color(color))
+        }
+        label(ctx, "\(left) left")
+    }
+
+    private func yogurt(_ ctx: Pen) {
+        let n = max(1, total("bite")), b = count("bite")
+        let top: CGFloat = 50, bot: CGFloat = 108, h = (bot - top - 6) * CGFloat(1 - Double(b) / Double(n))
+        var cup = Path()
+        cup.move(to: CGPoint(x: 26, y: top))
+        cup.addLine(to: CGPoint(x: 74, y: top))
+        cup.addLine(to: CGPoint(x: 68, y: bot))
+        cup.addLine(to: CGPoint(x: 32, y: bot))
+        cup.closeSubpath()
+        do {
+            var l = ctx
+            l.clip(to: cup)
+            l.fill(Path(CGRect(x: 20, y: bot - h, width: 60, height: h)), with: .color(Color(red: 0.957, green: 0.937, blue: 0.902)))
+        }
+        ctx.stroke(cup, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        let biting = cue.pose == "bite"
+        var g = ctx
+        g.translateBy(x: 70, y: 40)
+        g.rotate(by: .degrees(biting ? -10 : 20))
+        g.translateBy(x: -70, y: -40)
+        g.fill(Path(ellipseIn: CGRect(x: 64, y: (biting ? 30 : 44) - 4, width: 12, height: 8)), with: .color(color))
+        var handle = Path()
+        handle.move(to: CGPoint(x: 72, y: biting ? 32 : 46))
+        handle.addLine(to: CGPoint(x: 88, y: biting ? 6 : 18))
+        g.stroke(handle, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        label(ctx, "\(n - b) spoonfuls left")
+    }
+
+    private func egg(_ ctx: Pen) {
+        let b = count("bite")
+        bitten(ctx, bites: b, spots: [(50, 30, 16), (36, 54, 14), (64, 62, 14), (50, 90, 18)]) { l in
+            l.fill(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(Color(red: 0.965, green: 0.945, blue: 0.906)))
+            dot(l, CGPoint(x: 50, y: 70), 13, color)
+        }
+        label(ctx, "\(max(0, 4 - b)) bites left")
+    }
+
+    private func edamame(_ ctx: Pen) {
+        let left = max(0, 8 - count("bite"))
+        ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 95, width: 80, height: 18)), with: .color(color.opacity(0.18)))
+        for k in 0..<left {
+            let cx = 26 + CGFloat(k % 4) * 16, cy = 58 + CGFloat(k / 4) * 24
+            var g = ctx
+            g.translateBy(x: cx, y: cy)
+            g.rotate(by: .degrees(Double((k * 29) % 50 - 25)))
+            g.fill(Path(roundedRect: CGRect(x: -7, y: -16, width: 14, height: 32), cornerRadius: 7), with: .color(color.opacity(0.8)))
+            for j in 0..<3 { dot(g, CGPoint(x: 0, y: -9 + CGFloat(j) * 9), 3.6, color) }
+        }
+        label(ctx, "\(left) pods left")
+    }
+
+    private func chocolate(_ ctx: Pen) {
+        let b = count("bite"), melt = cue.pose == "bite" ? CGFloat(min(1, into / cue.secs)) : 0
+        for k in 0..<2 where k < 2 - b {
+            let current = k == 2 - b - 1
+            var g = ctx
+            g.translateBy(x: 22 + CGFloat(k) * 30, y: 46 + (current ? melt * 6 : 0))
+            let sc = current ? 1 - melt * 0.5 : 1
+            g.scaleBy(x: sc, y: sc)
+            g.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 26, height: 26), cornerRadius: 3), with: .color(color))
+            g.fill(Path(roundedRect: CGRect(x: 4, y: 4, width: 18, height: 18), cornerRadius: 2), with: .color(.black.opacity(0.18)))
+        }
+        let left = max(0, 2 - b)
+        label(ctx, "\(left) \(left == 1 ? "square" : "squares") left", y: 106)
+    }
+
+    private func cucumber(_ ctx: Pen) {
+        let left = max(0, 10 - count("bite"))
+        for k in 0..<left {
+            let row = k / 4
+            let c = CGPoint(x: 24 + CGFloat(k % 4) * 17 + CGFloat(row % 2) * 8, y: 50 + CGFloat(row) * 22)
+            dot(ctx, c, 9, Color(red: 0.851, green: 0.941, blue: 0.831))
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - 9, y: c.y - 9, width: 18, height: 18)), with: .color(color), lineWidth: 3)
+            dot(ctx, c, 3, color.opacity(0.35))
+        }
+        label(ctx, "\(left) slices left")
+    }
+
+    private func ricecake(_ ctx: Pen) {
+        let b = count("bite")
+        bitten(ctx, bites: b, spots: [(80, 52, 14), (22, 70, 14), (78, 92, 14), (30, 104, 16), (50, 40, 16)]) { l in
+            dot(l, CGPoint(x: 50, y: 72), 34, Color(red: 0.937, green: 0.89, blue: 0.784))
+            dot(l, CGPoint(x: 50, y: 72), 28, color.opacity(0.6))
+            for k in 0..<14 { dot(l, CGPoint(x: 30 + CGFloat((k * 13) % 40), y: 54 + CGFloat((k * 17) % 36)), 1.5, .white.opacity(0.5)) }
+        }
+        label(ctx, "\(max(0, 5 - b)) bites left")
+    }
+}

@@ -119,15 +119,16 @@ extension Array where Element == TimeBlock {
     }
 }
 
-/// The five kinds of guided break.
+/// The six kinds of guided break.
 public enum BreakKind: String, Codable, CaseIterable, Sendable, Identifiable {
-    case move, walk, hydrate, snack, breathe
+    case move, workout, walk, hydrate, snack, breathe
 
     public var id: String { rawValue }
 
     public var title: String {
         switch self {
         case .move: return "Move"
+        case .workout: return "Workout"
         case .walk: return "Walk"
         case .hydrate: return "Hydrate"
         case .snack: return "Snack"
@@ -137,7 +138,8 @@ public enum BreakKind: String, Codable, CaseIterable, Sendable, Identifiable {
 
     /// Words that name this kind in typed text.
     static let words: [String: BreakKind] = [
-        "move": .move, "movement": .move, "stretch": .move, "stretching": .move, "stretches": .move, "exercise": .move,
+        "move": .move, "movement": .move, "stretch": .move, "stretching": .move, "stretches": .move,
+        "workout": .workout, "exercise": .workout, "exercises": .workout, "squats": .workout, "training": .workout,
         "walk": .walk, "walking": .walk, "stroll": .walk,
         "water": .hydrate, "hydrate": .hydrate, "hydration": .hydrate, "drink": .hydrate,
         "snack": .snack, "food": .snack, "eat": .snack,
