@@ -44,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
     private var statusItem: StatusItemController!
     private var settingsWindow: SettingsWindowController!
     private var welcome: WelcomeWindowController!
+    private var breaksWindow: BreaksWindowController!
     private let purchases = Purchases.shared
     private var paywall: PaywallWindowController!
     private let voice = VoiceController()
@@ -65,6 +66,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         composer = ComposerController(runner: runner, settings: settings, voice: voice)
         settingsWindow = SettingsWindowController(settings: settings)
         welcome = WelcomeWindowController(settings: settings)
+        breaksWindow = BreaksWindowController(settings: settings)
+        breaksWindow.startBreak = { [weak self] kind, activity, seconds in
+            var block = TimeBlock.rest(kind, seconds: seconds)
+            block.activity = activity
+            self?.store.startSession(name: block.name, steps: [block], remember: false)
+            self?.widget.show()
+        }
+        NotificationCenter.default.addObserver(forName: .showBreaks, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in self.breaksWindow.show() }
+        }
         welcome.tryIt = { [weak self] in self?.composer.show() }
         paywall = PaywallWindowController(purchases: purchases)
         purchases.start()
@@ -129,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             newRoutine: { [weak self] in self?.widget.editBlock(nil, routine: true) },
             deleteBlock: { [weak self] id in self?.widget.deleteBlock(id) },
             gettingStarted: { [weak self] in self?.welcome.show() },
+            breaks: { [weak self] in self?.breaksWindow.show() },
             unlock: { [weak self] in self?.paywall.show() }
         ))
 

@@ -466,6 +466,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             .fixedSize(horizontal: false, vertical: true)
             .background(Color(nsColor: .windowBackgroundColor))
         await render(breaks, name: "85-settings-breaks", dark: false)
+        let home = BreaksHomeView(settings: settings, start: { _, _, _ in })
+            .background(Color(nsColor: .windowBackgroundColor))
+        await render(home, name: "86-breaks-home", dark: false)
+        await render(home, name: "86b-breaks-home-dark", dark: true)
     }
 
     private func renderShot<Content: View>(name: String, headline: String, sub: String, layout: ShotLayout,

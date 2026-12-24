@@ -24,6 +24,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         var newRoutine: () -> Void
         var deleteBlock: (UUID) -> Void
         var gettingStarted: () -> Void
+        var breaks: () -> Void
         var unlock: () -> Void
     }
 
@@ -208,6 +209,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             savedItem.submenu = saved
             menu.addItem(savedItem)
         }
+        if settings.guidedBreaks {
+            let breaks = action("Breaks…", #selector(openBreaks))
+            breaks.toolTip = "See every break with its picture, and start one now"
+            menu.addItem(breaks)
+        }
 
         if settings.featureSounds {
             menu.addItem(.separator())
@@ -338,43 +344,36 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         return menu
     }
 
-    /// One-tap lengths in a row: 5m 10m 15m 25m 45m 1h. Each button is as wide
-    /// as its text needs, so nothing is ever cut off.
+    /// Both rows below share these, so the chips and the buttons line up with
+    /// each other and with the menu's own text.
+    private static let rowWidth: CGFloat = 300
+    private static let inset: CGFloat = 14
+    private static let gap: CGFloat = 6
+
+    /// One-tap lengths in a row: 5m 10m 15m 25m 45m 1h, sharing the width evenly.
     private func quickStartItem() -> NSMenuItem {
         let lengths = settings.quickLengths
-        let left: CGFloat = 20, right: CGFloat = 14, gap: CGFloat = 6, height: CGFloat = 22
-        var buttons: [NSButton] = []
-        for seconds in lengths {
-            let b = NSButton(title: TimeFormatter.compact(seconds), target: self, action: #selector(startQuick(_:)))
-            b.bezelStyle = .inline
-            b.controlSize = .regular
-            b.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
-            b.tag = Int(seconds)
-            b.toolTip = "Start \(TimeFormatter.compact(seconds))"
-            b.setAccessibilityLabel("Start \(TimeFormatter.spoken(seconds))")
-            b.sizeToFit()
-            b.frame.size = NSSize(width: max(40, ceil(b.frame.width) + 10), height: height)
-            buttons.append(b)
-        }
-        let content = buttons.reduce(0) { $0 + $1.frame.width } + gap * CGFloat(max(0, buttons.count - 1))
-        let width = max(260, left + content + right)
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height + 8))
-        var x = left
-        for b in buttons {
-            b.frame.origin = NSPoint(x: x, y: 4)
-            container.addSubview(b)
-            x += b.frame.width + gap
+        let height: CGFloat = 26, n = CGFloat(max(1, lengths.count))
+        let cell = (Self.rowWidth - Self.inset * 2 - Self.gap * (n - 1)) / n
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: Self.rowWidth, height: height + 8))
+        for (i, seconds) in lengths.enumerated() {
+            let tile = MenuTile(title: TimeFormatter.compact(seconds), symbol: nil, target: self, action: #selector(startQuick(_:)))
+            tile.tag = Int(seconds)
+            tile.toolTip = "Start \(TimeFormatter.compact(seconds))"
+            tile.setAccessibilityLabel("Start \(TimeFormatter.spoken(seconds))")
+            tile.frame = NSRect(x: Self.inset + CGFloat(i) * (cell + Self.gap), y: 4, width: cell, height: height)
+            container.addSubview(tile)
         }
         let item = NSMenuItem()
         item.view = container
         return item
     }
 
-    /// Plan work session · New routine · Pomodoro · Voice, two to a row.
+    /// Plan a session · New routine · Pomodoro · Voice, two to a row.
     private func actionGridItem() -> NSMenuItem? {
         var entries: [(String, String, Selector, String)] = []
         if settings.featurePlan {
-            entries.append(("Plan work session", "calendar.badge.plus", #selector(newBlock(_:)), "Set up a work session for later today"))
+            entries.append(("Plan a session", "calendar.badge.plus", #selector(newBlock(_:)), "Set up a work session for later today"))
             entries.append(("New routine", "repeat", #selector(newRoutine(_:)), "Something you do on set days, like weekdays at 9"))
         }
         if settings.featurePomodoro {
@@ -384,45 +383,37 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             entries.append(("Voice", "mic", #selector(voiceFromGrid(_:)), "Say what and how long"))
         }
         guard !entries.isEmpty else { return nil }
-        let width: CGFloat = 280, left: CGFloat = 14, right: CGFloat = 12, gap: CGFloat = 6, rowHeight: CGFloat = 30
+        let rowHeight: CGFloat = 32
         let rows = (entries.count + 1) / 2
-        let cellWidth = (width - left - right - gap) / 2
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: CGFloat(rows) * (rowHeight + gap) + 4))
+        let cell = (Self.rowWidth - Self.inset * 2 - Self.gap) / 2
+        let height = CGFloat(rows) * rowHeight + CGFloat(rows - 1) * Self.gap + 8
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: Self.rowWidth, height: height))
         for (i, entry) in entries.enumerated() {
-            let b = NSButton(title: entry.0, target: self, action: entry.2)
-            b.bezelStyle = .regularSquare
-            b.isBordered = true
-            b.controlSize = .regular
-            b.font = NSFont.systemFont(ofSize: 12.5, weight: .medium)
-            b.image = NSImage(systemSymbolName: entry.1, accessibilityDescription: nil)?
-                .withSymbolConfiguration(.init(pointSize: 11.5, weight: .semibold))
-            b.imagePosition = .imageLeading
-            b.imageHugsTitle = true
-            b.alignment = .left
-            b.toolTip = entry.3
-            b.setAccessibilityLabel(entry.0)
+            let tile = MenuTile(title: entry.0, symbol: entry.1, target: self, action: entry.2)
+            tile.toolTip = entry.3
+            tile.setAccessibilityLabel(entry.0)
             let row = i / 2, col = i % 2
-            let y = container.frame.height - 4 - CGFloat(row + 1) * rowHeight - CGFloat(row) * gap
-            b.frame = NSRect(x: left + CGFloat(col) * (cellWidth + gap), y: y, width: cellWidth, height: rowHeight)
-            container.addSubview(b)
+            let y = height - 4 - CGFloat(row + 1) * rowHeight - CGFloat(row) * Self.gap
+            tile.frame = NSRect(x: Self.inset + CGFloat(col) * (cell + Self.gap), y: y, width: cell, height: rowHeight)
+            container.addSubview(tile)
         }
         let item = NSMenuItem()
         item.view = container
         return item
     }
 
-    @objc private func startPomodoroFromGrid(_ sender: NSButton) {
+    @objc private func startPomodoroFromGrid(_ sender: NSView) {
         sender.enclosingMenuItem?.menu?.cancelTracking()
         startPomodoro()
         actions.showWidget()
     }
 
-    @objc private func voiceFromGrid(_ sender: NSButton) {
+    @objc private func voiceFromGrid(_ sender: NSView) {
         sender.enclosingMenuItem?.menu?.cancelTracking()
         actions.voice()
     }
 
-    @objc private func startQuick(_ sender: NSButton) {
+    @objc private func startQuick(_ sender: NSView) {
         sender.enclosingMenuItem?.menu?.cancelTracking()
         store.create(seconds: TimeInterval(sender.tag))
         actions.showWidget()
@@ -478,6 +469,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         actions.deleteBlock(id)
     }
     @objc private func gettingStarted() { actions.gettingStarted() }
+    @objc private func openBreaks() { actions.breaks() }
     @objc private func unlock() { actions.unlock() }
     @objc private func openSupport() { NSWorkspace.shared.open(AppInfo.supportURL) }
     @objc private func editBlock(_ sender: NSMenuItem) {
@@ -556,5 +548,91 @@ enum MenuBarIcon {
         }
         image.isTemplate = true
         return image
+    }
+}
+
+
+/// A rounded button for the menu: an optional symbol in a fixed 16-point box,
+/// then the label, both centred on the same line. Lengths (no symbol) centre
+/// their text. Highlights on hover like a menu item.
+final class MenuTile: NSView {
+    weak var target: AnyObject?
+    var action: Selector?
+    private var storedTag = 0
+    override var tag: Int {
+        get { storedTag }
+        set { storedTag = newValue }
+    }
+    private let label = NSTextField(labelWithString: "")
+    private let icon = NSImageView()
+    private var hovering = false { didSet { needsDisplay = true } }
+    private var pressed = false { didSet { needsDisplay = true } }
+
+    init(title: String, symbol: String?, target: AnyObject?, action: Selector) {
+        self.target = target
+        self.action = action
+        super.init(frame: .zero)
+        label.stringValue = title
+        label.lineBreakMode = .byTruncatingTail
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
+        if let symbol {
+            label.font = NSFont.systemFont(ofSize: 13, weight: .medium)
+            icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: 12, weight: .semibold))
+            icon.contentTintColor = .labelColor
+            icon.imageScaling = .scaleProportionallyDown
+            icon.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(icon)
+            NSLayoutConstraint.activate([
+                icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+                icon.centerYAnchor.constraint(equalTo: centerYAnchor),
+                icon.widthAnchor.constraint(equalToConstant: 16),
+                icon.heightAnchor.constraint(equalToConstant: 16),
+                label.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 8),
+                label.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
+                label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            ])
+        } else {
+            label.font = NSFont.monospacedDigitSystemFont(ofSize: 12.5, weight: .medium)
+            label.alignment = .center
+            NSLayoutConstraint.activate([
+                label.centerXAnchor.constraint(equalTo: centerXAnchor),
+                label.centerYAnchor.constraint(equalTo: centerYAnchor),
+                label.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 2),
+            ])
+        }
+        setAccessibilityRole(.button)
+        setAccessibilityElement(true)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovering = true }
+    override func mouseExited(with event: NSEvent) { hovering = false; pressed = false }
+    override func mouseDown(with event: NSEvent) { pressed = true }
+    override func mouseUp(with event: NSEvent) {
+        let inside = bounds.contains(convert(event.locationInWindow, from: nil))
+        pressed = false
+        if inside, let action { NSApp.sendAction(action, to: target, from: self) }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let action else { return false }
+        return NSApp.sendAction(action, to: target, from: self)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let base: CGFloat = dark ? 0.10 : 0.06
+        let alpha = pressed ? base + 0.10 : hovering ? base + 0.06 : base
+        (dark ? NSColor(white: 1, alpha: alpha) : NSColor(white: 0, alpha: alpha)).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7).fill()
     }
 }
