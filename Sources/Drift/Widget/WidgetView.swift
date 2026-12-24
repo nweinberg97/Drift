@@ -613,7 +613,8 @@ private struct ExpandedSection: View {
                     PomodoroStrip(cycle: cycle, scale: scale)
                 }
                 if t.isSession, let steps = t.steps {
-                    SessionList(timer: t, steps: steps, store: store, ui: ui, scale: scale)
+                    SessionList(timer: t, steps: steps, store: store, ui: ui, scale: scale,
+                                takeKeyboard: actions.focusPanel, returnKeyboard: actions.releaseFocus)
                 }
                 controls(for: t)
                 if let note = graceNote(t) {
@@ -957,6 +958,9 @@ private struct TaskLabel: View {
             .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.surface))
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Theme.accent, lineWidth: listening ? 1.5 : 1))
             .onAppear { DispatchQueue.main.async { focused = true } }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                if note.object is FloatingPanel { focused = true }
+            }
             .onChange(of: focused) { isFocused in
                 // Clicking the mic shouldn't close the field.
                 if !isFocused && ui.renamingID == timer.id && !dictating { commit() }
@@ -2502,6 +2506,9 @@ private struct DialTypeField: View {
             }
             .onExitCommand { ui.dialTyping = false }
             .onAppear { DispatchQueue.main.async { focused = true } }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                if note.object is FloatingPanel { focused = true }
+            }
             .onChange(of: focused) { f in if !f { ui.dialTyping = false } }
             .accessibilityLabel("Type a time")
     }
