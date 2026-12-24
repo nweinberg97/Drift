@@ -52,7 +52,7 @@ The Terms of Use (EULA) and privacy links are at the bottom of the description b
 
 ## Promotional text (170, can change any time without review)
 
-Launch week: lifetime price, launch week only.
+Launch offer: Lifetime for $4.99 for the first 30 days, then $24.99.
 
 ```
 Launch offer: get Temro for life for $4.99, once. After launch it's $1.99/month or $9.99/year. Write what you're working on, and Temro keeps the time.
@@ -173,7 +173,7 @@ All 2880 × 1800 (16:10), rendered from the app's real interface by CI on every 
 ```
 Temro is a menu-bar utility (no Dock icon). On first launch a "Welcome" window explains everything; reopen it from the menu bar icon → Help → Getting Started.
 
-In-app purchases: the app is free to download. Starting a timer without a plan opens the paywall, which offers Lifetime (non-consumable, launch offer) and Pro Monthly/Yearly (auto-renewable, one group). There is no free trial. Restore Purchases, Terms of Use and Privacy links are on the paywall and in Settings → Purchase. The paywall is also in the menu bar → Unlock Drift.
+In-app purchases: the app is free to download. Starting a timer before buying opens the paywall, which offers one purchase: Lifetime (non-consumable). There are no subscriptions. There is no free trial. Restore Purchases, Terms of Use and Privacy links are on the paywall and in Settings → Purchase. The paywall is also in the menu bar → Unlock Temro.
 
 How to test in under a minute (buy Lifetime in the sandbox first):
 1. Press Option-Space from any app. Type "Reply to emails 25m" and press Return. A timer appears in the widget at the top left.

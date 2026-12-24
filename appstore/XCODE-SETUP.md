@@ -163,7 +163,7 @@ In `scripts/gen-xcodeproj.py`, `marketing_version` is **1.0** and `build` is **1
 ### D4. TestFlight (recommended)
 
 1. **TestFlight → Internal Testing → +** → add yourself → install **TestFlight** from the Mac App Store → install Temro from it.
-2. Purchases in TestFlight use the sandbox: free, and subscriptions renew every few minutes.
+2. Purchases in TestFlight use the sandbox, so buying Lifetime there is free.
 3. Add external testers (friends, the waitlist) with a public link; the first external build gets a quick Beta Review.
 
 ---
