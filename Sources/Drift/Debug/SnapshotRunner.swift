@@ -320,7 +320,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                 model: model, settings: settings, voice: voice,
                 preview: { runner.preview($0) },
                 plan: { runner.plan($0) },
-                submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {},
+                submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {}, planSession: {}, newRoutine: {},
                 toggleVoice: {}, close: {}, resize: { _ in }
             )
             await render(view, name: name, dark: dark)
@@ -389,7 +389,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let launcher = ComposerView(
             model: model, settings: settings, voice: voice,
             preview: { runner.preview($0) }, plan: { runner.plan($0) },
-            submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {},
+            submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {}, planSession: {}, newRoutine: {},
             toggleVoice: {}, close: {}, resize: { _ in }, autofocus: false
         )
         await renderShot(

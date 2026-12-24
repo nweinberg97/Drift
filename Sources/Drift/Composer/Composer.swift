@@ -36,6 +36,9 @@ final class ComposerController: NSObject, NSWindowDelegate {
     private var contentSize: CGSize = .zero
     private var anchorTop: CGFloat = 0
 
+    /// Opens the widget's planner: a new session (false) or a routine (true).
+    var openPlanner: ((Bool) -> Void)?
+
     init(runner: CommandRunner, settings: AppSettings, voice: VoiceController) {
         self.runner = runner
         self.settings = settings
@@ -61,6 +64,8 @@ final class ComposerController: NSObject, NSWindowDelegate {
             startPreset: { [weak self] seconds in self?.startPreset(seconds) },
             startRecent: { [weak self] recent in self?.startRecent(recent) },
             startPomodoro: { [weak self] in self?.startPomodoro() },
+            planSession: { [weak self] in self?.plan(routine: false) },
+            newRoutine: { [weak self] in self?.plan(routine: true) },
             toggleVoice: { [weak self] in self?.toggleVoice() },
             close: { [weak self] in self?.close() },
             resize: { [weak self] size in self?.resize(to: size) }
@@ -192,6 +197,11 @@ final class ComposerController: NSObject, NSWindowDelegate {
         close()
     }
 
+    private func plan(routine: Bool) {
+        close()
+        openPlanner?(routine)
+    }
+
     private func startPomodoro() {
         runner.run(.pomodoro(focus: CommandParser.defaultPomodoro.focus, rest: CommandParser.defaultPomodoro.rest))
         close()
@@ -281,6 +291,8 @@ struct ComposerView: View {
     let startPreset: (TimeInterval) -> Void
     let startRecent: (AppSettings.RecentTask) -> Void
     let startPomodoro: () -> Void
+    let planSession: () -> Void
+    let newRoutine: () -> Void
     let toggleVoice: () -> Void
     let close: () -> Void
     let resize: (CGSize) -> Void
@@ -763,6 +775,26 @@ struct ComposerView: View {
                 .keyboardShortcut("p", modifiers: .command)
                 .help("25 min focus, then a 5 min break, on repeat. Every 4th break is 15 min. (⌘P)")
                 .accessibilityLabel("Start a Pomodoro cycle")
+            }
+            if settings.featurePlan && task == nil {
+                Button(action: planSession) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "calendar.badge.plus").font(.system(size: 10, weight: .semibold))
+                        Text("Plan a session")
+                    }
+                }
+                .buttonStyle(ChipStyle())
+                .help("Line up blocks and breaks, and pick when it starts. Or type it: “Inbox 10m, plan the day 10m”.")
+                .accessibilityLabel("Plan a session")
+                Button(action: newRoutine) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "repeat").font(.system(size: 10, weight: .semibold))
+                        Text("Routine")
+                    }
+                }
+                .buttonStyle(ChipStyle())
+                .help("Something you do on set days. Or type it: “Deep work 9–10:30 weekdays”.")
+                .accessibilityLabel("New routine")
             }
             Spacer(minLength: 0)
         }

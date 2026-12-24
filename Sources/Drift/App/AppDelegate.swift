@@ -90,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             )
         }
         widget.openComposer = { [weak self] in self?.composer.show() }
+        composer.openPlanner = { [weak self] routine in self?.widget.editBlock(nil, routine: routine) }
         widget.openVoice = { [weak self] in self?.composer.show(listening: true) }
         widget.acknowledge = { [weak self] in self?.stopAlert() }
         chimes.onRingingEnded = { [weak self] in self?.widget.ui.alerting = false }
