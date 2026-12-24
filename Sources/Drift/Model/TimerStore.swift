@@ -109,7 +109,12 @@ final class TimerStore: ObservableObject {
     @discardableResult
     func startSession(name: String?, steps: [TimeBlock], remember: Bool = true) -> DriftTimer {
         let current = Date()
-        let blocks = steps.map { TimeBlock(name: $0.name, seconds: max(60, $0.seconds)) }
+        // Keep each block's break kind and activity: dropping them turned
+        // "move 3m" into a plain timer, with no picture and no break card.
+        let blocks = steps.map {
+            TimeBlock(name: $0.name, seconds: max(60, $0.seconds),
+                      isBreak: $0.isBreak, breakKind: $0.breakKind, activity: $0.activity)
+        }
         var timer = DriftTimer(name: name, duration: blocks.first?.seconds ?? settings.defaultDuration, createdAt: current)
         timer.steps = blocks
         timer.stepIndex = 0
