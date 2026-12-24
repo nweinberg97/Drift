@@ -11,6 +11,28 @@ final class ComposerModel: ObservableObject {
     @Published var note: String?
     /// What was already in the field when voice started; new speech is added to it.
     @Published var voiceBase = ""
+    /// Which guide is open under the field: how to say a session or a routine.
+    @Published var guide: Guide?
+
+    enum Guide: Equatable {
+        case session, routine
+
+        var title: String { self == .session ? "Say or type a session, like:" : "Say or type a routine, like:" }
+
+        /// Each one is covered by a test, so it always gives the right result.
+        var examples: [String] {
+            switch self {
+            case .session:
+                return ["Inbox 10 minutes, then plan the day 10 minutes",
+                        "Writing 25 minutes, then walk 5 minutes, then editing 25 minutes",
+                        "Email 10 minutes, then planning 20 minutes, starting at 2 pm"]
+            case .routine:
+                return ["Deep work from 9 to 10:30 every weekday",
+                        "Gym from 6 to 7 pm Monday, Wednesday and Friday",
+                        "Reading at 9 pm for 30 minutes every day"]
+            }
+        }
+    }
 
     /// The field's text with what's being said added on.
     static func join(_ base: String, _ spoken: String) -> String {
@@ -35,6 +57,9 @@ final class ComposerController: NSObject, NSWindowDelegate {
     private var cancellables = Set<AnyCancellable>()
     private var contentSize: CGSize = .zero
     private var anchorTop: CGFloat = 0
+
+    /// Opens the widget's planner: a new session (false) or a routine (true).
+    var openPlanner: ((Bool) -> Void)?
 
     init(runner: CommandRunner, settings: AppSettings, voice: VoiceController) {
         self.runner = runner
@@ -61,6 +86,8 @@ final class ComposerController: NSObject, NSWindowDelegate {
             startPreset: { [weak self] seconds in self?.startPreset(seconds) },
             startRecent: { [weak self] recent in self?.startRecent(recent) },
             startPomodoro: { [weak self] in self?.startPomodoro() },
+            planSession: { [weak self] in self?.plan(routine: false) },
+            newRoutine: { [weak self] in self?.plan(routine: true) },
             toggleVoice: { [weak self] in self?.toggleVoice() },
             close: { [weak self] in self?.close() },
             resize: { [weak self] size in self?.resize(to: size) }
@@ -159,6 +186,7 @@ final class ComposerController: NSObject, NSWindowDelegate {
         model.error = nil
         model.note = nil
         model.voiceBase = ""
+        model.guide = nil
     }
 
     // MARK: - Actions
@@ -190,6 +218,11 @@ final class ComposerController: NSObject, NSWindowDelegate {
             runner.run(.start(seconds: recent.seconds, name: recent.name))
         }
         close()
+    }
+
+    private func plan(routine: Bool) {
+        close()
+        openPlanner?(routine)
     }
 
     private func startPomodoro() {
@@ -281,6 +314,8 @@ struct ComposerView: View {
     let startPreset: (TimeInterval) -> Void
     let startRecent: (AppSettings.RecentTask) -> Void
     let startPomodoro: () -> Void
+    let planSession: () -> Void
+    let newRoutine: () -> Void
     let toggleVoice: () -> Void
     let close: () -> Void
     let resize: (CGSize) -> Void
@@ -330,6 +365,7 @@ struct ComposerView: View {
             if showRecents { recentsList }
             if showCoach { coach.padding(.top, 10) }
             if showPresets { presetsRow }
+            if let guide = model.guide, !voice.isListening { guidePanel(guide) }
             HStack {
                 Spacer()
                 Text("esc or click outside to close")
@@ -735,6 +771,64 @@ struct ComposerView: View {
         return set.sorted { ($0 + 6) % 7 < ($1 + 6) % 7 }.map { Schedule.shortDayNames[$0].lowercased() }.joined(separator: " ")
     }
 
+    private func toggleGuide(_ g: ComposerModel.Guide) {
+        withAnimation(Theme.quick) { model.guide = model.guide == g ? nil : g }
+        model.focusToken += 1
+    }
+
+    /// How to say a session or a routine: three examples you can tap to try,
+    /// the mic to say your own, and the planner if you'd rather click.
+    private func guidePanel(_ g: ComposerModel.Guide) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(g.title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Theme.secondaryText)
+            ForEach(g.examples, id: \.self) { example in
+                Button {
+                    model.text = example
+                    model.focusToken += 1
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: model.text == example ? "checkmark.circle.fill" : "text.cursor")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                        Text("“\(example)”")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.primaryText)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(model.text == example ? Theme.accent.opacity(0.12) : Theme.control))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Try: \(example)")
+            }
+            HStack(spacing: 6) {
+                Image(systemName: "mic.fill").font(.system(size: 10)).foregroundStyle(Theme.accent)
+                Text(model.text.isEmpty
+                     ? "Tap one to try it, or press the mic and say your own. Return adds it."
+                     : "Return adds it. Change any word first if you like.")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Theme.tertiaryText)
+                Spacer(minLength: 0)
+                Button(g == .session ? "Open the planner" : "Set days in the planner") {
+                    g == .session ? planSession() : newRoutine()
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+            }
+            .padding(.top, 2)
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
+        .transition(.opacity)
+    }
+
     private var presetsRow: some View {
         let task: String? = {
             if case let .start(_, name, true) = currentPlan { return name }
@@ -763,6 +857,26 @@ struct ComposerView: View {
                 .keyboardShortcut("p", modifiers: .command)
                 .help("25 min focus, then a 5 min break, on repeat. Every 4th break is 15 min. (⌘P)")
                 .accessibilityLabel("Start a Pomodoro cycle")
+            }
+            if settings.featurePlan && task == nil {
+                Button { toggleGuide(.session) } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "list.bullet").font(.system(size: 10, weight: .semibold))
+                        Text("Session")
+                    }
+                }
+                .buttonStyle(ChipStyle())
+                .help("See how to say or type a session of time blocks")
+                .accessibilityLabel("How to make a session")
+                Button { toggleGuide(.routine) } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "repeat").font(.system(size: 10, weight: .semibold))
+                        Text("Routine")
+                    }
+                }
+                .buttonStyle(ChipStyle())
+                .help("See how to say or type a routine for set days")
+                .accessibilityLabel("How to make a routine")
             }
             Spacer(minLength: 0)
         }

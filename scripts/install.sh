@@ -33,7 +33,9 @@ fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-if [[ -f "./Package.swift" ]] && grep -q 'name: "Drift"' ./Package.swift; then
+# Always build the latest code from GitHub, wherever Terminal happens to be.
+# (To build a local checkout instead, run it with TEMRO_LOCAL=1 from that folder.)
+if [[ "${TEMRO_LOCAL:-}" == "1" && -f "./Package.swift" ]] && grep -q 'name: "Drift"' ./Package.swift; then
   say "Building from this folder…"
   SRC="$(pwd)"
 else
@@ -55,9 +57,13 @@ if ! (cd "$SRC" && ./scripts/build-app.sh) >"$LOG" 2>&1; then
 fi
 
 say "Installing to /Applications…"
+# Quit the running Temro and wait until it's really gone, so the new version
+# is the one that opens.
 if pgrep -x Drift >/dev/null 2>&1; then
-  osascript -e 'tell application id "com.nweinberg.drift" to quit' >/dev/null 2>&1 || pkill -x Drift || true
-  sleep 1
+  say "Closing the running Temro…"
+  osascript -e 'tell application id "com.nweinberg.drift" to quit' >/dev/null 2>&1 || true
+  for _ in $(seq 1 20); do pgrep -x Drift >/dev/null 2>&1 || break; sleep 0.25; done
+  if pgrep -x Drift >/dev/null 2>&1; then pkill -x Drift || true; sleep 1; fi
 fi
 if [[ -w /Applications ]]; then
   rm -rf "$DEST" "$OLD"
@@ -69,5 +75,7 @@ fi
 
 say "Launching Temro…"
 open "$DEST"
+COMMIT="$(cd "$SRC" && git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 printf "\n\033[1mTemro is running.\033[0m Look top-left of your screen and in the menu bar.\n"
 printf "Press ⌥ Space anywhere to start a timer. Your timers, plans and settings carried over.\n"
+printf "Installed version: %s\n" "$COMMIT"

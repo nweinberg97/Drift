@@ -484,6 +484,9 @@ struct SessionList: View {
     @ObservedObject var store: TimerStore
     @ObservedObject var ui: WidgetUIState
     let scale: CGFloat
+    /// Gives the widget the keyboard when editing starts, and hands it back after.
+    var takeKeyboard: () -> Void = {}
+    var returnKeyboard: () -> Void = {}
     private var editing: Bool { ui.editingSession == timer.id }
     @State private var rowDrag: RowDrag?
 
@@ -502,7 +505,7 @@ struct SessionList: View {
                     .foregroundStyle(Theme.tertiaryText)
                 Spacer(minLength: 6)
                 Button(editing ? "Done" : "Edit") {
-                    if editing { store.finishEditing(timer.id) }
+                    if editing { store.finishEditing(timer.id); returnKeyboard() } else { takeKeyboard() }
                     withAnimation(Theme.quick) { ui.editingSession = editing ? nil : timer.id }
                 }
                 .buttonStyle(PillButtonStyle(prominent: editing))
@@ -939,6 +942,9 @@ struct TimeTypeField: View {
             .onSubmit(commit)
             .onExitCommand(perform: cancel)
             .onAppear { DispatchQueue.main.async { focused = true } }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                if note.object is FloatingPanel { focused = true }
+            }
             .onChange(of: focused) { isFocused in
                 if !isFocused && ui.typingID == timer.id { commit() }
             }

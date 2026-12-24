@@ -15,6 +15,11 @@ class FloatingPanel: NSPanel {
     /// False where a press shouldn't move the window (a timeline or dial that
     /// has its own drag). Takes the point in window coordinates.
     var canStartDrag: ((NSPoint) -> Bool)?
+    /// True while the widget is showing something to type into (renaming a
+    /// timer, editing a session), so any click in it should take the keyboard.
+    var wantsKeyboard: (() -> Bool)?
+    /// The app that had the keyboard before Temro had to make itself active.
+    private var handBackTo: NSRunningApplication?
     var onDragEnded: (() -> Void)?
 
     private var mouseDownEvent: NSEvent?
@@ -64,7 +69,7 @@ class FloatingPanel: NSPanel {
             // launch, or for a while, otherwise swallows that first click and
             // the field can't be edited. Clicks anywhere else still leave the
             // keyboard with the app you're working in.
-            if !isKeyWindow, hitsEditableText(event) { makeKey() }
+            if !isKeyWindow, hitsEditableText(event) || wantsKeyboard?() == true { takeKeyboard() }
             if let canStartDrag, !canStartDrag(event.locationInWindow) {
                 mouseDownEvent = nil
             } else {
@@ -101,6 +106,27 @@ class FloatingPanel: NSPanel {
             view = v.superview
         }
         return false
+    }
+
+    /// Makes the widget the window that gets typing. Right after launch (or
+    /// after a long idle), macOS can refuse to make a non-activating panel key
+    /// until its app has been active once. If that happens, Temro activates
+    /// itself for the edit and hands the keyboard back afterwards.
+    func takeKeyboard() {
+        makeKey()
+        if isKeyWindow { return }
+        let front = NSWorkspace.shared.frontmostApplication
+        if front?.processIdentifier != ProcessInfo.processInfo.processIdentifier { handBackTo = front }
+        NSApp.activate(ignoringOtherApps: true)
+        makeKeyAndOrderFront(nil)
+    }
+
+    /// Gives the keyboard back to the app you were working in.
+    func returnKeyboard() {
+        if let app = handBackTo {
+            handBackTo = nil
+            app.activate(options: [])
+        }
     }
 
     /// True while a text field has the keyboard, so typing goes to it.

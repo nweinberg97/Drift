@@ -59,6 +59,16 @@ extension AppSettings {
 
     func activity(named name: String?, kind: BreakKind) -> BreakActivity {
         if let name, let found = breakActivities.first(where: { $0.kind == kind && $0.name == name }) { return found }
+        // Not in the library (a routine saved before the library changed, or no
+        // name yet): use a library activity of the same kind, so the break still
+        // has its picture. The same name always maps to the same activity.
+        let pool = breakActivities.filter { $0.kind == kind && !$0.custom && $0.enabled }
+        let library = pool.isEmpty ? BreakActivity.starters.filter { $0.kind == kind } : pool
+        if !library.isEmpty {
+            let key = name ?? kind.rawValue
+            let index = key.unicodeScalars.reduce(5381) { ($0 &* 33 &+ Int($1.value)) & 0x7fffffff } % library.count
+            return library[index]
+        }
         return BreakActivity(kind, "fallback", name ?? "\(kind.title) break", "Step away for a moment.")
     }
 

@@ -146,6 +146,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let breatheBreak = breakShot(.breathe, "Box breathing", left: 287.0)
         let snackBreak = breakShot(.snack, "An apple", left: 260.0)
         let reachBreak = breakShot(.move, "Reach for the sky", left: 296.5)
+        let oldNameBreak = breakShot(.move, "Leg swings", left: 280)
         var focusNext = PomodoroCycle()
         focusNext.round = 2
         focusNext.breakKind = .walk
@@ -200,6 +201,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80d-break-breathe-dark", timers: [breatheBreak], primary: breatheBreak.id, dark: true),
             Scenario(name: "80e-break-snack", timers: [snackBreak], primary: snackBreak.id),
             Scenario(name: "80f-break-reach-dark", timers: [reachBreak], primary: reachBreak.id, dark: true),
+            Scenario(name: "80g-break-old-name", timers: [oldNameBreak], primary: oldNameBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
             Scenario(name: "87-session-editing-breaks-dark", timers: [withBreaks], primary: withBreaks.id, expanded: true, dark: true, editingSession: true),
@@ -318,7 +320,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                 model: model, settings: settings, voice: voice,
                 preview: { runner.preview($0) },
                 plan: { runner.plan($0) },
-                submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {},
+                submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {}, planSession: {}, newRoutine: {},
                 toggleVoice: {}, close: {}, resize: { _ in }
             )
             await render(view, name: name, dark: dark)
@@ -387,7 +389,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let launcher = ComposerView(
             model: model, settings: settings, voice: voice,
             preview: { runner.preview($0) }, plan: { runner.plan($0) },
-            submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {},
+            submit: {}, startPreset: { _ in }, startRecent: { _ in }, startPomodoro: {}, planSession: {}, newRoutine: {},
             toggleVoice: {}, close: {}, resize: { _ in }, autofocus: false
         )
         await renderShot(
@@ -464,6 +466,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             .fixedSize(horizontal: false, vertical: true)
             .background(Color(nsColor: .windowBackgroundColor))
         await render(breaks, name: "85-settings-breaks", dark: false)
+        let home = BreaksHomeView(settings: settings, start: { _, _, _ in })
+            .background(Color(nsColor: .windowBackgroundColor))
+        await render(home, name: "86-breaks-home", dark: false)
+        await render(home, name: "86b-breaks-home-dark", dark: true)
     }
 
     private func renderShot<Content: View>(name: String, headline: String, sub: String, layout: ShotLayout,

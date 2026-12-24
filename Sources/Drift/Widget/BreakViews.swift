@@ -448,6 +448,9 @@ struct BreakSettingsSection: View {
                 }
             }
             if settings.guidedBreaks {
+                LabeledContent("See every break with its picture") {
+                    Button("Open Breaks…") { NotificationCenter.default.post(name: .showBreaks, object: nil) }
+                }
                 Picker("Long Pomodoro break", selection: $settings.breakLongKind) {
                     ForEach(BreakKind.allCases) { Text($0.title).tag($0) }
                 }

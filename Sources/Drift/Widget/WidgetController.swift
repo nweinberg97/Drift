@@ -34,6 +34,10 @@ final class WidgetController: NSObject, NSWindowDelegate {
         panel.setAccessibilityTitle(AppInfo.name)
         panel.onEscape = { [weak self] in self?.handleEscape() }
         panel.keyHandler = { [weak self] event in self?.handleKey(event) ?? false }
+        panel.wantsKeyboard = { [weak self] in
+            guard let ui = self?.ui else { return false }
+            return ui.typingID != nil || ui.renamingID != nil || ui.editingSession != nil || ui.blockDraft != nil
+        }
         panel.onDragEnded = { [weak self] in self?.savePlacement() }
 
         let actions = WidgetActions(
@@ -336,13 +340,14 @@ final class WidgetController: NSObject, NSWindowDelegate {
     // MARK: - Focus & keys
 
     func focus() {
-        panel.makeKey()
+        panel.takeKeyboard()
     }
 
     /// Hands the keyboard back to whatever the user was working in. Ordering a
     /// non-activating panel out and straight back in makes the window server
     /// return key status to the frontmost app's window.
     private func releaseFocus() {
+        panel.returnKeyboard()
         guard panel.isKeyWindow else { return }
         panel.orderOut(nil)
         if !settings.widgetHidden { panel.orderFrontRegardless() }
