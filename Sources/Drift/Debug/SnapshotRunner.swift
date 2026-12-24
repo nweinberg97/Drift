@@ -146,6 +146,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let breatheBreak = breakShot(.breathe, "Box breathing", left: 287.0)
         let snackBreak = breakShot(.snack, "An apple", left: 260.0)
         let reachBreak = breakShot(.move, "Reach for the sky", left: 296.5)
+        let oldNameBreak = breakShot(.move, "Leg swings", left: 280)
         var focusNext = PomodoroCycle()
         focusNext.round = 2
         focusNext.breakKind = .walk
@@ -200,6 +201,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80d-break-breathe-dark", timers: [breatheBreak], primary: breatheBreak.id, dark: true),
             Scenario(name: "80e-break-snack", timers: [snackBreak], primary: snackBreak.id),
             Scenario(name: "80f-break-reach-dark", timers: [reachBreak], primary: reachBreak.id, dark: true),
+            Scenario(name: "80g-break-old-name", timers: [oldNameBreak], primary: oldNameBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
             Scenario(name: "87-session-editing-breaks-dark", timers: [withBreaks], primary: withBreaks.id, expanded: true, dark: true, editingSession: true),
