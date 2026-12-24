@@ -54,12 +54,12 @@ struct BreaksHomeView: View {
     private var length: TimeInterval { BreakCatalog.length[kind] ?? 300 }
 
     private static let blurbs: [BreakKind: String] = [
-        .move: "Shoulder rolls, side bends, a good reach",
-        .workout: "Squats, jumping jacks, push-ups",
-        .walk: "Around the block, or just outside",
-        .hydrate: "A glass of water, a tea, a refill",
-        .snack: "An apple, a banana, some nuts",
-        .breathe: "Deep breaths, box breathing",
+        .move: "Stretches for your desk",
+        .workout: "Squats, jacks, push-ups",
+        .walk: "Get outside for a bit",
+        .hydrate: "Water, tea, a refill",
+        .snack: "Fruit, nuts, something light",
+        .breathe: "Slow, guided breaths",
     ]
 
     var body: some View {
