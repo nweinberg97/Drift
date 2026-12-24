@@ -36,10 +36,13 @@ final class BreakPictureView: NSView {
         tick = nil
         guard window != nil else { return }
         let interval = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 1 : 1.0 / 30
-        tick = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             guard let self else { return }
             Task { @MainActor in self.needsDisplay = true }
         }
+        // .common, so it keeps moving inside an open menu too.
+        RunLoop.main.add(timer, forMode: .common)
+        tick = timer
     }
 
     override func draw(_ dirtyRect: NSRect) {

@@ -288,6 +288,14 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             )
             let view = WidgetView(store: store, settings: settings, ui: ui, schedule: schedule, actions: actions)
             await render(view, name: s.name, dark: s.dark)
+            // The menu bar's break panel, for the same break.
+            let panels = ["80-break-move": "88-menu-break-move", "80b-break-workout": "88b-menu-break-workout",
+                          "81-break-hydrate-dark": "88c-menu-break-hydrate-dark"]
+            if let panelName = panels[s.name] {
+                let panel = BreakMenuPanel(store: store, settings: settings, width: 300)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                await render(panel, name: panelName, dark: s.dark)
+            }
         }
 
         // Launcher states.
