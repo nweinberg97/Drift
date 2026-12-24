@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The one place Drift asks for money: three plans with every feature in each,
-/// plans with every feature in each. Opens when someone without access starts
+/// The one place Temro asks for money: a single Lifetime purchase with every
+/// feature. Opens when someone without access starts
 /// a timer, and from the menu bar and Settings.
 @MainActor
 final class PaywallWindowController {
@@ -79,7 +79,7 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Unlock \(AppInfo.name)")
                         .font(.system(size: 21, weight: .semibold))
-                    Text("Every feature in every plan. No account, no tracking.")
+                    Text("One purchase. Every feature, every update. No sign-up, no tracking.")
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                 }
@@ -94,17 +94,18 @@ struct PaywallView: View {
             }
             .padding(.bottom, 18)
 
-            VStack(spacing: 8) {
+            // One purchase, so no list to choose from: the button names the price.
+            if plans.count > 1 { VStack(spacing: 8) {
                 ForEach(plans) { plan in
                     PlanRow(plan: plan, selected: plan.id == selectedPlan?.id) { selected = plan.id }
                 }
-            }
+            } }
 
             if let plan = selectedPlan {
                 Button { buy(plan.id) } label: {
                     HStack {
                         if busy == plan.id { ProgressView().controlSize(.small) }
-                        Text(plan.id == Purchases.ID.lifetime ? "Buy Lifetime" : "Subscribe \(plan.title)")
+                        Text("Buy Lifetime for \(plan.price)")
                             .font(.system(size: 14, weight: .semibold))
                     }
                     .frame(maxWidth: .infinity)
@@ -124,7 +125,7 @@ struct PaywallView: View {
                     .padding(.top, 10)
             }
 
-            Text("Subscriptions renew automatically until cancelled; cancel any time in your App Store account settings at least a day before renewal. Lifetime is a one-time purchase.")
+            Text("A one-time purchase through the Mac App Store. No subscription, nothing renews.")
                 .font(.system(size: 10.5))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)

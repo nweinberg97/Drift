@@ -23,22 +23,19 @@ Where it says **Temro**, use the final name once it clears (`scripts/rename.py` 
 
 ## Pricing
 
-The app is a **free download** that unlocks with in-app purchases. Price: **Free**. Availability: all countries and regions.
+The app is a **free download** that unlocks with one in-app purchase, Lifetime. No subscriptions. Price: **Free**. Availability: all countries and regions.
 
-### In-app purchases (create these exactly; the IDs are in the code)
+### In-app purchase (create it exactly; the ID is in the code)
 
 | Reference name | Product ID | Type | Price | Display name (30) | Description (45) |
 |---|---|---|---|---|---|
-| Lifetime | `drift.lifetime` | Non-Consumable | $4.99 | Temro Lifetime | Every feature, forever. One-time purchase. |
-| Pro Yearly | `drift.pro.yearly` | Auto-Renewable Subscription | $9.99 / 1 year | Temro Pro Yearly | Every feature. Renews every year. |
-| Pro Monthly | `drift.pro.monthly` | Auto-Renewable Subscription | $1.99 / 1 month | Temro Pro Monthly | Every feature. Renews every month. |
+| Lifetime | `drift.lifetime` | Non-Consumable | $4.99, then $24.99 | Temro Lifetime | Every feature, every update. One-time purchase. |
 
-- **Subscription group:** reference name "Temro Pro", display name "Temro Pro". Put Yearly at level 1 and Monthly at level 2.
-- **No free trial and no introductory offers.** The download is free; the paywall asks for a plan before the first timer.
-- **Family Sharing:** turn on for Lifetime and both subscriptions.
-- **Review screenshot** for each product: `50-paywall.png` from the `ci-snapshots` branch (the paywall as it appears in the app).
-- **Review notes** for each product: "Unlocks every feature of the app. The paywall opens when you start a timer without an active plan, or from the menu bar icon → Unlock Drift."
-- **After launch week:** remove Lifetime from sale (Pricing and Availability → Remove from sale). The app hides it automatically and people who bought it keep it.
+- **Price schedule:** in Pricing and Availability, set $4.99 starting on launch day, then add a scheduled price change to $24.99 starting [END DATE] (30 days after launch). The app reads the price from the App Store, so it needs no update when it changes. People who bought at $4.99 keep it.
+- **No free trial and no introductory offers.** The download is free; the paywall asks for Lifetime before the first timer.
+- **Family Sharing:** turn on.
+- **Review screenshot:** `50-paywall.png` from the `ci-snapshots` branch (the paywall as it appears in the app).
+- **Review notes:** "Unlocks every feature of the app. The paywall opens when you start a timer before buying, or from the menu bar icon → Unlock Temro."
 
 ## URLs
 
@@ -49,7 +46,7 @@ The app is a **free download** that unlocks with in-app purchases. Price: **Free
 | **Privacy Policy URL** | https://nweinberg97.github.io/Drift/privacy.html |
 | **License agreement** | Apple's Standard EULA (leave the default). The paywall links to it. |
 
-For an app with subscriptions, the description must also include the Terms of Use (EULA) and privacy links: they're at the bottom of the description below.
+The Terms of Use (EULA) and privacy links are at the bottom of the description below.
 
 ---
 
@@ -64,7 +61,7 @@ Launch offer: get Temro for life for $4.99, once. After launch it's $1.99/month 
 After launch:
 
 ```
-Plan a work session on a timeline, line up time blocks that hand off on their own, and get back to work. From $1.99 a month.
+Plan a work session on a timeline, line up time blocks that hand off on their own, and get back to work. Pay once, keep it for life.
 ```
 
 ## Keywords (100, comma-separated, no spaces)
@@ -82,8 +79,8 @@ Temro is a calm focus timer that lives in the corner of your screen.
 
 Press ⌥ Space in any app, write what you're working on and for how long, and press Return. "Reply to emails 25m." "Draft proposal 45m." A small timer appears, named for your task, and you get back to work.
 
-LIFETIME FOR LAUNCH, THEN A SIMPLE PLAN
-During the launch, Lifetime is $4.99, once, and yours forever. After that, $1.99 a month or $9.99 a year. Every feature is in every plan.
+PAY ONCE, KEEP IT FOR LIFE
+For the first 30 days, Lifetime is $4.99, once, and yours forever. After that, $24.99. No subscription. Every feature and every update included.
 
 START, POMODORO OR PLAN
 With nothing running, the widget offers three ways in:
@@ -135,7 +132,7 @@ PRIVATE BY DESIGN
 
 Works with Shortcuts, Siri and Raycast through drift:// links.
 
-Subscriptions renew automatically until cancelled in your App Store account settings. Lifetime is a one-time purchase.
+Lifetime is a one-time purchase. No subscription.
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy: https://nweinberg97.github.io/Drift/privacy.html
 
