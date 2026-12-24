@@ -1,18 +1,18 @@
 # Temro launch marketing kit
 
-Copy for launch, ready to paste. Swap "Temro" for the final name once it clears. Prices are USD.
+Copy for launch, ready to paste. Swap "Temro" for the final name once it clears. Prices are USD. Replace [END DATE] with the last day of the launch price (30 days after launch) once the launch date is set.
 
 **The name:** **Temro** ("TEM-ro"). *Tem* for time, *ro* for calm. *Ro* means peace and quiet in Scandinavian languages, and 炉 (*ro*) is the hearth in Japanese, the steady glow behind the ember ring. The idea in one line: start a focused block, then settle into calm. Use "Tem, for time. Ro, for calm." wherever there's room to explain the name.
 
 **The one-liner:** A calm focus timer for your Mac. Write what you're working on, and Temro keeps the time.
 
-**The offer:** **$4.99 for life, during launch only.** After that, $1.99 a month or $9.99 a year. Every feature in every plan.
+**The offer:** **Lifetime, $4.99, for the first 30 days** (until [END DATE]). After that, Lifetime is $24.99. One purchase, every feature, no subscription.
 
 **Three proof points to repeat everywhere:**
 
 1. **It's one line.** ⌥ Space, "Morning startup: inbox 10m, plan the day 10m", Return. Time blocks hand off on their own.
 2. **It stays out of the way.** A small widget in the corner, no Dock icon, never steals focus, hides to the menu bar.
-3. **It's private.** No account, no ads, no analytics, no network access at all.
+3. **It's private.** No sign-up, no ads, no analytics, no network access at all.
 
 ---
 
@@ -22,7 +22,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 
 **25 words:** Temro is a calm focus timer for your Mac. Type what you're working on and for how long; it keeps the time, runs your time blocks, and stays out of the way.
 
-**50 words (press, directories):** Temro is a focus timer that lives in the corner of your Mac's screen. Press ⌥ Space in any app, type "Draft proposal 45m" or a whole session of time blocks, and get back to work. Plan sessions on a timeline, set routines, use Pomodoro and focus sounds. No account, no tracking. From Forth Ventures.
+**50 words (press, directories):** Temro is a focus timer that lives in the corner of your Mac's screen. Press ⌥ Space in any app, type "Draft proposal 45m" or a whole session of time blocks, and get back to work. Plan sessions on a timeline, set routines, use Pomodoro and focus sounds. No sign-up, no tracking. From Forth Ventures.
 
 ---
 
@@ -34,7 +34,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 - **Gallery:** the six App Store screenshots, then a 20-second GIF: ⌥ Space → type a session → Return → hand-off card.
 - **Description:**
 
-  Temro is the timer I wanted: press ⌥ Space anywhere, type what you're doing and for how long, and a small timer sits in the corner while you work. Line up time blocks ("inbox 10m, plan 10m, review 5m") and they hand off on their own. Plan a work session on a timeline, set routines that start on time, or run a Pomodoro with soft focus sounds. No account, no ads, no analytics: it never touches the network.
+  Temro is the timer I wanted: press ⌥ Space anywhere, type what you're doing and for how long, and a small timer sits in the corner while you work. Line up time blocks ("inbox 10m, plan 10m, review 5m") and they hand off on their own. Plan a work session on a timeline, set routines that start on time, or run a Pomodoro with soft focus sounds. No sign-up, no ads, no analytics: it never touches the network.
 
 - **Maker's first comment:**
 
@@ -42,7 +42,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 
   A few things I'm proud of: sessions of time blocks that hand off with a small card, a planner where you drag a session into place, and a widget that shakes when time's up so you notice even with the sound off.
 
-  Launch week only: Lifetime is $4.99, once. After that it's $1.99/month or $9.99/year, with every feature in every plan. I'd love to hear what you'd change.
+  For the first 30 days, Lifetime is $4.99, once. After that it's $24.99, still once, with every feature. I'd love to hear what you'd change.
 
 ---
 
@@ -54,9 +54,9 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > ⌥ Space → "Morning startup: inbox 10m, plan the day 10m" → Return.
 >
-> A calm timer in the corner of your screen. Time blocks hand off on their own. No account, no tracking.
+> A calm timer in the corner of your screen. Time blocks hand off on their own. No sign-up, no tracking.
 >
-> $4.99 for life, launch week only. [link]
+> $4.99 for life for the first 30 days, then $24.99. [link]
 
 **X / Threads (day 3, demo video):**
 
@@ -68,15 +68,15 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > Most productivity tools ask you to manage the tool. Temro asks one question, "what are you working on?", and keeps the time. Type a task or a whole session of time blocks, and it runs them back to back while you work.
 >
-> It's private by design (no account, no analytics, no network access) and costs less than a coffee: $4.99 for life during launch week. [link]
+> It's private by design (no sign-up, no analytics, no network access) and costs less than a coffee: $4.99 for life for the first 30 days. [link]
 
 **Reddit (r/macapps; follow each subreddit's self-promotion rules, post as the developer):**
 
 > **[Dev] Temro: a keyboard-first focus timer that lives in the corner of your screen**
 >
-> I made a small Mac timer: ⌥ Space from any app, type "Code review 30m" or "inbox 10m, plan 10m, review 5m", Return. A tiny widget counts down; blocks hand off on their own. It also does routines ("Deep work 9–10:30 weekdays"), Pomodoro and on-device focus sounds. No account, no network access.
+> I made a small Mac timer: ⌥ Space from any app, type "Code review 30m" or "inbox 10m, plan 10m, review 5m", Return. A tiny widget counts down; blocks hand off on their own. It also does routines ("Deep work 9–10:30 weekdays"), Pomodoro and on-device focus sounds. No sign-up, no network access.
 >
-> Launch-week lifetime is $4.99, then $1.99/month or $9.99/year. Happy to answer anything and take feature requests.
+> Lifetime is $4.99 for the first 30 days, then $24.99. One purchase, no subscription. Happy to answer anything and take feature requests.
 
 ---
 
@@ -88,19 +88,19 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > Thanks for signing up. Temro is a calm focus timer for your Mac: type what you're working on and it keeps the time.
 >
-> On launch day you'll get one email with the link and the launch-week price: $4.99 for life. That's the only email we'll send.
+> On launch day you'll get one email with the link and the launch price: $4.99 for life, for the first 30 days. That's the only email we'll send.
 >
 > Forth Ventures
 
 **Launch day:**
 
-> Subject: Temro is out: $4.99 for life this week
+> Subject: Temro is out: $4.99 for life for 30 days
 >
 > Temro is now on the Mac App Store: [link]
 >
 > Press ⌥ Space, type "Reply to emails 25m", press Return. That's it. Line up time blocks, plan your day, or run a Pomodoro with soft focus sounds.
 >
-> This week only, Lifetime is $4.99, once. From [date] it's $1.99/month or $9.99/year.
+> Until [END DATE], Lifetime is $4.99, once. After that it's $24.99.
 >
 > Thanks for being early.
 > Forth Ventures
@@ -109,7 +109,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 
 > Subject: Last day for Temro at $4.99 for life
 >
-> Tomorrow Lifetime comes off the App Store for good. If you've been trying Temro, today is the day to keep it for $4.99, once: [link]
+> Tomorrow Temro goes to $24.99. If you've been trying it, today is the day to keep it for $4.99, once: [link]
 
 **Press pitch (one per writer, personalised first line):**
 
@@ -117,7 +117,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > Hi [name], [one line about something they wrote].
 >
-> I'm launching Temro on [date]: a focus timer that lives in the corner of the Mac screen. You press ⌥ Space in any app and type "Draft proposal 45m", or a whole session like "inbox 10m, plan 10m, review 5m", and it keeps the time. It plans sessions on a timeline, runs routines, and has no account or network access at all.
+> I'm launching Temro on [date]: a focus timer that lives in the corner of the Mac screen. You press ⌥ Space in any app and type "Draft proposal 45m", or a whole session like "inbox 10m, plan 10m, review 5m", and it keeps the time. It plans sessions on a timeline, runs routines, and has no sign-up or network access at all.
 >
 > Press kit and screenshots: [site]/press. Happy to send a promo code.
 >
@@ -131,7 +131,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 - The six screenshots (2880 × 1800)
 - 30-second demo video
 - The 50-word description above
-- Fact sheet: Developer Forth Ventures, Vancouver · Platform macOS 13 or newer, Apple silicon and Intel · Price $4.99 lifetime at launch, then $1.99/mo or $9.99/yr · Launch date [date] · Contact press@[domain]
+- Fact sheet: Developer Forth Ventures, Vancouver · Platform macOS 13 or newer, Apple silicon and Intel · Price $4.99 lifetime for the first 30 days (until [END DATE]), then $24.99 lifetime · Launch date [date] · Contact press@[domain]
 - Founder quote: "I wanted a timer I could start without thinking about the timer. Temro is one keystroke and one line of text, and then it gets out of your way."
 
 ## Launch calendar
@@ -142,6 +142,6 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 | 2 weeks before | Press pitches; schedule Product Hunt; record the demo video |
 | 1 week before | App approved and set to manual release (or pre-order); promo codes for press |
 | Launch day (Tue–Thu) | Release at 12:01am PT; Product Hunt, X, Threads, LinkedIn, Reddit, waitlist email |
-| Launch week | Reply to every comment, review and email; day-3 demo post |
-| Day 7 | "Last day" email; next day remove Lifetime from sale and switch the promotional text |
+| First 30 days | Reply to every comment, review and email; day-3 demo post |
+| Day 30 ([END DATE]) | "Last day" email; next day the price goes to $24.99 and the promotional text switches |
 | After | Rating prompt is built in (after the 3rd, 15th and 50th finished timer); cross-promote from your other apps |
