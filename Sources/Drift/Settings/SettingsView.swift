@@ -54,15 +54,13 @@ struct SettingsView: View {
         Form {
             if purchases.isAppStoreBuild {
                 Section {
-                    LabeledContent("Plan") {
+                    LabeledContent("Purchase") {
                         Text(purchases.statusLine).foregroundStyle(.secondary)
                     }
                     HStack {
                         switch purchases.access {
                         case .lifetime:
                             EmptyView()
-                        case .subscribed:
-                            Button("Manage Subscription") { NSWorkspace.shared.open(Purchases.manageSubscriptionsURL) }
                         default:
                             Button("Unlock \(AppInfo.name)", action: showPaywall)
                         }

@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import SwiftUI
 import DriftCore
 
 /// Drift's menu-bar presence.
@@ -37,6 +38,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var timerItems: [UUID: NSMenuItem] = [:]
     private var lastIconKey = ""
     private var lastTitle = ""
+    /// During a break the menu opens to the break; this flips it to the full menu.
+    private var showFullMenu = false
 
     init(store: TimerStore, settings: AppSettings, schedule: ScheduleStore, actions: Actions) {
         self.store = store
@@ -109,6 +112,17 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         timerItems = [:]
         let now = Date()
+
+        // A break is running: open to the break itself, with the full menu a click away.
+        let onBreak = store.primary.flatMap { settings.breakNow($0) } != nil
+        if onBreak && !showFullMenu {
+            addBreakPanel(to: menu)
+            return
+        }
+        if onBreak {
+            menu.addItem(tileRow([("Back to the break", "chevron.left", #selector(showBreakPanel(_:)), "See the break you're on")]))
+            menu.addItem(.separator())
+        }
 
         // The widget is hidden: the first thing you see is how to get it back.
         if settings.widgetHidden {
@@ -400,6 +414,70 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let item = NSMenuItem()
         item.view = container
         return item
+    }
+
+    // MARK: - Break panel
+
+    private func addBreakPanel(to menu: NSMenu) {
+        let host = NSHostingView(rootView: BreakMenuPanel(store: store, settings: settings, width: Self.rowWidth))
+        host.frame = NSRect(origin: .zero, size: host.fittingSize)
+        let panel = NSMenuItem()
+        panel.view = host
+        menu.addItem(panel)
+        menu.addItem(tileRow([
+            ("Done", "checkmark", #selector(breakDone(_:)), "End the break and get back to it"),
+            ("Swap", "arrow.left.arrow.right", #selector(breakSwap(_:)), "Something else to do"),
+            ("Skip", "forward.end", #selector(breakDone(_:)), "Skip this break"),
+        ]))
+        menu.addItem(.separator())
+        menu.addItem(tileRow([("Show full menu", "list.bullet", #selector(openFullMenu(_:)), "Timers, plans, settings and more")]))
+    }
+
+    /// One row of equal-width tiles that act without closing the menu.
+    private func tileRow(_ entries: [(String, String, Selector, String)]) -> NSMenuItem {
+        let height: CGFloat = 30, n = CGFloat(max(1, entries.count))
+        let cell = (Self.rowWidth - Self.inset * 2 - Self.gap * (n - 1)) / n
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: Self.rowWidth, height: height + 8))
+        for (i, entry) in entries.enumerated() {
+            let tile = MenuTile(title: entry.0, symbol: entry.1, target: self, action: entry.2)
+            tile.toolTip = entry.3
+            tile.setAccessibilityLabel(entry.0)
+            tile.frame = NSRect(x: Self.inset + CGFloat(i) * (cell + Self.gap), y: 4, width: cell, height: height)
+            container.addSubview(tile)
+        }
+        let item = NSMenuItem()
+        item.view = container
+        return item
+    }
+
+    /// Rebuilds the open menu in place, after the click that asked for it.
+    private func rebuild(from sender: NSView) {
+        guard let menu = sender.enclosingMenuItem?.menu else { return }
+        DispatchQueue.main.async { [weak self] in self?.menuNeedsUpdate(menu) }
+    }
+
+    @objc private func breakDone(_ sender: NSView) {
+        sender.enclosingMenuItem?.menu?.cancelTracking()
+        if let id = store.primary?.id { store.endBreak(id) }
+    }
+
+    @objc private func breakSwap(_ sender: NSView) {
+        if let id = store.primary?.id { store.swapBreak(id) }
+        rebuild(from: sender)
+    }
+
+    @objc private func openFullMenu(_ sender: NSView) {
+        showFullMenu = true
+        rebuild(from: sender)
+    }
+
+    @objc private func showBreakPanel(_ sender: NSView) {
+        showFullMenu = false
+        rebuild(from: sender)
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        showFullMenu = false
     }
 
     @objc private func startPomodoroFromGrid(_ sender: NSView) {

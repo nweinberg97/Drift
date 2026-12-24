@@ -8,8 +8,8 @@
       "internalID": "6A1B2C02",
       "localizations": [
         {
-          "description": "Every feature, forever. One-time launch price.",
-          "displayName": "Drift Lifetime",
+          "description": "Every feature, every update. One-time purchase.",
+          "displayName": "Temro Lifetime",
           "locale": "en_US"
         }
       ],
@@ -27,63 +27,7 @@
     "_storeKitErrors": [],
     "_timeRate": 0
   },
-  "subscriptionGroups": [
-    {
-      "id": "6A1B2C10",
-      "localizations": [
-        {
-          "description": "",
-          "displayName": "Drift Pro",
-          "locale": "en_US"
-        }
-      ],
-      "name": "Drift Pro",
-      "subscriptions": [
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "9.99",
-          "familyShareable": true,
-          "groupNumber": 1,
-          "internalID": "6A1B2C11",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "Every feature. Renews yearly.",
-              "displayName": "Drift Pro Yearly",
-              "locale": "en_US"
-            }
-          ],
-          "productID": "drift.pro.yearly",
-          "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Pro Yearly",
-          "subscriptionGroupID": "6A1B2C10",
-          "type": "RecurringSubscription"
-        },
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "1.99",
-          "familyShareable": true,
-          "groupNumber": 2,
-          "internalID": "6A1B2C12",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "Every feature. Renews monthly.",
-              "displayName": "Drift Pro Monthly",
-              "locale": "en_US"
-            }
-          ],
-          "productID": "drift.pro.monthly",
-          "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "Pro Monthly",
-          "subscriptionGroupID": "6A1B2C10",
-          "type": "RecurringSubscription"
-        }
-      ]
-    }
-  ],
+  "subscriptionGroups": [],
   "version": {
     "major": 3,
     "minor": 0

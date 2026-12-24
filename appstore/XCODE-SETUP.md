@@ -91,13 +91,12 @@ With Drift.storekit attached, every purchase is fake and free.
 
 1. Press **⌥ Space**, type `Test 1m`, press Return. The **Unlock Temro** window should open (nothing bought yet).
 2. Pick **Lifetime** → **Buy Lifetime** → confirm. The window closes; start the timer again and it runs.
-3. Test buying: menu bar: **Debug → StoreKit → Manage Transactions…** shows what you've "bought". Select the purchase and click the **delete** (trash) button to remove it, then repeat step 1 and subscribe to **Yearly** or **Monthly** instead.
-4. Test a subscription running out: in the Edit Scheme StoreKit options set a faster time rate, or expire it in **Manage Transactions**. Temro should lock and show the paywall again.
-5. **Settings → Purchase** should show your plan, **Restore Purchases**, and **Manage Subscription** for a subscription.
+3. Test buying again: menu bar: **Debug → StoreKit → Manage Transactions…** shows what you've "bought". Select the purchase and click the **delete** (trash) button. Temro should lock and show the paywall again on your next timer.
+4. **Settings → Purchase** should say "Lifetime: thank you…" and show **Restore Purchases**.
 
 > **Say to Clicky:** "I'm testing StoreKit purchases in Xcode. Show me the Manage Transactions window."
 >
-> **It worked when:** each plan unlocks Temro, and deleting the transaction locks it again.
+> **It worked when:** Lifetime unlocks Temro, and deleting the transaction locks it again.
 
 **Take the review screenshot now:** with the paywall open, press **⌘ Shift 4**, then **Space**, then click the paywall window. Save it; App Store Connect asks for it on each in-app purchase.
 
@@ -123,16 +122,16 @@ Needs your paid developer account. Open **appstoreconnect.apple.com**.
 
 > **Say to Clicky:** "I'm creating a new macOS app in App Store Connect; help me fill the form."
 
-### C3. Create the three in-app purchases
+### C3. Create the in-app purchase
 
 Use the table in `appstore/listing.md` → Pricing. The **Product IDs must match exactly**.
 
-1. Left sidebar: **Monetization → In-App Purchases → +**: create **drift.lifetime** (Non-Consumable, $4.99).
-2. **Monetization → Subscriptions → Create** a group **Temro Pro**, then add **drift.pro.yearly** (1 year, $9.99) and **drift.pro.monthly** (1 month, $1.99). Don't add introductory offers.
-3. For each one: display name, description, **Review Screenshot** (from B4), review notes from `listing.md`.
-4. Turn on **Family Sharing** for Lifetime and both subscriptions.
+1. Left sidebar: **Monetization → In-App Purchases → +**: create **drift.lifetime** (Non-Consumable, $4.99). No subscriptions.
+2. **Price schedule:** $4.99 from launch day, then a scheduled change to $24.99 on [END DATE].
+3. Add the display name, description, **Review Screenshot** (from B4) and review notes from `listing.md`.
+4. Turn on **Family Sharing**.
 
-> **It worked when:** all three show **Ready to Submit**. (They're submitted together with the first app version.)
+> **It worked when:** Lifetime shows **Ready to Submit**. (They're submitted together with the first app version.)
 
 ### C4. Fill in the listing
 
@@ -164,7 +163,7 @@ In `scripts/gen-xcodeproj.py`, `marketing_version` is **1.0** and `build` is **1
 ### D4. TestFlight (recommended)
 
 1. **TestFlight → Internal Testing → +** → add yourself → install **TestFlight** from the Mac App Store → install Temro from it.
-2. Purchases in TestFlight use the sandbox: free, and subscriptions renew every few minutes.
+2. Purchases in TestFlight use the sandbox, so buying Lifetime there is free.
 3. Add external testers (friends, the waitlist) with a public link; the first external build gets a quick Beta Review.
 
 ---
@@ -173,7 +172,7 @@ In `scripts/gen-xcodeproj.py`, `marketing_version` is **1.0** and `build` is **1
 
 1. App Store Connect → your app → **macOS App → 1.0 Prepare for Submission**.
 2. **Build:** click **+** and pick the uploaded build.
-3. **In-App Purchases and Subscriptions:** add all four so they're reviewed with the app.
+3. **In-App Purchases:** add Lifetime so it's reviewed with the app.
 4. **App Review Information:** contact details and the reviewer notes from `listing.md`.
 5. **Version Release:** choose **Manually release** so you control launch day.
 6. Click **Add for Review** → **Submit**.
