@@ -50,6 +50,10 @@ final class BreakPictureView: NSView {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             let t = max(0, self.elapsed(Date()))
             let k = min(self.bounds.width / 100, self.bounds.height / 130)
+            // Keep scenery (trees, doorways, a tilted glass) inside the frame.
+            cg.saveGState()
+            cg.clip(to: self.bounds)
+            defer { cg.restoreGState() }
             var pen = Pen(cg: cg)
             pen.translateBy(x: (self.bounds.width - 100 * k) / 2, y: (self.bounds.height - 130 * k) / 2)
             pen.scaleBy(x: k, y: k)
@@ -98,6 +102,23 @@ struct Pen {
         CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
                    colors: g.stops.map { cgColor($0.color) } as CFArray,
                    locations: g.stops.map(\.location))
+    }
+
+    /// Starts and ends a layer, so `cut` only erases what's drawn inside it.
+    func beginLayer() { cg.beginTransparencyLayer(auxiliaryInfo: nil) }
+    func endLayer() { cg.endTransparencyLayer() }
+
+    /// Erases a band along `path`: a thin gap that separates a limb from the
+    /// body behind it, so an arm across the chest still reads.
+    func cut(_ path: Path, lineWidth: CGFloat) {
+        drawing {
+            cg.setBlendMode(.clear)
+            cg.setLineWidth(lineWidth)
+            cg.setLineCap(.round)
+            cg.setLineJoin(.round)
+            cg.addPath(path.cgPath)
+            cg.strokePath()
+        }
     }
 
     func fill(_ path: Path, with ink: Ink) {
@@ -214,6 +235,9 @@ private struct BreakDraw {
         ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(fill))
     }
 
+    /// "1 bite left", "3 bites left".
+    private func countLeft(_ n: Int, _ one: String, _ many: String) -> String { "\(n) \(n == 1 ? one : many) left" }
+
     private func label(_ ctx: Pen, _ text: String, y: CGFloat = 122) {
         ctx.text(text, at: CGPoint(x: 50, y: y), color: color, size: 10.5)
     }
@@ -262,11 +286,14 @@ private struct BreakDraw {
         let shade = Ink.linearGradient(
             Gradient(stops: [.init(color: color, location: 0), .init(color: color.opacity(0.72), location: 1)]),
             startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
-        func limb(_ a: Pt, _ b: Pt, _ c: Pt, _ w: CGFloat, _ o: Double) {
+        ctx.beginLayer()
+        defer { ctx.endLayer() }
+        func limb(_ a: Pt, _ b: Pt, _ c: Pt, _ w: CGFloat, _ o: Double, gap: Bool = false) {
             var path = Path()
             path.move(to: a.cg)
             path.addLine(to: b.cg)
             path.addLine(to: c.cg)
+            if gap { ctx.cut(path, lineWidth: w + 4) }
             let tinted = Ink.linearGradient(
                 Gradient(stops: [.init(color: color.opacity(o), location: 0), .init(color: color.opacity(0.72 * o), location: 1)]),
                 startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
@@ -275,8 +302,8 @@ private struct BreakDraw {
         let feetY = max(p.fl.y, p.fr.y)
         ctx.fill(Path(ellipseIn: CGRect(x: (p.fl.x + p.fr.x) / 2 - 22, y: min(128, feetY + 3) - 2.6, width: 44, height: 5.2)),
                  with: .color(color.opacity(0.16)))
-        limb(p.hipl, p.kl, p.fl, 8, 0.82)
-        limb(p.sl, p.el, p.hl, 6.5, 0.82)
+        limb(p.hipl, p.kl, p.fl, 8, 0.6)
+        limb(p.sl, p.el, p.hl, 6.5, 0.6)
         let s1 = p.sl.mix(p.sr, 0.14), s2 = p.sl.mix(p.sr, 0.86), h1 = p.hipl.mix(p.hipr, 0.1), h2 = p.hipl.mix(p.hipr, 0.9)
         var torso = Path()
         torso.move(to: s1.cg)
@@ -290,8 +317,8 @@ private struct BreakDraw {
         neck.move(to: p.neck.cg)
         neck.addLine(to: p.sl.mix(p.sr, 0.5).cg)
         ctx.stroke(neck, with: shade, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-        limb(p.hipr, p.kr, p.fr, 8, 1)
-        limb(p.sr, p.er, p.hr, 6.5, 1)
+        limb(p.hipr, p.kr, p.fr, 8, 1, gap: true)
+        limb(p.sr, p.er, p.hr, 6.5, 1, gap: true)
         dot(ctx, p.head.cg, 9.5, color)
     }
 
@@ -526,7 +553,7 @@ private struct BreakDraw {
         handle.addQuadCurve(to: CGPoint(x: 88, y: top + 28), control: CGPoint(x: 88, y: top + 12))
         handle.addQuadCurve(to: CGPoint(x: 72, y: top + 44), control: CGPoint(x: 88, y: top + 44))
         ctx.stroke(handle, with: .color(color), lineWidth: 3)
-        label(ctx, steeping ? "Steeping…" : "\(max(0, n - sips)) sips left", y: 124)
+        label(ctx, steeping ? "Steeping…" : countLeft(max(0, n - sips), "sip", "sips"), y: 124)
     }
 
     private func bottle(_ ctx: Pen) {
@@ -605,7 +632,7 @@ private struct BreakDraw {
             l.fill(p, with: .color(color))
         }
         if cut < 0.05 { line(ctx, CGPoint(x: 14, y: 58), CGPoint(x: 10, y: 52), 4) }
-        label(ctx, "\(n - b) bites left")
+        label(ctx, countLeft(n - b, "bite", "bites"))
     }
 
     private func berries(_ ctx: Pen) {
@@ -639,7 +666,7 @@ private struct BreakDraw {
             p.closeSubpath()
             ctx.fill(p, with: .color(color.opacity(0.7 + Double(k % 2) * 0.15)))
         }
-        label(ctx, "\(left) segments left")
+        label(ctx, countLeft(left, "segment", "segments"))
     }
 
     private func nuts(_ ctx: Pen) {
@@ -698,16 +725,17 @@ private struct BreakDraw {
         handle.move(to: CGPoint(x: 72, y: biting ? 32 : 46))
         handle.addLine(to: CGPoint(x: 88, y: biting ? 6 : 18))
         g.stroke(handle, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-        label(ctx, "\(n - b) spoonfuls left")
+        label(ctx, countLeft(n - b, "spoonful", "spoonfuls"))
     }
 
     private func egg(_ ctx: Pen) {
         let b = count("bite")
         bitten(ctx, bites: b, spots: [(50, 30, 16), (36, 54, 14), (64, 62, 14), (50, 90, 18)]) { l in
             l.fill(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(Color(red: 0.965, green: 0.945, blue: 0.906)))
+            l.stroke(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(color.opacity(0.55)), lineWidth: 2.5)
             dot(l, CGPoint(x: 50, y: 70), 13, color)
         }
-        label(ctx, "\(max(0, 4 - b)) bites left")
+        label(ctx, countLeft(max(0, 4 - b), "bite", "bites"))
     }
 
     private func edamame(_ ctx: Pen) {
@@ -721,7 +749,7 @@ private struct BreakDraw {
             g.fill(Path(roundedRect: CGRect(x: -7, y: -16, width: 14, height: 32), cornerRadius: 7), with: .color(color.opacity(0.8)))
             for j in 0..<3 { dot(g, CGPoint(x: 0, y: -9 + CGFloat(j) * 9), 3.6, color) }
         }
-        label(ctx, "\(left) pods left")
+        label(ctx, countLeft(left, "pod", "pods"))
     }
 
     private func chocolate(_ ctx: Pen) {
@@ -748,7 +776,7 @@ private struct BreakDraw {
             ctx.stroke(Path(ellipseIn: CGRect(x: c.x - 9, y: c.y - 9, width: 18, height: 18)), with: .color(color), lineWidth: 3)
             dot(ctx, c, 3, color.opacity(0.35))
         }
-        label(ctx, "\(left) slices left")
+        label(ctx, countLeft(left, "slice", "slices"))
     }
 
     private func ricecake(_ ctx: Pen) {
@@ -758,6 +786,6 @@ private struct BreakDraw {
             dot(l, CGPoint(x: 50, y: 72), 28, color.opacity(0.6))
             for k in 0..<14 { dot(l, CGPoint(x: 30 + CGFloat((k * 13) % 40), y: 54 + CGFloat((k * 17) % 36)), 1.5, .white.opacity(0.5)) }
         }
-        label(ctx, "\(max(0, 5 - b)) bites left")
+        label(ctx, countLeft(max(0, 5 - b), "bite", "bites"))
     }
 }

@@ -129,7 +129,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         moveRest.round = 2
         moveRest.phase = .rest
         moveRest.breakKind = .move
-        moveRest.activity = "Torso twists"
+        moveRest.activity = "Side bends"
         let moveBreak = running(nil, total: 300, left: 214.4, pomodoro: moveRest)
         var waterRest = moveRest
         waterRest.breakKind = .hydrate
@@ -153,7 +153,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let pomoNext = running(nil, total: 1_500, left: 931.4, pomodoro: focusNext)
         var withBreaks = running("Writing sprint", total: 180, left: 121.4)
         withBreaks.steps = [TimeBlock(name: "Writing", seconds: 1_500),
-                            TimeBlock(name: "Move break", seconds: 180, isBreak: true, breakKind: .move, activity: "Shoulder rolls"),
+                            TimeBlock(name: "Move break", seconds: 180, isBreak: true, breakKind: .move, activity: "Reach for the sky"),
                             TimeBlock(name: "Editing", seconds: 1_500),
                             TimeBlock(name: "Hydrate break", seconds: 120, isBreak: true, breakKind: .hydrate)]
         withBreaks.stepIndex = 1
