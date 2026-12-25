@@ -235,6 +235,24 @@ final class TimerStore: ObservableObject {
         }
     }
 
+    /// Guided breaks: change the running break to another kind or activity,
+    /// from the break card. The clock keeps running.
+    func setBreak(_ id: UUID, kind: BreakKind, activity: String?) {
+        mutate(id) { t in
+            let pick = activity ?? settings.pickActivity(kind).name
+            if var c = t.pomodoro, c.isBreak {
+                c.breakKind = kind
+                c.activity = pick
+                t.pomodoro = c
+            } else if var steps = t.steps, let i = t.stepIndex, steps.indices.contains(i), steps[i].isBreak {
+                steps[i].breakKind = kind
+                steps[i].activity = pick
+                if BreakKind.read(steps[i].name) != nil || steps[i].name == "Break" { steps[i].name = "\(kind.title) break" }
+                t.steps = steps
+            }
+        }
+    }
+
     /// Guided breaks: end the break now and go back to work.
     func endBreak(_ id: UUID) {
         guard let t = timer(id) else { return }

@@ -260,9 +260,69 @@ struct BreakCard: View {
     let timer: DriftTimer
     let now: BreakNow
     @ObservedObject var store: TimerStore
+    @ObservedObject var settings: AppSettings
     let scale: CGFloat
 
     private var s: CGFloat { min(scale, 1.15) }
+
+    /// "MOVE BREAK ⌄": pick another kind of break, right on the card.
+    private func kindMenu(_ kind: BreakKind) -> some View {
+        Menu {
+            ForEach(BreakKind.allCases) { k in
+                Button {
+                    withAnimation(Theme.quick) { store.setBreak(timer.id, kind: k, activity: nil) }
+                } label: {
+                    Label(k == kind ? "\(k.title) break  ✓" : "\(k.title) break", systemImage: k.symbol)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text("\(kind.title) break".uppercased())
+                    .font(.system(size: 10.5 * s, weight: .bold))
+                    .tracking(0.4)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8 * s, weight: .bold))
+            }
+            .foregroundStyle(kind.color)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Change the kind of break")
+        .accessibilityLabel("Kind of break: \(kind.title). Change")
+    }
+
+    /// The activity's name with ⌄: pick another break of the same kind.
+    private func activityMenu(_ kind: BreakKind, name: String, size: CGFloat) -> some View {
+        Menu {
+            ForEach(settings.activities(kind).filter(\.enabled)) { a in
+                Button {
+                    withAnimation(Theme.quick) { store.setBreak(timer.id, kind: kind, activity: a.name) }
+                } label: {
+                    Text(a.name == name ? "\(a.name)  ✓" : a.name)
+                }
+            }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(name)
+                    .font(.system(size: size * s, weight: .semibold))
+                    .foregroundStyle(Theme.primaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9 * s, weight: .bold))
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .help("Pick another \(kind.title.lowercased()) break")
+        .accessibilityLabel("\(name). Pick another \(kind.title.lowercased()) break")
+    }
 
     var body: some View {
         let left = timer.remaining(at: store.now)
@@ -274,9 +334,7 @@ struct BreakCard: View {
                     .font(.system(size: 10 * s, weight: .semibold))
                     .frame(width: 20 * s, height: 20 * s)
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.color.opacity(0.16)))
-                Text("\(kind.title) break".uppercased())
-                    .font(.system(size: 10.5 * s, weight: .bold))
-                    .tracking(0.4)
+                kindMenu(kind)
                 Spacer(minLength: 6)
                 Text(TimeFormatter.clock(left))
                     .font(.system(size: 20 * s, weight: .medium, design: .rounded))
@@ -293,10 +351,7 @@ struct BreakCard: View {
                         .frame(width: 84 * s, height: 104 * s)
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(kind.color.opacity(0.09)))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name)
-                            .font(.system(size: 16 * s, weight: .semibold))
-                            .foregroundStyle(Theme.primaryText)
-                            .fixedSize(horizontal: false, vertical: true)
+                        activityMenu(kind, name: exercise.name, size: 16)
                         Text(exercise.why)
                             .font(.system(size: 11.5 * s))
                             .foregroundStyle(Theme.secondaryText)
@@ -315,9 +370,7 @@ struct BreakCard: View {
                 .id(now.activity.name)
                 .transition(.opacity)
             } else {
-                Text(now.activity.name)
-                    .font(.system(size: 17 * s, weight: .semibold))
-                    .foregroundStyle(Theme.primaryText)
+                activityMenu(kind, name: now.activity.name, size: 17)
                     .padding(.top, 7)
                     .id(now.activity.name)
                     .transition(.opacity)
