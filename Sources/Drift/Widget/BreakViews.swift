@@ -262,6 +262,8 @@ struct BreakCard: View {
     @ObservedObject var store: TimerStore
     @ObservedObject var settings: AppSettings
     let scale: CGFloat
+    /// Folds the card down to a slim row with the clock and a small picture.
+    var collapse: () -> Void = {}
 
     private var s: CGFloat { min(scale, 1.15) }
 
@@ -340,6 +342,13 @@ struct BreakCard: View {
                     .font(.system(size: 20 * s, weight: .medium, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.primaryText)
+                Button(action: collapse) {
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 10 * scale, weight: .bold))
+                }
+                .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: false))
+                .help("Collapse to the clock")
+                .accessibilityLabel("Collapse the break")
             }
             .foregroundStyle(kind.color)
 
@@ -595,5 +604,67 @@ struct BreakSettingsSection: View {
     private func add(_ kind: BreakKind) {
         settings.addActivity(kind, name: newName)
         newName = ""
+    }
+}
+
+/// A break folded down: a small moving picture, the kind of break, what it
+/// is, and the clock. Click anywhere (or the arrow) to open the full card.
+struct BreakRow: View {
+    let timer: DriftTimer
+    let now: BreakNow
+    @ObservedObject var store: TimerStore
+    let scale: CGFloat
+    let expand: () -> Void
+
+    private var s: CGFloat { min(scale, 1.15) }
+
+    var body: some View {
+        let kind = now.kind
+        let left = timer.remaining(at: store.now)
+        HStack(spacing: 10 * s) {
+            Group {
+                if let exercise = BreakCatalog.find(kind: kind, name: now.activity.name) {
+                    let activityName = now.activity.name
+                    BreakPicture(exercise: exercise, color: kind.color, elapsed: { [store] date in
+                        let clock = store.activityClock(timer, activity: activityName, at: date)
+                        return exercise.pictureTime(elapsed: clock.elapsed, length: clock.length)
+                    })
+                } else {
+                    Image(systemName: kind.symbol)
+                        .font(.system(size: 13 * s, weight: .semibold))
+                        .foregroundStyle(kind.color)
+                }
+            }
+            .frame(width: 32 * s, height: 40 * s)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(kind.color.opacity(0.12)))
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(kind.title) break")
+                    .font(.system(size: 13 * s, weight: .semibold))
+                    .foregroundStyle(kind.color)
+                Text(now.activity.name)
+                    .font(.system(size: 11 * s))
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            Text(TimeFormatter.clock(left))
+                .font(.system(size: 20 * s, weight: .medium, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Theme.primaryText)
+            Button(action: expand) {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10 * scale, weight: .bold))
+            }
+            .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: true))
+            .help("Show the break")
+            .accessibilityLabel("Show the break")
+        }
+        .padding(.horizontal, 14 * s)
+        .padding(.vertical, 9 * s)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: expand)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(kind.title) break, \(now.activity.name), \(TimeFormatter.spoken(left)) left")
     }
 }

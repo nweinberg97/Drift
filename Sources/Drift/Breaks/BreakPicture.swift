@@ -272,6 +272,34 @@ private struct BreakDraw {
 
     // MARK: Figure
 
+    /// The wall, desk or chair a side-view move uses, drawn behind the figure.
+    private func props(_ ctx: Pen) {
+        guard let scene = exercise.scene else { return }
+        let ink = Ink.color(color.opacity(0.32))
+        let line = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+        func stroke(_ points: [CGPoint]) {
+            var path = Path()
+            path.addLines(points)
+            ctx.stroke(path, with: ink, style: line)
+        }
+        switch scene {
+        case "wall":
+            stroke([CGPoint(x: 92, y: 6), CGPoint(x: 92, y: 127)])
+        case "wallBehind":
+            stroke([CGPoint(x: 28, y: 6), CGPoint(x: 28, y: 127)])
+        case "desk":
+            ctx.fill(Path(roundedRect: CGRect(x: 76, y: 82, width: 26, height: 5), cornerRadius: 1.5), with: ink)
+            stroke([CGPoint(x: 97, y: 87), CGPoint(x: 97, y: 127)])
+        case "chair":
+            stroke([CGPoint(x: 24, y: 56), CGPoint(x: 26, y: 90), CGPoint(x: 45, y: 90)])
+            stroke([CGPoint(x: 27, y: 90), CGPoint(x: 27, y: 127)])
+            stroke([CGPoint(x: 43, y: 90), CGPoint(x: 44, y: 127)])
+        default:
+            return
+        }
+        stroke([CGPoint(x: 6, y: 127.5), CGPoint(x: 100, y: 127.5)])
+    }
+
     private func figure(_ ctx: Pen) {
         let poses = Pose.poses
         var from = pos.index > 0 ? (poses[exercise.steps[pos.index - 1].cue.pose] ?? .stand) : .stand
@@ -287,6 +315,7 @@ private struct BreakDraw {
         let shade = Ink.linearGradient(
             Gradient(stops: [.init(color: color, location: 0), .init(color: color.opacity(0.72), location: 1)]),
             startPoint: CGPoint(x: 0, y: 8), endPoint: CGPoint(x: 0, y: 128))
+        props(ctx)
         ctx.beginLayer()
         defer { ctx.endLayer() }
         func limb(_ a: Pt, _ b: Pt, _ c: Pt, _ w: CGFloat, _ o: Double, gap: Bool = false) {

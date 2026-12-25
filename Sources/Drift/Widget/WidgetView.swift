@@ -10,6 +10,9 @@ final class WidgetUIState: ObservableObject {
     /// Off when voice is switched off in Settings.
     @Published var voiceEnabled = true
     @Published var expanded = false
+    /// The break the person folded down to a slim row (timer and break key);
+    /// a new break opens in full again.
+    @Published var collapsedBreak: String?
     /// The running session whose blocks are being edited in the expanded widget.
     @Published var editingSession: UUID?
     /// The timer whose label is being edited in place.
@@ -238,8 +241,16 @@ struct WidgetView: View {
                         .transition(.opacity)
                 }
                 if let now = settings.breakNow(primary), ui.dialID == nil, ui.renamingID != primary.id {
-                    BreakCard(timer: primary, now: now, store: store, settings: settings, scale: scale)
-                        .transition(.opacity)
+                    let key = "\(primary.id).\(TimerStore.breakKey(primary))"
+                    if ui.collapsedBreak == key {
+                        BreakRow(timer: primary, now: now, store: store, scale: scale,
+                                 expand: { ui.collapsedBreak = nil })
+                            .transition(.opacity)
+                    } else {
+                        BreakCard(timer: primary, now: now, store: store, settings: settings, scale: scale,
+                                  collapse: { ui.collapsedBreak = key })
+                            .transition(.opacity)
+                    }
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,
                                othersCount: store.others.count, actions: actions)
@@ -282,6 +293,7 @@ struct WidgetView: View {
         .onReceive(settings.$featureVoice) { ui.voiceEnabled = $0 }
         .contextMenu { contextMenu }
         .animation(reduceMotion ? nil : Theme.quick, value: ui.expanded)
+        .animation(reduceMotion ? nil : Theme.quick, value: ui.collapsedBreak)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.hideHint)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.dialID)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.idleDial)

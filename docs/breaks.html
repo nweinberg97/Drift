@@ -56,7 +56,7 @@ body.section .desk{min-height:520px;align-content:center}
 <div class="page">
 <header>
   <h1>Guided breaks</h1>
-  <p>Every break in Temro is something specific to do, from a library of 47, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
+  <p>Every break in Temro is something specific to do, from a library of 46, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
 </header>
 
 <div class="stage">
@@ -163,6 +163,16 @@ const B = { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[35,52], er:[
 const P = (o) => ({ ...B, ...o });
 const POSE = {
   stand: P({}),
+  /* Side views, facing right, for moves that only read from the side. */
+  sideStand: { head:[53,18], neck:[53,30], sl:[50,35], sr:[54,35], el:[49,53], er:[54,53], hl:[50,70], hr:[55,70], hipl:[50,73], hipr:[54,73], kl:[50,99], kr:[54,99], fl:[50,124], fr:[55,124] },
+  sideToes: { head:[53,10], neck:[53,22], sl:[50,27], sr:[54,27], el:[49,45], er:[54,45], hl:[50,62], hr:[55,62], hipl:[50,65], hipr:[54,65], kl:[50,91], kr:[54,91], fl:[51,116], fr:[56,116] },
+  wallOut: { head:[69,23], neck:[66,34], sl:[62,40], sr:[65,40], el:[73,41], er:[76,41], hl:[86,42], hr:[89,42], hipl:[51,78], hipr:[54,78], kl:[44,101], kr:[47,101], fl:[37,124], fr:[41,124] },
+  wallIn: { head:[77,30], neck:[74,39], sl:[69,45], sr:[72,45], el:[70,56], er:[74,57], hl:[86,44], hr:[89,44], hipl:[55,80], hipr:[58,80], kl:[46,102], kr:[49,102], fl:[37,124], fr:[41,124] },
+  deskOut: { head:[68,49], neck:[64,57], sl:[59,62], sr:[62,62], el:[68,71], er:[72,71], hl:[80,80], hr:[84,80], hipl:[45,90], hipr:[48,90], kl:[36,107], kr:[39,107], fl:[28,124], fr:[32,124] },
+  deskIn: { head:[77,58], neck:[72,66], sl:[67,70], sr:[70,70], el:[68,82], er:[72,83], hl:[80,80], hr:[84,80], hipl:[49,94], hipr:[52,94], kl:[38,109], kr:[41,109], fl:[28,124], fr:[32,124] },
+  chairUp: { head:[56,18], neck:[56,30], sl:[53,35], sr:[57,35], el:[62,47], er:[66,47], hl:[72,52], hr:[76,52], hipl:[51,73], hipr:[55,73], kl:[52,99], kr:[56,99], fl:[53,124], fr:[57,124] },
+  chairDown: { head:[54,38], neck:[51,48], sl:[47,53], sr:[50,53], el:[60,58], er:[64,58], hl:[72,56], hr:[76,56], hipl:[36,85], hipr:[39,85], kl:[58,90], kr:[61,90], fl:[56,124], fr:[59,124] },
+  wallSit: { head:[38,32], neck:[37,44], sl:[35,50], sr:[38,50], el:[44,66], er:[47,66], hl:[56,82], hr:[59,82], hipl:[35,86], hipr:[38,86], kl:[61,87], kr:[64,87], fl:[61,124], fr:[64,124] },
   hips: P({ el:[28,52], er:[72,52], hl:[43,70], hr:[57,70] }),
   twistL: P({ head:[46,18], neck:[48,30], sl:[41,34], sr:[58,35], el:[30,50], er:[67,52], hl:[43,70], hr:[57,70] }),
   twistR: P({ head:[54,18], neck:[52,30], sl:[42,35], sr:[59,34], el:[33,52], er:[70,50], hl:[43,70], hr:[57,70] }),
@@ -220,15 +230,15 @@ const EX = {
     { name:'Cross-body shoulder stretch', area:'Shoulders', why:'Stretches the back of the shoulder.', rep:[['Left arm across, hold it at the elbow', 15, 'crossL'], ['Switch to the right arm', 15, 'crossR']], reps:1 },
     { name:'Triceps stretch', area:'Arms', why:'Stretches the backs of your arms and your sides.', rep:[['Left hand behind your head, press the elbow', 15, 'triL'], ['Switch sides', 15, 'triR']], reps:1 },
     { name:'Standing quad stretch', area:'Thighs', why:'Stretches the fronts of your legs. Hold a desk for balance.', rep:[['Left heel to your seat, hold the ankle', 15, 'quadL'], ['Switch legs', 15, 'quadR']], reps:1 },
-    { viz:'eyes', name:'20-20-20 eye reset', area:'Eyes', why:'Look 20 feet away for 20 seconds to relax your focus.', rep:[['Look at something far away', 20, 'far'], ['Blink slowly', 5, 'stand']], reps:2 }
   ],
   workout: [
-    { name:'Squats', area:'Legs', why:'The biggest muscles you have, woken up in a minute.', setup:['Feet shoulder-width', 3, 'stand'], rep:[['Sit back and down', 1.6, 'squat'], ['Drive up', 1.4, 'stand']], reps:15 },
-    { name:'Jumping jacks', area:'Cardio', why:'A quick heart-rate lift. Use step jacks if someone is below you.', rep:[['Jump out, arms up', .7, 'jack'], ['Jump in, arms down', .7, 'stand']], reps:30 },
-    { name:'High knees', area:'Cardio', why:'Knees up to hip height, as fast as feels good.', rep:[['Left knee up', .5, 'marchL'], ['Right knee up', .5, 'marchR']], reps:30 },
     { name:'Step jacks', area:'Cardio', why:'Jumping jacks without the jump. Quiet enough for an office.', rep:[['Step out, arms up', 1.4, 'jack'], ['Step in, arms down', 1.4, 'stand']], reps:15 },
+    { scene:'wall', name:'Wall push-ups', area:'Chest and arms', why:'Push-ups standing up. Easy on the wrists, fine in any office.', setup:['Hands on the wall, shoulder height', 3, 'wallOut'], rep:[['Lean in slowly', 1.6, 'wallIn'], ['Push back', 1.4, 'wallOut']], reps:12 },
+    { scene:'desk', name:'Desk push-ups', area:'Chest and arms', why:"A step harder than the wall. Use a desk that won't slide.", setup:['Hands on the edge of your desk', 3, 'deskOut'], rep:[['Lower your chest', 1.6, 'deskIn'], ['Push back up', 1.4, 'deskOut']], reps:10 },
+    { scene:'chair', name:'Chair squats', area:'Legs', why:'Sit down and stand up, without using your hands.', setup:['Stand in front of your chair', 3, 'chairUp'], rep:[['Sit back until you touch the seat', 1.8, 'chairDown'], ['Stand up tall', 1.6, 'chairUp']], reps:10 },
+    { name:'Calf raises', area:'Calves', why:'Wakes up your legs and helps blood flow after sitting.', setup:['Stand tall, hand on the desk if you like', 3, 'sideStand'], rep:[['Up onto your toes', 1.2, 'sideToes'], ['Slowly down', 1.4, 'sideStand']], reps:15 },
     { name:'Standing knee to elbow', area:'Core', why:'A standing crunch. Bring knee and opposite elbow together.', rep:[['Left knee to right elbow', 1.2, 'crunchL'], ['Right knee to left elbow', 1.2, 'crunchR']], reps:12 },
-    { name:'Wall sit', area:'Legs', why:'Back against the wall, thighs level. Harder than it looks.', setup:['Back to the wall, slide down', 4, 'squat'], rep:[['Hold', 30, 'squat'], ['Stand and shake out', 10, 'stand']], reps:2 },
+    { scene:'wallBehind', name:'Wall sit', area:'Legs', why:'Back against the wall, thighs level. Harder than it looks.', setup:['Back to the wall, slide down', 4, 'wallSit'], rep:[['Hold', 30, 'wallSit'], ['Stand and shake out', 10, 'sideStand']], reps:2 },
     { viz:'stairs', name:'Stair climb', area:'Legs and heart', why:'Up and down a flight of stairs, at a steady pace. Hold the rail.', rep:[['Steady steps', 4, 'walk']], reps:30 }
   ],
   walk: [
@@ -258,7 +268,6 @@ const EX = {
     { viz:'orange', name:'An orange', area:'Fruit', why:'Vitamin C, and peeling it is a break in itself.', setup:['Peel it slowly', 20, 'peel'], rep:[['One segment', 5, 'bite'], ['Chew', 5, 'chew']], reps:8 },
     { viz:'egg', name:'A boiled egg', area:'Protein', why:'Simple protein, ready in the fridge.', rep:[['Bite', 6, 'bite'], ['Chew', 6, 'chew']], reps:4 },
     { viz:'edamame', name:'Edamame', area:'Protein', why:'Plant protein you pop straight from the pod.', rep:[['Pop a pod', 5, 'bite'], ['Chew', 4, 'chew']], reps:8 },
-    { viz:'chocolate', name:'Two squares of dark chocolate', area:'Treat', why:'70% or darker. Let it melt slowly.', rep:[['Let a square melt', 15, 'bite'], ['Notice the taste', 10, 'chew']], reps:2 },
     { viz:'cucumber', name:'Cucumber slices', area:'Vegetables', why:'Mostly water, so it hydrates too.', rep:[['A slice', 4, 'bite'], ['Chew', 4, 'chew']], reps:10 },
     { viz:'ricecake', name:'Rice cake with peanut butter', area:'Carbs and protein', why:'Crunchy, light and filling.', rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:5 }
   ],
@@ -306,6 +315,17 @@ $('kinds').innerHTML = Object.keys(EX).map(k => `<button type="button" data-k="$
 const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
 const ease = f => -(Math.cos(Math.PI * f) - 1) / 2;
 let figN = 0;
+/* The wall, desk or chair a side-view move uses, behind the figure. */
+function propsSVG(scene, col) {
+  const l = d => `<path d="${d}" fill="none" stroke="${col}" stroke-opacity=".32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const floor = l('M6 127.5H100');
+  if (scene === 'wall') return l('M92 6V127') + floor;
+  if (scene === 'wallBehind') return l('M28 6V127') + floor;
+  if (scene === 'desk') return `<rect x="76" y="82" width="26" height="5" rx="1.5" fill="${col}" fill-opacity=".32"/>` + l('M97 87V127') + floor;
+  if (scene === 'chair') return l('M24 56L26 90H45') + l('M27 90V127') + l('M43 90L44 127') + floor;
+  return '';
+}
+
 function figureSVG(p, col) {
   const id = 'fg' + (++figN % 1000);
   const pt = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
@@ -554,7 +574,7 @@ function frame() {
     let f = Math.min(1, ci / Math.min(1.3, c.secs * .7));
     if (c.alt) { const half = Math.floor(ci) % 2; from = POSE[half ? c.pose : c.alt]; to = POSE[half ? c.alt : c.pose]; f = ci % 1; }
     const p = {}; for (const j in B) p[j] = lerp(from[j], to[j], ease(f));
-    fig = figureSVG(p, col);
+    fig = propsSVG(ex.scene, col) + figureSVG(p, col);
   }
   const rep = c.n && ex.reps > 1 && ex.reps <= 20 ? `${c.n} of ${ex.reps}` : '';
   const nx = plan[pi + 1];
