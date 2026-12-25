@@ -44,16 +44,23 @@ final class WidgetController: NSObject, NSWindowDelegate {
         // session's blocks, a rename), give it the keyboard. Waiting for the
         // next click left fields dead right after launch, when macOS doesn't
         // make the widget key by itself.
-        Publishers.CombineLatest4(ui.$typingID, ui.$renamingID, ui.$editingSession, ui.$blockDraft)
-            .map { $0 != nil || $1 != nil || $2 != nil || $3 != nil }
-            .removeDuplicates()
-            .filter { $0 }
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                guard let self, self.panel.isVisible, !self.panel.isKeyWindow else { return }
-                self.panel.takeKeyboard()
-            }
-            .store(in: &cancellables)
+        let opened: [AnyPublisher<Bool, Never>] = [
+            ui.$typingID.map { (id: UUID?) -> Bool in id != nil }.eraseToAnyPublisher(),
+            ui.$renamingID.map { (id: UUID?) -> Bool in id != nil }.eraseToAnyPublisher(),
+            ui.$editingSession.map { (id: UUID?) -> Bool in id != nil }.eraseToAnyPublisher(),
+            ui.$blockDraft.map { (draft: BlockDraft?) -> Bool in draft != nil }.eraseToAnyPublisher(),
+        ]
+        for publisher in opened {
+            publisher
+                .removeDuplicates()
+                .filter { (isOpen: Bool) -> Bool in isOpen }
+                .receive(on: RunLoop.main)
+                .sink { [weak self] (_: Bool) in
+                    guard let self, self.panel.isVisible, !self.panel.isKeyWindow else { return }
+                    self.panel.takeKeyboard()
+                }
+                .store(in: &cancellables)
+        }
 
         let actions = WidgetActions(
             openComposer: { [weak self] in
