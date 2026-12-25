@@ -1562,6 +1562,9 @@ private struct BlockEditor: View {
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
                 .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(nameFocused ? Theme.accent : Color.clear, lineWidth: 1))
                 .onAppear { if draft.name.isEmpty { DispatchQueue.main.async { nameFocused = true } } }
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                    if note.object is FloatingPanel, draft.name.isEmpty { nameFocused = true }
+                }
 
             // Click a time to type it exactly; drag on the timeline for rough moves.
             HStack(alignment: .firstTextBaseline, spacing: 4) {
