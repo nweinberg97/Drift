@@ -238,7 +238,7 @@ struct WidgetView: View {
                         .transition(.opacity)
                 }
                 if let now = settings.breakNow(primary), ui.dialID == nil, ui.renamingID != primary.id {
-                    BreakCard(timer: primary, now: now, store: store, scale: scale)
+                    BreakCard(timer: primary, now: now, store: store, settings: settings, scale: scale)
                         .transition(.opacity)
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,

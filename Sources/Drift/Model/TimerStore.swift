@@ -109,7 +109,12 @@ final class TimerStore: ObservableObject {
     @discardableResult
     func startSession(name: String?, steps: [TimeBlock], remember: Bool = true) -> DriftTimer {
         let current = Date()
-        let blocks = steps.map { TimeBlock(name: $0.name, seconds: max(60, $0.seconds)) }
+        // Keep each block's break kind and activity: dropping them turned
+        // "move 3m" into a plain timer, with no picture and no break card.
+        let blocks = steps.map {
+            TimeBlock(name: $0.name, seconds: max(60, $0.seconds),
+                      isBreak: $0.isBreak, breakKind: $0.breakKind, activity: $0.activity)
+        }
         var timer = DriftTimer(name: name, duration: blocks.first?.seconds ?? settings.defaultDuration, createdAt: current)
         timer.steps = blocks
         timer.stepIndex = 0
@@ -225,6 +230,24 @@ final class TimerStore: ObservableObject {
                 t.pomodoro = c
             } else if var steps = t.steps, let i = t.stepIndex, steps.indices.contains(i), steps[i].isBreak, let kind = steps[i].breakKind {
                 steps[i].activity = settings.pickActivity(kind, avoiding: steps[i].activity).name
+                t.steps = steps
+            }
+        }
+    }
+
+    /// Guided breaks: change the running break to another kind or activity,
+    /// from the break card. The clock keeps running.
+    func setBreak(_ id: UUID, kind: BreakKind, activity: String?) {
+        mutate(id) { t in
+            let pick = activity ?? settings.pickActivity(kind).name
+            if var c = t.pomodoro, c.isBreak {
+                c.breakKind = kind
+                c.activity = pick
+                t.pomodoro = c
+            } else if var steps = t.steps, let i = t.stepIndex, steps.indices.contains(i), steps[i].isBreak {
+                steps[i].breakKind = kind
+                steps[i].activity = pick
+                if BreakKind.read(steps[i].name) != nil || steps[i].name == "Break" { steps[i].name = "\(kind.title) break" }
                 t.steps = steps
             }
         }

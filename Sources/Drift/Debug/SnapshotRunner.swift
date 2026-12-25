@@ -298,6 +298,33 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             }
         }
 
+        // The real path, end to end: typed text → parser → startSession. The
+        // scenes above build timers directly, which once hid a bug where
+        // starting a session dropped every block's break.
+        store.replaceAll([], primary: nil)
+        schedule.replaceAll([], prompt: nil)
+        if let spec = SessionParser.parse("move 3m, writing 25m") {
+            let started = store.startSession(name: "Real path", steps: spec.steps, remember: false)
+            store.replaceAll(store.timers, primary: started.id)
+            guard let live = store.primary, settings.breakNow(live) != nil else {
+                FileHandle.standardError.write("Snapshot check failed: a typed \"move 3m\" session started without its break.\n".data(using: .utf8)!)
+                exit(1)
+            }
+            let ui = WidgetUIState()
+            let actions = WidgetActions(
+                openComposer: {}, openVoice: {}, acknowledge: {}, hide: {},
+                resize: { _ in }, focusPanel: {}, releaseFocus: {}
+            )
+            await render(WidgetView(store: store, settings: settings, ui: ui, schedule: schedule, actions: actions),
+                         name: "89-break-real-path", dark: false)
+            await render(BreakMenuPanel(store: store, settings: settings, width: 300)
+                            .background(Color(nsColor: .windowBackgroundColor)),
+                         name: "89b-menu-break-real-path", dark: true)
+        } else {
+            FileHandle.standardError.write("Snapshot check failed: \"move 3m, writing 25m\" didn't parse.\n".data(using: .utf8)!)
+            exit(1)
+        }
+
         // Launcher states.
         let runner = CommandRunner(store: store, settings: settings)
         let launcher: [(String, String, Bool, Bool)] = [

@@ -252,7 +252,8 @@ final class AppSettings: ObservableObject {
     func remember(session name: String, steps: [TimeBlock]) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, steps.count > 1 else { return }
-        let clean = steps.map { TimeBlock(name: $0.name, seconds: $0.seconds) }
+        // Saved sessions keep their breaks; the activity is picked fresh each run.
+        let clean = steps.map { TimeBlock(name: $0.name, seconds: $0.seconds, isBreak: $0.isBreak, breakKind: $0.breakKind) }
         var list = savedSessions.filter { $0.id != trimmed.lowercased() }
         list.insert(SavedSession(name: trimmed, steps: clean), at: 0)
         savedSessions = Array(list.prefix(8))
