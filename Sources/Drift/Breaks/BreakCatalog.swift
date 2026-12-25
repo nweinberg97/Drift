@@ -5,7 +5,7 @@ import Foundation
 // The guided-break library: what to do on each kind of break, as a short
 // sequence of cues ("Twist left", 2 seconds, pose "twistL") repeated a number
 // of times. Generated from the website's break catalog (docs/breaks.html) so
-// the app and the site show the same 47 activities.
+// the app and the site show the same 46 activities.
 
 /// One cue: what to say, for how long, and which pose or picture to show.
 struct BreakCue: Equatable {
@@ -115,7 +115,6 @@ enum BreakCatalog {
         BreakExercise(.move, "cross-body-shoulder-stretch", "Cross-body shoulder stretch", "Shoulders", "Stretches the back of the shoulder.", rep: [BreakCue("Left arm across, hold it at the elbow", 15, "crossL", alt: nil), BreakCue("Switch to the right arm", 15, "crossR", alt: nil)], reps: 1),
         BreakExercise(.move, "triceps-stretch", "Triceps stretch", "Arms", "Stretches the backs of your arms and your sides.", rep: [BreakCue("Left hand behind your head, press the elbow", 15, "triL", alt: nil), BreakCue("Switch sides", 15, "triR", alt: nil)], reps: 1),
         BreakExercise(.move, "standing-quad-stretch", "Standing quad stretch", "Thighs", "Stretches the fronts of your legs. Hold a desk for balance.", rep: [BreakCue("Left heel to your seat, hold the ankle", 15, "quadL", alt: nil), BreakCue("Switch legs", 15, "quadR", alt: nil)], reps: 1),
-        BreakExercise(.move, "20-20-20-eye-reset", "20-20-20 eye reset", "Eyes", "Look 20 feet away for 20 seconds to relax your focus.", rep: [BreakCue("Look at something far away", 20, "far", alt: nil), BreakCue("Blink slowly", 5, "stand", alt: nil)], reps: 2, viz: "eyes"),
         // Workout
         BreakExercise(.workout, "squats", "Squats", "Legs", "The biggest muscles you have, woken up in a minute.", setup: BreakCue("Feet shoulder-width", 3, "stand", alt: nil), rep: [BreakCue("Sit back and down", 1.6, "squat", alt: nil), BreakCue("Drive up", 1.4, "stand", alt: nil)], reps: 15),
         BreakExercise(.workout, "jumping-jacks", "Jumping jacks", "Cardio", "A quick heart-rate lift. Use step jacks if someone is below you.", rep: [BreakCue("Jump out, arms up", 0.7, "jack", alt: nil), BreakCue("Jump in, arms down", 0.7, "stand", alt: nil)], reps: 30),

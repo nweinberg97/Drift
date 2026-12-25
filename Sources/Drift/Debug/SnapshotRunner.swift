@@ -317,6 +317,13 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             )
             await render(WidgetView(store: store, settings: settings, ui: ui, schedule: schedule, actions: actions),
                          name: "89-break-real-path", dark: false)
+            // Folded down to the slim row, in light and dark.
+            ui.collapsedBreak = "\(live.id).\(TimerStore.breakKey(live))"
+            await render(WidgetView(store: store, settings: settings, ui: ui, schedule: schedule, actions: actions),
+                         name: "89c-break-collapsed", dark: false)
+            await render(WidgetView(store: store, settings: settings, ui: ui, schedule: schedule, actions: actions),
+                         name: "89d-break-collapsed-dark", dark: true)
+            ui.collapsedBreak = nil
             await render(BreakMenuPanel(store: store, settings: settings, width: 300)
                             .background(Color(nsColor: .windowBackgroundColor)),
                          name: "89b-menu-break-real-path", dark: true)
