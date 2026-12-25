@@ -141,7 +141,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             c.activity = activity
             return running(nil, total: 300, left: left, pomodoro: c)
         }
-        let workoutBreak = breakShot(.workout, "Squats", left: 291.2)
+        let workoutBreak = breakShot(.workout, "Wall push-ups", left: 291.2)
         let walkBreak = breakShot(.walk, "Walk around the block", left: 250.6)
         let breatheBreak = breakShot(.breathe, "Box breathing", left: 287.0)
         let snackBreak = breakShot(.snack, "An apple", left: 260.0)
