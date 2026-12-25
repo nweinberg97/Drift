@@ -47,8 +47,12 @@ struct BreakMenuPanel: View {
             }
 
             if let exercise = BreakCatalog.find(kind: kind, name: now.activity.name) {
-                BreakPicture(exercise: exercise, color: kind.color,
-                             elapsed: { date in max(0, timer.duration - timer.remaining(at: date)) })
+                let activityName = now.activity.name
+                let pictureTime: (Date) -> Double = { [store] date in
+                    let clock = store.activityClock(timer, activity: activityName, at: date)
+                    return exercise.pictureTime(elapsed: clock.elapsed, length: clock.length)
+                }
+                BreakPicture(exercise: exercise, color: kind.color, elapsed: pictureTime)
                     .frame(maxWidth: .infinity)
                     .frame(height: 176)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(kind.color.opacity(0.09)))
@@ -62,7 +66,7 @@ struct BreakMenuPanel: View {
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
-                Text(breakCue(exercise, at: elapsed)?.cue.text ?? "")
+                Text(breakCue(exercise, at: pictureTime(store.now))?.cue.text ?? "")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(kind.color)
                     .fixedSize(horizontal: false, vertical: true)

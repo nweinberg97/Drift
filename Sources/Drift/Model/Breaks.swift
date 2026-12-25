@@ -1,7 +1,7 @@
 import DriftCore
 import Foundation
 
-/// One thing to do on a break: "Torso twists", with a one-line how-to and,
+/// One thing to do on a break: "Side bends", with a one-line how-to and,
 /// for movements, a few short steps.
 struct BreakActivity: Codable, Identifiable, Equatable {
     var id: String

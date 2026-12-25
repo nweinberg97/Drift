@@ -129,7 +129,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         moveRest.round = 2
         moveRest.phase = .rest
         moveRest.breakKind = .move
-        moveRest.activity = "Torso twists"
+        moveRest.activity = "Side bends"
         let moveBreak = running(nil, total: 300, left: 214.4, pomodoro: moveRest)
         var waterRest = moveRest
         waterRest.breakKind = .hydrate
@@ -153,7 +153,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let pomoNext = running(nil, total: 1_500, left: 931.4, pomodoro: focusNext)
         var withBreaks = running("Writing sprint", total: 180, left: 121.4)
         withBreaks.steps = [TimeBlock(name: "Writing", seconds: 1_500),
-                            TimeBlock(name: "Move break", seconds: 180, isBreak: true, breakKind: .move, activity: "Shoulder rolls"),
+                            TimeBlock(name: "Move break", seconds: 180, isBreak: true, breakKind: .move, activity: "Reach for the sky"),
                             TimeBlock(name: "Editing", seconds: 1_500),
                             TimeBlock(name: "Hydrate break", seconds: 120, isBreak: true, breakKind: .hydrate)]
         withBreaks.stepIndex = 1
@@ -323,6 +323,36 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         } else {
             FileHandle.standardError.write("Snapshot check failed: \"move 3m, writing 25m\" didn't parse.\n".data(using: .utf8)!)
             exit(1)
+        }
+
+        // Contact sheets: every break at each of its steps, drawn by the app.
+        for kind in BreakKind.allCases {
+            let list = BreakCatalog.all.filter { $0.kind == kind }
+            let sheet = VStack(alignment: .leading, spacing: 8) {
+                ForEach(list, id: \.id) { ex in
+                    HStack(alignment: .top, spacing: 6) {
+                        Text(ex.name)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.black)
+                            .frame(width: 120, alignment: .leading)
+                        ForEach(Array(sheetTimes(ex).enumerated()), id: \.offset) { _, t in
+                            VStack(spacing: 2) {
+                                BreakPicture(exercise: ex, color: kind.color, elapsed: { _ in t })
+                                    .frame(width: 64, height: 80)
+                                    .background(kind.color.opacity(0.08))
+                                Text(breakCue(ex, at: t)?.cue.text ?? "")
+                                    .font(.system(size: 7))
+                                    .foregroundStyle(Color.black)
+                                    .lineLimit(2)
+                                    .frame(width: 64, height: 18, alignment: .top)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(10)
+            .background(Color.white)
+            await render(sheet, name: "90-sheet-\(kind.rawValue)", dark: false)
         }
 
         // Launcher states.
@@ -624,3 +654,19 @@ final class SnapshotWindow: NSWindow {
     override var backingScaleFactor: CGFloat { 4 }
 }
 #endif
+
+/// Moments to draw for a break on its contact sheet: partway into each new
+/// pose for movements; evenly through the break for snacks and drinks.
+@MainActor
+private func sheetTimes(_ ex: BreakExercise) -> [Double] {
+    if ex.kind == .snack || ex.kind == .hydrate {
+        return [0, 0.2, 0.4, 0.6, 0.8, 0.999].map { ex.pictureTime(elapsed: $0 * 300, length: 300) }
+    }
+    var out: [Double] = [], t = 0.0, last = ""
+    for step in ex.steps {
+        if step.cue.pose != last, out.count < 7 { out.append(t + step.cue.secs * 0.7) }
+        last = step.cue.pose
+        t += step.cue.secs
+    }
+    return out
+}

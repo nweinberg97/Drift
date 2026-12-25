@@ -56,7 +56,7 @@ body.section .desk{min-height:520px;align-content:center}
 <div class="page">
 <header>
   <h1>Guided breaks</h1>
-  <p>Every break in Temro is something specific to do, from a library of 77, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
+  <p>Every break in Temro is something specific to do, from a library of 47, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
 </header>
 
 <div class="stage">
@@ -214,41 +214,21 @@ const POSE = {
 /* Exercises: name, what it's for, cue list [text, seconds, pose, alt pose for a rhythm] repeated reps times. */
 const EX = {
   move: [
-    { name:'Shoulder rolls', area:'Shoulders', why:'Undoes the hunch.', rep:[['Shoulders up', 1.2, 'shrug'], ['Roll back and down', 1.8, 'rollBack']], reps:10 },
     { name:'Reach for the sky', area:'Whole body', why:'A full stretch, top to bottom.', rep:[['Reach up tall', 4, 'reach'], ['Arms down, shake out', 2, 'stand']], reps:5 },
     { name:'Side bends', area:'Sides', why:'Stretches the muscles along your ribs and waist.', rep:[['Reach over to the left', 4, 'sideL'], ['Back to centre', 1.5, 'stand'], ['Reach over to the right', 4, 'sideR'], ['Back to centre', 1.5, 'stand']], reps:4 },
-    { name:'Torso twists', area:'Back', why:'Loosens the spine after sitting.', setup:['Feet hip-width, hands on hips', 3, 'hips'], rep:[['Twist left', 2, 'twistL'], ['Twist right', 2, 'twistR']], reps:8 },
     { name:'Arm circles', area:'Shoulders', why:'Warms up stiff shoulders.', setup:['Arms out to the sides', 3, 'tpose'], rep:[['Small circles forward', 8, 'circA', 'circB'], ['Now backward', 8, 'circB', 'circA']], reps:2 },
-    { name:'Touch your toes', area:'Hamstrings', why:'Lengthens the backs of your legs and your lower back.', rep:[['Fold forward, soft knees', 8, 'fold'], ['Roll up slowly', 4, 'stand']], reps:3 },
-    { name:'Neck stretch', area:'Neck', why:'Eases the strain from looking at a screen.', rep:[['Right ear to right shoulder', 6, 'neckR'], ['Back to centre', 2, 'stand'], ['Left ear to left shoulder', 6, 'neckL'], ['Back to centre', 2, 'stand']], reps:2, tail:['Chin to chest, slow breath', 6, 'chin'] },
-    { name:'Chest opener', area:'Posture', why:'Opens the chest and pulls shoulders back.', setup:['Clasp hands behind you', 3, 'open'], rep:[['Lift your chest, squeeze', 5, 'open'], ['Relax', 3, 'stand']], reps:4 },
-    { name:'Wrist reset', area:'Wrists', why:'For hours of keyboard and trackpad.', rep:[['Circle your wrists', 4, 'wristA', 'wristB'], ['Other direction', 4, 'wristB', 'wristA'], ['Spread fingers wide', 3, 'fist']], reps:2 },
-    { name:'Chin tucks', area:'Neck', why:'Undoes \u201cscreen neck\u201d by pulling your head back over your shoulders.', rep:[['Glide your chin straight back', 3, 'tuck'], ['Relax', 2, 'stand']], reps:8 },
     { name:'Cross-body shoulder stretch', area:'Shoulders', why:'Stretches the back of the shoulder.', rep:[['Left arm across, hold it at the elbow', 15, 'crossL'], ['Switch to the right arm', 15, 'crossR']], reps:1 },
-    { name:'Hip circles', area:'Hips', why:'Loosens hips that have been folded in a chair.', setup:['Hands on hips', 3, 'hips'], rep:[['Slow circles one way', 8, 'hipCL', 'hipCR'], ['Now the other way', 8, 'hipCR', 'hipCL']], reps:2 },
     { name:'Triceps stretch', area:'Arms', why:'Stretches the backs of your arms and your sides.', rep:[['Left hand behind your head, press the elbow', 15, 'triL'], ['Switch sides', 15, 'triR']], reps:1 },
-    { name:'Upper back stretch', area:'Upper back', why:'Rounds out the tight spot between your shoulder blades.', rep:[['Arms forward, round your upper back', 8, 'hug'], ['Relax', 3, 'stand']], reps:3 },
     { name:'Standing quad stretch', area:'Thighs', why:'Stretches the fronts of your legs. Hold a desk for balance.', rep:[['Left heel to your seat, hold the ankle', 15, 'quadL'], ['Switch legs', 15, 'quadR']], reps:1 },
-    { name:'Shoulder blade squeeze', area:'Upper back', why:'Wakes up the muscles that hold you upright.', rep:[['Squeeze shoulder blades together', 3, 'open'], ['Release', 2, 'stand']], reps:10 },
-    { name:'Lunge stretch', area:'Hips', why:'Lengthens the hip flexors that sitting shortens.', rep:[['Left foot forward, sink down', 15, 'lungeL'], ['Switch sides', 15, 'lungeR']], reps:1 },
     { viz:'eyes', name:'20-20-20 eye reset', area:'Eyes', why:'Look 20 feet away for 20 seconds to relax your focus.', rep:[['Look at something far away', 20, 'far'], ['Blink slowly', 5, 'stand']], reps:2 }
   ],
   workout: [
     { name:'Squats', area:'Legs', why:'The biggest muscles you have, woken up in a minute.', setup:['Feet shoulder-width', 3, 'stand'], rep:[['Sit back and down', 1.6, 'squat'], ['Drive up', 1.4, 'stand']], reps:15 },
     { name:'Jumping jacks', area:'Cardio', why:'A quick heart-rate lift. Use step jacks if someone is below you.', rep:[['Jump out, arms up', .7, 'jack'], ['Jump in, arms down', .7, 'stand']], reps:30 },
-    { name:'Wall push-ups', area:'Chest and arms', why:'Push-ups without the floor. Step further back to make them harder.', setup:['Hands on the wall, shoulder-width', 4, 'pushOut'], rep:[['Bend your elbows, chest to the wall', 1.6, 'pushIn'], ['Push back', 1.4, 'pushOut']], reps:12 },
-    { name:'Lunges', area:'Legs', why:'One leg at a time, for balance and strength.', rep:[['Left foot forward, lower', 2, 'lungeL'], ['Back to standing', 1, 'stand'], ['Right foot forward, lower', 2, 'lungeR'], ['Back to standing', 1, 'stand']], reps:8 },
     { name:'High knees', area:'Cardio', why:'Knees up to hip height, as fast as feels good.', rep:[['Left knee up', .5, 'marchL'], ['Right knee up', .5, 'marchR']], reps:30 },
     { name:'Step jacks', area:'Cardio', why:'Jumping jacks without the jump. Quiet enough for an office.', rep:[['Step out, arms up', 1.4, 'jack'], ['Step in, arms down', 1.4, 'stand']], reps:15 },
     { name:'Standing knee to elbow', area:'Core', why:'A standing crunch. Bring knee and opposite elbow together.', rep:[['Left knee to right elbow', 1.2, 'crunchL'], ['Right knee to left elbow', 1.2, 'crunchR']], reps:12 },
-    { name:'Calf raises', area:'Calves', why:'Gets blood moving back up from your legs.', rep:[['Up on your toes', 1.5, 'toes'], ['Slowly down', 1.5, 'stand']], reps:15 },
-    { name:'Shadow boxing', area:'Cardio', why:'Light, quick punches. Keep your knees soft.', rep:[['Left jab', .6, 'punchL'], ['Right cross', .6, 'punchR']], reps:30 },
-    { name:'Chair squats', area:'Legs', why:'Squats with a chair behind you, so you know how low to go.', setup:['Chair behind you, feet shoulder-width', 3, 'stand'], rep:[['Lower until you touch the chair', 2, 'squat'], ['Stand up tall', 2, 'stand']], reps:10 },
-    { name:'Desk push-ups', area:'Chest and arms', why:'Hands on a sturdy desk edge. Check it won\u2019t slide first.', setup:['Hands on the desk edge, body straight', 4, 'pushOut'], rep:[['Lower your chest', 1.6, 'pushIn'], ['Push back up', 1.4, 'pushOut']], reps:10 },
     { name:'Wall sit', area:'Legs', why:'Back against the wall, thighs level. Harder than it looks.', setup:['Back to the wall, slide down', 4, 'squat'], rep:[['Hold', 30, 'squat'], ['Stand and shake out', 10, 'stand']], reps:2 },
-    { name:'Butt kicks', area:'Cardio', why:'Jog in place and kick your heels up behind you.', rep:[['Left heel up', .5, 'kickL'], ['Right heel up', .5, 'kickR']], reps:30 },
-    { name:'Squat to calf raise', area:'Legs', why:'A squat, then up onto your toes at the top.', rep:[['Squat down', 1.6, 'squat'], ['Stand and rise onto your toes', 1.6, 'toes']], reps:10 },
-    { name:'March in place', area:'Cardio', why:'Raises your heart rate a little, no space needed.', rep:[['Left knee up', .9, 'marchL'], ['Right knee up', .9, 'marchR']], reps:20 },
     { viz:'stairs', name:'Stair climb', area:'Legs and heart', why:'Up and down a flight of stairs, at a steady pace. Hold the rail.', rep:[['Steady steps', 4, 'walk']], reps:30 }
   ],
   walk: [
@@ -257,12 +237,6 @@ const EX = {
     { viz:'walk', scene:'in', name:'Lap of the house', area:'Indoors', why:'Every room, no stopping to tidy.', rep:[['Keep moving', 4, 'walk']], reps:60 },
     { viz:'walk', scene:'out', name:'Walking call', area:'Connection', why:'Call someone you like and walk while you talk.', rep:[['Walk and talk', 4, 'walk']], reps:120 },
     { viz:'walk', scene:'out', pace:1.5, name:'Brisk walk', area:'Heart', why:'Fast enough that talking takes a little effort.', rep:[['Pick up the pace', 4, 'walk']], reps:120 },
-    { viz:'walk', scene:'out', pace:.6, name:'Mindful walk', area:'Calm', why:'Walk slowly and let your senses lead.', rep:[['Notice five things you can see', 30, 'walk'], ['Four things you can hear', 30, 'walk'], ['Three things you can feel', 30, 'walk']], reps:4 },
-    { viz:'walk', scene:'hall', name:'Hallway laps', area:'Indoors', why:'Back and forth down a hallway. Turn at each end.', rep:[['Walk to the end, turn around', 8, 'walk']], reps:40 },
-    { viz:'walk', scene:'in', name:'Office loop', area:'Indoors', why:'A loop of your floor. Say hi to someone on the way.', rep:[['Keep an easy pace', 4, 'walk']], reps:60 },
-    { viz:'walk', scene:'out', name:'Walk while you think', area:'Thinking', why:'Take one problem with you. Don\u2019t solve it at your desk.', rep:[['Walk and let it turn over', 4, 'walk']], reps:120 },
-    { viz:'walk', scene:'in', name:'One-song walk', area:'Music', why:'Put on one song you love and walk until it ends.', rep:[['Walk to the beat', 4, 'walk']], reps:60 },
-    { viz:'walk', scene:'in', name:'The long way round', area:'Indoors', why:'To the kitchen, bathroom or printer, by the longest route.', rep:[['Take the long way', 4, 'walk']], reps:60 },
     { viz:'walk', scene:'sun', name:'Gratitude walk', area:'Mood', why:'Think of three good things from today as you go.', rep:[['One good thing', 40, 'walk'], ['Another', 40, 'walk'], ['And one more', 40, 'walk']], reps:2 }
   ],
   hydrate: [
@@ -271,11 +245,8 @@ const EX = {
     { viz:'mug', tint:'green', name:'Green tea', area:'Tea', why:'Gentle caffeine for a morning lift.', setup:['Steep about two minutes', 15, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Breathe', 5, 'rest']], reps:8 },
     { viz:'glass', tint:'lemon', name:'Lemon water', area:'Water', why:'A slice of lemon makes plain water easier to finish.', setup:['Add a slice of lemon', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
     { viz:'glass', tint:'sparkling', name:'Sparkling water', area:'Water', why:'All the fizz of a soda, none of the sugar.', setup:['Pour a glass', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
-    { viz:'glass', tint:'cucumber', name:'Cucumber and mint water', area:'Water', why:'Cool and fresh, no sugar.', setup:['A few slices and a sprig of mint', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
     { viz:'mug', tint:'mint', name:'Peppermint tea', area:'Herbal tea', why:'Caffeine-free and good after a meal.', setup:['Steep for a few minutes', 20, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Hold the mug, breathe', 5, 'rest']], reps:8 },
     { viz:'mug', tint:'chamomile', name:'Chamomile tea', area:'Herbal tea', why:'Caffeine-free. Good later in the day.', setup:['Steep for a few minutes', 20, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Hold the mug, breathe', 5, 'rest']], reps:8 },
-    { viz:'mug', tint:'ginger', name:'Warm water with ginger', area:'Warm drink', why:'Warming and settling.', setup:['A few slices of ginger, hot water', 15, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Breathe', 5, 'rest']], reps:8 },
-    { viz:'glass', tint:'coconut', name:'Coconut water', area:'Electrolytes', why:'Natural electrolytes after a workout or a hot day.', setup:['Pour a glass', 6, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 }
   ],
   snack: [
     { viz:'apple', name:'An apple', area:'Fruit', why:'Fibre and a little natural sugar. Eat it away from the screen.', rep:[['Slow bite', 6, 'bite'], ['Chew, look around the room', 6, 'chew']], reps:8 },
@@ -298,7 +269,6 @@ const EX = {
     { name:'4-7-8 breathing', area:'Sleepy calm', why:'In for 4, hold for 7, out for 8. A deep settle.', rep:[['Breathe in through your nose', 4, 'in'], ['Hold', 7, 'hold'], ['Out through your mouth', 8, 'out']], reps:5 },
     { name:'Physiological sigh', area:'Fast reset', why:'Two breaths in, one long breath out. The quickest way to calm down.', rep:[['Breathe in', 2, 'inP'], ['Top up with a short sip of air', 1, 'in2'], ['Long, slow breath out', 6, 'out']], reps:10 },
     { name:'Coherent breathing', area:'Balance', why:'About five and a half seconds in and out. Evens out your heart rate.', rep:[['Breathe in', 5.5, 'in'], ['Breathe out', 5.5, 'out']], reps:10 },
-    { name:'Alternate nostril', area:'Focus', why:'Breathe through one side at a time. Calming and focusing.', rep:[['Close the right side, in through the left', 4, 'inL'], ['Hold', 4, 'holdN'], ['Out through the right', 4, 'outR'], ['In through the right', 4, 'inR'], ['Hold', 4, 'holdN'], ['Out through the left', 4, 'outL']], reps:4 },
     { name:'Humming breath', area:'Calm', why:'Hum as you breathe out, like a bee. The vibration slows you down.', rep:[['Breathe in', 4, 'in'], ['Hum as you breathe out', 8, 'hum']], reps:8 },
     { name:'Triangle breathing', area:'Steady', why:'In, hold, out, three counts each. Easy to remember.', rep:[['Breathe in', 3, 'in'], ['Hold', 3, 'hold'], ['Breathe out', 3, 'out']], reps:12 }
   ]

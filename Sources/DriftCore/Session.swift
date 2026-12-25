@@ -10,7 +10,7 @@ public struct TimeBlock: Codable, Equatable, Sendable {
     public var isBreak: Bool
     /// The kind of break, when you said one; nil lets Temro pick from your plan.
     public var breakKind: BreakKind?
-    /// The activity chosen for this break once it starts ("Torso twists").
+    /// The activity chosen for this break once it starts ("Side bends").
     public var activity: String?
 
     public init(name: String, seconds: TimeInterval, extra: TimeInterval = 0,

@@ -223,7 +223,30 @@ final class TimerStore: ObservableObject {
     func skipPhase(_ id: UUID) { mutate(id) { $0.advancePomodoro(from: Date()) } }
 
     /// Guided breaks: a different activity of the same kind.
+    /// Where each break's current activity began, in seconds into the break,
+    /// so a picture swapped in starts at its first step instead of part way.
+    private(set) var activityStarts: [UUID: (block: String, activity: String, at: TimeInterval)] = [:]
+
+    /// Identifies the break a timer is on now (step or Pomodoro round).
+    static func breakKey(_ t: DriftTimer) -> String {
+        "\(t.stepIndex ?? -1).\(t.pomodoro?.round ?? 0).\(t.pomodoro?.isBreak == true ? 1 : 0)"
+    }
+
+    private func markActivityStart(_ id: UUID) {
+        guard let t = timers.first(where: { $0.id == id }), let now = settings.breakNow(t) else { return }
+        activityStarts[id] = (Self.breakKey(t), now.activity.name, max(0, t.duration - t.remaining(at: Date())))
+    }
+
+    /// Seconds into the current activity, and how long it has until the break ends.
+    func activityClock(_ t: DriftTimer, activity: String, at date: Date) -> (elapsed: Double, length: Double) {
+        let inBreak = max(0, t.duration - t.remaining(at: date))
+        var start = 0.0
+        if let s = activityStarts[t.id], s.block == Self.breakKey(t), s.activity == activity { start = min(s.at, inBreak) }
+        return (inBreak - start, max(1, t.duration - start))
+    }
+
     func swapBreak(_ id: UUID) {
+        defer { markActivityStart(id) }
         mutate(id) { t in
             if var c = t.pomodoro, c.isBreak, let kind = c.breakKind {
                 c.activity = settings.pickActivity(kind, avoiding: c.activity).name
@@ -238,6 +261,7 @@ final class TimerStore: ObservableObject {
     /// Guided breaks: change the running break to another kind or activity,
     /// from the break card. The clock keeps running.
     func setBreak(_ id: UUID, kind: BreakKind, activity: String?) {
+        defer { markActivityStart(id) }
         mutate(id) { t in
             let pick = activity ?? settings.pickActivity(kind).name
             if var c = t.pomodoro, c.isBreak {
