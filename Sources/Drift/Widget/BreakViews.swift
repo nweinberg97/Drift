@@ -345,7 +345,12 @@ struct BreakCard: View {
 
             if let exercise = BreakCatalog.find(kind: kind, name: now.activity.name) {
                 // The library's activities: a picture to follow and the cue in big type.
-                let elapsed: (Date) -> Double = { date in max(0, timer.duration - timer.remaining(at: date)) }
+                // Timed from when this activity appeared, so a swap starts at step one.
+                let activityName = now.activity.name
+                let elapsed: (Date) -> Double = { [store] date in
+                    let clock = store.activityClock(timer, activity: activityName, at: date)
+                    return exercise.pictureTime(elapsed: clock.elapsed, length: clock.length)
+                }
                 HStack(alignment: .center, spacing: 12 * s) {
                     BreakPicture(exercise: exercise, color: kind.color, elapsed: elapsed)
                         .frame(width: 84 * s, height: 104 * s)

@@ -74,6 +74,14 @@ struct BreakExercise: Identifiable, Equatable {
 
     static func == (a: BreakExercise, b: BreakExercise) -> Bool { a.id == b.id }
 
+    /// The picture's clock. Movements loop. Snacks and drinks are stretched
+    /// over the whole break, so the apple starts whole and the last bite lands
+    /// as the break ends, and they stay finished rather than starting again.
+    func pictureTime(elapsed: Double, length: Double) -> Double {
+        guard kind == .snack || kind == .hydrate else { return elapsed }
+        return min(cycle - 0.001, max(0, elapsed) * cycle / max(1, length))
+    }
+
     /// Where the break is after `elapsed` seconds. The cues loop if the break
     /// runs longer than one pass.
     func position(at elapsed: Double) -> (index: Int, into: Double) {
