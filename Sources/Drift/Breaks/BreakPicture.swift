@@ -49,7 +49,8 @@ final class BreakPictureView: NSView {
         guard let exercise, !exercise.steps.isEmpty, let cg = NSGraphicsContext.current?.cgContext else { return }
         effectiveAppearance.performAsCurrentDrawingAppearance {
             let t = max(0, self.elapsed(Date()))
-            let k = min(self.bounds.width / 100, self.bounds.height / 130)
+            // A little headroom, so raised hands and jumps aren't cut off.
+            let k = min(self.bounds.width / 108, self.bounds.height / 146)
             // Keep scenery (trees, doorways, a tilted glass) inside the frame.
             cg.saveGState()
             cg.clip(to: self.bounds)

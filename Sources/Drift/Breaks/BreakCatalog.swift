@@ -5,7 +5,7 @@ import Foundation
 // The guided-break library: what to do on each kind of break, as a short
 // sequence of cues ("Twist left", 2 seconds, pose "twistL") repeated a number
 // of times. Generated from the website's break catalog (docs/breaks.html) so
-// the app and the site show the same 48 activities.
+// the app and the site show the same 47 activities.
 
 /// One cue: what to say, for how long, and which pose or picture to show.
 struct BreakCue: Equatable {
@@ -119,7 +119,6 @@ enum BreakCatalog {
         // Workout
         BreakExercise(.workout, "squats", "Squats", "Legs", "The biggest muscles you have, woken up in a minute.", setup: BreakCue("Feet shoulder-width", 3, "stand", alt: nil), rep: [BreakCue("Sit back and down", 1.6, "squat", alt: nil), BreakCue("Drive up", 1.4, "stand", alt: nil)], reps: 15),
         BreakExercise(.workout, "jumping-jacks", "Jumping jacks", "Cardio", "A quick heart-rate lift. Use step jacks if someone is below you.", rep: [BreakCue("Jump out, arms up", 0.7, "jack", alt: nil), BreakCue("Jump in, arms down", 0.7, "stand", alt: nil)], reps: 30),
-        BreakExercise(.workout, "lunges", "Lunges", "Legs", "One leg at a time, for balance and strength.", rep: [BreakCue("Left foot forward, lower", 2, "lungeL", alt: nil), BreakCue("Back to standing", 1, "stand", alt: nil), BreakCue("Right foot forward, lower", 2, "lungeR", alt: nil), BreakCue("Back to standing", 1, "stand", alt: nil)], reps: 8),
         BreakExercise(.workout, "high-knees", "High knees", "Cardio", "Knees up to hip height, as fast as feels good.", rep: [BreakCue("Left knee up", 0.5, "marchL", alt: nil), BreakCue("Right knee up", 0.5, "marchR", alt: nil)], reps: 30),
         BreakExercise(.workout, "step-jacks", "Step jacks", "Cardio", "Jumping jacks without the jump. Quiet enough for an office.", rep: [BreakCue("Step out, arms up", 1.4, "jack", alt: nil), BreakCue("Step in, arms down", 1.4, "stand", alt: nil)], reps: 15),
         BreakExercise(.workout, "standing-knee-to-elbow", "Standing knee to elbow", "Core", "A standing crunch. Bring knee and opposite elbow together.", rep: [BreakCue("Left knee to right elbow", 1.2, "crunchL", alt: nil), BreakCue("Right knee to left elbow", 1.2, "crunchR", alt: nil)], reps: 12),

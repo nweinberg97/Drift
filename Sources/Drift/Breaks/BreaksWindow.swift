@@ -55,7 +55,7 @@ struct BreaksHomeView: View {
 
     private static let blurbs: [BreakKind: String] = [
         .move: "Stretches for your desk",
-        .workout: "Squats, jacks, push-ups",
+        .workout: "Squats, jacks, high knees",
         .walk: "Get outside for a bit",
         .hydrate: "Water, tea, a refill",
         .snack: "Fruit, nuts, something light",
