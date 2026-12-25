@@ -117,8 +117,20 @@ class FloatingPanel: NSPanel {
         if isKeyWindow { return }
         let front = NSWorkspace.shared.frontmostApplication
         if front?.processIdentifier != ProcessInfo.processInfo.processIdentifier { handBackTo = front }
-        NSApp.activate(ignoringOtherApps: true)
+        // macOS 14 and later can quietly ignore the older call.
+        if #available(macOS 14.0, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
         makeKeyAndOrderFront(nil)
+        // Activation lands a moment later; try again once it has.
+        for delay in [0.05, 0.2, 0.5] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self, self.isVisible, !self.isKeyWindow else { return }
+                self.makeKeyAndOrderFront(nil)
+            }
+        }
     }
 
     /// Gives the keyboard back to the app you were working in.
