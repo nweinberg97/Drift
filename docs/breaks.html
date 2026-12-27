@@ -56,7 +56,7 @@ body.section .desk{min-height:520px;align-content:center}
 <div class="page">
 <header>
   <h1>Guided breaks</h1>
-  <p>Every break in Temro is something specific to do, from a library of 46, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
+  <p>Every break in Temro is something specific to do, from a library of 61, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
 </header>
 
 <div class="stage">
@@ -164,6 +164,19 @@ const P = (o) => ({ ...B, ...o });
 const POSE = {
   stand: P({}),
   /* Side views, facing right, for moves that only read from the side. */
+  reachArmL: { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[36,16], er:[65,52], hl:[37,0], hr:[66,70], hipl:[44,72], hipr:[56,72], kl:[44,98], kr:[56,98], fl:[44,124], fr:[56,124] },
+  reachArmR: { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[35,52], er:[64,16], hl:[34,70], hr:[63,0], hipl:[44,72], hipr:[56,72], kl:[44,98], kr:[56,98], fl:[44,124], fr:[56,124] },
+  liftL: { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[28,50], er:[65,52], hl:[24,64], hr:[66,70], hipl:[44,72], hipr:[56,72], kl:[33,96], kr:[56,98], fl:[22,118], fr:[56,124] },
+  liftR: { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[35,52], er:[72,50], hl:[34,70], hr:[76,64], hipl:[44,72], hipr:[56,72], kl:[44,98], kr:[67,96], fl:[44,124], fr:[78,118] },
+  kneeHugL: { head:[50,22], neck:[50,30], sl:[38,34], sr:[62,34], el:[30,52], er:[62,54], hl:[39,63], hr:[50,64], hipl:[44,72], hipr:[56,72], kl:[44,60], kr:[56,98], fl:[44,86], fr:[56,124] },
+  kneeHugR: { head:[50,22], neck:[50,30], sl:[38,34], sr:[62,34], el:[38,54], er:[70,52], hl:[50,64], hr:[61,63], hipl:[44,72], hipr:[56,72], kl:[44,98], kr:[56,60], fl:[44,124], fr:[56,86] },
+  shakeA: { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[26,48], er:[74,48], hl:[18,60], hr:[82,60], hipl:[44,72], hipr:[56,72], kl:[44,98], kr:[56,98], fl:[44,124], fr:[56,124] },
+  shakeB: { head:[50,18], neck:[50,30], sl:[38,34], sr:[62,34], el:[28,54], er:[72,54], hl:[24,70], hr:[76,70], hipl:[44,72], hipr:[56,72], kl:[43,99], kr:[57,99], fl:[44,124], fr:[56,124] },
+  hamStretch: { head:[66,34], neck:[63,44], sl:[58,47], sr:[61,47], el:[64,62], er:[67,62], hl:[70,74], hr:[72,74], hipl:[46,74], hipr:[49,74], kl:[44,100], kr:[64,98], fl:[42,124], fr:[78,122] },
+  calfWall: { head:[70,22], neck:[67,33], sl:[63,38], sr:[66,38], el:[75,38], er:[78,38], hl:[88,36], hr:[90,36], hipl:[52,76], hipr:[55,76], kl:[40,100], kr:[66,98], fl:[28,124], fr:[64,124] },
+  armFwd: { head:[53,18], neck:[53,30], sl:[50,35], sr:[54,35], el:[62,44], er:[64,44], hl:[74,36], hr:[76,36], hipl:[50,73], hipr:[54,73], kl:[50,99], kr:[54,99], fl:[50,124], fr:[55,124] },
+  armBack: { head:[53,18], neck:[53,30], sl:[50,35], sr:[54,35], el:[44,52], er:[46,52], hl:[36,64], hr:[38,64], hipl:[50,73], hipr:[54,73], kl:[50,99], kr:[54,99], fl:[50,124], fr:[55,124] },
+  kneesBend: { head:[70,48], neck:[64,54], sl:[58,56], sr:[61,56], el:[61,72], er:[64,72], hl:[60,90], hr:[63,90], hipl:[46,76], hipr:[49,76], kl:[54,100], kr:[57,100], fl:[50,124], fr:[54,124] },
   sideStand: { head:[53,18], neck:[53,30], sl:[50,35], sr:[54,35], el:[49,53], er:[54,53], hl:[50,70], hr:[55,70], hipl:[50,73], hipr:[54,73], kl:[50,99], kr:[54,99], fl:[50,124], fr:[55,124] },
   sideToes: { head:[53,10], neck:[53,22], sl:[50,27], sr:[54,27], el:[49,45], er:[54,45], hl:[50,62], hr:[55,62], hipl:[50,65], hipr:[54,65], kl:[50,91], kr:[54,91], fl:[51,116], fr:[56,116] },
   wallOut: { head:[69,23], neck:[66,34], sl:[62,40], sr:[65,40], el:[73,41], er:[76,41], hl:[86,42], hr:[89,42], hipl:[51,78], hipr:[54,78], kl:[44,101], kr:[47,101], fl:[37,124], fr:[41,124] },
@@ -230,6 +243,15 @@ const EX = {
     { name:'Cross-body shoulder stretch', area:'Shoulders', why:'Stretches the back of the shoulder.', rep:[['Left arm across, hold it at the elbow', 15, 'crossL'], ['Switch to the right arm', 15, 'crossR']], reps:1 },
     { name:'Triceps stretch', area:'Arms', why:'Stretches the backs of your arms and your sides.', rep:[['Left hand behind your head, press the elbow', 15, 'triL'], ['Switch sides', 15, 'triR']], reps:1 },
     { name:'Standing quad stretch', area:'Thighs', why:'Stretches the fronts of your legs. Hold a desk for balance.', rep:[['Left heel to your seat, hold the ankle', 15, 'quadL'], ['Switch legs', 15, 'quadR']], reps:1 },
+    { name:'Overhead reach', area:'Sides', why:'One arm up at a time, as high as it goes.', rep:[['Left arm up high', 3, 'reachArmL'], ['Down', 1, 'stand'], ['Right arm up high', 3, 'reachArmR'], ['Down', 1, 'stand']], reps:5 },
+    { name:'March in place', area:'Whole body', why:'Gets your blood moving without leaving your desk.', rep:[['Left knee up', 0.8, 'marchL'], ['Right knee up', 0.8, 'marchR']], reps:40 },
+    { name:'Side leg lifts', area:'Hips', why:'Hold your desk for balance. Wakes up your hips.', rep:[['Left leg out to the side', 1.5, 'liftL'], ['Down', 1.2, 'stand'], ['Right leg out to the side', 1.5, 'liftR'], ['Down', 1.2, 'stand']], reps:8 },
+    { name:'Knee hugs', area:'Hips and back', why:'Hold a desk if you need to. Loosens your hips and lower back.', rep:[['Hug your left knee in', 3, 'kneeHugL'], ['Down', 1, 'stand'], ['Hug your right knee in', 3, 'kneeHugR'], ['Down', 1, 'stand']], reps:5 },
+    { name:'Shake it out', area:'Whole body', why:'Loose arms, loose hands. A bit silly, and it works.', rep:[['Shake out your arms and hands', 8, 'shakeA', 'shakeB'], ['Stand still, breathe', 2, 'stand']], reps:4 },
+    { name:'Hamstring stretch', area:'Backs of legs', why:'Heel down, knee straight, lean only as far as feels easy.', setup:['Stand tall', 3, 'sideStand'], rep:[['One heel forward, hands on your thigh, lean in', 15, 'hamStretch'], ['Stand up slowly', 3, 'sideStand'], ['Switch legs and lean in', 15, 'hamStretch'], ['Stand up slowly', 3, 'sideStand']], reps:1 },
+    { scene:'wall', name:'Calf stretch at the wall', area:'Calves', why:'Hands on the wall, one foot back, back heel down.', setup:['Hands on the wall', 3, 'wallOut'], rep:[['Step one foot back, press the heel down', 20, 'calfWall'], ['Switch legs', 20, 'calfWall']], reps:1 },
+    { name:'Arm swings', area:'Shoulders', why:'Easy swings forward and back to loosen your shoulders.', rep:[['Swing forward', 1, 'armFwd'], ['And back', 1, 'armBack']], reps:20 },
+    { name:'Reach to your knees', area:'Back', why:'A gentle bend for a stiff back. Keep your knees soft.', setup:['Stand tall', 3, 'sideStand'], rep:[['Slide your hands down to your knees', 4, 'kneesBend'], ['Roll up slowly', 3, 'sideStand']], reps:5 },
   ],
   workout: [
     { name:'Step jacks', area:'Cardio', why:'Jumping jacks without the jump. Quiet enough for an office.', rep:[['Step out, arms up', 1.4, 'jack'], ['Step in, arms down', 1.4, 'stand']], reps:15 },
@@ -247,7 +269,13 @@ const EX = {
     { viz:'walk', scene:'in', name:'Lap of the house', area:'Indoors', why:'Every room, no stopping to tidy.', rep:[['Keep moving', 4, 'walk']], reps:60 },
     { viz:'walk', scene:'out', name:'Walking call', area:'Connection', why:'Call someone you like and walk while you talk.', rep:[['Walk and talk', 4, 'walk']], reps:120 },
     { viz:'walk', scene:'out', pace:1.5, name:'Brisk walk', area:'Heart', why:'Fast enough that talking takes a little effort.', rep:[['Pick up the pace', 4, 'walk']], reps:120 },
-    { viz:'walk', scene:'sun', name:'Gratitude walk', area:'Mood', why:'Think of three good things from today as you go.', rep:[['One good thing', 40, 'walk'], ['Another', 40, 'walk'], ['And one more', 40, 'walk']], reps:2 }
+    { viz:'walk', scene:'sun', name:'Gratitude walk', area:'Mood', why:'Think of three good things from today as you go.', rep:[['One good thing', 40, 'walk'], ['Another', 40, 'walk'], ['And one more', 40, 'walk']], reps:2 },
+    { viz:'walk', scene:'hall', name:'Hallway laps', area:'Indoors', why:'A few easy laps of the hallway or office.', rep:[['Walk to the end and back', 4, 'walk']], reps:60 },
+    { viz:'walk', scene:'in', name:'Walk to the window', area:'Eyes', why:'Walk over and look at something far away for a minute.', rep:[['Walk over', 4, 'walk']], reps:60 },
+    { viz:'walk', scene:'out', name:'Walk while you think', area:'Ideas', why:'Take the problem you are stuck on with you.', rep:[['Walk, let it turn over', 4, 'walk']], reps:90 },
+    { viz:'walk', scene:'in', name:'One-song walk', area:'Mood', why:'Put on one song you like and walk until it ends.', rep:[['Walk to the music', 4, 'walk']], reps:50 },
+    { viz:'walk', scene:'out', pace:0.8, name:'Easy stroll', area:'Calm', why:'No goal, no hurry.', rep:[['Slow and easy', 5, 'walk']], reps:60 },
+    { viz:'walk', scene:'hall', name:'Walk to a coworker', area:'Connection', why:'Ask in person instead of sending a message.', rep:[['Walk over', 4, 'walk']], reps:40 },
   ],
   hydrate: [
     { viz:'glass', tint:'water', name:'A glass of water', area:'Water', why:'Most afternoon slumps are partly thirst.', setup:['Fill a glass', 10, 'fill'], rep:[['Slow sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
