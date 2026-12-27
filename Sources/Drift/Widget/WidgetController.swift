@@ -80,6 +80,8 @@ final class WidgetController: NSObject, NSWindowDelegate {
         hosting.sizingOptions = []
         panel.contentView = hosting
         self.hosting = hosting
+        // Shown where nothing else has a tip: the widget moves, and how to hide it.
+        hosting.toolTip = "Drag to move the widget anywhere. ⌥T hides and shows it."
 
         restorePlacement()
 

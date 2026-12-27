@@ -70,7 +70,10 @@ class FloatingPanel: NSPanel {
             // the field can't be edited. Clicks anywhere else still leave the
             // keyboard with the app you're working in.
             if !isKeyWindow, hitsEditableText(event) || wantsKeyboard?() == true { takeKeyboard() }
-            if let canStartDrag, !canStartDrag(event.locationInWindow) {
+            if hitsEditableText(event) {
+                // Pressing in text selects it; it never moves the window.
+                mouseDownEvent = nil
+            } else if let canStartDrag, !canStartDrag(event.locationInWindow) {
                 mouseDownEvent = nil
             } else {
                 mouseDownEvent = event

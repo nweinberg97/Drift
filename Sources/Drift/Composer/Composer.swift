@@ -60,6 +60,8 @@ final class ComposerController: NSObject, NSWindowDelegate {
 
     /// Opens the widget's planner: a new session (false) or a routine (true).
     var openPlanner: ((Bool) -> Void)?
+    /// Where you dragged the launcher to, kept until Temro quits.
+    private var movedTopLeft: NSPoint?
 
     init(runner: CommandRunner, settings: AppSettings, voice: VoiceController) {
         self.runner = runner
@@ -68,7 +70,13 @@ final class ComposerController: NSObject, NSWindowDelegate {
         super.init()
 
         panel.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
-        panel.draggable = false
+        // Drag it anywhere by its edges (not the text). It reopens where you
+        // left it until Temro quits.
+        panel.draggable = true
+        panel.onDragEnded = { [weak self] in
+            guard let self else { return }
+            self.movedTopLeft = NSPoint(x: self.panel.frame.minX, y: self.panel.frame.maxY)
+        }
         panel.becomesKeyOnlyIfNeeded = false
         panel.delegate = self
         panel.setAccessibilityTitle("New \(AppInfo.name) timer")
@@ -278,6 +286,12 @@ final class ComposerController: NSObject, NSWindowDelegate {
         let visible = screen.visibleFrame
         let width: CGFloat = ComposerView.width
         let height = max(contentSize.height, 120)
+        if let moved = movedTopLeft,
+           NSScreen.screens.contains(where: { $0.visibleFrame.insetBy(dx: -20, dy: -20).contains(NSPoint(x: moved.x + width / 2, y: moved.y - 20)) }) {
+            anchorTop = moved.y
+            panel.setFrame(NSRect(x: moved.x, y: moved.y - height, width: width, height: height), display: false)
+            return
+        }
         anchorTop = visible.maxY - visible.height * 0.2
         panel.setFrame(NSRect(x: visible.midX - width / 2, y: anchorTop - height, width: width, height: height), display: false)
     }
@@ -343,6 +357,10 @@ struct ComposerView: View {
         default: return false
         }
     }
+    @State private var hoveringLauncher = false
+    /// Compact launcher: the extras show while you point at it, or once you type.
+    private var showExtras: Bool { !settings.launcherCompact || hoveringLauncher || model.guide != nil }
+
     private var isPomodoroPlan: Bool {
         if case .pomodoro = currentPlan { return true }
         return false
@@ -401,13 +419,24 @@ struct ComposerView: View {
             }
             if isPomodoroPlan && settings.guidedBreaks { pomodoroBreaksRow }
             whenBar
-            if showRecents { recentsList }
-            if showCoach { coach.padding(.top, 10) }
-            if showPresets { presetsRow }
-            if let guide = model.guide, !voice.isListening { guidePanel(guide) }
+            if showExtras {
+                if showRecents { recentsList }
+                if showCoach { coach.padding(.top, 10) }
+                if showPresets { presetsRow }
+                if let guide = model.guide, !voice.isListening { guidePanel(guide) }
+            }
             HStack {
+                Button(settings.launcherCompact ? "Always show more" : "Show less") {
+                    settings.launcherCompact.toggle()
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.tertiaryText)
+                .help(settings.launcherCompact
+                      ? "Always show recents, quick starts and examples"
+                      : "Show just the field. Recents and quick starts appear when you point at the launcher.")
                 Spacer()
-                Text("esc or click outside to close")
+                Text("esc or click outside to close · drag the edge to move")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.tertiaryText)
             }
@@ -416,6 +445,9 @@ struct ComposerView: View {
             .padding(.top, showPresets ? -4 : 0)
         }
         .frame(width: Self.width)
+        .onHover { inside in
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { hoveringLauncher = inside }
+        }
         .driftSurface(cornerRadius: 16)
         .fixedSize(horizontal: false, vertical: true)
         .reportSize(resize)
