@@ -1538,6 +1538,57 @@ private struct BlockEditor: View {
         }
     }
 
+    /// Fill this plan or routine from a saved session, or save its blocks as one.
+    @ViewBuilder
+    private func savedSessionRow(_ draft: BlockDraft) -> some View {
+        let saved = schedule.savedSessions
+        let steps = draft.steps ?? []
+        let canSave = steps.count > 1 && !draft.name.trimmingCharacters(in: .whitespaces).isEmpty
+        if !saved.isEmpty || canSave {
+            HStack(spacing: 8) {
+                if !saved.isEmpty {
+                    Menu {
+                        ForEach(saved) { session in
+                            Button("\(session.name)  ·  \(session.steps.count) blocks, \(TimeFormatter.compact(session.total))") {
+                                ui.blockDraft?.name = session.name
+                                ui.blockDraft?.steps = session.steps
+                                ui.blockDraft?.duration = session.total
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Image(systemName: "bookmark")
+                            Text("Use a saved session")
+                            Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                        }
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Theme.accent)
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Fill this in from a session you saved")
+                }
+                Spacer(minLength: 4)
+                if canSave {
+                    let isSaved = schedule.isSaved(session: draft.name)
+                    Button {
+                        schedule.save(session: draft.name, steps: steps)
+                    } label: {
+                        Label(isSaved ? "Saved" : "Save session", systemImage: isSaved ? "bookmark.fill" : "bookmark")
+                            .font(.system(size: 11.5, weight: .medium))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(isSaved ? Theme.secondaryText : Theme.accent)
+                    .disabled(isSaved)
+                    .help(isSaved ? "Already in Saved Sessions" : "Save these blocks to run again or use for a routine")
+                }
+            }
+            .padding(.top, 8)
+        }
+    }
+
     private func binding<T>(_ key: WritableKeyPath<BlockDraft, T>, _ fallback: T) -> Binding<T> {
         Binding(get: { ui.blockDraft?[keyPath: key] ?? fallback },
                 set: { ui.blockDraft?[keyPath: key] = $0 })
@@ -1577,6 +1628,8 @@ private struct BlockEditor: View {
                 .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
                     if note.object is FloatingPanel, draft.name.isEmpty { nameFocused = true }
                 }
+
+            savedSessionRow(draft)
 
             // Click a time to type it exactly; drag on the timeline for rough moves.
             HStack(alignment: .firstTextBaseline, spacing: 4) {

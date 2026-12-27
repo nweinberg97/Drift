@@ -504,6 +504,18 @@ struct SessionList: View {
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.tertiaryText)
                 Spacer(minLength: 6)
+                if !editing, let name = timer.name, !name.isEmpty {
+                    let saved = store.isSaved(session: name)
+                    Button {
+                        if saved { store.unsave(session: name) } else { store.save(session: name, steps: steps) }
+                    } label: {
+                        Label(saved ? "Saved" : "Save", systemImage: saved ? "bookmark.fill" : "bookmark")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(PillButtonStyle(prominent: false))
+                    .help(saved ? "Saved: start it again from Saved Sessions in the menu or the launcher. Click to remove it." : "Save this session to run it again, or to make it a routine")
+                    .accessibilityLabel(saved ? "Saved. Remove from Saved Sessions" : "Save this session")
+                }
                 Button(editing ? "Done" : "Edit") {
                     if editing { store.finishEditing(timer.id); returnKeyboard() } else { takeKeyboard() }
                     withAnimation(Theme.quick) { ui.editingSession = editing ? nil : timer.id }

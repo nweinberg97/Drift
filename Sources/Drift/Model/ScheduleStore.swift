@@ -72,6 +72,11 @@ final class ScheduleStore: ObservableObject {
 
     private let timers: TimerStore
     private let settings: AppSettings
+
+    /// Saved sessions, for the planner's "Use a saved session" menu.
+    var savedSessions: [AppSettings.SavedSession] { settings.savedSessions }
+    func isSaved(session name: String) -> Bool { settings.isSaved(session: name) }
+    func save(session name: String, steps: [TimeBlock]) { objectWillChange.send(); settings.save(session: name, steps: steps) }
     private let fileURL: URL
     private var ticker: Timer?
     private let calendar = Calendar.current

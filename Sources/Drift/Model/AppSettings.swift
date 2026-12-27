@@ -153,7 +153,11 @@ final class AppSettings: ObservableObject {
     /// The first-launch guide has been shown.
     @Published var hasSeenWelcome: Bool { didSet { set(hasSeenWelcome, "hasSeenWelcome") } }
     @Published private(set) var recents: [RecentTask] { didSet { saveRecents() } }
+    /// Sessions you chose to save (Save in the widget or the planner).
     @Published private(set) var savedSessions: [SavedSession] { didSet { saveSessions() } }
+    /// The blocks of sessions you ran recently, so a recent one starts again
+    /// in one click. Automatic, like search history; Clear all empties it.
+    @Published private(set) var recentSessions: [SavedSession] { didSet { saveRecentSessions() } }
 
     // Guided breaks (see Breaks.swift)
     @Published var guidedBreaks: Bool { didSet { set(guidedBreaks, "guidedBreaks") } }
@@ -199,11 +203,19 @@ final class AppSettings: ObservableObject {
         } else {
             recents = []
         }
-        if let data = defaults.data(forKey: "savedSessions"),
-           let stored = try? JSONDecoder().decode([SavedSession].self, from: data) {
-            savedSessions = stored
+        let storedSaved: [SavedSession] = defaults.data(forKey: "savedSessions")
+            .flatMap { try? JSONDecoder().decode([SavedSession].self, from: $0) } ?? []
+        let storedRecent: [SavedSession] = defaults.data(forKey: "recentSessions")
+            .flatMap { try? JSONDecoder().decode([SavedSession].self, from: $0) } ?? []
+        if defaults.bool(forKey: "savedSessionsChosen") {
+            savedSessions = storedSaved
+            recentSessions = storedRecent
         } else {
+            // Earlier versions saved every session by themselves. Those become
+            // recents; Saved Sessions starts with only what you save.
             savedSessions = []
+            recentSessions = storedSaved
+            defaults.set(true, forKey: "savedSessionsChosen")
         }
 
         guidedBreaks = defaults.object(forKey: "guidedBreaks") as? Bool ?? true
@@ -248,29 +260,68 @@ final class AppSettings: ObservableObject {
         if !hasWrittenTask { hasWrittenTask = true }
     }
 
-    /// Saves a named session and puts it first under Recent.
+    /// Puts a session you ran first under Recent, so it's one click away.
+    /// It isn't saved: that's Save, in the widget or the planner.
     func remember(session name: String, steps: [TimeBlock]) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, steps.count > 1 else { return }
-        // Saved sessions keep their breaks; the activity is picked fresh each run.
-        let clean = steps.map { TimeBlock(name: $0.name, seconds: $0.seconds, isBreak: $0.isBreak, breakKind: $0.breakKind) }
-        var list = savedSessions.filter { $0.id != trimmed.lowercased() }
+        let clean = Self.cleanSteps(steps)
+        var list = recentSessions.filter { $0.id != trimmed.lowercased() }
         list.insert(SavedSession(name: trimmed, steps: clean), at: 0)
-        savedSessions = Array(list.prefix(8))
+        recentSessions = Array(list.prefix(8))
         var r = recents.filter { $0.id != trimmed.lowercased() }
         r.insert(RecentTask(name: trimmed, seconds: clean.reduce(0) { $0 + $1.seconds }, session: true), at: 0)
         recents = Array(r.prefix(4))
         if !hasWrittenTask { hasWrittenTask = true }
     }
 
-    func savedSession(named name: String) -> SavedSession? {
-        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return savedSessions.first { $0.id == key }
+    /// Saved sessions keep their breaks; the activity is picked fresh each run.
+    private static func cleanSteps(_ steps: [TimeBlock]) -> [TimeBlock] {
+        steps.map { TimeBlock(name: $0.name, seconds: $0.seconds, isBreak: $0.isBreak, breakKind: $0.breakKind) }
     }
 
+    /// Saves a session by name (replacing one with the same name), first in
+    /// Saved Sessions in the menu, the launcher and the planner.
+    func save(session name: String, steps: [TimeBlock]) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !steps.isEmpty else { return }
+        var list = savedSessions.filter { $0.id != trimmed.lowercased() }
+        list.insert(SavedSession(name: trimmed, steps: Self.cleanSteps(steps)), at: 0)
+        savedSessions = Array(list.prefix(20))
+    }
+
+    func unsave(session name: String) {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        savedSessions.removeAll { $0.id == key }
+    }
+
+    func isSaved(session name: String) -> Bool {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return savedSessions.contains { $0.id == key }
+    }
+
+    /// A saved session first, then a recent one, by name.
+    func savedSession(named name: String) -> SavedSession? {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return savedSessions.first { $0.id == key } ?? recentSessions.first { $0.id == key }
+    }
+
+    /// Clear all, like search history. Saved sessions stay.
     func forgetRecents() {
         recents = []
-        savedSessions = []
+        recentSessions = []
+    }
+
+    /// Removes one recent (its × in the launcher).
+    func forget(recent id: String) {
+        recents.removeAll { $0.id == id }
+        recentSessions.removeAll { $0.id == id }
+    }
+
+    private func saveRecentSessions() {
+        if let data = try? JSONEncoder().encode(recentSessions) {
+            defaults.set(data, forKey: "recentSessions")
+        }
     }
 
     private func saveSessions() {
