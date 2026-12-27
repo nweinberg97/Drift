@@ -362,7 +362,7 @@ struct ComposerView: View {
     private var showExtras: Bool { !settings.launcherCompact || hoveringLauncher || model.guide != nil }
 
     private var isPomodoroPlan: Bool {
-        if case .pomodoro = currentPlan { return true }
+        if case .pomodoro = CommandParser.parse(liveText) { return true }
         return false
     }
 
