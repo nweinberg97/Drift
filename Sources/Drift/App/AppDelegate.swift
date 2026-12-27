@@ -186,7 +186,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             andEventID: AEEventID(kAEGetURL)
         )
 
-        if !settings.widgetHidden { widget.show() }
+        // The widget always shows when Temro opens, so it's clear the app is
+        // running. ⌥T hides it again.
+        settings.widgetHidden = false
+        widget.show()
         // First launch: show where everything is.
         if !settings.hasSeenWelcome {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.welcome.show() }

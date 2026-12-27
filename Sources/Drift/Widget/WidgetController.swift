@@ -398,6 +398,13 @@ final class WidgetController: NSObject, NSWindowDelegate {
     /// Keyboard control when the widget has focus:
     /// space pause/resume · +/− adjust 5 min · return expand · esc collapse/hide
     private func handleKey(_ event: NSEvent) -> Bool {
+        // ⌘T is easy to press instead of ⌥T: while the widget has the keyboard,
+        // treat it the same and hide the widget.
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           event.charactersIgnoringModifiers?.lowercased() == "t", !panel.isEditingText {
+            toggle()
+            return true
+        }
         // Typing into a block or session name: Space, + and - are letters there,
         // not pause or ±5 min.
         if ui.typingID != nil || panel.isEditingText || ui.editingSession != nil { return false }

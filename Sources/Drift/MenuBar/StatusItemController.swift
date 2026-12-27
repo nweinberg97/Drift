@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import SwiftUI
 import DriftCore
+import ServiceManagement
 
 /// Drift's menu-bar presence.
 ///
@@ -279,6 +280,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         helpMenu.addItem(about)
         help.submenu = helpMenu
         menu.addItem(help)
+        let login = action("Open at Login", #selector(toggleLogin))
+        let loginStatus = SMAppService.mainApp.status
+        login.state = loginStatus == .enabled ? .on : (loginStatus == .requiresApproval ? .mixed : .off)
+        login.toolTip = loginStatus == .requiresApproval
+            ? "Waiting for you to allow \(AppInfo.name) in System Settings › General › Login Items"
+            : "Start \(AppInfo.name) when you log in to your Mac"
+        menu.addItem(login)
         let settingsItem = action("Settings…", #selector(openSettings))
         settingsItem.keyEquivalent = ","
         menu.addItem(settingsItem)
@@ -556,6 +564,23 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
     @objc private func voice() { actions.voice() }
     @objc private func toggleWidget() { actions.toggleWidget() }
+
+    /// Open at login, from the menu. If macOS wants approval first, take the
+    /// person straight to Login Items.
+    @objc private func toggleLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled || service.status == .requiresApproval {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            actions.openSettings()
+            return
+        }
+        if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+    }
     @objc private func openSettings() { actions.openSettings() }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func clearFinished() { store.removeAllFinished() }
@@ -594,37 +619,47 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
 /// Template icon: a ring that empties clockwise as time runs out.
 enum MenuBarIcon {
+    /// The Temro mark in black and white: a faint track, the time arc and the
+    /// centre dot. Idle shows the logo's three-quarter arc, so the app is
+    /// recognisable with no timer running; a running timer's arc is the time
+    /// left. Drawn on whole points at 18×18 so it stays sharp.
     static func image(remainingFraction: Double, mode: String) -> NSImage {
-        let size = NSSize(width: 16, height: 16)
-        let image = NSImage(size: size, flipped: false) { rect in
-            let inset = rect.insetBy(dx: 2, dy: 2)
-            let center = NSPoint(x: inset.midX, y: inset.midY)
-            let radius = inset.width / 2
+        let size = NSSize(width: 18, height: 18)
+        let image = NSImage(size: size, flipped: false) { _ in
+            let center = NSPoint(x: 9, y: 9)
+            let radius: CGFloat = 6.5
 
-            let ring = NSBezierPath(ovalIn: inset)
-            ring.lineWidth = 1.6
-            NSColor.black.withAlphaComponent(mode == "idle" ? 1 : 0.35).setStroke()
-            ring.stroke()
+            let track = NSBezierPath()
+            track.appendArc(withCenter: center, radius: radius, startAngle: 0, endAngle: 360)
+            track.lineWidth = 1.5
+            NSColor.black.withAlphaComponent(0.3).setStroke()
+            track.stroke()
 
+            let fraction: Double
             switch mode {
-            case "done":
-                NSColor.black.setFill()
-                NSBezierPath(ovalIn: inset.insetBy(dx: 2.2, dy: 2.2)).fill()
-            case "run", "pause":
-                guard remainingFraction > 0 else { break }
-                let path = NSBezierPath()
-                path.move(to: center)
-                path.appendArc(withCenter: center, radius: radius,
-                               startAngle: 90, endAngle: 90 - 360 * remainingFraction, clockwise: true)
-                path.close()
-                NSColor.black.withAlphaComponent(mode == "run" ? 1 : 0.55).setFill()
-                path.fill()
-            default:
-                break
+            case "idle": fraction = 0.75
+            case "done": fraction = 1
+            default: fraction = max(0.02, remainingFraction)
             }
+            let arc = NSBezierPath()
+            if fraction >= 0.999 {
+                arc.appendArc(withCenter: center, radius: radius, startAngle: 0, endAngle: 360)
+            } else {
+                arc.appendArc(withCenter: center, radius: radius,
+                              startAngle: 90, endAngle: 90 - 360 * fraction, clockwise: true)
+            }
+            arc.lineWidth = 2.4
+            arc.lineCapStyle = .round
+            NSColor.black.withAlphaComponent(mode == "pause" ? 0.55 : 1).setStroke()
+            arc.stroke()
+
+            let dot: CGFloat = mode == "done" ? 2.4 : 1.7
+            NSColor.black.setFill()
+            NSBezierPath(ovalIn: NSRect(x: center.x - dot, y: center.y - dot, width: dot * 2, height: dot * 2)).fill()
             return true
         }
         image.isTemplate = true
+        image.accessibilityDescription = AppInfo.name
         return image
     }
 }

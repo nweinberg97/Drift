@@ -47,7 +47,7 @@ struct SettingsView: View {
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchError: String?
-    @State private var presetsText = ""
+    @State private var needsApproval = SMAppService.mainApp.status == .requiresApproval
     @State private var defaultText = ""
 
     var body: some View {
@@ -105,11 +105,15 @@ struct SettingsView: View {
                         settings.defaultDuration = seconds
                     }
                 }
-                LabeledContent("Quick starts") {
-                    TextField("5m 10m 15m 20m 25m 30m 45m 1h 2h", text: $presetsText)
-                        .multilineTextAlignment(.trailing)
-                        .onSubmit(savePresets)
-                        .frame(maxWidth: 200)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Quick starts")
+                        Spacer()
+                        Text("Up to 9, shown in the launcher and menu")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    QuickStartChips(presets: $settings.presets)
                 }
                 Picker("Keep finished timers", selection: $settings.finishedRetention) {
                     ForEach(AppSettings.FinishedRetention.allCases) { Text($0.title).tag($0) }
@@ -229,10 +233,19 @@ struct SettingsView: View {
                 if let launchError {
                     Text(launchError).font(.caption).foregroundStyle(.secondary)
                 }
+                if needsApproval {
+                    HStack {
+                        Text("Almost there: allow \(AppInfo.name) in Login Items.")
+                            .font(.caption)
+                        Spacer()
+                        Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+                            .controlSize(.small)
+                    }
+                }
             } header: {
                 Text("General")
             } footer: {
-                Text("\(AppInfo.name) works entirely on your Mac: no account, no network, no analytics. Voice is processed on-device and never recorded.\n\n\(AppInfo.name) \(AppInfo.version) · Built by \(AppInfo.company)")
+                Text("\(AppInfo.name) works entirely on your Mac: no sign-up, no network, no analytics. Voice is processed on-device and never recorded.\n\n\(AppInfo.name) \(AppInfo.version) · Built by \(AppInfo.company)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -241,17 +254,8 @@ struct SettingsView: View {
         .frame(width: 460)
         .frame(minHeight: 520)
         .onAppear {
-            presetsText = settings.presets.map(TimeFormatter.compact).joined(separator: " ")
             defaultText = TimeFormatter.compact(settings.defaultDuration)
         }
-    }
-
-    private func savePresets() {
-        let parsed = presetsText
-            .split(separator: " ")
-            .compactMap { DurationParser.parse(String($0))?.seconds }
-        if !parsed.isEmpty { settings.presets = Array(parsed.prefix(9)) }
-        presetsText = settings.presets.map(TimeFormatter.compact).joined(separator: " ")
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
@@ -263,9 +267,11 @@ struct SettingsView: View {
             }
             launchError = nil
         } catch {
-            launchError = "Couldn't change this — move \(AppInfo.name) to your Applications folder and try again."
+            launchError = "That didn't work. Make sure \(AppInfo.name) is in your Applications folder, then try again."
         }
-        launchAtLogin = SMAppService.mainApp.status == .enabled
+        let status = SMAppService.mainApp.status
+        launchAtLogin = status == .enabled || status == .requiresApproval
+        needsApproval = status == .requiresApproval
     }
 }
 
@@ -277,7 +283,9 @@ private struct DurationField: View {
     @State private var invalid = false
 
     var body: some View {
-        TextField(placeholder, text: $text)
+        // In a Form, a TextField's title shows as a second label; keep it hidden.
+        TextField("", text: $text, prompt: Text(placeholder))
+            .labelsHidden()
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: 120)
             .foregroundStyle(invalid ? Color.red : Color.primary)
@@ -342,5 +350,61 @@ struct ShortcutRecorder: View {
             recording = false
             onRecordingChanged(false)
         }
+    }
+}
+
+/// Quick starts as chips: × removes one, the field at the end adds one
+/// ("20m", "1h 30m"), and they stay sorted, shortest first.
+private struct QuickStartChips: View {
+    @Binding var presets: [TimeInterval]
+    @State private var adding = ""
+    @State private var invalid = false
+
+    private let columns = [GridItem(.adaptive(minimum: 64), spacing: 6)]
+
+    var body: some View {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+            ForEach(presets, id: \.self) { seconds in
+                HStack(spacing: 4) {
+                    Text(TimeFormatter.compact(seconds))
+                        .font(.system(size: 12, weight: .medium))
+                        .monospacedDigit()
+                    Button {
+                        if presets.count > 1 { presets.removeAll { $0 == seconds } }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(presets.count <= 1)
+                    .help("Remove \(TimeFormatter.compact(seconds))")
+                    .accessibilityLabel("Remove \(TimeFormatter.compact(seconds))")
+                }
+                .padding(.horizontal, 9)
+                .frame(height: 24)
+                .background(Capsule().fill(Color.primary.opacity(0.07)))
+            }
+            if presets.count < 9 {
+                TextField("", text: $adding, prompt: Text("+ Add"))
+                    .labelsHidden()
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
+                    .frame(height: 24)
+                    .background(Capsule().strokeBorder(invalid ? Color.red : Color.primary.opacity(0.15),
+                                                       style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+                    .onSubmit(add)
+                    .help("Type a length like 20m or 1h 30m, then press Return")
+            }
+        }
+    }
+
+    private func add() {
+        guard let d = DurationParser.parse(adding), d.seconds >= 60 else { invalid = true; return }
+        invalid = false
+        adding = ""
+        if !presets.contains(d.seconds) { presets = Array((presets + [d.seconds]).sorted().prefix(9)) }
     }
 }
