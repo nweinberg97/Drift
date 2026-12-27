@@ -5,7 +5,7 @@ import Foundation
 // The guided-break library: what to do on each kind of break, as a short
 // sequence of cues ("Twist left", 2 seconds, pose "twistL") repeated a number
 // of times. Generated from the website's break catalog (docs/breaks.html) so
-// the app and the site show the same 61 activities.
+// the app and the site show the same 60 activities.
 
 /// One cue: what to say, for how long, and which pose or picture to show.
 struct BreakCue: Equatable {
@@ -120,7 +120,6 @@ enum BreakCatalog {
         BreakExercise(.move, "side-leg-lifts", "Side leg lifts", "Hips", "Hold your desk for balance. Wakes up your hips.", rep: [BreakCue("Left leg out to the side", 1.5, "liftL", alt: nil), BreakCue("Down", 1.2, "stand", alt: nil), BreakCue("Right leg out to the side", 1.5, "liftR", alt: nil), BreakCue("Down", 1.2, "stand", alt: nil)], reps: 8),
         BreakExercise(.move, "knee-hugs", "Knee hugs", "Hips and back", "Hold a desk if you need to. Loosens your hips and lower back.", rep: [BreakCue("Hug your left knee in", 3, "kneeHugL", alt: nil), BreakCue("Down", 1, "stand", alt: nil), BreakCue("Hug your right knee in", 3, "kneeHugR", alt: nil), BreakCue("Down", 1, "stand", alt: nil)], reps: 5),
         BreakExercise(.move, "shake-it-out", "Shake it out", "Whole body", "Loose arms, loose hands. A bit silly, and it works.", rep: [BreakCue("Shake out your arms and hands", 8, "shakeA", alt: "shakeB"), BreakCue("Stand still, breathe", 2, "stand", alt: nil)], reps: 4),
-        BreakExercise(.move, "hamstring-stretch", "Hamstring stretch", "Backs of legs", "Heel down, knee straight, lean only as far as feels easy.", setup: BreakCue("Stand tall", 3, "sideStand", alt: nil), rep: [BreakCue("One heel forward, hands on your thigh, lean in", 15, "hamStretch", alt: nil), BreakCue("Stand up slowly", 3, "sideStand", alt: nil), BreakCue("Switch legs and lean in", 15, "hamStretch", alt: nil), BreakCue("Stand up slowly", 3, "sideStand", alt: nil)], reps: 1),
         BreakExercise(.move, "calf-stretch-at-the-wall", "Calf stretch at the wall", "Calves", "Hands on the wall, one foot back, back heel down.", setup: BreakCue("Hands on the wall", 3, "wallOut", alt: nil), rep: [BreakCue("Step one foot back, press the heel down", 20, "calfWall", alt: nil), BreakCue("Switch legs", 20, "calfWall", alt: nil)], reps: 1, scene: "wall"),
         BreakExercise(.move, "arm-swings", "Arm swings", "Shoulders", "Easy swings forward and back to loosen your shoulders.", rep: [BreakCue("Swing forward", 1, "armFwd", alt: nil), BreakCue("And back", 1, "armBack", alt: nil)], reps: 20),
         BreakExercise(.move, "reach-to-your-knees", "Reach to your knees", "Back", "A gentle bend for a stiff back. Keep your knees soft.", setup: BreakCue("Stand tall", 3, "sideStand", alt: nil), rep: [BreakCue("Slide your hands down to your knees", 4, "kneesBend", alt: nil), BreakCue("Roll up slowly", 3, "sideStand", alt: nil)], reps: 5),

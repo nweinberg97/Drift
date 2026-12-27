@@ -509,8 +509,8 @@ struct SessionList: View {
                     Button {
                         if saved { store.unsave(session: name) } else { store.save(session: name, steps: steps) }
                     } label: {
-                        Label(saved ? "Saved" : "Save", systemImage: saved ? "bookmark.fill" : "bookmark")
-                            .labelStyle(.titleAndIcon)
+                        Image(systemName: saved ? "bookmark.fill" : "bookmark")
+                            .foregroundStyle(saved ? Theme.accent : Theme.secondaryText)
                     }
                     .buttonStyle(PillButtonStyle(prominent: false))
                     .help(saved ? "Saved: start it again from Saved Sessions in the menu or the launcher. Click to remove it." : "Save this session to run it again, or to make it a routine")
