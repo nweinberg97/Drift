@@ -711,6 +711,32 @@ private struct ExpandedSection: View {
         return room >= 60 ? "Grace period: \(TimeFormatter.compact(room)) of extra time left" : "Grace period used. Time to wrap up."
     }
 
+    /// − or +: a click takes off or adds 5 minutes; the arrow offers 1, 5,
+    /// 10, 15 or 30.
+    private func stepMenu(_ t: DriftTimer, sign: Double, room: TimeInterval) -> some View {
+        let left = t.remaining(at: store.now)
+        let steps: [TimeInterval] = [60, 300, 600, 900, 1_800]
+        let allowed: (TimeInterval) -> Bool = { step in
+            sign < 0 ? left > step + 1 : room >= step
+        }
+        return Menu {
+            ForEach(steps, id: \.self) { step in
+                Button("\(sign < 0 ? "−" : "+")\(TimeFormatter.compact(step))") { store.adjust(t.id, by: sign * step) }
+                    .disabled(!allowed(step))
+            }
+        } label: {
+            Text(sign < 0 ? "−5 min" : plusTitle(room))
+        } primaryAction: {
+            store.adjust(t.id, by: sign < 0 ? -300 : min(300, room))
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .padding(.horizontal, 4)
+        .disabled(sign < 0 ? left <= 61 : room < 1)
+        .help(sign < 0 ? "Take off 5 minutes. The arrow has 1, 10, 15 and 30." : (room < 1 ? "Grace period used" : "Add 5 minutes. The arrow has 1, 10, 15 and 30."))
+        .accessibilityLabel(sign < 0 ? "Remove time" : "Add time")
+    }
+
     private func plusTitle(_ room: TimeInterval) -> String {
         room.isInfinite || room >= 300 ? "+5 min" : "+\(TimeFormatter.compact(max(60, room)))"
     }
@@ -728,7 +754,7 @@ private struct ExpandedSection: View {
                     Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
                         .buttonStyle(QuietButtonStyle())
                 }
-                Button("Set time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
+                Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
                     .buttonStyle(QuietButtonStyle())
                 Spacer()
             } else if let cycle = t.pomodoro {
@@ -740,16 +766,9 @@ private struct ExpandedSection: View {
                     .disabled(room < 1)
                 Spacer()
             } else {
-                Button("−5 min") { store.adjust(t.id, by: -300) }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(t.remaining(at: store.now) <= 301)
-                    .accessibilityLabel("Remove 5 minutes")
-                Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(room < 1)
-                    .help(room < 1 ? "Grace period used" : "Add time")
-                    .accessibilityLabel("Add 5 minutes")
-                Button("Set time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
+                stepMenu(t, sign: -1, room: room)
+                stepMenu(t, sign: 1, room: room)
+                Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
                     .buttonStyle(QuietButtonStyle(prominent: true))
                     .help("Turn a dial or pick 5, 10, 15, 20, 25, 30, 45 min, 1 h or 2 h")
                 Spacer()

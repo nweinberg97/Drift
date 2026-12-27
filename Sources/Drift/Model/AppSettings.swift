@@ -227,7 +227,15 @@ final class AppSettings: ObservableObject {
             breakActivities = BreakActivity.starters
         }
         let kinds = (defaults.array(forKey: "breakShortKinds") as? [String] ?? []).compactMap(BreakKind.init(rawValue:))
-        breakShortKinds = kinds.isEmpty ? [.move, .workout, .hydrate, .breathe] : kinds
+        // Short breaks default to Move (a stretch). Earlier versions rotated
+        // four kinds by default; switch those to Move once, keep real choices.
+        let oldDefault: [BreakKind] = [.move, .workout, .hydrate, .breathe]
+        if kinds.isEmpty || (kinds == oldDefault && !defaults.bool(forKey: "breakKindsChosen")) {
+            breakShortKinds = [.move]
+        } else {
+            breakShortKinds = kinds
+        }
+        defaults.set(true, forKey: "breakKindsChosen")
         breakLongKind = BreakKind(rawValue: defaults.string(forKey: "breakLongKind") ?? "") ?? .walk
         breakMix = defaults.object(forKey: "breakMix") as? Bool ?? false
 

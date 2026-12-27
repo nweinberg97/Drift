@@ -343,6 +343,44 @@ struct ComposerView: View {
         default: return false
         }
     }
+    private var isPomodoroPlan: Bool {
+        if case .pomodoro = currentPlan { return true }
+        return false
+    }
+
+    /// Typing "pomodoro": choose what the short breaks are. More than one
+    /// takes turns. The long break after four rounds stays a walk.
+    private var pomodoroBreaksRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(settings.breakShortKinds.count > 1 ? "Short breaks take turns:" : "Short breaks:")
+                .font(.system(size: 11.5))
+                .foregroundStyle(Theme.tertiaryText)
+            HStack(spacing: 5) {
+                ForEach(BreakKind.allCases) { kind in
+                    let on = settings.breakShortKinds.contains(kind)
+                    Button { settings.toggleShortKind(kind) } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: kind.symbol).font(.system(size: 10, weight: .semibold))
+                            Text(kind.title)
+                        }
+                        .foregroundStyle(on ? Color.white : Theme.secondaryText)
+                        .padding(.horizontal, 8)
+                        .frame(height: 24)
+                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(on ? kind.color : Theme.control))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(on ? "\(kind.title) breaks are on. Click to turn off." : "Add \(kind.title.lowercased()) breaks")
+                    .accessibilityLabel("\(kind.title) breaks")
+                    .accessibilityValue(on ? "On" : "Off")
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 10)
+    }
+
     private var session: SessionSpec? {
         if case let .session(s) = currentPlan { return s }
         return nil
@@ -361,6 +399,7 @@ struct ComposerView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
             }
+            if isPomodoroPlan && settings.guidedBreaks { pomodoroBreaksRow }
             whenBar
             if showRecents { recentsList }
             if showCoach { coach.padding(.top, 10) }
@@ -561,12 +600,21 @@ struct ComposerView: View {
 
     private var recentsList: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("Recent")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Theme.tertiaryText)
-                .padding(.horizontal, 10)
-                .padding(.bottom, 3)
+            HStack {
+                Text("Recent")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.tertiaryText)
+                Spacer()
+                Button("Clear all") { settings.forgetRecents() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.tertiaryText)
+                    .help("Clear your recent timers and sessions. Saved sessions stay.")
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 3)
             ForEach(settings.recents) { recent in
+                HStack(spacing: 2) {
                 Button { startRecent(recent) } label: {
                     HStack(spacing: 9) {
                         Image(systemName: "arrow.counterclockwise")
@@ -582,6 +630,17 @@ struct ComposerView: View {
                 .buttonStyle(RowButtonStyle())
                 .help("Start “\(recent.name)” for \(TimeFormatter.compact(recent.seconds))")
                 .accessibilityLabel("Start \(recent.name), \(TimeFormatter.spoken(recent.seconds))")
+                Button { settings.forget(recent: recent.id) } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(Theme.tertiaryText)
+                        .frame(width: 22, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Remove from Recent")
+                .accessibilityLabel("Remove \(recent.name) from Recent")
+                }
             }
         }
         .padding(.horizontal, 6)
@@ -855,7 +914,7 @@ struct ComposerView: View {
                 }
                 .buttonStyle(ChipStyle())
                 .keyboardShortcut("p", modifiers: .command)
-                .help("25 min focus, then a 5 min break, on repeat. Every 4th break is 15 min. (⌘P)")
+                .help("25 min focus, then a 5 min \(settings.breakShortKinds.first?.title.lowercased() ?? "move") break, on repeat. Every 4th break is a 15 min walk. Type \"pomodoro\" to pick the breaks. (⌘P)")
                 .accessibilityLabel("Start a Pomodoro cycle")
             }
             if settings.featurePlan && task == nil {
