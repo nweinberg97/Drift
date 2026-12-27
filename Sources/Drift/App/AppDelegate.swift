@@ -44,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
     private var statusItem: StatusItemController!
     private var settingsWindow: SettingsWindowController!
     private var welcome: WelcomeWindowController!
+    private var helpWindow: HelpWindowController!
     private var breaksWindow: BreaksWindowController!
     private let purchases = Purchases.shared
     private var paywall: PaywallWindowController!
@@ -66,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         composer = ComposerController(runner: runner, settings: settings, voice: voice)
         settingsWindow = SettingsWindowController(settings: settings)
         welcome = WelcomeWindowController(settings: settings)
+        helpWindow = HelpWindowController()
         breaksWindow = BreaksWindowController(settings: settings)
         breaksWindow.startBreak = { [weak self] kind, activity, seconds in
             var block = TimeBlock.rest(kind, seconds: seconds)
@@ -140,7 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             planToday: { [weak self] in self?.widget.editBlock(nil, routine: false) },
             newRoutine: { [weak self] in self?.widget.editBlock(nil, routine: true) },
             deleteBlock: { [weak self] id in self?.widget.deleteBlock(id) },
-            gettingStarted: { [weak self] in self?.welcome.show() },
+            help: { [weak self] in self?.helpWindow.show() },
             breaks: { [weak self] in self?.breaksWindow.show() },
             unlock: { [weak self] in self?.paywall.show() }
         ))
@@ -231,9 +233,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
                 composer.shortcutPressedAgain()
             } else {
                 composer.show()
+                NotificationCenter.default.post(name: .launcherShortcutUsed, object: nil)
             }
         case .toggleWidget:
             widget.toggle()
+            NotificationCenter.default.post(name: .widgetShortcutUsed, object: nil)
         case .voice:
             composer.show(listening: settings.featureVoice)
         }

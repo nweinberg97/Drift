@@ -1,0 +1,750 @@
+[
+ [
+  "ok so how do i actually start timing something",
+  "Start a timer"
+ ],
+ [
+  "I need a 40 minute timer for writing",
+  "Start a timer"
+ ],
+ [
+  "how can i time how long my essay takes",
+  "Start a timer"
+ ],
+ [
+  "what's the shortcut to make a new timer",
+  "Start a timer"
+ ],
+ [
+  "set timer 15 min",
+  "Start a timer"
+ ],
+ [
+  "can you start a timer for my reading",
+  "Start a timer"
+ ],
+ [
+  "i want to start a 20 min focus block",
+  "Start a timer"
+ ],
+ [
+  "where do i type what i'm working on",
+  "Start a timer"
+ ],
+ [
+  "how do i tell temro what i'm doing",
+  "Start a timer"
+ ],
+ [
+  "start a timr",
+  "Start a timer"
+ ],
+ [
+  "how do i start a tmer for 30 minutes",
+  "Start a timer"
+ ],
+ [
+  "begin timing my coding work",
+  "Start a timer"
+ ],
+ [
+  "can i do a one hour timer",
+  "Start a timer"
+ ],
+ [
+  "what do i type to start",
+  "Start a timer"
+ ],
+ [
+  "Start timer",
+  "Start a timer"
+ ],
+ [
+  "can I just speak to it instead of typing",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "is there voice control",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "how do I give it voice commands",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "can i say 'twenty minutes for email'",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "use speech to start a timer",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "how do i dictate my plan",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "talk to start a session",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "voice input?",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "does it listen to me",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "speak instead of type",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "how can i get the timer off the screen for a bit",
+  "Hide the widget"
+ ],
+ [
+  "the timer is covering my slides how do i hide it",
+  "Hide the widget"
+ ],
+ [
+  "can i make the floating thing go away",
+  "Hide the widget"
+ ],
+ [
+  "hide timer shortcut",
+  "Hide the widget"
+ ],
+ [
+  "i'm screen sharing, how do i hide temro",
+  "Hide the widget"
+ ],
+ [
+  "hide the little timer",
+  "Hide the widget"
+ ],
+ [
+  "make the widget invisible",
+  "Hide the widget"
+ ],
+ [
+  "the timer disappeared off my screen",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "i accidentally hid the timer",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "where'd the widget go",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "my timer is not on screen anymore",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "how to get the floating timer back",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "unhide temro",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "I can't see temro anymore",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "the widget vanished after i pressed something",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "brought back the timer how?",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "can i drag the timer to the right side",
+  "Move the widget"
+ ],
+ [
+  "move timer to bottom right",
+  "Move the widget"
+ ],
+ [
+  "the widget is covering my menu, can i move it",
+  "Move the widget"
+ ],
+ [
+  "put the timer on my second monitor",
+  "Move the widget"
+ ],
+ [
+  "relocate the widget",
+  "Move the widget"
+ ],
+ [
+  "how to pause temporarily",
+  "Pause a timer"
+ ],
+ [
+  "i need to step away, can i pause",
+  "Pause a timer"
+ ],
+ [
+  "pause button?",
+  "Pause a timer"
+ ],
+ [
+  "can i stop the clock while i grab coffee",
+  "Pause a timer"
+ ],
+ [
+  "resume after a pause",
+  "Pause a timer"
+ ],
+ [
+  "i need 10 more minutes",
+  "Add or take off time"
+ ],
+ [
+  "can i add an extra 15 min",
+  "Add or take off time"
+ ],
+ [
+  "add a minute",
+  "Add or take off time"
+ ],
+ [
+  "remove 10 minutes from my timer",
+  "Add or take off time"
+ ],
+ [
+  "how do i extend by 30 mins",
+  "Add or take off time"
+ ],
+ [
+  "snooze 5 minutes",
+  "Add or take off time"
+ ],
+ [
+  "give me five more",
+  "Add or take off time"
+ ],
+ [
+  "cut 5 minutes off",
+  "Add or take off time"
+ ],
+ [
+  "change my timer to 35 minutes",
+  "Change the time on a timer"
+ ],
+ [
+  "set the remaining time to 10",
+  "Change the time on a timer"
+ ],
+ [
+  "i set the wrong length",
+  "Change the time on a timer"
+ ],
+ [
+  "how do i edit how long is left",
+  "Change the time on a timer"
+ ],
+ [
+  "make the timer 1 hour instead",
+  "Change the time on a timer"
+ ],
+ [
+  "change what the timer is called",
+  "Rename a timer"
+ ],
+ [
+  "i want to label my timer",
+  "Rename a timer"
+ ],
+ [
+  "edit the task title",
+  "Rename a timer"
+ ],
+ [
+  "rename my current task",
+  "Rename a timer"
+ ],
+ [
+  "delete the current timer",
+  "Cancel a timer"
+ ],
+ [
+  "i want to stop this timer for good",
+  "Cancel a timer"
+ ],
+ [
+  "end this timer now",
+  "Cancel a timer"
+ ],
+ [
+  "throw away this timer",
+  "Cancel a timer"
+ ],
+ [
+  "how do i cancel everything",
+  "Cancel a timer"
+ ],
+ [
+  "can i have a cooking timer and a work timer",
+  "Run more than one timer"
+ ],
+ [
+  "two things at once",
+  "Run more than one timer"
+ ],
+ [
+  "start another timer without stopping this one",
+  "Run more than one timer"
+ ],
+ [
+  "how do I switch which timer is shown",
+  "Run more than one timer"
+ ],
+ [
+  "how to plan 3 tasks back to back",
+  "Start a session"
+ ],
+ [
+  "i want to do email for 10 then writing for 40",
+  "Start a session"
+ ],
+ [
+  "set up a sequence of tasks",
+  "Start a session"
+ ],
+ [
+  "can i queue several timers",
+  "Start a session"
+ ],
+ [
+  "make a session with breaks",
+  "Start a session|Add a break to a session"
+ ],
+ [
+  "morning startup routine with three blocks",
+  "Start a session"
+ ],
+ [
+  "time box my afternoon",
+  "Start a session"
+ ],
+ [
+  "multiple tasks one after another",
+  "Start a session"
+ ],
+ [
+  "how do i do time blocks",
+  "Start a session"
+ ],
+ [
+  "insert a stretch between two blocks",
+  "Add a break to a session"
+ ],
+ [
+  "add a 5 minute walk in my session",
+  "Add a break to a session"
+ ],
+ [
+  "how do i put breaks in",
+  "Add a break to a session"
+ ],
+ [
+  "can my session have a water break",
+  "Add a break to a session"
+ ],
+ [
+  "add rest time between work blocks",
+  "Add a break to a session"
+ ],
+ [
+  "what's coming next in my session",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "move on to the next block early",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "see the rest of my plan for this session",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "I finished this block, how do I go to the next",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "add another block to the session that's running",
+  "Change a session while it runs"
+ ],
+ [
+  "make the second block shorter",
+  "Change a session while it runs"
+ ],
+ [
+  "change the order of my blocks",
+  "Change a session while it runs"
+ ],
+ [
+  "delete one block from my session",
+  "Change a session while it runs"
+ ],
+ [
+  "save this so i can reuse it tomorrow",
+  "Save a session"
+ ],
+ [
+  "how do i keep a session for next time",
+  "Save a session"
+ ],
+ [
+  "save the session i just made",
+  "Save a session"
+ ],
+ [
+  "can i save my blocks",
+  "Save a session"
+ ],
+ [
+  "how do i bookmark a session",
+  "Save a session"
+ ],
+ [
+  "start the session i saved yesterday",
+  "Run a saved session|Save a session|Saved sessions"
+ ],
+ [
+  "run my saved morning startup",
+  "Run a saved session|Save a session|Saved sessions"
+ ],
+ [
+  "where do saved sessions show up",
+  "Run a saved session|Save a session|Saved sessions"
+ ],
+ [
+  "use one of my saved sessions",
+  "Run a saved session|Save a session|Saved sessions"
+ ],
+ [
+  "plan a block for 3:30",
+  "Plan something for later today"
+ ],
+ [
+  "start writing at 2 pm automatically",
+  "Plan something for later today"
+ ],
+ [
+  "can temro start a timer later",
+  "Plan something for later today"
+ ],
+ [
+  "schedule a focus block this afternoon",
+  "Plan something for later today"
+ ],
+ [
+  "set something for later on today",
+  "Plan something for later today"
+ ],
+ [
+  "can i make it repeat every day at 9",
+  "Make a routine|Make a routine from a saved session"
+ ],
+ [
+  "i want a recurring deep work block",
+  "Make a routine|Make a routine from a saved session"
+ ],
+ [
+  "repeat every tuesday and thursday",
+  "Make a routine|Make a routine from a saved session"
+ ],
+ [
+  "set a daily routine",
+  "Make a routine|Make a routine from a saved session"
+ ],
+ [
+  "routine for every weekday morning",
+  "Make a routine|Make a routine from a saved session"
+ ],
+ [
+  "make a weekly reminder to plan",
+  "Make a routine|Make a routine from a saved session"
+ ],
+ [
+  "i don't want my 9am routine anymore",
+  "Skip or delete something you planned|Change or move something you planned"
+ ],
+ [
+  "skip today's deep work",
+  "Skip or delete something you planned|Change or move something you planned"
+ ],
+ [
+  "remove my recurring block",
+  "Skip or delete something you planned|Change or move something you planned"
+ ],
+ [
+  "move today's plan to 4pm",
+  "Skip or delete something you planned|Change or move something you planned"
+ ],
+ [
+  "how do i run pomodoros",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "25/5 cycles",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "use the pomodoro method",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "start a pomodoro session",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "pomodoro with 50 minute focus",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "can i choose what my pomodoro breaks are",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "make all pomodoro breaks breathing",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "my pomodoro break was random",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "set pomodoro break to stretch",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "i don't like this break, switch it",
+  "Change a break while it's on|End a break early|Fold the break card"
+ ],
+ [
+  "swap my break for a walk",
+  "Change a break while it's on|End a break early|Fold the break card"
+ ],
+ [
+  "end my break now",
+  "Change a break while it's on|End a break early|Fold the break card"
+ ],
+ [
+  "make the break card small",
+  "Change a break while it's on|End a break early|Fold the break card"
+ ],
+ [
+  "can i change the stretch it shows",
+  "Change a break while it's on|End a break early|Fold the break card"
+ ],
+ [
+  "what stretches does temro have",
+  "See every break|Guided breaks"
+ ],
+ [
+  "show me all the breaks",
+  "See every break|Guided breaks"
+ ],
+ [
+  "where can i see all the exercises",
+  "See every break|Guided breaks"
+ ],
+ [
+  "start a break right now without a timer",
+  "See every break|Guided breaks"
+ ],
+ [
+  "play some rain",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "is there background music",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "turn on white noise",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "how to change the focus sound",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "turn the music off",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "delete my recent list",
+  "Clear your recent timers"
+ ],
+ [
+  "remove old tasks from the launcher",
+  "Clear your recent timers"
+ ],
+ [
+  "clear recent tasks",
+  "Clear your recent timers"
+ ],
+ [
+  "make temro start when i log in",
+  "Open Temro at login|Open at Login didn't stick"
+ ],
+ [
+  "open automatically after restart",
+  "Open Temro at login|Open at Login didn't stick"
+ ],
+ [
+  "launch temro at login",
+  "Open Temro at login|Open at Login didn't stick"
+ ],
+ [
+  "where's the settings window",
+  "Open Settings"
+ ],
+ [
+  "how do i open preferences",
+  "Open Settings"
+ ],
+ [
+  "settings?",
+  "Open Settings"
+ ],
+ [
+  "can i change the keyboard shortcut",
+  "Change the shortcuts"
+ ],
+ [
+  "option space clashes with another app",
+  "Change the shortcuts"
+ ],
+ [
+  "pick a different shortcut for new timer",
+  "Change the shortcuts"
+ ],
+ [
+  "dark theme",
+  "Change the look"
+ ],
+ [
+  "make the widget less see-through",
+  "Change the look"
+ ],
+ [
+  "bigger timer please",
+  "Change the look"
+ ],
+ [
+  "the time's up sound is annoying",
+  "Change the sounds"
+ ],
+ [
+  "lower the chime volume",
+  "Change the sounds"
+ ],
+ [
+  "change the alarm sound",
+  "Change the sounds"
+ ],
+ [
+  "i keep pressing command T",
+  "I pressed ⌘T and nothing happened|Show the widget again"
+ ],
+ [
+  "cmd+t isn't hiding it",
+  "I pressed ⌘T and nothing happened|Show the widget again"
+ ],
+ [
+  "command t vs option t",
+  "I pressed ⌘T and nothing happened|Show the widget again"
+ ],
+ [
+  "is the shortcut cmd or option",
+  "I pressed ⌘T and nothing happened|Show the widget again"
+ ],
+ [
+  "temro isn't in my dock",
+  "Find Temro|Show the widget again"
+ ],
+ [
+  "how do i open temro",
+  "Find Temro|Show the widget again"
+ ],
+ [
+  "where do i find the app",
+  "Find Temro|Show the widget again"
+ ],
+ [
+  "my 9am routine never started",
+  "My plan didn't start"
+ ],
+ [
+  "the planned session didn't kick in",
+  "My plan didn't start"
+ ],
+ [
+  "why didn't my scheduled timer start",
+  "My plan didn't start"
+ ],
+ [
+  "the break doesn't show the stretch animation",
+  "See the break pictures"
+ ],
+ [
+  "i only see a countdown on breaks",
+  "See the break pictures"
+ ],
+ [
+  "where is the moving figure",
+  "See the break pictures"
+ ],
+ [
+  "does temro collect my data",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "is anything uploaded",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "does temro need wifi",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "i paid already but it's locked",
+  "Restore your purchase|Purchase"
+ ],
+ [
+  "restore my lifetime purchase",
+  "Restore your purchase|Purchase"
+ ],
+ [
+  "is there an ios version",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "does it sync to my ipad",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "can it connect to notion",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "can it block distracting sites",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "what's the capital of france",
+  "NONE|Other devices, apps and websites"
+ ]
+]

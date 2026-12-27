@@ -1,0 +1,18 @@
+{
+  "name": "Temro",
+  "docs": [
+    "temro-help.md"
+  ],
+  "supportUrl": "https://nweinberg97.github.io/Drift/support.html",
+  "launcher": {
+    "greeting": "Ask anything about Temro, in your own words.",
+    "suggestions": [
+      "How do I start a session?",
+      "Where did my widget go?",
+      "How do I make a routine?",
+      "How do I save a session?"
+    ]
+  },
+  "out": "temro-pack.json",
+  "intents": "temro-intents.json"
+}

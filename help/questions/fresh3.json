@@ -1,0 +1,922 @@
+[
+ [
+  "timer pls",
+  "Start a timer"
+ ],
+ [
+  "25 min",
+  "Start a timer"
+ ],
+ [
+  "i need to time my reading, 30 minutes",
+  "Start a timer"
+ ],
+ [
+  "how do i set a timr",
+  "Start a timer"
+ ],
+ [
+  "strat a timer",
+  "Start a timer"
+ ],
+ [
+  "okay so i just downloaded this, how do i make it count down from 20",
+  "Start a timer"
+ ],
+ [
+  "set an alarm for 15 minutes",
+  "Start a timer"
+ ],
+ [
+  "start focusing for an hour on the report",
+  "Start a timer"
+ ],
+ [
+  "can you time me",
+  "Start a timer"
+ ],
+ [
+  "where do i put in how long",
+  "Start a timer"
+ ],
+ [
+  "launch a countdown",
+  "Start a timer"
+ ],
+ [
+  "give me a 50 minute timer for coding",
+  "Start a timer"
+ ],
+ [
+  "timer with no task",
+  "Start a timer without a name|Start a timer"
+ ],
+ [
+  "just a countdown, no label",
+  "Start a timer without a name|Start a timer"
+ ],
+ [
+  "do i need to name it",
+  "Start a timer without a name|Start a timer"
+ ],
+ [
+  "can i just say it",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "voice command for timers",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "use mic to start timer",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "set timers hands free",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "talk to temro",
+  "Say a timer out loud|Voice"
+ ],
+ [
+  "hide it",
+  "Hide the widget"
+ ],
+ [
+  "make the timer go away for now",
+  "Hide the widget"
+ ],
+ [
+  "im screen sharing, hide the clock",
+  "Hide the widget"
+ ],
+ [
+  "minimize the widget",
+  "Hide the widget"
+ ],
+ [
+  "get rid of the floating thing for a bit",
+  "Hide the widget"
+ ],
+ [
+  "the timer is in the way",
+  "Hide the widget"
+ ],
+ [
+  "where is it",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "i lost the widget",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "how do i see the widget again",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "timer disappeared",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "bring it back",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "show the widget",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "its hidden how do i unhide",
+  "Show the widget again|Find Temro"
+ ],
+ [
+  "move the clock",
+  "Move the widget"
+ ],
+ [
+  "can i drag it somewhere else",
+  "Move the widget"
+ ],
+ [
+  "move widget to the left",
+  "Move the widget"
+ ],
+ [
+  "put the timer at the top right",
+  "Move the widget"
+ ],
+ [
+  "can i move this thing",
+  "Move the widget"
+ ],
+ [
+  "move the launcher",
+  "Move the launcher"
+ ],
+ [
+  "drag the launcher window",
+  "Move the launcher"
+ ],
+ [
+  "can the launcher open somewhere else",
+  "Move the launcher"
+ ],
+ [
+  "pause",
+  "Pause a timer"
+ ],
+ [
+  "paws the timer",
+  "Pause a timer"
+ ],
+ [
+  "need to pause for lunch",
+  "Pause a timer"
+ ],
+ [
+  "pause it and continue later",
+  "Pause a timer"
+ ],
+ [
+  "unpause",
+  "Pause a timer"
+ ],
+ [
+  "5 more min",
+  "Add or take off time"
+ ],
+ [
+  "add time",
+  "Add or take off time"
+ ],
+ [
+  "extend by 10",
+  "Add or take off time"
+ ],
+ [
+  "minus 5 minutes",
+  "Add or take off time"
+ ],
+ [
+  "i need a bit more time",
+  "Add or take off time"
+ ],
+ [
+  "add 30 seconds",
+  "Add or take off time"
+ ],
+ [
+  "snooze the timer",
+  "Add or take off time"
+ ],
+ [
+  "set the timer to 40",
+  "Change the time on a timer|Add or take off time"
+ ],
+ [
+  "change the time",
+  "Change the time on a timer|Add or take off time"
+ ],
+ [
+  "i want 25 minutes left",
+  "Change the time on a timer|Add or take off time"
+ ],
+ [
+  "edit the remaining time",
+  "Change the time on a timer|Add or take off time"
+ ],
+ [
+  "reset to 30 minutes",
+  "Change the time on a timer|Add or take off time"
+ ],
+ [
+  "rename",
+  "Rename a timer"
+ ],
+ [
+  "change the task name",
+  "Rename a timer"
+ ],
+ [
+  "edit the timer name",
+  "Rename a timer"
+ ],
+ [
+  "retitle my timer",
+  "Rename a timer"
+ ],
+ [
+  "cancel",
+  "Cancel a timer"
+ ],
+ [
+  "stop timer",
+  "Cancel a timer"
+ ],
+ [
+  "kill the timer",
+  "Cancel a timer"
+ ],
+ [
+  "scrap this one",
+  "Cancel a timer"
+ ],
+ [
+  "delete the countdown",
+  "Cancel a timer"
+ ],
+ [
+  "multiple timers",
+  "Run more than one timer"
+ ],
+ [
+  "run two at once",
+  "Run more than one timer"
+ ],
+ [
+  "start another timer too",
+  "Run more than one timer"
+ ],
+ [
+  "second timer while the first runs",
+  "Run more than one timer"
+ ],
+ [
+  "time blocking",
+  "Start a session|Sessions|Use the planner"
+ ],
+ [
+  "plan out my day with blocks",
+  "Start a session|Sessions|Use the planner"
+ ],
+ [
+  "30 min email then 60 min writing then 15 min review",
+  "Start a session|Sessions|Use the planner"
+ ],
+ [
+  "queue up tasks",
+  "Start a session|Sessions|Use the planner"
+ ],
+ [
+  "do several tasks in a row",
+  "Start a session|Sessions|Use the planner"
+ ],
+ [
+  "make a session",
+  "Start a session|Sessions|Use the planner"
+ ],
+ [
+  "add a break",
+  "Add a break to a session"
+ ],
+ [
+  "break in between tasks",
+  "Add a break to a session"
+ ],
+ [
+  "put a 5 minute stretch in my session",
+  "Add a break to a session"
+ ],
+ [
+  "add a walk between blocks",
+  "Add a break to a session"
+ ],
+ [
+  "show my blocks",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "whats next",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "skip to the next task",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "next block please",
+  "See a session's blocks|Change a session while it runs"
+ ],
+ [
+  "edit my session",
+  "Change a session while it runs|See a session's blocks"
+ ],
+ [
+  "change a block",
+  "Change a session while it runs|See a session's blocks"
+ ],
+ [
+  "add another block",
+  "Change a session while it runs|See a session's blocks"
+ ],
+ [
+  "remove a block",
+  "Change a session while it runs|See a session's blocks"
+ ],
+ [
+  "save session",
+  "Save a session|Saved sessions"
+ ],
+ [
+  "save it for later",
+  "Save a session|Saved sessions"
+ ],
+ [
+  "can i reuse this session",
+  "Save a session|Saved sessions"
+ ],
+ [
+  "save my plan",
+  "Save a session|Saved sessions"
+ ],
+ [
+  "load a saved session",
+  "Run a saved session|Saved sessions"
+ ],
+ [
+  "open my saved ones",
+  "Run a saved session|Saved sessions"
+ ],
+ [
+  "use my morning session again",
+  "Run a saved session|Saved sessions"
+ ],
+ [
+  "delete saved",
+  "Remove a saved session"
+ ],
+ [
+  "unbookmark this session",
+  "Remove a saved session"
+ ],
+ [
+  "i saved something by mistake",
+  "Remove a saved session"
+ ],
+ [
+  "start at 2",
+  "Plan something for later today|Use the planner"
+ ],
+ [
+  "plan for 3pm",
+  "Plan something for later today|Use the planner"
+ ],
+ [
+  "schedule something later",
+  "Plan something for later today|Use the planner"
+ ],
+ [
+  "can it start by itself at 1:30",
+  "Plan something for later today|Use the planner"
+ ],
+ [
+  "daily routine",
+  "Make a routine|Make a routine from a saved session|Later today and routines"
+ ],
+ [
+  "every morning at 8",
+  "Make a routine|Make a routine from a saved session|Later today and routines"
+ ],
+ [
+  "repeat every weekday",
+  "Make a routine|Make a routine from a saved session|Later today and routines"
+ ],
+ [
+  "recurring timer",
+  "Make a routine|Make a routine from a saved session|Later today and routines"
+ ],
+ [
+  "make a habit routine",
+  "Make a routine|Make a routine from a saved session|Later today and routines"
+ ],
+ [
+  "routine from saved session",
+  "Make a routine from a saved session|Make a routine"
+ ],
+ [
+  "use my saved session as a routine",
+  "Make a routine from a saved session|Make a routine"
+ ],
+ [
+  "move my plan",
+  "Change or move something you planned"
+ ],
+ [
+  "reschedule",
+  "Change or move something you planned"
+ ],
+ [
+  "push my 3pm to 4pm",
+  "Change or move something you planned"
+ ],
+ [
+  "change my routine time",
+  "Change or move something you planned"
+ ],
+ [
+  "skip today",
+  "Skip or delete something you planned"
+ ],
+ [
+  "remove routine",
+  "Skip or delete something you planned"
+ ],
+ [
+  "cancel later today",
+  "Skip or delete something you planned"
+ ],
+ [
+  "i dont want that scheduled session",
+  "Skip or delete something you planned"
+ ],
+ [
+  "pomodoro",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "pomodorro",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "25/5",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "tomato timer",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "pomodoro technique please",
+  "Start a Pomodoro|Pomodoro"
+ ],
+ [
+  "pomodoro break types",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "change pomodoro breaks",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "i only want walks during pomodoro",
+  "Choose your Pomodoro breaks"
+ ],
+ [
+  "change break",
+  "Change a break while it's on"
+ ],
+ [
+  "another stretch please",
+  "Change a break while it's on"
+ ],
+ [
+  "i dont like this break",
+  "Change a break while it's on"
+ ],
+ [
+  "switch to a breathing break",
+  "Change a break while it's on"
+ ],
+ [
+  "shrink break",
+  "Fold the break card"
+ ],
+ [
+  "collapse break card",
+  "Fold the break card"
+ ],
+ [
+  "the break card is too big",
+  "Fold the break card"
+ ],
+ [
+  "end break",
+  "End a break early"
+ ],
+ [
+  "skip break",
+  "End a break early"
+ ],
+ [
+  "stop the break early",
+  "End a break early"
+ ],
+ [
+  "finish my break now",
+  "End a break early"
+ ],
+ [
+  "all breaks",
+  "See every break|Guided breaks"
+ ],
+ [
+  "what exercises are there",
+  "See every break|Guided breaks"
+ ],
+ [
+  "see the stretches",
+  "See every break|Guided breaks"
+ ],
+ [
+  "browse breaks",
+  "See every break|Guided breaks"
+ ],
+ [
+  "no guided breaks",
+  "Turn guided breaks off or change them"
+ ],
+ [
+  "turn break pictures off",
+  "Turn guided breaks off or change them"
+ ],
+ [
+  "just a plain break",
+  "Turn guided breaks off or change them"
+ ],
+ [
+  "rain sounds",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "focus sound",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "ambient noise",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "lofi",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "play some background sound",
+  "Play focus sounds|Focus sounds"
+ ],
+ [
+  "clear history",
+  "Clear your recent timers"
+ ],
+ [
+  "clear recents",
+  "Clear your recent timers"
+ ],
+ [
+  "delete recents",
+  "Clear your recent timers"
+ ],
+ [
+  "remove a recent",
+  "Clear your recent timers"
+ ],
+ [
+  "smaller launcher",
+  "Make the launcher smaller"
+ ],
+ [
+  "launcher too cluttered",
+  "Make the launcher smaller"
+ ],
+ [
+  "compact launcher",
+  "Make the launcher smaller"
+ ],
+ [
+  "open at login",
+  "Open Temro at login"
+ ],
+ [
+  "start on boot",
+  "Open Temro at login"
+ ],
+ [
+  "autostart",
+  "Open Temro at login"
+ ],
+ [
+  "open temro automatically",
+  "Open Temro at login"
+ ],
+ [
+  "launch at startup",
+  "Open Temro at login"
+ ],
+ [
+  "settings",
+  "Open Settings|Settings"
+ ],
+ [
+  "prefs",
+  "Open Settings|Settings"
+ ],
+ [
+  "open settings",
+  "Open Settings|Settings"
+ ],
+ [
+  "where is preferences",
+  "Open Settings|Settings"
+ ],
+ [
+  "default length",
+  "Change the default length"
+ ],
+ [
+  "change default time",
+  "Change the default length"
+ ],
+ [
+  "default timer 45 min",
+  "Change the default length"
+ ],
+ [
+  "quick starts",
+  "Change the quick lengths"
+ ],
+ [
+  "edit quick starts",
+  "Change the quick lengths"
+ ],
+ [
+  "remove a quick start",
+  "Change the quick lengths"
+ ],
+ [
+  "change the presets",
+  "Change the quick lengths"
+ ],
+ [
+  "change shortcuts",
+  "Change the shortcuts"
+ ],
+ [
+  "change hotkey",
+  "Change the shortcuts"
+ ],
+ [
+  "remap the keys",
+  "Change the shortcuts"
+ ],
+ [
+  "option space clashes with something",
+  "Change the shortcuts"
+ ],
+ [
+  "turn off voice",
+  "Turn features off"
+ ],
+ [
+  "disable routines",
+  "Turn features off"
+ ],
+ [
+  "turn off planning",
+  "Turn features off"
+ ],
+ [
+  "light mode",
+  "Change the look"
+ ],
+ [
+  "dark theme",
+  "Change the look"
+ ],
+ [
+  "bigger widget",
+  "Change the look"
+ ],
+ [
+  "change the appearance",
+  "Change the look"
+ ],
+ [
+  "change chime",
+  "Change the sounds"
+ ],
+ [
+  "different alarm sound",
+  "Change the sounds"
+ ],
+ [
+  "change the sound",
+  "Change the sounds"
+ ],
+ [
+  "restore purchase",
+  "Restore your purchase|Purchase"
+ ],
+ [
+  "bought it but its locked",
+  "Restore your purchase|Purchase"
+ ],
+ [
+  "new mac, lifetime purchase",
+  "Restore your purchase|Purchase"
+ ],
+ [
+  "where is temro",
+  "Find Temro|Show the widget again"
+ ],
+ [
+  "find the app",
+  "Find Temro|Show the widget again"
+ ],
+ [
+  "how do i open it",
+  "Find Temro|Show the widget again"
+ ],
+ [
+  "no animation on breaks",
+  "See the break pictures"
+ ],
+ [
+  "break pictures not showing",
+  "See the break pictures"
+ ],
+ [
+  "where are the stretch pictures",
+  "See the break pictures"
+ ],
+ [
+  "privacy",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "is it private",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "does it need internet",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "do you collect data",
+  "Keep your data private|Privacy"
+ ],
+ [
+  "help",
+  "Get help|NONE"
+ ],
+ [
+  "support",
+  "Get help|NONE"
+ ],
+ [
+  "cmd t",
+  "I pressed ⌘T and nothing happened|Show the widget again|Hide the widget|The three shortcuts"
+ ],
+ [
+  "command t",
+  "I pressed ⌘T and nothing happened|Show the widget again|Hide the widget|The three shortcuts"
+ ],
+ [
+  "cmd t not hiding the widget",
+  "I pressed ⌘T and nothing happened|Show the widget again|Hide the widget|The three shortcuts"
+ ],
+ [
+  "option space",
+  "⌥Space doesn't open the launcher"
+ ],
+ [
+  "option space broken",
+  "⌥Space doesn't open the launcher"
+ ],
+ [
+  "launcher wont open",
+  "⌥Space doesn't open the launcher"
+ ],
+ [
+  "cant type",
+  "I can't type in the planner or widget"
+ ],
+ [
+  "typing doesnt work",
+  "I can't type in the planner or widget"
+ ],
+ [
+  "cant edit the session",
+  "I can't type in the planner or widget"
+ ],
+ [
+  "keyboard not working in the widget",
+  "I can't type in the planner or widget"
+ ],
+ [
+  "voice not working",
+  "Voice doesn't hear me"
+ ],
+ [
+  "it doesnt hear me",
+  "Voice doesn't hear me"
+ ],
+ [
+  "mic permission",
+  "Voice doesn't hear me"
+ ],
+ [
+  "routine didnt start",
+  "My plan didn't start"
+ ],
+ [
+  "plan didnt run",
+  "My plan didn't start"
+ ],
+ [
+  "scheduled session never happened",
+  "My plan didn't start"
+ ],
+ [
+  "open at login not working",
+  "Open at Login didn't stick|Open Temro at login"
+ ],
+ [
+  "doesnt open at login",
+  "Open at Login didn't stick|Open Temro at login"
+ ],
+ [
+  "login item keeps turning off",
+  "Open at Login didn't stick|Open Temro at login"
+ ],
+ [
+  "chime keeps going",
+  "Time's up keeps chiming"
+ ],
+ [
+  "alarm wont stop",
+  "Time's up keeps chiming"
+ ],
+ [
+  "keeps ringing",
+  "Time's up keeps chiming"
+ ],
+ [
+  "android",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "sync",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "iphone app",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "block websites",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "who won the game last night",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "write me a poem",
+  "NONE|Other devices, apps and websites"
+ ],
+ [
+  "connect to slack",
+  "NONE|Other devices, apps and websites"
+ ]
+]

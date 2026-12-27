@@ -1,14 +1,23 @@
 import AppKit
+import DriftCore
+import ServiceManagement
 import SwiftUI
 
-/// The first-launch guide. A menu-bar app has no Dock icon and no window, so
-/// this is how someone new (and App Review) learns where everything is.
-/// Reopen it any time from the menu bar: Getting Started.
+extension Notification.Name {
+    /// The new-timer shortcut opened the launcher (onboarding cheers when you try it).
+    static let launcherShortcutUsed = Notification.Name("TemroLauncherShortcutUsed")
+    /// The hide/show shortcut was pressed.
+    static let widgetShortcutUsed = Notification.Name("TemroWidgetShortcutUsed")
+}
+
+/// First launch: four quick steps, each one tried for real. A menu-bar app has
+/// no Dock icon and no window, so this is how someone new (and App Review)
+/// learns the two shortcuts, breaks and Open at Login. Help… answers the rest.
 @MainActor
 final class WelcomeWindowController {
     private var window: NSWindow?
     private let settings: AppSettings
-    /// "Try it now": opens the launcher.
+    /// Opens the launcher.
     var tryIt: () -> Void = {}
 
     init(settings: AppSettings) {
@@ -19,10 +28,7 @@ final class WelcomeWindowController {
         if window == nil {
             let view = WelcomeView(
                 settings: settings,
-                tryIt: { [weak self] in
-                    self?.window?.close()
-                    self?.tryIt()
-                },
+                tryIt: { [weak self] in self?.tryIt() },
                 close: { [weak self] in self?.window?.close() }
             )
             let hosting = NSHostingController(rootView: view)
@@ -47,91 +53,302 @@ struct WelcomeView: View {
     let tryIt: () -> Void
     let close: () -> Void
 
+    @State private var page: Int
+    @State private var triedLauncher = false
+    @State private var triedHide = false
+    @State private var loginOn = SMAppService.mainApp.status == .enabled || SMAppService.mainApp.status == .requiresApproval
+    @State private var loginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
+    @State private var loginError: String?
+    @State private var started = Date()
+
+    private static let pageCount = 4
+
+    init(settings: AppSettings, page: Int = 0, tryIt: @escaping () -> Void, close: @escaping () -> Void) {
+        self.settings = settings
+        self.tryIt = tryIt
+        self.close = close
+        _page = State(initialValue: max(0, min(page, Self.pageCount - 1)))
+    }
+
     private var newTimerKeys: String { settings.shortcuts[.newTimer]?.display ?? "⌥ Space" }
     private var toggleKeys: String { settings.shortcuts[.toggleWidget]?.display ?? "⌥ T" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-                Image(nsImage: NSApp.applicationIconImage ?? NSImage())
-                    .resizable()
-                    .frame(width: 56, height: 56)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Welcome to \(AppInfo.name)")
-                        .font(.system(size: 22, weight: .semibold))
-                    Text("A quiet timer that stays with you. Here's everything, in four lines.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.bottom, 22)
-
-            VStack(alignment: .leading, spacing: 16) {
-                Step(symbol: "keyboard", title: "Press \(newTimerKeys) from any app",
-                     detail: "Write what you're working on and for how long, like “Reply to emails 25m”, then press Return.",
-                     keys: newTimerKeys)
-                Step(symbol: "rectangle.topthird.inset.filled", title: "Your timer sits in the top-left corner",
-                     detail: "Click its name to rename it and its time to turn the dial. \(toggleKeys) hides it; the time moves to the menu bar.",
-                     keys: nil)
-                Step(symbol: "calendar", title: "Several in a row, or later",
-                     detail: "“Morning startup: inbox 10m, plan the day 10m” runs them back to back. Add “at 2pm”, or type “Deep work 9–10:30 weekdays”, to plan it.",
-                     keys: nil)
-                Step(symbol: "mic", title: "Or just say it",
-                     detail: "Press \(newTimerKeys) twice and talk. Speech is recognised on this Mac and never stored.",
-                     keys: nil)
-            }
-
-            Text("Everything else is in the menu bar icon, including Settings and this guide (Help › Getting Started). Settings › Features hides what you don't use.")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .padding(.top, 20)
-
-            HStack {
-                Text("Built by \(AppInfo.company)")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
-                Spacer()
-                Button("Close", action: close)
-                    .keyboardShortcut(.cancelAction)
-                Button("Try it now", action: tryIt)
-                    .keyboardShortcut(.defaultAction)
-                    .tint(Theme.accent)
-            }
-            .controlSize(.large)
-            .padding(.top, 20)
+            topBar
+            hero
+                .frame(maxWidth: .infinity)
+                .frame(height: 196)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.accent.opacity(0.07)))
+                .padding(.top, 18)
+            words
+                .padding(.top, 22)
+            Spacer(minLength: 16)
+            bottomBar
         }
         .padding(.horizontal, 30)
-        .padding(.top, 34)
-        .padding(.bottom, 24)
-        .frame(width: 520)
-        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 30)
+        .padding(.bottom, 22)
+        .frame(width: 560, height: 500)
+        .onReceive(NotificationCenter.default.publisher(for: .launcherShortcutUsed)) { _ in
+            withAnimation(Theme.quick) { triedLauncher = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .widgetShortcutUsed)) { _ in
+            withAnimation(Theme.quick) { triedHide = true }
+        }
+        .onExitCommand(perform: close)
+    }
+
+    // MARK: Pieces
+
+    private var topBar: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<Self.pageCount, id: \.self) { index in
+                Capsule()
+                    .fill(index <= page ? Theme.accent : Theme.control)
+                    .frame(width: index == page ? 26 : 8, height: 6)
+            }
+            .animation(Theme.quick, value: page)
+            .accessibilityHidden(true)
+            Spacer()
+            if page < Self.pageCount - 1 {
+                Button("Skip", action: close)
+                    .buttonStyle(QuietButtonStyle())
+            }
+        }
+        .frame(height: 22)
+    }
+
+    @ViewBuilder private var hero: some View {
+        switch page {
+        case 0:
+            VStack(spacing: 16) {
+                BigKeys(text: newTimerKeys)
+                done(triedLauncher, "That's the launcher. Esc closes it.")
+            }
+        case 1:
+            VStack(spacing: 14) {
+                HStack(spacing: 18) {
+                    BigKeys(text: toggleKeys)
+                    MiniWidget()
+                }
+                done(triedHide, "Hidden and back. You've got it.")
+            }
+        case 2:
+            HStack(spacing: 24) {
+                BreakPicture(exercise: Self.sampleBreak, color: BreakKind.move.color,
+                             elapsed: { [started] date in date.timeIntervalSince(started) })
+                    .frame(width: 120, height: 150)
+                VStack(alignment: .leading, spacing: 8) {
+                    SessionChip(symbol: "laptopcomputer", text: "Deep work", time: "50m", tint: Theme.primaryText)
+                    SessionChip(symbol: BreakKind.move.symbol, text: "Stretch", time: "5m", tint: BreakKind.move.color)
+                    SessionChip(symbol: "envelope", text: "Email", time: "15m", tint: Theme.primaryText)
+                }
+            }
+        default:
+            VStack(spacing: 14) {
+                Image(systemName: "sunrise.fill")
+                    .font(.system(size: 44, weight: .regular))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                Toggle(isOn: Binding(get: { loginOn }, set: setLogin)) {
+                    Text("Open \(AppInfo.name) when I log in")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .toggleStyle(.switch)
+                .controlSize(.large)
+                if loginNeedsApproval {
+                    Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                        .buttonStyle(QuietButtonStyle(prominent: true))
+                } else if let loginError {
+                    Text(loginError)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 380)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var words: some View {
+        switch page {
+        case 0:
+            Words(title: "Press \(newTimerKeys). From any app.",
+                  detail: "It opens the launcher. Type what you're working on and how long, like “Write the intro 25m”, then press Return. Go on, try it now.")
+        case 1:
+            Words(title: "\(toggleKeys) tucks your timer away",
+                  detail: "Press \(toggleKeys) to hide the timer and again to bring it back. It's Option, not Command. While it's hidden, the time shows in the menu bar.")
+        case 2:
+            Words(title: "Breaks that get you moving",
+                  detail: "Put a break between blocks, like “Deep work 50m, stretch 5m, email 15m”. When it's time, \(AppInfo.name) shows a simple move to do, then gets you back to it.")
+        default:
+            Words(title: "Ready when your Mac is",
+                  detail: "Keep \(AppInfo.name) running so your timers and plans are always there. Stuck later? Click the \(AppInfo.name) icon in the menu bar, then Help…, and ask in your own words.")
+        }
+    }
+
+    private var bottomBar: some View {
+        HStack {
+            if page > 0 {
+                Button("Back") { withAnimation(Theme.quick) { page -= 1 } }
+                    .keyboardShortcut(.leftArrow, modifiers: [])
+            }
+            Spacer()
+            if page == 0 {
+                Button("Open the launcher", action: tryIt)
+            }
+            if page < Self.pageCount - 1 {
+                Button("Next") { withAnimation(Theme.quick) { page += 1 } }
+                    .keyboardShortcut(.defaultAction)
+                    .tint(Theme.accent)
+            } else {
+                Button("Start my first timer") {
+                    close()
+                    tryIt()
+                }
+                .keyboardShortcut(.defaultAction)
+                .tint(Theme.accent)
+            }
+        }
+        .controlSize(.large)
+    }
+
+    private func done(_ isDone: Bool, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: isDone ? "checkmark.circle.fill" : "circle.dotted")
+                .foregroundStyle(isDone ? BreakKind.walk.color : Theme.tertiaryText)
+                .accessibilityHidden(true)
+            Text(isDone ? text : "Try it: press the keys")
+                .foregroundStyle(isDone ? Theme.primaryText : Theme.secondaryText)
+        }
+        .font(.system(size: 12.5, weight: .medium))
+        .scaleEffect(isDone ? 1.04 : 1)
+        .animation(Theme.quick, value: isDone)
+    }
+
+    private func setLogin(_ on: Bool) {
+        do {
+            if on {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            loginError = nil
+        } catch {
+            loginError = "That didn't work. Move \(AppInfo.name) to your Applications folder, then turn it on in Settings."
+        }
+        let status = SMAppService.mainApp.status
+        loginOn = status == .enabled || status == .requiresApproval
+        loginNeedsApproval = status == .requiresApproval
+    }
+
+    /// The stretch shown on the breaks step: simple and easy to read.
+    private static let sampleBreak: BreakExercise =
+        BreakCatalog.all.first(where: { $0.slug == "overhead-reach" })
+            ?? BreakCatalog.all.first(where: { $0.kind == .move })
+            ?? BreakCatalog.all[0]
+}
+
+// MARK: - Small parts
+
+private struct Words: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 24, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(detail)
+                .font(.system(size: 14))
+                .foregroundStyle(.secondary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
-private struct Step: View {
-    let symbol: String
-    let title: String
-    let detail: String
-    let keys: String?
+/// Large keycaps, "⌥ Space" → [⌥] [Space].
+private struct BigKeys: View {
+    let text: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.accent.opacity(0.12)))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 14, weight: .semibold))
-                Text(detail)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 8) {
+            ForEach(Array(text.split(separator: " ").enumerated()), id: \.offset) { _, key in
+                Text(String(key))
+                    .font(.system(size: 26, weight: .medium, design: .rounded))
+                    .foregroundStyle(Theme.primaryText)
+                    .padding(.horizontal, key.count > 1 ? 22 : 0)
+                    .frame(minWidth: 62, minHeight: 62)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color(nsColor: .controlBackgroundColor))
+                            .shadow(color: .black.opacity(0.16), radius: 0, x: 0, y: 3)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Theme.hairline, lineWidth: 1)
+                    )
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text.replacingOccurrences(of: "⌥", with: "Option "))
+    }
+}
+
+/// A small timer that hides and comes back, like ⌥T does.
+private struct MiniWidget: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.4)) { context in
+            let visible = Int(context.date.timeIntervalSinceReferenceDate / 1.4) % 2 == 0
+            HStack(spacing: 8) {
+                Circle().fill(Theme.accent).frame(width: 7, height: 7)
+                Text("Deep work")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.secondaryText)
+                Text("24:13")
+                    .font(Theme.digits(15))
+                    .foregroundStyle(Theme.primaryText)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 34)
+            .background(Capsule().fill(Color(nsColor: .controlBackgroundColor)))
+            .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
+            .opacity(visible ? 1 : 0.12)
+            .scaleEffect(visible ? 1 : 0.94)
+            .animation(.easeInOut(duration: 0.35), value: visible)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct SessionChip: View {
+    let symbol: String
+    let text: String
+    let time: String
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 16)
+            Text(text)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Theme.primaryText)
+            Spacer(minLength: 10)
+            Text(time)
+                .font(Theme.digits(12.5))
+                .foregroundStyle(Theme.secondaryText)
+        }
+        .padding(.horizontal, 12)
+        .frame(width: 180, height: 32)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color(nsColor: .controlBackgroundColor)))
+        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }

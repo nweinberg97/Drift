@@ -25,7 +25,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         var planToday: () -> Void
         var newRoutine: () -> Void
         var deleteBlock: (UUID) -> Void
-        var gettingStarted: () -> Void
+        var help: () -> Void
         var breaks: () -> Void
         var unlock: () -> Void
     }
@@ -270,15 +270,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             unlock.image = NSImage(systemSymbolName: "lock.open", accessibilityDescription: nil)
             menu.addItem(unlock)
         }
-        let help = NSMenuItem(title: "Help", action: nil, keyEquivalent: "")
-        let helpMenu = NSMenu()
-        helpMenu.addItem(action("Getting Started", #selector(gettingStarted)))
-        helpMenu.addItem(action("Help & Support", #selector(openSupport)))
-        helpMenu.addItem(.separator())
-        let about = NSMenuItem(title: "\(AppInfo.name) \(AppInfo.version) · Built by \(AppInfo.company)", action: nil, keyEquivalent: "")
-        about.isEnabled = false
-        helpMenu.addItem(about)
-        help.submenu = helpMenu
+        // One place for help: ask a question, get the steps.
+        let help = action("Help…", #selector(openHelp))
+        help.toolTip = "Ask how to do anything in \(AppInfo.name)"
         menu.addItem(help)
         let login = action("Open at Login", #selector(toggleLogin))
         let loginStatus = SMAppService.mainApp.status
@@ -554,10 +548,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         guard let id = sender.representedObject as? UUID else { return }
         actions.deleteBlock(id)
     }
-    @objc private func gettingStarted() { actions.gettingStarted() }
+    @objc private func openHelp() { actions.help() }
     @objc private func openBreaks() { actions.breaks() }
     @objc private func unlock() { actions.unlock() }
-    @objc private func openSupport() { NSWorkspace.shared.open(AppInfo.supportURL) }
     @objc private func editBlock(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? UUID else { return }
         actions.editBlock(id)

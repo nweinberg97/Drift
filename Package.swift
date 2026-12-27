@@ -10,7 +10,11 @@ let package = Package(
     ],
     targets: [
         // Pure, platform-independent logic: parsing, timer state machine, formatting.
-        .target(name: "DriftCore"),
+        .target(
+            name: "DriftCore",
+            // Help answers questions on this Mac with the bundled engine (Sources/DriftCore/Help).
+            linkerSettings: [.linkedFramework("JavaScriptCore")]
+        ),
         // The macOS app: AppKit + SwiftUI shell around DriftCore.
         .executableTarget(
             name: "Drift",

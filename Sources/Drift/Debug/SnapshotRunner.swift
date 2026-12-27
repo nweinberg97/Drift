@@ -402,6 +402,21 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         settings.hasSeenWelcome = false
         await render(WelcomeView(settings: settings, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "40-welcome", dark: false)
         await render(WelcomeView(settings: settings, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "41-welcome-dark", dark: true)
+        await render(WelcomeView(settings: settings, page: 1, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "42-welcome-hide", dark: false)
+        await render(WelcomeView(settings: settings, page: 2, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "43-welcome-breaks", dark: false)
+        await render(WelcomeView(settings: settings, page: 3, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "44-welcome-login", dark: true)
+
+        // Help: answered on this Mac from the bundled help center.
+        let help = HelpEngine()
+        for (name, question, dark) in [
+            ("45-help-start", "", false),
+            ("46-help-howto", "how do i hide the widget", false),
+            ("47-help-fix", "voice isn't hearing me", false),
+            ("48-help-none", "write me a poem", false),
+            ("49-help-dark", "can pomodoro breaks be stretches", true),
+        ] {
+            await render(HelpView(engine: help, question: question).background(Color(nsColor: .windowBackgroundColor)), name: name, dark: dark)
+        }
 
         await renderStoreShots(runner: runner)
     }

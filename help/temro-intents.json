@@ -1,0 +1,278 @@
+{
+ "_about": "Temro intent rules for the Navoro engine. Checked in order before word matching; the first rule whose pattern matches (and whose 'unless' does not) decides the topic. Patterns describe the shape of a request, not single questions. D = a length, like 25m, 10 minutes, an hour.",
+ "defs": {
+  "D": "(\\d+\\s*(m|min|mins|minutes?|h|hr|hrs|hours?)\\b|\\b(an?|one|two|three|half an?) (hour|minute)s?\\b|\\b(five|ten|fifteen|twenty|thirty|forty|forty five|forty-five|fifty|sixty|ninety)( |-)?(min|mins|minutes?)\\b)",
+  "N": "(\\d+|five|ten|fifteen|twenty|thirty|a minute|a few minutes|some time|more time)"
+ },
+ "intents": [
+  {
+   "topic": "I pressed ⌘T and nothing happened",
+   "pattern": "(\\b(cmd|command)\\s*[-+]?\\s*t\\b|⌘\\s*t\\b|\\b(cmd|command)\\s*[-+]?\\s*space\\b|\\b(cmd|command)\\b.{0,12}\\b(or|vs|versus)\\b.{0,12}\\b(option|alt|opt)\\b|\\b(option|alt|opt)\\b.{0,12}\\b(or|vs|versus)\\b.{0,12}\\b(cmd|command)\\b)"
+  },
+  {
+   "topic": "NONE",
+   "pattern": "(\\b(write|tell|give) me (a |an )?(poem|story|joke|essay)\\b|\\bweather\\b|\\bforecast\\b|\\bcapital of\\b|\\bwho won\\b|\\brecommend (a|me|some) (good )?(book|movie|show|song|restaurant)s?\\b|\\bmount everest\\b|\\bpresident of\\b|\\btranslate\\b|\\bstock price\\b|\\bwhat is \\d+ (plus|times|minus|divided by) \\d+\\b)",
+   "unless": "({D}|\\b(temro|timer|widget|break|session|launcher|focus|work on|start)\\b)"
+  },
+  {
+   "topic": "Move the launcher",
+   "pattern": "\\b(move|drag|relocate|reposition)\\b.{0,25}(option|alt|opt|⌥)\\s*-?\\s*(space|v)\\b"
+  },
+  {
+   "topic": "Make the launcher smaller",
+   "pattern": "((option|alt|opt|⌥)\\s*-?\\s*space\\b.{0,25}\\b(too big|smaller|compact|cluttered|less|huge|large)\\b|\\bcompact\\b.{0,15}\\blauncher\\b)"
+  },
+  {
+   "topic": "⌥Space doesn't open the launcher",
+   "pattern": "((option|alt|opt|⌥)\\s*-?\\s*space\\b.{0,30}\\b(does nothing|do nothing|doesn'?t|didn'?t|isn'?t|not|won'?t|nothing happens|broken|stopped)\\b|\\b(does nothing|do nothing|doesn'?t|didn'?t|isn'?t|not|won'?t|nothing happens|broken|stopped)\\b.{0,30}(option|alt|opt|⌥)\\s*-?\\s*space\\b|\\blauncher\\b.{0,15}\\b(not|won'?t|doesn'?t|does not|didn'?t|never) (open|show|appear)\\w*)"
+  },
+  {
+   "topic": "Voice doesn't hear me",
+   "pattern": "((option|alt|opt|⌥)\\s*-?\\s*v\\b.{0,30}\\b(does nothing|do nothing|doesn'?t|didn'?t|isn'?t|not|won'?t|nothing happens|broken|stopped)\\b|\\b(does nothing|do nothing|doesn'?t|didn'?t|isn'?t|not|won'?t|nothing happens|broken|stopped)\\b.{0,30}(option|alt|opt|⌥)\\s*-?\\s*v\\b)"
+  },
+  {
+   "topic": "I can't type in the planner or widget",
+   "pattern": "(\\b(can'?t|cannot|won'?t let me|unable to|not able to)\\b.{0,10}\\b(type|typing|edit|enter text)\\b|\\btyping\\b.{0,25}\\b(nowhere|doesn'?t|isn'?t|not|another app)\\b|\\bkeyboard\\b.{0,25}\\b(does nothing|do nothing|doesn'?t|didn'?t|isn'?t|not|won'?t|nothing happens|broken|stopped)\\b|\\bkeyboard goes\\b)"
+  },
+  {
+   "topic": "Other devices, apps and websites",
+   "pattern": "\\b(mobile|phone|ios|iphone|ipad|android|windows|apple watch|watch app|sync(s|ing|ed)?|notion|slack|google calendar|outlook|calendar app|teams?|block(ing)? .{0,15}(instagram|twitter|youtube|reddit|facebook|tiktok|social media|sites|websites|apps)|distracting (sites|websites|apps)|web version|linux)\\b"
+  },
+  {
+   "topic": "Keep your data private",
+   "pattern": "\\b(collect(s|ing)?|upload(s|ed|ing)?|track(s|ing)? me|privacy|private|wi-?fi|internet|offline|analytics|spy|sell my|is (it|temro) safe)\\b"
+  },
+  {
+   "topic": "Restore your purchase",
+   "pattern": "\\b(paid|purchase[sd]?|bought|restore|locked|lifetime|reinstall(ed)?)\\b"
+  },
+  {
+   "topic": "My plan didn't start",
+   "pattern": "(\\b(routine|plan(ned)?|scheduled|\\d{1,2}\\s?(am|pm))\\b.{0,40}\\b(didn'?t|never|did not|failed to|not)\\b.{0,15}\\b(start|kick(ed)? in|go off|run|begin|happen)|\\b(didn'?t|never)\\b.{0,20}\\b(start|kick(ed)? in)\\b.{0,30}\\b(routine|plan|scheduled))|\\bnothing happened at\\b|\\b(routine|plan|session)\\b.{0,15}\\b(missed|skipped itself|didn'?t fire|never fired)\\b|\\b(didn'?t|never|did not|won'?t)\\b.{0,25}\\b(routine|plan(ned)?|scheduled)\\b.{0,25}\\b(start|run|go off|kick)"
+  },
+  {
+   "topic": "Open at Login didn't stick",
+   "pattern": "\\b(log ?in|login|startup|start up|boot|restart)\\b",
+   "also": "\\b(doesn'?t|didn'?t|not|keeps|won'?t|isn'?t|stopped)\\b"
+  },
+  {
+   "topic": "Open Temro at login",
+   "pattern": "(\\b(open|start|launch|run)\\b.{0,30}\\b(log ?in|login|startup|start up|boot|restart)\\b|\\b(log ?in|login|startup|boot)\\b.{0,20}\\b(open|start|launch|automatic)|\\bopen automatically\\b|\\bautostart\\b|\\b(turn on|start|starts|boot|restart|wake)( up)? (my|the) (mac|computer|laptop)\\b|\\bwhen my (mac|computer|laptop) (starts|turns on|boots)\\b)",
+   "unless": "\\b(every (day|morning|weekday)|weekdays?|daily|routine)\\b"
+  },
+  {
+   "topic": "Find Temro",
+   "pattern": "(\\bdock\\b|\\b(open|find|launch) (the )?(temro|app)\\b|\\bwhere (do i find|is|can i find) (the )?(temro|app)\\b|\\bis temro running\\b|\\bwhere is temro\\b|\\bnot in (my|the) dock\\b|\\bhow do i open (it|this|the app)\\b)",
+   "unless": "\\b(automatic\\w*|log ?in|startup|start up|boot)\\b"
+  },
+  {
+   "topic": "Time's up keeps chiming",
+   "pattern": "\\b(chim\\w*|alarm|beep\\w*|ding\\w*|ring\\w*|shak\\w*)\\b.{0,25}\\b(keeps?|won'?t stop|wont stop|doesn'?t stop|again and again|repeat\\w*)\\b|\\b(keeps?|won'?t stop) (chim|ring|beep)|\\bstop (the |that )?(beep\\w*|chim\\w*|ring\\w*|alarm|ding\\w*)\\b"
+  },
+  {
+   "topic": "Change the sounds",
+   "pattern": "(\\b(chime|alarm|time'?s up sound|ding|beep|completion sound|tick)\\b|\\b(change|pick|choose|different|quieter|louder|mute)\\b.{0,15}\\bsound\\b(?!s))",
+   "unless": "\\b(focus|rain|ocean|fire\\w*|noise|ambient|background|music|alarm for|lo-?fi)\\b"
+  },
+  {
+   "topic": "Voice doesn't hear me",
+   "pattern": "\\b(voice|mic|microphone|speech|dictation)\\b.{0,30}\\b(doesn'?t|isn'?t|not|won'?t|can'?t|permission|broken)\\b|\\b(doesn'?t|can'?t|won'?t) hear\\b"
+  },
+  {
+   "topic": "Turn guided breaks off or change them",
+   "pattern": "(\\b(turn off|disable|switch off|stop)\\b.{0,20}\\b(guided breaks?|break pictures?|break animations?|break exercises?|the exercises)\\b|\\bbreaks? without (the )?(pictures|animations|exercises)\\b|\\b(no|without) (break )?(pictures|animations)\\b|\\b(add|create) my own break|\\bcustomi[sz]e (the )?breaks?|\\bplain break\\b|\\bturn (the )?(guided breaks?|break pictures?|break animations?) off\\b)"
+  },
+  {
+   "topic": "Fold the break card",
+   "pattern": "(\\b(small|smaller|fold|collapse|minimi[sz]e|shrink|tuck)\\b.{0,25}\\bbreak|\\bhide (the )?break (picture|card|animation)s?\\b)"
+  },
+  {
+   "topic": "See the break pictures",
+   "pattern": "(\\b(break|stretch\\w*|exercise)\\b.{0,40}\\b(animation|picture|figure|moving|image|drawing)s?\\b|\\b(animation|picture|figure|drawing)s?\\b.{0,40}\\bbreaks?\\b|\\b(only|just) (see )?a (countdown|timer)\\b.{0,25}\\bbreaks?\\b|\\bbreaks?\\b.{0,25}\\b(only|just) (shows? )?a (countdown|timer)\\b|\\bmoving figure\\b)"
+  },
+  {
+   "topic": "Turn features off",
+   "pattern": "\\b(turn off|disable|switch off|hide)\\b.{0,12}\\b(the )?(pomodoro|voice|planning|planner|routines?|later today|break pictures feature)\\b( (feature|button|option|mode))?\\s*\\??\\s*$"
+  },
+  {
+   "topic": "Choose your Pomodoro breaks",
+   "pattern": "(pomodoro.{0,40}\\b(breaks?|rest|stretch\\w*|walk\\w*|move|moves|exercises?)\\b|\\b(breaks?|stretch\\w*|walk\\w*|mov(e|es|ing)|breath\\w*)\\b.{0,40}pomodoro)"
+  },
+  {
+   "topic": "End a break early",
+   "pattern": "\\b(end|finish|skip|done with|stop|over with)\\b.{0,15}\\b(the |my |this )?break\\b"
+  },
+  {
+   "topic": "Change a break while it's on",
+   "pattern": "(\\b(swap|switch|change|different|another|don'?t like|hate|other)\\b.{0,30}\\b(break|stretch|exercise|move)\\b|\\b(break|stretch|exercise)\\b.{0,20}\\b(swap|switch|change)\\b)",
+   "unless": "\\b(pomodoro|session|between|add|insert|guided breaks? off|turn off|settings)\\b"
+  },
+  {
+   "topic": "See every break",
+   "pattern": "(\\b(what|which|all|list|every|browse|library)\\b.{0,25}\\b(breaks|stretches|exercises|workouts)\\b|\\bbreaks? (right )?now\\b|\\bbreak without a timer\\b|\\bbreaks window\\b)"
+  },
+  {
+   "topic": "Add a break to a session",
+   "pattern": "(\\b(add|insert|put|include|schedule|need)\\b.{0,30}\\b(breaks?|stretch|walk|rest|water)\\b.{0,40}\\b(session|between|blocks?|in)\\b|\\bbreaks? (in|between) (my )?(session|blocks?|tasks)\\b|\\b(between|in between) (two |my )?(blocks|tasks)\\b|\\bbreak (after|before) (my|the) (first|second|third|last|next)? ?block\\b|\\bsessions? with (a )?(stretch |walk |water )?breaks?\\b)"
+  },
+  {
+   "topic": "Make a routine from a saved session",
+   "pattern": "(saved session.{0,40}\\b(routine|every|repeat\\w*|daily)\\b|\\b(routine|every|repeat\\w*)\\b.{0,40}saved session|\\b(session|this|it) into a routine\\b)"
+  },
+  {
+   "topic": "Run a saved session",
+   "pattern": "(\\b(run|start|use|open|launch|load|where( are| do| is)?)\\b.{0,30}\\bsaved\\b|\\bsaved (session|one)s?\\b.{0,25}\\b(start|run|use|where|show|find))",
+   "unless": "\\b(delete|remove|unsave|forget|mistake|accident|didn'?t save|don'?t want)\\b"
+  },
+  {
+   "topic": "Remove a saved session",
+   "pattern": "(\\b(delete|remove|unsave|forget)\\b.{0,25}\\bsaved\\b|\\bsaved\\b.{0,40}\\b(didn'?t save|don'?t want|remove|delete)|\\bun-?bookmark\\w*\\b|\\bsaved\\b.{0,25}\\bby (mistake|accident)\\b)"
+  },
+  {
+   "topic": "Save a session",
+   "pattern": "\\b(save|bookmark|keep|reuse|re-use|store)\\b.{0,40}\\b(session|plan|blocks|this|it|for (next time|later|tomorrow))\\b",
+   "unless": "\\b(mistake|accident|unbookmark\\w*|unsave)\\b"
+  },
+  {
+   "topic": "Skip or delete something you planned",
+   "pattern": "\\b(skip|don'?t want|no longer|anymore|remove|delete|cancel|stop|turn off)\\b.{0,40}\\b(routine|plan(ned)?|recurring|scheduled|repeating|\\d{1,2}\\s?(am|pm)|today'?s|later today)\\b"
+  },
+  {
+   "topic": "Change or move something you planned",
+   "pattern": "(\\b(move|reschedule|push|shift|change|edit)\\b.{0,30}\\b(routine|plan(ned)?|scheduled|today'?s|\\d{1,2}\\s?(am|pm))\\b|^\\s*reschedul\\w*\\b)",
+   "unless": "\\b(make|set up|create|new|start)\\b.{0,10}\\broutine\\b"
+  },
+  {
+   "topic": "Start a timer without a name",
+   "pattern": "(\\bwithout (a |typing a |naming )?(name|task|it)\\b|\\bno (name|task name)\\b|\\bskip (the )?(task )?name\\b|\\bhave to (name|type)\\b|\\bunnamed\\b|\\b(just|plain) (a )?countdown\\b|\\bjust start \\d|\\bwithout saying what\\b|\\b(need|have) to name\\b)",
+   "unless": "\\b(new|different|another) name\\b"
+  },
+  {
+   "topic": "Move the launcher",
+   "pattern": "\\b(move|drag|relocate|reposition)\\b.{0,30}\\b(launcher|box|popup|pop-up|window in the middle|option space window|voice window|search bar)\\b"
+  },
+  {
+   "topic": "Say a timer out loud",
+   "pattern": "\\b(speak|speech|voice|talk(ing)?|say(ing)?|dictat\\w*|listen\\w*|microphone|mic|hands[ -]?free|out loud)\\b"
+  },
+  {
+   "topic": "Move the widget",
+   "pattern": "(\\b(move|drag|relocate|reposition|put|place)\\b.{0,30}\\b(widget|timer|it|temro)\\b.{0,40}\\b(side|corner|bottom|top|left|right|monitor|screen|display|somewhere|elsewhere|around)\\b|\\b(second|other|another) (monitor|screen|display)\\b|\\bcan i (move|drag) (it|the widget|the timer)\\b|\\b(move|drag) (the )?(widget|timer)\\b|\\b(widget|timer)\\b.{0,20}\\b(sit|go|stay|be|live)\\b.{0,8}\\b(at|in|on) the (bottom|top|left|right|corner|side|other)\\b|\\b(move|drag) (this|the) (thing|clock|floating \\w+)\\b|\\b(covering|in the way|blocking)\\b.{0,40}\\bmove\\b)",
+   "unless": "\\b(launcher|popup|box)\\b"
+  },
+  {
+   "topic": "Show the widget again",
+   "pattern": "(?=.*\\b(widget|timer|floating|temro|it)\\b)(?=.*\\b(hid|accidentally|disappeared|vanished|gone|went away|missing|lost|can'?t see|cant see|not on (my )?screen|anymore|unhide|back|where'?d|where did|where is|again)\\b)",
+   "unless": "\\b(move|drag|corner|position|planned|routine|saved|session|break|launcher|back to back|come back|pause|don'?t need|do not need)\\b"
+  },
+  {
+   "topic": "Hide the widget",
+   "pattern": "(\\b(hide|hiding|invisible|off (the|my) screen|go away|disappear|out of (the|my) way|covering|in (the|my) way|screen ?shar\\w*|present|presenting|presentation|distracting|remove it for now|tuck|floating thing)\\b|\\bhidden (during|while|when|for)\\b)"
+  },
+  {
+   "topic": "Pause a timer",
+   "pattern": "\\b(pause\\w*|paws|unpause|resume|step away|grab (a )?(coffee|lunch|snack|drink)|be right back|brb|stop the clock|hold on|freeze|temporar\\w*)\\b",
+   "unless": "\\b(cancel|delete|for good|completely|forever|end it)\\b"
+  },
+  {
+   "topic": "Run more than one timer",
+   "pattern": "(\\b(two|2|another|second|multiple|several|both)\\b.{0,30}\\b(timers?|things)\\b.{0,30}\\b(same time|at once|together|without stopping|in parallel|while)\\b|\\b(another|a second|second) timer\\b|\\btimers? at (the same time|once)\\b|\\b\\w+ timer and an? \\w+ timer\\b|\\btwo things at once\\b|\\bswitch (which|between) timers?\\b|\\bwhich timer\\b|\\b(alongside|in parallel|simultaneous\\w*|side by side)\\b|\\b(two|2|both)\\b.{0,15}\\b(at once|at the same time|together)\\b)"
+  },
+  {
+   "topic": "Start a session",
+   "pattern": "(\\d+\\s*(m|min|mins|minutes?)?\\b.{1,45}\\b(then|and then|after that|followed by|next)\\b.{1,45}\\d|\\bback[- ]to[- ]back\\b|\\bone after (the )?another\\b|\\bin a row\\b|\\b(sequence|queue|series|chain|list|bunch) of (tasks|timers|blocks|things)\\b|\\bqueue\\b.{0,20}\\btimers?\\b|\\btime[- ]?box(ing)? my (morning|afternoon|day|evening)\\b|\\btime ?blocks?\\b|\\btime ?blocking\\b|\\b(string|chain|link) (together )?(a few |several |some |my )?(timers|tasks|blocks)\\b|\\b(build|create|make|set up) a session\\b|\\bwith blocks\\b|\\bplan (out )?my (whole )?day\\b)",
+   "unless": "\\b(save|saved|every|routine|repeat\\w*|daily|weekday)\\b"
+  },
+  {
+   "topic": "See a session's blocks",
+   "pattern": "(\\b(what('?s| is) next|next block|what'?s (coming )?next|rest of (my|the) (session|plan)|move on to the next|go to the next|finished (this|a|my) block|done (early|with this block)|skip to the next)\\b|^\\s*next (task|block)\\b)"
+  },
+  {
+   "topic": "Change a session while it runs",
+   "pattern": "(\\b(add|remove|delete|reorder|rearrange|shorter|longer|change the order|edit|split)\\b.{0,30}\\bblocks?\\b|\\bblocks?\\b.{0,30}\\b(shorter|longer|order)\\b|\\bsession that'?s running\\b|\\brunning session\\b)"
+  },
+  {
+   "topic": "Plan something for later today",
+   "pattern": "(\\bat \\d{1,2}(:\\d\\d)?\\s*(am|pm)?\\b|\\b\\d{1,2}(:\\d\\d)?\\s*(am|pm)\\b|\\bthis (afternoon|evening)\\b|\\blater (today|on)\\b|\\btonight\\b|\\bstart .{0,20} later\\b|\\bautomatically at\\b|\\b(start|begin|run)\\b.{0,15}\\bat \\d{1,2}(:\\d\\d)?\\b)",
+   "unless": "\\b(every|daily|weekdays?|weekly|routine|repeat\\w*|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?)\\b"
+  },
+  {
+   "topic": "Make a routine",
+   "pattern": "\\b(every (day|morning|evening|night|week|weekday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?|daily|weekly|weekdays|recurring|repeat(s|ing)?|routine|habit)\\b"
+  },
+  {
+   "topic": "Start a Pomodoro",
+   "pattern": "\\b(pomodoro\\w*|pomo|tomato|\\d{2}\\s?/\\s?\\d{1,2}|focus (and|then) (a )?break)\\b"
+  },
+  {
+   "topic": "Play focus sounds",
+   "pattern": "\\b(rain|music|white noise|noise|ambient|lo-?fi|binaural|ocean|fireplace|focus sounds?|background sounds?|soundscape)\\b"
+  },
+  {
+   "topic": "Clear your recent timers",
+   "pattern": "\\b(clear|delete|remove|forget|wipe|old)\\b.{0,30}\\b(recents?|history|old tasks|past tasks|launcher list)\\b|\\b(recents?|history)\\b.{0,20}\\b(clear|delete|remove)"
+  },
+  {
+   "topic": "Make the launcher smaller",
+   "pattern": "\\b(launcher|popup|box)\\b.{0,25}\\b(smaller|too big|compact|cluttered|less)\\b|\\bshow less\\b"
+  },
+  {
+   "topic": "Change the shortcuts",
+   "pattern": "(\\b(change|different|pick|customi[sz]e|remap|new)\\b.{0,30}\\b(shortcut|hotkey|keys?|key combo)\\b|\\b(clash\\w*|conflict\\w*)\\b|\\bshortcuts? (settings|preferences|options)\\b)"
+  },
+  {
+   "topic": "Change the look",
+   "pattern": "(\\b(dark|light) (mode|theme)\\b|\\btheme\\b|\\b(see-?through|transparen\\w*|opacity|bigger|larger|size)\\b.{0,20}\\b(widget|timer)\\b|\\b(widget|timer)\\b.{0,25}\\b(bigger|larger|smaller|see-?through|transparent|opacity|size)\\b|\\bbigger timer\\b)"
+  },
+  {
+   "topic": "Change the default length",
+   "pattern": "(\\bdefault (length|time|duration|timer)\\b|\\bby default\\b|\\bnew timers (should|to) be\\b|\\bevery new timer\\b)",
+   "unless": "\\b(shortcut|sound|chime|hotkey)\\b"
+  },
+  {
+   "topic": "Change the time on a timer",
+   "pattern": "(\\b(change|set|make|switch|edit|reset)\\b.{0,25}\\b(timer|time|it|length|remaining)\\b.{0,25}\\b(to|instead|into)\\b.{0,12}\\d|\\bwrong (length|time|duration)\\b|\\b(time|minutes) (left|remaining)\\b|\\bremaining time\\b|\\bhow long is left\\b|\\binstead\\s*$|\\badjust time\\b|\\bthe dial\\b|\\b(length|duration) of (the|my|this) (current |running )?timer\\b|^\\s*make it {D}\\s*\\??\\s*$|\\bshould be {D}\\s*$)"
+  },
+  {
+   "topic": "Change the quick lengths",
+   "pattern": "\\b(presets?|quick (starts?|lengths?)|length chips?)\\b"
+  },
+  {
+   "topic": "Start a Pomodoro",
+   "pattern": "{D}.{0,25}\\b(with|and|then|plus)\\b.{0,6}{D}.{0,12}\\bbreaks?\\b"
+  },
+  {
+   "topic": "Start a timer",
+   "pattern": "(^\\s*(a |an )?{D}\\s*(timer|countdown|focus)?\\s*(please|pls)?\\s*\\??\\s*$|^\\s*(a |new )?timer\\s*(please|pls)?\\s*\\??\\s*$|\\bset an alarm for\\b|\\btime me\\b|\\b(put in|type in|enter|set) how long\\b|\\btime (myself|me)\\b|^\\s*(focus|work|study|read|write|timer)\\s+(on\\s+)?\\d+\\s*(m|min|mins|minutes|h|hr|hours?)?\\s*$|\\bwhere do i (start|begin)\\b)"
+  },
+  {
+   "topic": "Add or take off time",
+   "pattern": "(\\b(add|extra|extend|snooze|plus|cut|subtract|shave|knock)\\b.{0,25}{N}|\\b{N}\\s*(more|extra|off)\\b|\\b(more|another|extra) ({D}|five|ten|few minutes|minute)|\\btake\\b.{0,14}\\boff\\b|\\bremove {D}|\\bgive me ({D}|five|ten|{N} more)|\\bneed ({D}|{N}) more\\b|\\bmore time\\b|\\bsnooze (the |my |this )?(timer|it|alarm|countdown)\\b|\\bshorten (it |the timer |this )?by\\b)",
+   "unless": "\\b(preset|quick (start|length)s?|default)\\b"
+  },
+  {
+   "topic": "Cancel a timer",
+   "pattern": "(\\b(cancel|delete|end|stop|throw away|scrap|kill|discard|get rid of|bin)\\b.{0,20}\\b(timer|countdown|this|it|everything|session)\\b|\\b(don'?t|do not) need (this|the|my) timer\\b)",
+   "unless": "\\b(saved|routine|plan|recent|break|pause|for a bit|for a minute|while|widget|temporar\\w*|for a (bit|sec|second|moment))\\b"
+  },
+  {
+   "topic": "Rename a timer",
+   "pattern": "(\\b(rename|label|call(ed)?|name|title|retitle)\\b.{0,25}\\b(timer|task|it)\\b|\\b(timer|task)'?s? (name|title|label)\\b|^\\s*re-?name\\s*\\??\\s*$|\\bretitle\\b|\\b(new|different|another) name\\b)",
+   "unless": "\\b(skip|without|no name|have to name|don'?t (want|need) (a|to) name)\\b"
+  },
+  {
+   "topic": "Start a timer",
+   "pattern": "(\\b(start|begin|make|create|set|new|need|want|run)\\b.{0,25}\\b(timer|timr|tmer|countdown|timing|focus block)\\b|\\btim(e|ing) (how long|my|something|a)\\b|\\b(where|what) do i type\\b|\\btell temro what\\b|\\b(need|want|start|set|do)\\b.{0,15}\\b{D}\\b|\\b{D}\\b.{0,12}\\b(timer|focus|of work|for)\\b|\\bfor \\d{1,3}\\s*(m|min|mins|minutes|h|hours?)?\\s*\\??\\s*$|\\bcount ?down\\b|\\bfirst timer\\b|\\bhow (do|can) i (begin|get going|get started|start)\\s*\\??\\s*$)",
+   "unless": "\\b(add|more|extra|change|instead|then|every|daily|routine|saved|pomodoro|default|preset|quick start|by talking|by voice|out loud)\\b"
+  },
+  {
+   "topic": "Start a timer",
+   "pattern": "{D}",
+   "unless": "\\b(add|more|extra|change|instead|every|daily|routine|pomodoro|default|preset|quick|break|snooze|off|left|remaining|plan|later|session|then|shorter|longer|fold|minus|reset|button|chip|remove|delete|cancel|should be|take|cut|set it|set the|make it|adjust)\\b"
+  },
+  {
+   "topic": "Open Settings",
+   "pattern": "\\b(settings|preferences|prefs)\\b"
+  }
+ ]
+}
