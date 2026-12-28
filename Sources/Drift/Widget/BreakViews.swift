@@ -264,6 +264,9 @@ struct BreakCard: View {
     let scale: CGFloat
     /// Folds the card down to a slim row with the clock and a small picture.
     var collapse: () -> Void = {}
+    /// The small −1 / +1 / Adjust time row: only on the open widget, or while
+    /// you point at the folded one, so the folded card stays simple.
+    var showTimeRow = true
     /// Opens the dial for this break (the widget passes it; the menu panel doesn't).
     var adjustTime: (() -> Void)? = nil
 
@@ -427,25 +430,31 @@ struct BreakCard: View {
             .frame(height: 3)
             .padding(.top, 11)
 
-            // A minute more or less, or any length on the dial.
-            HStack(spacing: 6) {
-                Button("−1 min") { withAnimation(Theme.quick) { _ = store.adjustBreak(timer.id, by: -60) } }
-                    .buttonStyle(CardButtonStyle(scale: scale))
-                    .disabled(timer.remaining(at: store.now) <= 61)
-                    .help("Take a minute off this break")
-                    .accessibilityLabel("One minute less")
-                Button("+1 min") { withAnimation(Theme.quick) { _ = store.adjustBreak(timer.id, by: 60) } }
-                    .buttonStyle(CardButtonStyle(scale: scale))
-                    .help("Add a minute to this break")
-                    .accessibilityLabel("One minute more")
-                if let adjustTime {
-                    Button("Adjust time…", action: adjustTime)
-                        .buttonStyle(CardButtonStyle(scale: scale))
-                        .help("Set this break to any length")
+            if showTimeRow {
+                // A minute more or less, or any length on the dial: small and quiet,
+                // under the bar, so Done / Swap / Skip stay the main buttons.
+                HStack(spacing: 0) {
+                    Button("−1 min") { withAnimation(Theme.quick) { _ = store.adjustBreak(timer.id, by: -60) } }
+                        .buttonStyle(QuietButtonStyle())
+                        .disabled(timer.remaining(at: store.now) <= 61)
+                        .help("Take a minute off this break")
+                        .accessibilityLabel("One minute less")
+                    Button("+1 min") { withAnimation(Theme.quick) { _ = store.adjustBreak(timer.id, by: 60) } }
+                        .buttonStyle(QuietButtonStyle())
+                        .help("Add a minute to this break")
+                        .accessibilityLabel("One minute more")
+                    Spacer(minLength: 4)
+                    if let adjustTime {
+                        Button("Adjust time…", action: adjustTime)
+                            .buttonStyle(QuietButtonStyle(prominent: true))
+                            .help("Set this break to any length")
+                            .guideAnchor("break.adjust")
+                    }
                 }
-                Spacer(minLength: 0)
+                .padding(.top, 4)
+                .padding(.horizontal, -8)
+                .transition(.opacity)
             }
-            .padding(.top, 9)
 
             HStack(spacing: 6) {
                 Button { withAnimation(Theme.quick) { store.endBreak(timer.id) } } label: {

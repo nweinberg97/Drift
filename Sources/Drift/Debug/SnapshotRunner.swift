@@ -196,6 +196,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "33c-plan-editor-blocks", timers: [], blocks: plan(), editBlock: 3),
             Scenario(name: "80-break-move", timers: [moveBreak], primary: moveBreak.id),
             Scenario(name: "81-break-hydrate-dark", timers: [waterBreak], primary: waterBreak.id, dark: true),
+            Scenario(name: "80h-break-open", timers: [moveBreak], primary: moveBreak.id, expanded: true),
             Scenario(name: "80b-break-workout", timers: [workoutBreak], primary: workoutBreak.id),
             Scenario(name: "80c-break-walk", timers: [walkBreak], primary: walkBreak.id),
             Scenario(name: "80d-break-breathe-dark", timers: [breatheBreak], primary: breatheBreak.id, dark: true),
@@ -468,8 +469,24 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             let steps = zip(adjust.steps, adjust.targets).map { GuideStep(instruction: $0.0, target: $0.1) }
             guide.preview(title: adjust.title ?? "", steps: steps, index: 0)
             await render(GuideCard(guide: guide), name: "49b-guide-card", dark: false)
+            // The demonstration: the pointer clicks the circled control, then it's your turn.
+            let adjustStep = steps.firstIndex { $0.target == "widget.adjust" } ?? 0
+            guide.preview(title: adjust.title ?? "", steps: steps, index: adjustStep)
+            await render(VStack(alignment: .leading, spacing: 14) {
+                ZStack(alignment: .topLeading) {
+                    Button("Adjust time…") {}
+                        .buttonStyle(QuietButtonStyle(prominent: true))
+                        .padding(.horizontal, 16).padding(.vertical, 15)
+                    GuideRing().frame(width: 124, height: 52)
+                    GuidePointerView(model: GuidePointerModel()).offset(x: 34, y: 6)
+                }
+                GuideCard(guide: guide)
+            }, name: "49b2-guide-watch", dark: false)
+            guide.preview(title: adjust.title ?? "", steps: steps, index: adjustStep, phase: .yourTurn)
+            await render(GuideCard(guide: guide), name: "49b3-guide-your-turn", dark: false)
             let hide = engine.topic("Hide the widget")
-            guide.preview(title: hide.title ?? "", steps: zip(hide.steps, hide.targets).map { GuideStep(instruction: $0.0, target: $0.1) }, index: 0)
+            guide.preview(title: hide.title ?? "", steps: zip(hide.steps, hide.targets).map { GuideStep(instruction: $0.0, target: $0.1) }, index: 0,
+                          pressing: true)
             await render(GuideCard(guide: guide), name: "49c-guide-card-keys", dark: true)
             guide.preview(title: "Change a break while it's on", steps: [GuideStep(instruction: "Click Swap to get a different one.", target: "break.swap")],
                           index: 0, note: engine.targets["break.swap"]?.needs)

@@ -430,7 +430,7 @@ Also asked as: does temro send my data anywhere; is my data private; does it tra
 ## How to get help
 
 1. Click the **Temro icon** in the menu bar and choose Help…. {@menubar.icon}
-2. Ask in your own words, or browse by feature. Click **Show me** on an answer and Temro points at each control. {@help.ask}
+2. Ask in your own words, or browse by feature. Click **Show me on screen** on an answer: Temro shows you each step, then you try it. {@help.ask}
 3. For anything else, click **Support page** at the bottom of Help. {@help.support}
 
 Also asked as: help; get help; i'm stuck; contact support; contact; support; more help; talk to someone; email support; report a problem

@@ -66,11 +66,14 @@ public struct HelpTarget: Decodable, Equatable, Sendable {
     public let say: String
     /// What has to happen first for it to show.
     public let needs: String?
+    /// What you'll see once you've done it; Show me demonstrates, then says this.
+    public let shows: String?
 
-    public init(place: String, say: String, needs: String?) {
+    public init(place: String, say: String, needs: String?, shows: String? = nil) {
         self.place = place
         self.say = say
         self.needs = needs
+        self.shows = shows
     }
 }
 

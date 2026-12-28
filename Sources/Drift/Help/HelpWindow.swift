@@ -159,7 +159,7 @@ struct HelpView: View {
                 Text(pageTitle)
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
-                Text("Ask or browse; it can show you where to click")
+                Text("Ask or browse; it can show you how")
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }
@@ -185,7 +185,7 @@ struct HelpView: View {
 
     private var home: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Stuck on something in \(AppInfo.name)? Ask, and I'll show you where to click.")
+            Text("Stuck on something in \(AppInfo.name)? Ask, and I'll show you how.")
                 .font(.system(size: 14))
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {

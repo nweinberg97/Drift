@@ -1,268 +1,328 @@
 {
  "keys.new": {
   "place": "keys",
-  "say": "⌥ Space"
+  "say": "⌥ Space",
+  "shows": "The launcher opens in the middle of the screen, ready for you to type."
  },
  "keys.toggle": {
   "place": "keys",
-  "say": "⌥ T"
+  "say": "⌥ T",
+  "shows": "The widget tucks away, and the time shows in the menu bar. Press it again to bring the widget back."
  },
  "keys.voice": {
   "place": "keys",
-  "say": "⌥ V"
+  "say": "⌥ V",
+  "shows": "The launcher opens and starts listening."
  },
  "keys.return": {
   "place": "keys",
-  "say": "Return"
+  "say": "Return",
+  "shows": "The launcher closes and the timer starts counting down in the widget."
  },
  "menubar.icon": {
   "place": "menubar",
-  "say": "The Temro icon, in the menu bar"
+  "say": "The Temro icon, in the menu bar",
+  "shows": "The Temro menu opens, with your timers, Today and Settings."
  },
  "launcher.field": {
   "place": "launcher",
-  "say": "The launcher’s text field"
+  "say": "The launcher’s text field",
+  "shows": "As you type, the launcher shows what it will start: the name and the length."
  },
  "launcher.preview": {
   "place": "launcher",
   "say": "The list of blocks under the field",
-  "needs": "Type a session, like “Inbox 10m, plan 10m”, to see the list."
+  "needs": "Type a session, like “Inbox 10m, plan 10m”, to see the list.",
+  "shows": "Each block shows on its own line with its length, so you can check it before starting."
  },
  "launcher.quick": {
   "place": "launcher",
-  "say": "Quick lengths"
+  "say": "Quick lengths",
+  "shows": "A timer of that length starts right away."
  },
  "launcher.pomodoro": {
   "place": "launcher",
-  "say": "Pomodoro"
+  "say": "Pomodoro",
+  "shows": "A Pomodoro starts: 25 minutes of focus, then a short break."
  },
  "launcher.breakKinds": {
   "place": "launcher",
   "say": "The break kinds (type “pomodoro” to see them)",
-  "needs": "Type “pomodoro” in the launcher to see the break kinds."
+  "needs": "Type “pomodoro” in the launcher to see the break kinds.",
+  "shows": "The kinds you picked light up. Your breaks take turns between them."
  },
  "launcher.recents": {
   "place": "launcher",
   "say": "Your recent timers",
-  "needs": "Recents show once you’ve started a timer."
+  "needs": "Recents show once you’ve started a timer.",
+  "shows": "That timer is gone from your recents. Saved sessions stay."
  },
  "launcher.clearAll": {
   "place": "launcher",
   "say": "Clear all",
-  "needs": "Clear all shows once you have recent timers."
+  "needs": "Clear all shows once you have recent timers.",
+  "shows": "Your recent timers are cleared. Saved sessions stay."
  },
  "launcher.showLess": {
   "place": "launcher",
-  "say": "Show less"
+  "say": "Show less",
+  "shows": "The launcher shrinks to just the text field."
  },
  "launcher.edge": {
   "place": "launcher",
-  "say": "The launcher’s edge"
+  "say": "The launcher’s edge",
+  "shows": "The launcher moves with your pointer and opens there next time."
  },
  "widget.body": {
   "place": "widget",
-  "say": "The widget"
+  "say": "The widget",
+  "shows": "The widget follows your pointer and stays where you let go."
  },
  "widget.pause": {
   "place": "widgetHover",
   "say": "The pause button",
-  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+  "needs": "Start a timer first (⌥Space), then this shows on the widget.",
+  "shows": "The clock stops and the button turns into play. Click it again to carry on."
  },
  "widget.close": {
   "place": "widgetHover",
   "say": "×, next to the timer",
-  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+  "needs": "Start a timer first (⌥Space), then this shows on the widget.",
+  "shows": "That timer stops and leaves the widget."
  },
  "widget.name": {
   "place": "widget",
   "say": "The timer’s name",
-  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+  "needs": "Start a timer first (⌥Space), then this shows on the widget.",
+  "shows": "The name becomes a text box. Type and press Return to save it."
  },
  "widget.arrow": {
   "place": "widget",
-  "say": "The arrow that opens the widget"
+  "say": "The arrow that opens the widget",
+  "shows": "The widget opens to show your timers, the time controls and Today."
  },
  "widget.plus5": {
   "place": "widgetOpen",
   "say": "+5 min",
-  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+  "needs": "Start a timer first (⌥Space), then this shows on the widget.",
+  "shows": "Five minutes are added to the clock (or taken off with −5 min)."
  },
  "widget.plusMenu": {
   "place": "widgetOpen",
   "say": "The arrow beside +5 min",
-  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+  "needs": "Start a timer first (⌥Space), then this shows on the widget.",
+  "shows": "A short list of amounts opens. Pick one and the clock changes by that much."
  },
  "widget.adjust": {
   "place": "widgetOpen",
   "say": "Adjust time…",
-  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+  "needs": "Start a timer first (⌥Space), then this shows on the widget.",
+  "shows": "The dial opens, set to the time that's left."
  },
  "widget.hide": {
   "place": "widgetOpen",
-  "say": "Hide"
+  "say": "Hide",
+  "shows": "The widget tucks away, and the time shows in the menu bar."
  },
  "widget.plan": {
   "place": "widgetOpen",
-  "say": "Plan"
+  "say": "Plan",
+  "shows": "The planner opens, with a timeline of your day."
  },
  "widget.focusSound": {
   "place": "widgetOpen",
-  "say": "Focus sound"
+  "say": "Focus sound",
+  "shows": "A list of sounds opens. The one you pick plays while a timer runs."
  },
  "widget.timerList": {
   "place": "widgetOpen",
   "say": "Your timers",
-  "needs": "This shows when more than one timer is running."
+  "needs": "This shows when more than one timer is running.",
+  "shows": "That timer moves to the top of the widget."
  },
  "widget.sessionList": {
   "place": "widgetOpen",
   "say": "The session’s blocks",
-  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
+  "shows": "Every block of the session, with its start time. The one you're on is highlighted."
  },
  "widget.edit": {
   "place": "widgetOpen",
   "say": "Edit",
-  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
+  "shows": "Each block becomes editable: rename, resize, reorder, add or remove. The timer keeps running."
  },
  "widget.bookmark": {
   "place": "widgetOpen",
   "say": "The bookmark",
-  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
+  "shows": "The bookmark fills in. The session is saved, ready to start again from the launcher or planner."
  },
  "widget.next": {
   "place": "widgetOpen",
   "say": "Next",
-  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
+  "shows": "The session moves on to its next block."
  },
  "widget.today": {
   "place": "widgetOpen",
   "say": "Today",
-  "needs": "Today shows once something is planned for today."
+  "needs": "Today shows once something is planned for today.",
+  "shows": "What's planned today, with the one happening now tagged Now."
  },
  "dial.face": {
   "place": "dial",
   "say": "The dial",
-  "needs": "Start a timer first, then click Adjust time…."
+  "needs": "Start a timer first, then click Adjust time….",
+  "shows": "The time changes as you turn: a minute per notch, an hour per full turn."
  },
  "dial.done": {
   "place": "dial",
   "say": "Done",
-  "needs": "Start a timer first, then click Adjust time…."
+  "needs": "Start a timer first, then click Adjust time….",
+  "shows": "The dial closes and the timer keeps the new time."
  },
  "break.kind": {
   "place": "break",
   "say": "The kind’s name, like MOVE BREAK",
-  "needs": "This shows during a break. Try one from Breaks… in the menu."
+  "needs": "This shows during a break. Try one from Breaks… in the menu.",
+  "shows": "A list of kinds opens. Pick one and the break changes to it."
  },
  "break.name": {
   "place": "break",
   "say": "The break’s name",
-  "needs": "This shows during a break. Try one from Breaks… in the menu."
+  "needs": "This shows during a break. Try one from Breaks… in the menu.",
+  "shows": "Another break of the same kind takes its place."
  },
  "break.swap": {
   "place": "break",
   "say": "Swap",
-  "needs": "This shows during a break. Try one from Breaks… in the menu."
+  "needs": "This shows during a break. Try one from Breaks… in the menu.",
+  "shows": "A different break takes its place, with its own moving picture."
  },
  "break.done": {
   "place": "break",
   "say": "Done",
-  "needs": "This shows during a break. Try one from Breaks… in the menu."
+  "needs": "This shows during a break. Try one from Breaks… in the menu.",
+  "shows": "The break ends and your next block starts."
  },
  "break.skip": {
   "place": "break",
   "say": "Skip",
-  "needs": "This shows during a break. Try one from Breaks… in the menu."
+  "needs": "This shows during a break. Try one from Breaks… in the menu.",
+  "shows": "The break is skipped and what's next starts right away."
  },
  "break.fold": {
   "place": "break",
   "say": "The arrow at the top right",
-  "needs": "This shows during a break. Try one from Breaks… in the menu."
+  "needs": "This shows during a break. Try one from Breaks… in the menu.",
+  "shows": "The break card folds into a slim row with the clock. Click it to open it again."
  },
  "planner.timeline": {
   "place": "planner",
-  "say": "The timeline"
+  "say": "The timeline",
+  "shows": "The block stretches across the times you drag over."
  },
  "planner.planIt": {
   "place": "planner",
-  "say": "Plan it"
+  "say": "Plan it",
+  "shows": "The block is added to Today in the widget."
  },
  "planner.useSaved": {
   "place": "planner",
   "say": "Use a saved session",
-  "needs": "This shows once you have a saved session."
+  "needs": "This shows once you have a saved session.",
+  "shows": "A list of your saved sessions opens. Pick one to plan it."
  },
  "planner.saveSession": {
   "place": "planner",
-  "say": "Save session"
+  "say": "Save session",
+  "shows": "The session is saved, ready to use again from the launcher or planner."
  },
  "planner.routine": {
   "place": "planner",
-  "say": "Routine"
+  "say": "Routine",
+  "shows": "The days you picked are highlighted; the block repeats on them."
  },
  "planner.addBreak": {
   "place": "planner",
-  "say": "Add a break"
+  "say": "Add a break",
+  "shows": "A short list of break kinds opens. Pick one and a break is added to the session."
  },
  "settings.guidedBreaks": {
   "place": "settings",
-  "say": "Guided breaks"
+  "say": "Guided breaks",
+  "shows": "Breaks switch between guided cards with moving pictures and plain countdowns."
  },
  "settings.breakKinds": {
   "place": "settings",
-  "say": "The break kinds"
+  "say": "The break kinds",
+  "shows": "The kind opens, with its breaks listed and a way to add your own."
  },
  "settings.widgetPosition": {
   "place": "settings",
-  "say": "Widget position"
+  "say": "Widget position",
+  "shows": "The widget jumps to the position you chose."
  },
  "settings.sound": {
   "place": "settings",
-  "say": "Sound"
+  "say": "Sound",
+  "shows": "The chime options: on or off, once or until you dismiss it, and how loud."
  },
  "settings.shortcuts": {
   "place": "settings",
-  "say": "Shortcuts"
+  "say": "Shortcuts",
+  "shows": "The shortcut waits for your new keys, and shows them once you press them."
  },
  "settings.quickStarts": {
   "place": "settings",
-  "say": "Quick starts"
+  "say": "Quick starts",
+  "shows": "The quick lengths change in the launcher right away."
  },
  "settings.purchase": {
   "place": "settings",
   "say": "Purchase",
-  "needs": "Purchase shows in the App Store version."
+  "needs": "Purchase shows in the App Store version.",
+  "shows": "Temro checks your Apple ID and restores your purchase."
  },
  "settings.features": {
   "place": "settings",
-  "say": "Features"
+  "say": "Features",
+  "shows": "The feature disappears from the widget, launcher and menu. Nothing is deleted."
  },
  "settings.defaultLength": {
   "place": "settings",
-  "say": "Default length"
+  "say": "Default length",
+  "shows": "New timers without a length use this one."
  },
  "settings.appearance": {
   "place": "settings",
-  "say": "Appearance"
+  "say": "Appearance",
+  "shows": "The widget changes its look straight away."
  },
  "breaks.sidebar": {
   "place": "breaks",
-  "say": "The kinds of break"
+  "say": "The kinds of break",
+  "shows": "One break of that kind shows, with its moving picture."
  },
  "breaks.swap": {
   "place": "breaks",
-  "say": "Swap"
+  "say": "Swap",
+  "shows": "The next break of that kind shows."
  },
  "breaks.start": {
   "place": "breaks",
-  "say": "Start a break"
+  "say": "Start a break",
+  "shows": "The break starts in the widget, with its moving picture and a clock."
  },
  "help.ask": {
   "place": "help",
-  "say": "The question box"
+  "say": "The question box",
+  "shows": "Temro answers. Show me on screen then shows you each step and lets you try it."
  },
  "help.support": {
   "place": "help",
-  "say": "Support page"
+  "say": "Support page",
+  "shows": "The support page opens in your browser."
  }
 }

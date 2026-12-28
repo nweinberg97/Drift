@@ -1,9 +1,12 @@
 import AppKit
 import DriftCore
+import QuartzCore
 import SwiftUI
 
-/// One "Show me" walkthrough: Temro opens the right place, circles the control
-/// and says what to do, step by step. Clicking the circled control moves on.
+/// One "Show me" walkthrough: Temro opens the right place, circles the control,
+/// demonstrates it (a pointer glides over and clicks, or the keys press
+/// themselves) and says what you'll see. Then it's your turn: clicking the
+/// circled control moves on.
 struct GuideStep: Equatable {
     let instruction: String
     /// An id from help/temro-targets.json, like "widget.adjust".
@@ -24,6 +27,12 @@ struct GuideReveal {
     var hideHelp: () -> Void = {}
 }
 
+/// Each step is shown first, then tried.
+enum GuidePhase: Equatable {
+    case watch
+    case yourTurn
+}
+
 @MainActor
 final class GuideController: ObservableObject {
     @Published private(set) var title = ""
@@ -32,6 +41,11 @@ final class GuideController: ObservableObject {
     /// Shown when the control isn't on screen yet (no timer, no break…).
     @Published private(set) var note: String?
     @Published private(set) var keys: String?
+    /// What you'll see once it's done (from the target's "shows").
+    @Published private(set) var shows: String?
+    @Published private(set) var phase: GuidePhase = .watch
+    /// The keycaps look pressed for a moment while the keys are demonstrated.
+    @Published private(set) var pressing = false
 
     var targets: [String: HelpTarget] = [:]
     var reveal = GuideReveal()
@@ -42,6 +56,11 @@ final class GuideController: ObservableObject {
     private var follow: Timer?
     private var clicks: Any?
     private var currentFrame: NSRect?
+    private var pointer: NSPanel?
+    private let pointerModel = GuidePointerModel()
+    /// Bumped whenever a step changes, so a demonstration left over from the
+    /// last step does nothing.
+    private var demo = 0
 
     func start(title: String, steps: [GuideStep]) {
         guard !steps.isEmpty else { return }
@@ -61,13 +80,23 @@ final class GuideController: ObservableObject {
     }
 
     /// For snapshots: the card's state without opening any windows.
-    func preview(title: String, steps: [GuideStep], index: Int, note: String? = nil) {
+    func preview(title: String, steps: [GuideStep], index: Int, note: String? = nil,
+                 phase: GuidePhase = .watch, pressing: Bool = false) {
         self.title = title
         self.steps = steps
         self.index = min(max(0, index), max(0, steps.count - 1))
         let target = steps.isEmpty ? nil : targets[steps[self.index].target]
         keys = target?.place == "keys" ? target?.say : nil
+        shows = target?.shows
         self.note = note
+        self.phase = phase
+        self.pressing = pressing
+    }
+
+    /// Plays this step's demonstration again.
+    func watchAgain() {
+        guard isRunning else { return }
+        demonstrate(index)
     }
 
     func next() {
@@ -85,6 +114,9 @@ final class GuideController: ObservableObject {
         clicks = nil
         ring?.orderOut(nil)
         card?.orderOut(nil)
+        pointer?.orderOut(nil)
+        demo += 1
+        pressing = false
         let wasRunning = isRunning
         steps = []
         currentFrame = nil
@@ -98,7 +130,12 @@ final class GuideController: ObservableObject {
         let step = steps[i]
         let target = targets[step.target]
         keys = target?.place == "keys" ? target?.say : nil
+        shows = target?.shows
         note = nil
+        demo += 1
+        phase = .watch
+        pressing = false
+        pointer?.orderOut(nil)
         open(target?.place ?? "")
         // Give the opened window a moment to lay out before measuring.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
@@ -106,7 +143,89 @@ final class GuideController: ObservableObject {
             if target?.place == "settings" { GuideAnchors.shared.reveal(step.target) }
             self.place()
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            guard let self, self.isRunning, self.index == i else { return }
+            self.demonstrate(i)
+        }
         place()
+    }
+
+    // MARK: Demonstration
+
+    /// Shows the step being done: the keys press, or a pointer glides to the
+    /// circled control and clicks. Nothing is really clicked. Then it's your turn.
+    private func demonstrate(_ i: Int) {
+        demo += 1
+        let run = demo
+        phase = .watch
+        pressing = false
+        pointer?.orderOut(nil)
+        let target = targets[steps[i].target]
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+
+        if target?.place == "keys" {
+            beat(.press, after: 0.5, run: run, step: i)
+            beat(.release, after: 0.95, run: run, step: i)
+            beat(.yourTurn, after: 1.6, run: run, step: i)
+            return
+        }
+        // Not on screen yet (no timer, no break…): nothing to show, so say what's needed.
+        guard let frame = currentFrame else {
+            phase = .yourTurn
+            return
+        }
+        if reduceMotion {
+            beat(.yourTurn, after: 1.2, run: run, step: i)
+            return
+        }
+        let end = NSPoint(x: frame.midX, y: frame.midY)
+        var start = NSPoint(x: end.x - 150, y: end.y - 110)
+        if let card, card.isVisible { start = NSPoint(x: card.frame.midX, y: card.frame.midY) }
+        let panel = pointerPanel()
+        panel.setFrame(GuidePointerView.frame(tipAt: start), display: true)
+        panel.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.9
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            panel.animator().setFrame(GuidePointerView.frame(tipAt: end), display: true)
+        })
+        beat(.click, after: 1.0, run: run, step: i)
+        beat(.yourTurn, after: 1.9, run: run, step: i)
+    }
+
+    private enum Beat {
+        case press, release, click, yourTurn
+    }
+
+    /// One moment of a demonstration, skipped if the step has changed since.
+    private func beat(_ beat: Beat, after seconds: Double, run: Int, step: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.isRunning, self.index == step, self.demo == run else { return }
+            switch beat {
+            case .press: self.pressing = true
+            case .release: self.pressing = false
+            case .click: self.pointerModel.clicks += 1
+            case .yourTurn:
+                self.pointer?.orderOut(nil)
+                self.phase = .yourTurn
+            }
+        }
+    }
+
+    private func pointerPanel() -> NSPanel {
+        if let pointer { return pointer }
+        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: GuidePointerView.size),
+                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        panel.ignoresMouseEvents = true
+        // Above the ring and the card, which bring themselves forward as they follow.
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue + 1)
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        panel.contentView = NSHostingView(rootView: GuidePointerView(model: pointerModel))
+        pointer = panel
+        return panel
     }
 
     private func open(_ place: String) {
@@ -215,8 +334,51 @@ private final class GuideCardPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
+/// Counts the demonstration's clicks, so the pointer can show a ripple.
+final class GuidePointerModel: ObservableObject {
+    @Published var clicks = 0
+}
+
+/// The demonstration's pointer: an arrow with a ripple where it clicks.
+struct GuidePointerView: View {
+    @ObservedObject var model: GuidePointerModel
+    @State private var ripple = false
+
+    static let size = CGSize(width: 64, height: 64)
+    /// Where the arrow's tip sits in the view, from its top-left corner.
+    static let tip = CGPoint(x: 22, y: 22)
+
+    /// The panel frame that puts the arrow's tip on a screen point.
+    static func frame(tipAt point: NSPoint) -> NSRect {
+        NSRect(x: point.x - tip.x, y: point.y - (size.height - tip.y), width: size.width, height: size.height)
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Circle()
+                .stroke(Theme.accent, lineWidth: 3)
+                .frame(width: 36, height: 36)
+                .scaleEffect(ripple ? 1.25 : 0.2)
+                .opacity(ripple ? 0 : 0.9)
+                .offset(x: Self.tip.x - 18, y: Self.tip.y - 18)
+            Image(systemName: "cursorarrow")
+                .font(.system(size: 24, weight: .regular))
+                .foregroundStyle(Color.black)
+                .shadow(color: .white, radius: 0.5)
+                .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                .offset(x: Self.tip.x - 5, y: Self.tip.y - 3)
+        }
+        .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+        .onChange(of: model.clicks) { _ in
+            ripple = false
+            withAnimation(.easeOut(duration: 0.55)) { ripple = true }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// A soft pulsing ring around the control.
-private struct GuideRing: View {
+struct GuideRing: View {
     @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -255,15 +417,29 @@ struct GuideCard: View {
                     .help("Stop showing me")
                     .accessibilityLabel("Close")
             }
+            if !guide.steps.isEmpty, guide.note == nil {
+                HStack(spacing: 5) {
+                    Image(systemName: guide.phase == .watch ? "play.circle.fill" : "hand.point.up.left.fill")
+                    Text(guide.phase == .watch ? "Watch" : "Your turn")
+                }
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(guide.phase == .watch ? Theme.secondaryText : Theme.accent)
+                .accessibilityElement(children: .combine)
+            }
             if let keys = guide.keys {
                 HStack(spacing: 6) {
                     ForEach(Array(keys.split(separator: " ").enumerated()), id: \.offset) { _, key in
                         Text(String(key))
                             .font(.system(size: 17, weight: .medium, design: .rounded))
+                            .foregroundStyle(guide.pressing ? Theme.accent : Theme.primaryText)
                             .padding(.horizontal, key.count > 1 ? 12 : 0)
                             .frame(minWidth: 36, minHeight: 34)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(nsColor: .controlBackgroundColor)))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(guide.pressing ? Theme.accent.opacity(0.18) : Color(nsColor: .controlBackgroundColor)))
+                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .strokeBorder(guide.pressing ? Theme.accent : Theme.hairline, lineWidth: 1))
+                            .scaleEffect(guide.pressing ? 0.92 : 1)
+                            .animation(.easeOut(duration: 0.12), value: guide.pressing)
                     }
                 }
                 .accessibilityElement(children: .ignore)
@@ -274,6 +450,17 @@ struct GuideCard: View {
                     .font(.system(size: 13.5))
                     .foregroundStyle(Theme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if let shows = guide.shows, guide.note == nil {
+                (Text("You'll see: ").fontWeight(.semibold) + Text(shows))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if guide.phase == .yourTurn, guide.note == nil {
+                Text(guide.keys != nil ? "Now you try: press the keys." : "Now you try: click the circled control.")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(Theme.accent)
             }
             if let note = guide.note {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -288,6 +475,11 @@ struct GuideCard: View {
                     .buttonStyle(PillButtonStyle())
                     .disabled(guide.index == 0)
                     .opacity(guide.index == 0 ? 0.4 : 1)
+                if guide.phase == .yourTurn, guide.note == nil {
+                    Button("Watch again") { guide.watchAgain() }
+                        .buttonStyle(QuietButtonStyle())
+                        .help("Show this step again")
+                }
                 Spacer()
                 Button(guide.index + 1 < guide.steps.count ? "Next" : "Done") { guide.next() }
                     .buttonStyle(PillButtonStyle(prominent: true))

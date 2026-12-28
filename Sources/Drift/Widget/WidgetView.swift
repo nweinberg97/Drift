@@ -251,6 +251,7 @@ struct WidgetView: View {
                     } else {
                         BreakCard(timer: primary, now: now, store: store, settings: settings, scale: scale,
                                   collapse: { ui.collapsedBreak = key },
+                                  showTimeRow: ui.expanded || hovering,
                                   adjustTime: {
                                       // Breaks aren't capped by the extra-time setting.
                                       ui.openDial(primary, now: Date(), room: .infinity)

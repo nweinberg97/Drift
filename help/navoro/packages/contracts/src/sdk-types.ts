@@ -301,7 +301,7 @@ export interface KnowledgePack {
   intents?: PackIntent[];
   intentDefs?: Record<string, string>;
   /** Temro: where each step's control lives (keys, menubar, widget, launcher, settings…). */
-  targets?: Record<string, { place: string; say: string; needs?: string }>;
+  targets?: Record<string, { place: string; say: string; needs?: string; shows?: string }>;
   /** Temro: Help's home: common questions and browse groups (how-to and problem titles). */
   browse?: { popular: string[]; groups: Array<{ name: string; symbol: string; items: string[]; problems: string[] }> };
   version: typeof KNOWLEDGE_PACK_VERSION;

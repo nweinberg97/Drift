@@ -66,6 +66,7 @@ async function main(): Promise<void> {
       else used.add(st.targetKey);
     });
     for (const key of Object.keys(targets)) if (!used.has(key)) problems.push(`target ${key} isn't used by any step`);
+    for (const [key, t] of Object.entries(targets)) if (!t.shows?.trim()) problems.push(`target ${key} has no "shows" (what you'll see after doing it)`);
     if (problems.length) throw new PackConfigError(`Help targets:\n  ${problems.join('\n  ')}`);
     pack.targets = targets;
   }
