@@ -194,7 +194,7 @@ export async function buildPack(config: PackConfig, baseDir: string, options: { 
     const extraction = extractKnowledge(doc.text);
     sources.push({ title: doc.title, hash: contentHash(doc.text) });
     report.docs.push({ title: doc.title, chars: doc.text.length, workflows: extraction.workflows.length, items: extraction.items.length, warnings: extraction.warnings });
-    extraction.chunks.forEach((chunk, i) => chunks.push({ id: `c${docIndex}.${i}`, heading: chunk.heading, text: chunk.text, sourceTitle: doc.title }));
+    extraction.chunks.forEach((chunk, i) => chunks.push({ id: `c${docIndex}.${i}`, heading: chunk.heading, text: chunk.text.replace(/\s*\{@[a-z0-9][a-z0-9.-]*\}/gi, ''), sourceTitle: doc.title }));
     extraction.items.forEach((item, i) => {
       const data = item.data as PackItem['data'];
       for (const label of data.labels ?? []) mapLabel(label);
@@ -208,6 +208,11 @@ export async function buildPack(config: PackConfig, baseDir: string, options: { 
       const steps = workflow.steps.map((step) => {
         report.steps += 1;
         if (!step.label) return { title: step.title, instruction: step.instruction, targetKey: null };
+        if (step.label.startsWith('@')) {
+          resolved += 1;
+          report.stepsPointing += 1;
+          return { title: step.title, instruction: step.instruction, targetKey: step.label.slice(1) };
+        }
         const mapping = mapLabel(step.label);
         // Without an element list, steps are matched at runtime by accessible name/text.
         if (mapping.validation === 'valid' || (config.elements === undefined && mapping.validation === 'unverified')) {

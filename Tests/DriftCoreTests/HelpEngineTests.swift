@@ -38,6 +38,41 @@ final class HelpEngineTests: XCTestCase {
         XCTAssertTrue(answer.steps[0].contains("⌥T"), answer.steps[0])
     }
 
+    /// Browse lists every how-to and problem; each opens, and every how-to
+    /// step names a control Help can point at ("Show me").
+    func testBrowseOpensEveryAnswerAndShowMeWorks() throws {
+        let help = try help()
+        XCTAssertGreaterThanOrEqual(help.browse.groups.count, 8)
+        XCTAssertEqual(help.browse.popular.count, 3)
+        var howTos = 0
+        for group in help.browse.groups {
+            XCTAssertFalse(group.items.isEmpty, group.name)
+            for title in group.items {
+                let answer = help.topic(title)
+                XCTAssertEqual(answer.kind, .workflow, title)
+                XCTAssertEqual(answer.title, title)
+                XCTAssertTrue(answer.canShow, "\(title) can't be shown on screen")
+                for target in answer.targets {
+                    XCTAssertNotNil(help.targets[target], "\(title): unknown control \(target)")
+                }
+                howTos += 1
+            }
+            for title in group.problems {
+                XCTAssertEqual(help.topic(title).kind, .troubleshooting, title)
+            }
+        }
+        XCTAssertGreaterThanOrEqual(howTos, 49)
+        for question in help.browse.popular {
+            XCTAssertTrue(help.answer(question).canShow, question)
+        }
+    }
+
+    func testTypedHowToCanBeShown() throws {
+        let answer = try help().answer("how do i change the time on my timer")
+        XCTAssertEqual(answer.targets, ["widget.adjust", "dial.face", "dial.done"])
+        XCTAssertTrue(answer.canShow)
+    }
+
     func testProblemsGetTheirFix() throws {
         let help = try help()
         XCTAssertEqual(label(help.answer("voice isn't hearing me")), "Voice doesn't hear me")

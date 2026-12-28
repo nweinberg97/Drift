@@ -274,6 +274,19 @@ final class WidgetController: NSObject, NSWindowDelegate {
     }
 
     /// Opens the dial for a timer.
+    /// Help's "Show me": the widget opened up, so its controls are on screen.
+    func openForGuide() {
+        show()
+        ui.expanded = true
+    }
+
+    /// Help's "Show me" for the dial: needs a running timer.
+    func openDialForGuide() -> Bool {
+        guard let primary = store.primary, !primary.isFinished else { return false }
+        openDial(primary.id)
+        return true
+    }
+
     func openDial(_ id: UUID) {
         guard let t = store.timer(id) else { return }
         show()

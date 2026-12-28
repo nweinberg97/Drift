@@ -247,12 +247,17 @@ export function extractKnowledge(text: string): ExtractionResult {
       while (usedKeys.has(key)) key = `${key}-2`;
       usedKeys.add(key);
       const summaryParagraph = paragraphs.find((p) => !/^\s*(prerequisites?|before you|requirements?|also asked as)\s*:/i.test(p));
-      const steps = orderedItems.map((item) => ({
-        title: stepTitle(item.text),
-        instruction: stripMarkdown(item.text),
-        label: boldLabels(item.text)[0] ?? null,
-        excerpt: item.text.slice(0, 300),
-      }));
+      // Temro: a step may end with {@place.control}, the exact control Help points at.
+      const steps = orderedItems.map((item) => {
+        const target = /\s*\{@([a-z0-9][a-z0-9.-]*)\}\s*$/i.exec(item.text);
+        const text = target ? item.text.slice(0, target.index) : item.text;
+        return {
+          title: stepTitle(text),
+          instruction: stripMarkdown(text),
+          label: target ? `@${target[1]}` : (boldLabels(text)[0] ?? null),
+          excerpt: text.slice(0, 300),
+        };
+      });
       workflows.push({
         key,
         title,

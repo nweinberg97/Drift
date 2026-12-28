@@ -200,6 +200,8 @@ struct WidgetView: View {
     let actions: WidgetActions
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Pointing at the folded widget shows its controls; otherwise it's one quiet line.
+    @State private var hovering = false
     private var scale: CGFloat { settings.widgetSize.scale }
     private var expandedWidth: CGFloat { 272 * scale }
     private var editorWidth: CGFloat { 344 }
@@ -248,12 +250,25 @@ struct WidgetView: View {
                             .transition(.opacity)
                     } else {
                         BreakCard(timer: primary, now: now, store: store, settings: settings, scale: scale,
-                                  collapse: { ui.collapsedBreak = key })
+                                  collapse: { ui.collapsedBreak = key },
+                                  adjustTime: {
+                                      // Breaks aren't capped by the extra-time setting.
+                                      ui.openDial(primary, now: Date(), room: .infinity)
+                                      actions.focusPanel()
+                                  })
                             .transition(.opacity)
                     }
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,
                                othersCount: store.others.count, actions: actions)
+                    if hovering, !ui.expanded, ui.dialID == nil, ui.renamingID == nil, ui.typingID == nil,
+                       !primary.isFinished, !primary.isWaiting {
+                        QuickControls(timer: primary, store: store, ui: ui, actions: actions, showPause: true)
+                            .padding(.horizontal, 7 * scale)
+                            .padding(.top, 2)
+                            .padding(.bottom, 6)
+                            .transition(.opacity)
+                    }
                 }
                 if settings.guidedBreaks, !ui.expanded, ui.dialID == nil, let cycle = primary.pomodoro,
                    !cycle.isBreak, let kind = cycle.breakKind, !primary.isFinished {
@@ -288,10 +303,13 @@ struct WidgetView: View {
             }
         }
         .frame(width: width, alignment: .leading)
-        .driftSurface(cornerRadius: Theme.cornerRadius * min(scale, 1.15), opacity: settings.widgetOpacity)
-        .overlay(AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.cornerRadius * min(scale, 1.15)))
+        .guideAnchor("widget.body")
+        .driftSurface(cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15), opacity: settings.widgetOpacity)
+        .overlay(AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15)))
         .onReceive(settings.$featureVoice) { ui.voiceEnabled = $0 }
+        .onHover { inside in hovering = inside }
         .contextMenu { contextMenu }
+        .animation(reduceMotion ? nil : Theme.quick, value: hovering)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.expanded)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.collapsedBreak)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.hideHint)
@@ -378,7 +396,8 @@ private struct PrimaryRow: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 7 * scale) {
                 TaskLabel(timer: timer, store: store, ui: ui, actions: actions,
-                          size: 12 * scale, maxWidth: 104 * scale, fieldWidth: 120 * scale)
+                          size: 13 * scale, maxWidth: 104 * scale, fieldWidth: 120 * scale)
+                    .guideAnchor("widget.name")
                 if timer.isFinished {
                     Text("Done")
                         .font(Theme.digits(22 * scale))
@@ -391,7 +410,7 @@ private struct PrimaryRow: View {
                     TimeTypeField(timer: timer, store: store, ui: ui, scale: scale, actions: actions)
                 } else {
                     // Click: the dial. Double-click: type the time right here.
-                    TimeText(remaining: remaining, size: 22 * scale, color: timeColor)
+                    TimeText(remaining: remaining, size: 27 * scale, color: timeColor, weight: .light)
                         .padding(.horizontal, 3)
                         .padding(.vertical, 1)
                         .background(
@@ -423,13 +442,16 @@ private struct PrimaryRow: View {
                         .buttonStyle(IconButtonStyle(size: 26 * scale, tint: Theme.accent))
                         .help("Dismiss")
                         .accessibilityLabel("Dismiss finished timer")
-                } else {
+                } else if ui.expanded || timer.isPaused {
+                    // Folded, the header is one quiet line: pause lives in the
+                    // controls that show when you point at the widget.
                     Button { store.toggle(timer.id) } label: {
                         Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
                             .offset(x: timer.isRunning ? 0 : 0.5)
                     }
                     .buttonStyle(IconButtonStyle(size: 26 * scale, tint: timer.isRunning ? Theme.secondaryText : Theme.accent))
                     .help(timer.isRunning ? "Pause" : "Resume")
+                    .guideAnchor("widget.pause")
                     .accessibilityLabel(timer.isRunning ? "Pause" : "Resume")
 
                     if ui.expanded {
@@ -437,6 +459,7 @@ private struct PrimaryRow: View {
                             .buttonStyle(IconButtonStyle(size: 26 * scale, tint: Theme.secondaryText))
                             .help(timer.pomodoro != nil ? "End Pomodoro" : timer.isSession ? "End this session" : "Cancel this timer")
                             .accessibilityLabel(timer.pomodoro != nil ? "End Pomodoro" : timer.isSession ? "End session" : "Cancel timer")
+                            .guideAnchor("widget.close")
                             .transition(.opacity.combined(with: .scale(scale: 0.8)))
                     }
                 }
@@ -459,12 +482,28 @@ private struct PrimaryRow: View {
                 }
                 .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: !ui.expanded))
                 .help(ui.expanded ? "Collapse" : "Show all timers, add a timer, focus sound")
+                .guideAnchor("widget.arrow")
                 .accessibilityLabel(ui.expanded ? "Collapse" : (othersCount > 0 ? "Show \(othersCount) more \(othersCount == 1 ? "timer" : "timers")" : "Show timer controls"))
             }
         }
         .padding(.leading, 13 * scale)
         .padding(.trailing, 7 * scale)
         .padding(.vertical, 7 * scale)
+        // Folded: a thin line along the bottom shows how much is left.
+        .overlay(alignment: .bottom) {
+            if !ui.expanded && !timer.isSession && !timer.isFinished {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(Theme.control)
+                        Rectangle()
+                            .fill(timer.isRunning ? Theme.accent : Theme.tertiaryText)
+                            .frame(width: max(2, geo.size.width * timer.progress(at: store.now)))
+                    }
+                }
+                .frame(height: 2.5)
+                .accessibilityHidden(true)
+            }
+        }
         .animation(reduceMotion ? nil : Theme.gentle, value: isWarning)
         .animation(reduceMotion ? nil : Theme.quick, value: timer.state)
     }
@@ -561,6 +600,8 @@ struct TimeText: View {
     let remaining: TimeInterval
     let size: CGFloat
     let color: Color
+    /// Light in the widget's header, like the launcher's large type.
+    var weight: Font.Weight = .medium
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -574,7 +615,7 @@ struct TimeText: View {
                 .numericTransition()
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: text)
         }
-        .font(Theme.digits(size))
+        .font(.system(size: size, weight: weight).monospacedDigit())
         .kerning(-0.3)
         .lineLimit(1)
         // Never truncate the time: the name gives way instead.
@@ -627,6 +668,7 @@ private struct ExpandedSection: View {
                 if t.isSession, let steps = t.steps {
                     SessionList(timer: t, steps: steps, store: store, ui: ui, scale: scale,
                                 takeKeyboard: actions.focusPanel, returnKeyboard: actions.releaseFocus)
+                        .guideAnchor("widget.sessionList")
                 }
                 controls(for: t)
                 if let note = graceNote(t) {
@@ -647,17 +689,15 @@ private struct ExpandedSection: View {
                     }
                 }
                 .padding(.vertical, 4)
+                .guideAnchor("widget.timerList")
             }
 
             if settings.featurePlan && !schedule.blocks.isEmpty {
                 Hairline()
                 TodaySection(ui: ui, schedule: schedule, actions: actions, scale: scale)
+                    .guideAnchor("widget.today")
             }
 
-            if settings.featureSounds {
-                Hairline()
-                FocusSoundRow(settings: settings, scale: scale)
-            }
 
             Hairline()
             HStack(spacing: 4) {
@@ -668,36 +708,31 @@ private struct ExpandedSection: View {
                     }
                 }
                 .buttonStyle(QuietButtonStyle(prominent: true))
-                .help("Write a task and a time, like “Reply to emails 25m”")
-                if settings.featureVoice {
-                    Button { actions.openVoice() } label: { Image(systemName: "mic") }
-                        .buttonStyle(IconButtonStyle(size: 24, tint: Theme.secondaryText))
-                        .help("Say it: “25 minutes for email”")
-                        .accessibilityLabel("Speak a timer")
-                }
+                .help("Write a task and a time, like “Reply to emails 25m”. Or press ⌥V and say it.")
                 if settings.featurePlan && schedule.blocks.isEmpty {
                     Button {
                         ui.editBlock(nil, schedule: schedule)
                         actions.focusPanel()
                     } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "calendar").font(.system(size: 10, weight: .semibold))
-                            Text("Plan")
-                        }
+                        Image(systemName: "calendar")
                     }
-                    .buttonStyle(QuietButtonStyle())
+                    .buttonStyle(IconButtonStyle(size: 26, tint: Theme.secondaryText))
                     .help("Plan something for later today, or a routine")
+                    .accessibilityLabel("Plan")
+                    .guideAnchor("widget.plan")
                 }
-                Spacer()
+                Spacer(minLength: 4)
+                if settings.featureSounds {
+                    FocusSoundChip(settings: settings)
+                        .guideAnchor("widget.focusSound")
+                }
                 Button { actions.hide() } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "eye.slash").font(.system(size: 10, weight: .semibold))
-                        Text("Hide")
-                    }
+                    Text("Hide \(settings.shortcuts[.toggleWidget]?.display ?? "⌥T")")
                 }
                 .buttonStyle(QuietButtonStyle())
                 .help("Hide the widget. Timers keep running; the time shows in the menu bar.")
                 .accessibilityLabel("Hide widget")
+                .guideAnchor("widget.hide")
             }
             .padding(.horizontal, 7 * scale)
             .padding(.vertical, 5)
@@ -709,6 +744,82 @@ private struct ExpandedSection: View {
         guard settings.gracePeriod > 0, t.extraSoFar > 0, t.pomodoro == nil else { return nil }
         let room = store.extraLeft(t)
         return room >= 60 ? "Grace period: \(TimeFormatter.compact(room)) of extra time left" : "Grace period used. Time to wrap up."
+    }
+
+    private func plusTitle(_ room: TimeInterval) -> String {
+        room.isInfinite || room >= 300 ? "+5 min" : "+\(TimeFormatter.compact(max(60, room)))"
+    }
+
+    @ViewBuilder
+    private func controls(for t: DriftTimer) -> some View {
+        let room = store.extraLeft(t)
+        HStack(spacing: 2) {
+            if t.isSession {
+                Button(t.nextBlock.map { "Next: \($0.name)" } ?? "Finish") { store.nextBlock(t.id) }
+                    .buttonStyle(QuietButtonStyle(prominent: true))
+                    .lineLimit(1)
+                    .help("Done early? Move straight on.")
+                    .guideAnchor("widget.next")
+                if room >= 1 {
+                    Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
+                        .buttonStyle(QuietButtonStyle())
+                }
+                Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
+                    .buttonStyle(QuietButtonStyle())
+                    .guideAnchor("widget.adjust")
+                Spacer()
+            } else if let cycle = t.pomodoro {
+                Button("Skip to \(cycle.upNext.name.lowercased())") { store.skipPhase(t.id) }
+                    .buttonStyle(QuietButtonStyle())
+                    .help("End this \(cycle.phaseName.lowercased()) now and start the \(cycle.upNext.name.lowercased())")
+                Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
+                    .buttonStyle(QuietButtonStyle())
+                    .disabled(room < 1)
+                Spacer()
+            } else {
+                QuickControls(timer: t, store: store, ui: ui, actions: actions, showPause: false)
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 7 * scale)
+        .padding(.vertical, 5)
+    }
+}
+
+/// Pause, −5 / +5 min (each with a menu of other amounts) and Adjust time…:
+/// in the open widget, and on their own when you point at the folded one.
+private struct QuickControls: View {
+    let timer: DriftTimer
+    @ObservedObject var store: TimerStore
+    @ObservedObject var ui: WidgetUIState
+    let actions: WidgetActions
+    let showPause: Bool
+
+    var body: some View {
+        let room = store.extraLeft(timer)
+        HStack(spacing: 2) {
+            if showPause {
+                Button { store.toggle(timer.id) } label: {
+                    Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .frame(width: 18)
+                }
+                .buttonStyle(QuietButtonStyle())
+                .help(timer.isRunning ? "Pause (Space)" : "Resume (Space)")
+                .accessibilityLabel(timer.isRunning ? "Pause" : "Resume")
+                .guideAnchor("widget.pause")
+            }
+            stepMenu(timer, sign: -1, room: room)
+            stepMenu(timer, sign: 1, room: room)
+            Button("Adjust time…") { ui.openDial(timer, now: Date(), room: room); actions.focusPanel() }
+                .buttonStyle(QuietButtonStyle(prominent: true))
+                .help("Turn a dial or pick 5, 10, 15, 20, 25, 30, 45 min, 1 h or 2 h")
+                .guideAnchor("widget.adjust")
+        }
+    }
+
+    private func plusTitle(_ room: TimeInterval) -> String {
+        room.isInfinite || room >= 300 ? "+5 min" : "+\(TimeFormatter.compact(max(60, room)))"
     }
 
     /// − or +: a click takes off or adds 5 minutes; the arrow offers 1, 5,
@@ -735,48 +846,10 @@ private struct ExpandedSection: View {
         .disabled(sign < 0 ? left <= 61 : room < 1)
         .help(sign < 0 ? "Take off 5 minutes. The arrow has 1, 10, 15 and 30." : (room < 1 ? "Grace period used" : "Add 5 minutes. The arrow has 1, 10, 15 and 30."))
         .accessibilityLabel(sign < 0 ? "Remove time" : "Add time")
+        .guideAnchor(sign < 0 ? "widget.minus5" : "widget.plus5")
+        .guideAnchor(sign < 0 ? "widget.minusMenu" : "widget.plusMenu")
     }
 
-    private func plusTitle(_ room: TimeInterval) -> String {
-        room.isInfinite || room >= 300 ? "+5 min" : "+\(TimeFormatter.compact(max(60, room)))"
-    }
-
-    @ViewBuilder
-    private func controls(for t: DriftTimer) -> some View {
-        let room = store.extraLeft(t)
-        HStack(spacing: 2) {
-            if t.isSession {
-                Button(t.nextBlock.map { "Next: \($0.name)" } ?? "Finish") { store.nextBlock(t.id) }
-                    .buttonStyle(QuietButtonStyle(prominent: true))
-                    .lineLimit(1)
-                    .help("Done early? Move straight on.")
-                if room >= 1 {
-                    Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
-                        .buttonStyle(QuietButtonStyle())
-                }
-                Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
-                    .buttonStyle(QuietButtonStyle())
-                Spacer()
-            } else if let cycle = t.pomodoro {
-                Button("Skip to \(cycle.upNext.name.lowercased())") { store.skipPhase(t.id) }
-                    .buttonStyle(QuietButtonStyle())
-                    .help("End this \(cycle.phaseName.lowercased()) now and start the \(cycle.upNext.name.lowercased())")
-                Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(room < 1)
-                Spacer()
-            } else {
-                stepMenu(t, sign: -1, room: room)
-                stepMenu(t, sign: 1, room: room)
-                Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
-                    .buttonStyle(QuietButtonStyle(prominent: true))
-                    .help("Turn a dial or pick 5, 10, 15, 20, 25, 30, 45 min, 1 h or 2 h")
-                Spacer()
-            }
-        }
-        .padding(.horizontal, 7 * scale)
-        .padding(.vertical, 5)
-    }
 }
 
 /// Shows where you are in a Pomodoro set and what's next:
@@ -815,57 +888,48 @@ private struct PomodoroStrip: View {
     }
 }
 
-/// Focus sound on/off and which sound, right in the widget.
-private struct FocusSoundRow: View {
+/// Focus sound in one chip: what's playing (or Sound off); the menu turns it
+/// on or off and picks the sound.
+private struct FocusSoundChip: View {
     @ObservedObject var settings: AppSettings
-    let scale: CGFloat
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "headphones")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(settings.focusSoundEnabled ? Theme.accent : Theme.tertiaryText)
-            Text("Focus sound")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(Theme.secondaryText)
-            Spacer(minLength: 4)
-            Menu {
-                ForEach(Soundscape.Category.allCases) { category in
-                    Section(category.title) {
-                        ForEach(category.scapes) { scape in
-                            Button {
-                                settings.soundscape = scape
-                                settings.focusSoundEnabled = true
-                            } label: {
-                                if settings.soundscape == scape {
-                                    Label(scape.title, systemImage: "checkmark")
-                                } else {
-                                    Text(scape.title)
-                                }
+        Menu {
+            Toggle("Play while a timer runs", isOn: $settings.focusSoundEnabled)
+            Divider()
+            ForEach(Soundscape.Category.allCases) { category in
+                Section(category.title) {
+                    ForEach(category.scapes) { scape in
+                        Button {
+                            settings.soundscape = scape
+                            settings.focusSoundEnabled = true
+                        } label: {
+                            if settings.focusSoundEnabled && settings.soundscape == scape {
+                                Label(scape.title, systemImage: "checkmark")
+                            } else {
+                                Text(scape.title)
                             }
-                            .help(scape.subtitle)
                         }
+                        .help(scape.subtitle)
                     }
                 }
-            } label: {
-                Text(settings.soundscape.title)
-                    .font(.system(size: 11.5, weight: .medium))
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .help("Choose a sound")
-            Toggle("", isOn: $settings.focusSoundEnabled)
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
-                .tint(Theme.accent)
-                .accessibilityLabel("Focus sound")
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "headphones").font(.system(size: 10, weight: .semibold))
+                Text(settings.focusSoundEnabled ? settings.soundscape.title : "Sound off")
+            }
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(settings.focusSoundEnabled ? Theme.accent : Theme.secondaryText)
         }
-        .padding(.horizontal, 13 * scale)
-        .frame(height: 32)
-        .help("Plays softly while a timer runs, and pauses during breaks. Pick one to hear a preview.")
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Focus sound: plays softly while a timer runs and goes quiet on breaks")
+        .accessibilityLabel(settings.focusSoundEnabled ? "Focus sound: \(settings.soundscape.title)" : "Focus sound off")
     }
 }
+
 
 private struct OtherTimerRow: View {
     let timer: DriftTimer
@@ -1127,6 +1191,7 @@ private struct DialSection: View {
                     .padding(.bottom, 6)
             }
             DialFace(value: ui.dialValue, typing: ui.dialTyping)
+                .guideAnchor("dial.face")
                 .frame(width: Self.diameter, height: Self.diameter)
                 .noWindowDrag("dial", ui)
                 .contentShape(Circle())
@@ -1183,6 +1248,7 @@ private struct DialSection: View {
                 Button(timer == nil ? "Start \(TimeFormatter.compact(ui.dialValue))" : "Done") { finish(commit: true) }
                     .buttonStyle(QuietButtonStyle(prominent: true))
                     .keyboardShortcut(.defaultAction)
+                    .guideAnchor("dial.done")
             }
             .padding(.top, 10)
         }
@@ -1426,6 +1492,7 @@ private struct TodaySection: View {
                 }
                 .buttonStyle(QuietButtonStyle(prominent: true))
                 .help("Plan something for later today. Or type “Deep work weekdays at 9” for a routine.")
+                .guideAnchor("widget.plan")
             }
             .padding(.leading, 13 * scale)
             .padding(.trailing, 7 * scale)
@@ -1599,6 +1666,7 @@ private struct BlockEditor: View {
                     .menuIndicator(.hidden)
                     .fixedSize()
                     .help("Fill this in from a session you saved")
+                    .guideAnchor("planner.useSaved")
                 }
                 Spacer(minLength: 4)
                 if canSave {
@@ -1613,6 +1681,7 @@ private struct BlockEditor: View {
                     .foregroundStyle(isSaved ? Theme.secondaryText : Theme.accent)
                     .disabled(isSaved)
                     .help(isSaved ? "Already in Saved Sessions" : "Save these blocks to run again or use for a routine")
+                    .guideAnchor("planner.saveSession")
                 }
             }
             .padding(.top, 8)
@@ -1688,6 +1757,7 @@ private struct BlockEditor: View {
                     .padding(.bottom, 6)
             }
             BlockTimeline(ui: ui, schedule: schedule)
+                .guideAnchor("planner.timeline")
 
             // − and + move by the step; dragging and scrolling use it too.
             row("Step") {
@@ -1734,6 +1804,7 @@ private struct BlockEditor: View {
                 Button("Every day") { ui.blockDraft?.days = Array(0...6) }
                     .buttonStyle(PillButtonStyle(selected: Set(draft.days ?? []) == Set(0...6)))
             }
+            .guideAnchor("planner.routine")
             row("") {
                 ForEach([1, 2, 3, 4, 5, 6, 0], id: \.self) { d in
                     Button(String(Schedule.shortDayNames[d].prefix(1))) {
@@ -1745,6 +1816,7 @@ private struct BlockEditor: View {
                     .help(Schedule.shortDayNames[d])
                 }
             }
+            .guideAnchor("planner.days")
 
             splitSection(draft)
 
@@ -1782,6 +1854,7 @@ private struct BlockEditor: View {
                     Button(draft.id != nil ? "Save" : draft.days == nil ? "Plan it" : "Add routine") { save(todayOnly: false) }
                         .buttonStyle(PillButtonStyle(prominent: true))
                         .keyboardShortcut(.defaultAction)
+                        .guideAnchor("planner.planIt")
                 }
             }
             .padding(.top, 12)
@@ -1829,6 +1902,7 @@ private struct BlockEditor: View {
                 .buttonStyle(QuietButtonStyle(prominent: true))
                 .help("Adds 15 minutes at the end. Or hover the timeline and click +.")
                 addBreakMenu(draft)
+                    .guideAnchor("planner.addBreak")
             }
             TextField("Or type them: inbox 10m, plan 20m, review 10m", text: $splitText)
                 .noWindowDrag("planner-split", ui)

@@ -66,6 +66,7 @@ struct BreaksHomeView: View {
         HStack(spacing: 0) {
             sidebar
                 .frame(width: 244)
+                .guideAnchor("breaks.sidebar")
                 .background(Theme.control.opacity(0.5))
             Rectangle().fill(Theme.hairline).frame(width: 0.5)
             detail
@@ -153,6 +154,7 @@ struct BreaksHomeView: View {
                     HStack(spacing: 8) {
                         Button("Start a \(Int(length / 60)) min break") { start(kind, exercise.name, length) }
                             .buttonStyle(PillButtonStyle(prominent: true))
+                            .guideAnchor("breaks.start")
                         Button {
                             show(index + 1)
                         } label: {
@@ -160,6 +162,7 @@ struct BreaksHomeView: View {
                         }
                         .buttonStyle(PillButtonStyle())
                         .help("Show another \(kind.title.lowercased()) break")
+                        .guideAnchor("breaks.swap")
                     }
                     .padding(.top, 14)
                 }

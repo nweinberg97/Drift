@@ -55,6 +55,8 @@ enum Theme {
     // MARK: Shape & motion
 
     static let cornerRadius: CGFloat = 12
+    /// The widget matches the ⌥Space launcher's rounder corners.
+    static let widgetCornerRadius: CGFloat = 16
     static let quick = Animation.spring(response: 0.26, dampingFraction: 0.92)
     static let gentle = Animation.easeInOut(duration: 0.45)
 

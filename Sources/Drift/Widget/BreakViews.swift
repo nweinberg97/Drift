@@ -264,6 +264,8 @@ struct BreakCard: View {
     let scale: CGFloat
     /// Folds the card down to a slim row with the clock and a small picture.
     var collapse: () -> Void = {}
+    /// Opens the dial for this break (the widget passes it; the menu panel doesn't).
+    var adjustTime: (() -> Void)? = nil
 
     private var s: CGFloat { min(scale, 1.15) }
 
@@ -324,6 +326,7 @@ struct BreakCard: View {
         .menuIndicator(.hidden)
         .help("Pick another \(kind.title.lowercased()) break")
         .accessibilityLabel("\(name). Pick another \(kind.title.lowercased()) break")
+        .guideAnchor("break.name")
     }
 
     var body: some View {
@@ -337,6 +340,7 @@ struct BreakCard: View {
                     .frame(width: 20 * s, height: 20 * s)
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.color.opacity(0.16)))
                 kindMenu(kind)
+                    .guideAnchor("break.kind")
                 Spacer(minLength: 6)
                 Text(TimeFormatter.clock(left))
                     .font(.system(size: 20 * s, weight: .medium, design: .rounded))
@@ -349,6 +353,7 @@ struct BreakCard: View {
                 .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: false))
                 .help("Collapse to the clock")
                 .accessibilityLabel("Collapse the break")
+                .guideAnchor("break.fold")
             }
             .foregroundStyle(kind.color)
 
@@ -422,20 +427,43 @@ struct BreakCard: View {
             .frame(height: 3)
             .padding(.top, 11)
 
+            // A minute more or less, or any length on the dial.
+            HStack(spacing: 6) {
+                Button("−1 min") { withAnimation(Theme.quick) { _ = store.adjustBreak(timer.id, by: -60) } }
+                    .buttonStyle(CardButtonStyle(scale: scale))
+                    .disabled(timer.remaining(at: store.now) <= 61)
+                    .help("Take a minute off this break")
+                    .accessibilityLabel("One minute less")
+                Button("+1 min") { withAnimation(Theme.quick) { _ = store.adjustBreak(timer.id, by: 60) } }
+                    .buttonStyle(CardButtonStyle(scale: scale))
+                    .help("Add a minute to this break")
+                    .accessibilityLabel("One minute more")
+                if let adjustTime {
+                    Button("Adjust time…", action: adjustTime)
+                        .buttonStyle(CardButtonStyle(scale: scale))
+                        .help("Set this break to any length")
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.top, 9)
+
             HStack(spacing: 6) {
                 Button { withAnimation(Theme.quick) { store.endBreak(timer.id) } } label: {
                     Text("Done").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(BreakButtonStyle(scale: scale, tint: kind.color))
                 .help("End the break and get back to it")
+                .guideAnchor("break.done")
                 Button { withAnimation(Theme.quick) { store.swapBreak(timer.id) } } label: {
                     Label("Swap", systemImage: "arrow.left.arrow.right")
                 }
                 .buttonStyle(CardButtonStyle(scale: scale))
                 .help("Something else to do")
+                .guideAnchor("break.swap")
                 Button { withAnimation(Theme.quick) { store.endBreak(timer.id) } } label: { Text("Skip") }
                     .buttonStyle(CardButtonStyle(scale: scale))
                     .help("Skip this break")
+                    .guideAnchor("break.skip")
             }
             .padding(.top, 11)
             if BreakCatalog.isExercise(kind) {
@@ -514,6 +542,7 @@ struct BreakSettingsSection: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .guideAnchor("settings.guidedBreaks")
             if settings.guidedBreaks {
                 LabeledContent("See every break with its picture") {
                     Button("Open Breaks…") { NotificationCenter.default.post(name: .showBreaks, object: nil) }
@@ -532,6 +561,7 @@ struct BreakSettingsSection: View {
                         .padding(.bottom, 6)
                     ForEach(BreakKind.allCases) { kind in kindRow(kind) }
                 }
+                .guideAnchor("settings.breakKinds")
             }
         } header: {
             Text("Breaks")

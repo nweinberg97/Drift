@@ -175,6 +175,7 @@ enum FeatureChecks {
             let expected = [
                 "How do I start a timer?": "Start a timer",
                 "How do I hide or show the widget?": "Hide the widget|Show the widget again",
+                "Where did my widget go?": "Show the widget again",
                 "How do I add a break to a session?": "Add a break to a session",
                 "How do I save a session?": "Save a session",
                 "How do I make a routine?": "Make a routine",
@@ -182,7 +183,7 @@ enum FeatureChecks {
                 "How do I open Temro at login?": "Open Temro at login",
                 "My routine didn't start": "My plan didn't start",
             ]
-            for question in HelpView.popular {
+            for question in help.browse.popular + ["How do I make a routine?", "Can Pomodoro breaks be stretches?", "How do I open Temro at login?", "How do I save a session?"] {
                 let a = help.answer(question)
                 let want = expected[question]?.split(separator: "|").map(String.init) ?? []
                 check("Help answers “\(question)”", a.isAnswered && (want.isEmpty || want.contains(a.plainTopic)),

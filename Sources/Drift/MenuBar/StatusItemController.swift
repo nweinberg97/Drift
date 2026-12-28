@@ -55,6 +55,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         item.menu = menu
         item.button?.imagePosition = .imageLeading
         item.button?.setAccessibilityLabel(AppInfo.name)
+        // Help's "Show me" points here for anything in the menu.
+        if let button = item.button { GuideAnchors.shared.register("menubar.icon", view: button) }
 
         store.$now
             .combineLatest(store.$timers, settings.$widgetHidden)

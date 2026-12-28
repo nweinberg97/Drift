@@ -1,0 +1,137 @@
+{
+ "popular": [
+  "How do I start a timer?",
+  "Where did my widget go?",
+  "How do I add a break to a session?"
+ ],
+ "groups": [
+  {
+   "name": "Timers",
+   "symbol": "timer",
+   "items": [
+    "Start a timer",
+    "Start a timer without a name",
+    "Pause a timer",
+    "Add or take off time",
+    "Change the time on a timer",
+    "Rename a timer",
+    "Cancel a timer",
+    "Run more than one timer"
+   ],
+   "problems": [
+    "Time's up keeps chiming"
+   ]
+  },
+  {
+   "name": "Launcher and voice",
+   "symbol": "command",
+   "items": [
+    "Start a timer",
+    "Say a timer out loud",
+    "Move the launcher",
+    "Make the launcher smaller",
+    "Clear your recent timers"
+   ],
+   "problems": [
+    "⌥Space doesn't open the launcher",
+    "Voice doesn't hear me",
+    "I pressed ⌘T and nothing happened"
+   ]
+  },
+  {
+   "name": "The widget",
+   "symbol": "rectangle.inset.topleft.filled",
+   "items": [
+    "Hide the widget",
+    "Show the widget again",
+    "Move the widget",
+    "Play focus sounds",
+    "Find Temro"
+   ],
+   "problems": [
+    "I pressed ⌘T and nothing happened",
+    "I can't type in the planner or widget"
+   ]
+  },
+  {
+   "name": "Sessions",
+   "symbol": "list.bullet.rectangle",
+   "items": [
+    "Start a session",
+    "Add a break to a session",
+    "See a session's blocks",
+    "Change a session while it runs",
+    "Save a session",
+    "Run a saved session",
+    "Remove a saved session"
+   ],
+   "problems": []
+  },
+  {
+   "name": "Planning and routines",
+   "symbol": "calendar",
+   "items": [
+    "Plan something for later today",
+    "Make a routine",
+    "Make a routine from a saved session",
+    "Use the planner",
+    "Change or move something you planned",
+    "Skip or delete something you planned"
+   ],
+   "problems": [
+    "My plan didn't start",
+    "I can't type in the planner or widget"
+   ]
+  },
+  {
+   "name": "Breaks",
+   "symbol": "figure.walk",
+   "items": [
+    "See every break",
+    "Change a break while it's on",
+    "Fold the break card",
+    "End a break early",
+    "See the break pictures",
+    "Turn guided breaks off or change them",
+    "Add a break to a session"
+   ],
+   "problems": []
+  },
+  {
+   "name": "Pomodoro",
+   "symbol": "arrow.triangle.2.circlepath",
+   "items": [
+    "Start a Pomodoro",
+    "Choose your Pomodoro breaks"
+   ],
+   "problems": []
+  },
+  {
+   "name": "Settings",
+   "symbol": "gearshape",
+   "items": [
+    "Open Settings",
+    "Open Temro at login",
+    "Change the default length",
+    "Change the quick lengths",
+    "Change the shortcuts",
+    "Turn features off",
+    "Change the look",
+    "Change the sounds"
+   ],
+   "problems": [
+    "Open at Login didn't stick"
+   ]
+  },
+  {
+   "name": "Privacy and purchase",
+   "symbol": "lock",
+   "items": [
+    "Keep your data private",
+    "Restore your purchase",
+    "Get help"
+   ],
+   "problems": []
+  }
+ ]
+}

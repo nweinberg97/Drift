@@ -22,6 +22,10 @@ struct IdleRow: View {
     }
     private var mode: Int { tabs.contains(ui.idleMode) ? ui.idleMode : 0 }
 
+    /// Folded, the idle widget is one line, like the launcher's field; the
+    /// start options show once it's opened or something's in progress.
+    private var showOptions: Bool { ui.expanded || ui.blockDraft != nil || ui.idleDial || mode != 0 }
+
     private var question: String {
         switch mode {
         case 1: return "Focus in rounds, with breaks"
@@ -34,13 +38,13 @@ struct IdleRow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8 * scale) {
                 Circle()
-                    .strokeBorder(Theme.tertiaryText, lineWidth: 1.25)
+                    .fill(Theme.accent)
                     .frame(width: 7 * scale, height: 7 * scale)
                     .frame(width: 11 * scale, height: 11 * scale)
                 Button { mode == 2 ? openEditor(routine: false, start: nil, days: nil) : actions.openComposer() } label: {
                     Text(question)
-                        .font(.system(size: 13 * scale, weight: .semibold))
-                        .foregroundStyle(Theme.primaryText)
+                        .font(.system(size: 14.5 * scale, weight: showOptions ? .semibold : .regular))
+                        .foregroundStyle(showOptions ? Theme.primaryText : Theme.secondaryText)
                         .lineLimit(1)
                 }
                 .buttonStyle(EditableTextStyle(active: false))
@@ -67,6 +71,7 @@ struct IdleRow: View {
                     }
                     .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: !ui.expanded))
                     .help(ui.expanded ? "Collapse" : "Today's plan")
+                    .guideAnchor("widget.arrow")
                     .accessibilityLabel(ui.expanded ? "Collapse" : "Show today's plan")
                 } else if mode == 0, let shortcut = settings.shortcuts[.newTimer] {
                     KeyCaps(text: shortcut.display)
@@ -74,11 +79,11 @@ struct IdleRow: View {
             }
             .padding(.leading, 13 * scale)
             .padding(.trailing, 8 * scale)
-            .padding(.top, 9 * scale)
-            .padding(.bottom, 6 * scale)
+            .padding(.top, (showOptions ? 9 : 13) * scale)
+            .padding(.bottom, (showOptions ? 6 : 13) * scale)
 
-            // Start now, Pomodoro, or plan: all in plain sight.
-            if tabs.count > 1 {
+            // Start now, Pomodoro, or plan, once the widget is opened.
+            if showOptions && tabs.count > 1 {
                 HStack(spacing: 2) {
                     tab("Start now", 0)
                     if tabs.contains(1) { tab("Pomodoro", 1) }
@@ -90,15 +95,17 @@ struct IdleRow: View {
                 .padding(.bottom, 6 * scale)
             }
 
-            Group {
-                switch mode {
-                case 1: pomodoroRow
-                case 2: planRow
-                default: startRow
+            if showOptions {
+                Group {
+                    switch mode {
+                    case 1: pomodoroRow
+                    case 2: planRow
+                    default: startRow
+                    }
                 }
+                .padding(.horizontal, 8 * scale)
+                .padding(.bottom, 9 * scale)
             }
-            .padding(.horizontal, 8 * scale)
-            .padding(.bottom, 9 * scale)
 
             if hasPlan, !ui.expanded, ui.confirmation == nil, let next = schedule.next() {
                 NextBlockLine(entry: next.entry, tomorrow: next.tomorrow, ui: ui, schedule: schedule, actions: actions, scale: scale)
@@ -515,6 +522,7 @@ struct SessionList: View {
                     .buttonStyle(PillButtonStyle(prominent: false))
                     .help(saved ? "Saved: start it again from Saved Sessions in the menu or the launcher. Click to remove it." : "Save this session to run it again, or to make it a routine")
                     .accessibilityLabel(saved ? "Saved. Remove from Saved Sessions" : "Save this session")
+                    .guideAnchor("widget.bookmark")
                 }
                 Button(editing ? "Done" : "Edit") {
                     if editing { store.finishEditing(timer.id); returnKeyboard() } else { takeKeyboard() }
@@ -522,6 +530,7 @@ struct SessionList: View {
                 }
                 .buttonStyle(PillButtonStyle(prominent: editing))
                 .help(editing ? "Close the editor (changes are already saved)" : "Change the blocks without stopping the timer")
+                .guideAnchor("widget.edit")
             }
             .lineLimit(1)
             .padding(.horizontal, 13 * scale)

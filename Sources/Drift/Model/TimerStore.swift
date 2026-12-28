@@ -320,6 +320,22 @@ final class TimerStore: ObservableObject {
         return ok
     }
 
+    /// A break is yours to stretch or shorten a minute at a time, whatever the
+    /// extra-time and grace settings say about work blocks.
+    @discardableResult
+    func adjustBreak(_ id: UUID, by delta: TimeInterval) -> Bool {
+        var ok = false
+        mutate(id) { timer in
+            ok = timer.adjust(by: delta, at: Date())
+            guard ok else { return }
+            if var steps = timer.steps, steps.indices.contains(timer.step), !timer.isFinished {
+                steps[timer.step].seconds = max(60, steps[timer.step].seconds + delta)
+                timer.steps = steps
+            }
+        }
+        return ok
+    }
+
     /// `extra`: the extra time this change brings the timer to in total (the dial).
     func setRemaining(_ id: UUID, seconds: TimeInterval, extra: TimeInterval? = nil) {
         mutate(id) {

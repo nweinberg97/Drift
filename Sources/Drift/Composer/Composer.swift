@@ -409,6 +409,7 @@ struct ComposerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             inputRow
+                .guideAnchor("launcher.field")
             Rectangle().fill(Theme.hairline).frame(height: 0.5)
             // First time: the coach is the one tip, instead of the hint line too.
             if !(showCoach && currentPlan == .empty && model.error == nil) { statusRow }
@@ -416,11 +417,12 @@ struct ComposerView: View {
                 SessionSteps(spec: session)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
+                    .guideAnchor("launcher.preview")
             }
-            if isPomodoroPlan && settings.guidedBreaks { pomodoroBreaksRow }
+            if isPomodoroPlan && settings.guidedBreaks { pomodoroBreaksRow.guideAnchor("launcher.breakKinds") }
             whenBar
             if showExtras {
-                if showRecents { recentsList }
+                if showRecents { recentsList.guideAnchor("launcher.recents") }
                 if showCoach { coach.padding(.top, 10) }
                 if showPresets { presetsRow }
                 if let guide = model.guide, !voice.isListening { guidePanel(guide) }
@@ -435,6 +437,7 @@ struct ComposerView: View {
                 .help(settings.launcherCompact
                       ? "Always show recents, quick starts and examples"
                       : "Show just the field. Recents and quick starts appear when you point at the launcher.")
+                .guideAnchor("launcher.showLess")
                 Spacer()
                 Text("esc or click outside to close · drag the edge to move")
                     .font(.system(size: 11))
@@ -445,6 +448,7 @@ struct ComposerView: View {
             .padding(.top, showPresets ? -4 : 0)
         }
         .frame(width: Self.width)
+        .guideAnchor("launcher.edge")
         .onHover { inside in
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { hoveringLauncher = inside }
         }
@@ -642,6 +646,7 @@ struct ComposerView: View {
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.tertiaryText)
                     .help("Clear your recent timers and sessions. Saved sessions stay.")
+                    .guideAnchor("launcher.clearAll")
             }
             .padding(.horizontal, 10)
             .padding(.bottom, 3)
@@ -936,6 +941,7 @@ struct ComposerView: View {
                 .help(task.map { "Start “\($0)” for \(TimeFormatter.compact(seconds)) (⌘\(index + 1))" }
                       ?? "Start \(TimeFormatter.compact(seconds)) (⌘\(index + 1))")
                 .accessibilityLabel("Start \(TimeFormatter.spoken(seconds))")
+                .guideAnchor("launcher.quick")
             }
             if settings.featurePomodoro && task == nil {
                 Button(action: startPomodoro) {
@@ -948,6 +954,7 @@ struct ComposerView: View {
                 .keyboardShortcut("p", modifiers: .command)
                 .help("25 min focus, then a 5 min \(settings.breakShortKinds.first?.title.lowercased() ?? "move") break, on repeat. Every 4th break is a 15 min walk. Type \"pomodoro\" to pick the breaks. (⌘P)")
                 .accessibilityLabel("Start a Pomodoro cycle")
+                .guideAnchor("launcher.pomodoro")
             }
             if settings.featurePlan && task == nil {
                 Button { toggleGuide(.session) } label: {

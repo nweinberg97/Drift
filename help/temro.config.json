@@ -14,5 +14,7 @@
     ]
   },
   "out": "temro-pack.json",
-  "intents": "temro-intents.json"
+  "intents": "temro-intents.json",
+  "targets": "temro-targets.json",
+  "browse": "temro-browse.json"
 }

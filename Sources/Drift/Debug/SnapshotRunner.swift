@@ -460,6 +460,37 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             await render(HelpView(engine: help, question: question).background(Color(nsColor: .windowBackgroundColor)), name: name, dark: dark)
         }
 
+        // "Show me": the step card, with and without keys to press.
+        if let engine = help {
+            let guide = GuideController()
+            guide.targets = engine.targets
+            let adjust = engine.topic("Change the time on a timer")
+            let steps = zip(adjust.steps, adjust.targets).map { GuideStep(instruction: $0.0, target: $0.1) }
+            guide.preview(title: adjust.title ?? "", steps: steps, index: 0)
+            await render(GuideCard(guide: guide), name: "49b-guide-card", dark: false)
+            let hide = engine.topic("Hide the widget")
+            guide.preview(title: hide.title ?? "", steps: zip(hide.steps, hide.targets).map { GuideStep(instruction: $0.0, target: $0.1) }, index: 0)
+            await render(GuideCard(guide: guide), name: "49c-guide-card-keys", dark: true)
+            guide.preview(title: "Change a break while it's on", steps: [GuideStep(instruction: "Click Swap to get a different one.", target: "break.swap")],
+                          index: 0, note: engine.targets["break.swap"]?.needs)
+            await render(GuideCard(guide: guide), name: "49d-guide-card-note", dark: false)
+            await render(HelpView(engine: engine, group: "Sessions").background(Color(nsColor: .windowBackgroundColor)), name: "49e-help-group", dark: false)
+        }
+
+        // Every control Help can point at, seen on screen in some scene above.
+        // Report-only for now: listed in feature-checks.txt.
+        if let engine = help {
+            let notSeen = engine.targets.filter { $0.value.place != "keys" && !GuideAnchors.shared.seen.contains($0.key) }.keys.sorted()
+            let line = "Help pointer targets: \(engine.targets.count - notSeen.count - engine.targets.values.filter { $0.place == "keys" }.count) seen on screen, \(notSeen.count) not seen in these scenes: \(notSeen.joined(separator: ", "))\n"
+            let file = directory.appendingPathComponent("feature-checks.txt")
+            if let handle = try? FileHandle(forWritingTo: file) {
+                handle.seekToEndOfFile()
+                handle.write(line.data(using: .utf8)!)
+                try? handle.close()
+            }
+            print(line)
+        }
+
         await renderStoreShots(runner: runner)
     }
 

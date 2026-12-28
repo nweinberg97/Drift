@@ -300,6 +300,10 @@ export interface KnowledgePack {
   /** Temro: request shapes checked before word matching. {D} and {N} expand from intentDefs. */
   intents?: PackIntent[];
   intentDefs?: Record<string, string>;
+  /** Temro: where each step's control lives (keys, menubar, widget, launcher, settings…). */
+  targets?: Record<string, { place: string; say: string; needs?: string }>;
+  /** Temro: Help's home: common questions and browse groups (how-to and problem titles). */
+  browse?: { popular: string[]; groups: Array<{ name: string; symbol: string; items: string[]; problems: string[] }> };
   version: typeof KNOWLEDGE_PACK_VERSION;
   builtAt: string;
   /** Short content hash; changes whenever the pack's content changes. */

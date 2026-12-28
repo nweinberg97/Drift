@@ -1,0 +1,268 @@
+{
+ "keys.new": {
+  "place": "keys",
+  "say": "⌥ Space"
+ },
+ "keys.toggle": {
+  "place": "keys",
+  "say": "⌥ T"
+ },
+ "keys.voice": {
+  "place": "keys",
+  "say": "⌥ V"
+ },
+ "keys.return": {
+  "place": "keys",
+  "say": "Return"
+ },
+ "menubar.icon": {
+  "place": "menubar",
+  "say": "The Temro icon, in the menu bar"
+ },
+ "launcher.field": {
+  "place": "launcher",
+  "say": "The launcher’s text field"
+ },
+ "launcher.preview": {
+  "place": "launcher",
+  "say": "The list of blocks under the field",
+  "needs": "Type a session, like “Inbox 10m, plan 10m”, to see the list."
+ },
+ "launcher.quick": {
+  "place": "launcher",
+  "say": "Quick lengths"
+ },
+ "launcher.pomodoro": {
+  "place": "launcher",
+  "say": "Pomodoro"
+ },
+ "launcher.breakKinds": {
+  "place": "launcher",
+  "say": "The break kinds (type “pomodoro” to see them)",
+  "needs": "Type “pomodoro” in the launcher to see the break kinds."
+ },
+ "launcher.recents": {
+  "place": "launcher",
+  "say": "Your recent timers",
+  "needs": "Recents show once you’ve started a timer."
+ },
+ "launcher.clearAll": {
+  "place": "launcher",
+  "say": "Clear all",
+  "needs": "Clear all shows once you have recent timers."
+ },
+ "launcher.showLess": {
+  "place": "launcher",
+  "say": "Show less"
+ },
+ "launcher.edge": {
+  "place": "launcher",
+  "say": "The launcher’s edge"
+ },
+ "widget.body": {
+  "place": "widget",
+  "say": "The widget"
+ },
+ "widget.pause": {
+  "place": "widgetHover",
+  "say": "The pause button",
+  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+ },
+ "widget.close": {
+  "place": "widgetHover",
+  "say": "×, next to the timer",
+  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+ },
+ "widget.name": {
+  "place": "widget",
+  "say": "The timer’s name",
+  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+ },
+ "widget.arrow": {
+  "place": "widget",
+  "say": "The arrow that opens the widget"
+ },
+ "widget.plus5": {
+  "place": "widgetOpen",
+  "say": "+5 min",
+  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+ },
+ "widget.plusMenu": {
+  "place": "widgetOpen",
+  "say": "The arrow beside +5 min",
+  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+ },
+ "widget.adjust": {
+  "place": "widgetOpen",
+  "say": "Adjust time…",
+  "needs": "Start a timer first (⌥Space), then this shows on the widget."
+ },
+ "widget.hide": {
+  "place": "widgetOpen",
+  "say": "Hide"
+ },
+ "widget.plan": {
+  "place": "widgetOpen",
+  "say": "Plan"
+ },
+ "widget.focusSound": {
+  "place": "widgetOpen",
+  "say": "Focus sound"
+ },
+ "widget.timerList": {
+  "place": "widgetOpen",
+  "say": "Your timers",
+  "needs": "This shows when more than one timer is running."
+ },
+ "widget.sessionList": {
+  "place": "widgetOpen",
+  "say": "The session’s blocks",
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+ },
+ "widget.edit": {
+  "place": "widgetOpen",
+  "say": "Edit",
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+ },
+ "widget.bookmark": {
+  "place": "widgetOpen",
+  "say": "The bookmark",
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+ },
+ "widget.next": {
+  "place": "widgetOpen",
+  "say": "Next",
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”."
+ },
+ "widget.today": {
+  "place": "widgetOpen",
+  "say": "Today",
+  "needs": "Today shows once something is planned for today."
+ },
+ "dial.face": {
+  "place": "dial",
+  "say": "The dial",
+  "needs": "Start a timer first, then click Adjust time…."
+ },
+ "dial.done": {
+  "place": "dial",
+  "say": "Done",
+  "needs": "Start a timer first, then click Adjust time…."
+ },
+ "break.kind": {
+  "place": "break",
+  "say": "The kind’s name, like MOVE BREAK",
+  "needs": "This shows during a break. Try one from Breaks… in the menu."
+ },
+ "break.name": {
+  "place": "break",
+  "say": "The break’s name",
+  "needs": "This shows during a break. Try one from Breaks… in the menu."
+ },
+ "break.swap": {
+  "place": "break",
+  "say": "Swap",
+  "needs": "This shows during a break. Try one from Breaks… in the menu."
+ },
+ "break.done": {
+  "place": "break",
+  "say": "Done",
+  "needs": "This shows during a break. Try one from Breaks… in the menu."
+ },
+ "break.skip": {
+  "place": "break",
+  "say": "Skip",
+  "needs": "This shows during a break. Try one from Breaks… in the menu."
+ },
+ "break.fold": {
+  "place": "break",
+  "say": "The arrow at the top right",
+  "needs": "This shows during a break. Try one from Breaks… in the menu."
+ },
+ "planner.timeline": {
+  "place": "planner",
+  "say": "The timeline"
+ },
+ "planner.planIt": {
+  "place": "planner",
+  "say": "Plan it"
+ },
+ "planner.useSaved": {
+  "place": "planner",
+  "say": "Use a saved session",
+  "needs": "This shows once you have a saved session."
+ },
+ "planner.saveSession": {
+  "place": "planner",
+  "say": "Save session"
+ },
+ "planner.routine": {
+  "place": "planner",
+  "say": "Routine"
+ },
+ "planner.addBreak": {
+  "place": "planner",
+  "say": "Add a break"
+ },
+ "settings.guidedBreaks": {
+  "place": "settings",
+  "say": "Guided breaks"
+ },
+ "settings.breakKinds": {
+  "place": "settings",
+  "say": "The break kinds"
+ },
+ "settings.widgetPosition": {
+  "place": "settings",
+  "say": "Widget position"
+ },
+ "settings.sound": {
+  "place": "settings",
+  "say": "Sound"
+ },
+ "settings.shortcuts": {
+  "place": "settings",
+  "say": "Shortcuts"
+ },
+ "settings.quickStarts": {
+  "place": "settings",
+  "say": "Quick starts"
+ },
+ "settings.purchase": {
+  "place": "settings",
+  "say": "Purchase",
+  "needs": "Purchase shows in the App Store version."
+ },
+ "settings.features": {
+  "place": "settings",
+  "say": "Features"
+ },
+ "settings.defaultLength": {
+  "place": "settings",
+  "say": "Default length"
+ },
+ "settings.appearance": {
+  "place": "settings",
+  "say": "Appearance"
+ },
+ "breaks.sidebar": {
+  "place": "breaks",
+  "say": "The kinds of break"
+ },
+ "breaks.swap": {
+  "place": "breaks",
+  "say": "Swap"
+ },
+ "breaks.start": {
+  "place": "breaks",
+  "say": "Start a break"
+ },
+ "help.ask": {
+  "place": "help",
+  "say": "The question box"
+ },
+ "help.support": {
+  "place": "help",
+  "say": "Support page"
+ }
+}

@@ -2,22 +2,60 @@ import AppKit
 import DriftCore
 import SwiftUI
 
-/// Help: type a question in your own words and get the exact steps.
-/// Answered on this Mac from Temro's help center; nothing is sent anywhere.
+/// Where you are in Help, so Back always works (and survives a walkthrough).
+/// Used only from the main thread (SwiftUI and the Help window).
+final class HelpModel: ObservableObject {
+    enum Page: Equatable {
+        case home
+        case group(String)
+        case answer(HelpAnswer)
+    }
+
+    @Published private(set) var stack: [Page] = [.home]
+    @Published var query = ""
+
+    var page: Page { stack.last ?? .home }
+    var canGoBack: Bool { stack.count > 1 }
+
+    func push(_ page: Page) {
+        if stack.last != page { stack.append(page) }
+    }
+
+    func back() {
+        if stack.count > 1 { stack.removeLast() }
+    }
+
+    func home() {
+        stack = [.home]
+        query = ""
+    }
+}
+
+/// Help: ask in your own words or browse by feature, then "Show me" circles
+/// each control on screen. Answered on this Mac; nothing is sent anywhere.
 @MainActor
 final class HelpWindowController {
     private var window: NSWindow?
-    /// Loaded the first time Help opens, then kept.
     private var engine: HelpEngine?
     private var loaded = false
+    private let model = HelpModel()
+    let guide = GuideController()
 
-    func show() {
+    /// Loads the help center once; the walkthrough needs its targets too.
+    func load() -> HelpEngine? {
         if !loaded {
             engine = HelpEngine()
+            guide.targets = engine?.targets ?? [:]
             loaded = true
         }
+        return engine
+    }
+
+    func show() {
+        let engine = load()
         if window == nil {
-            let hosting = NSHostingController(rootView: HelpView(engine: engine, close: { [weak self] in self?.window?.close() }))
+            let view = HelpView(engine: engine, model: model, guide: guide, close: { [weak self] in self?.window?.close() })
+            let hosting = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: hosting)
             window.title = "\(AppInfo.name) Help"
             window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
@@ -30,127 +68,245 @@ final class HelpWindowController {
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
+
+    /// Out of the way while "Show me" points at things; back when it's done.
+    func hide() {
+        window?.orderOut(nil)
+    }
 }
 
 struct HelpView: View {
     let engine: HelpEngine?
+    @ObservedObject var model: HelpModel
+    let guide: GuideController?
     let close: () -> Void
-
-    @State private var query: String
-    @State private var answer: HelpAnswer?
-    @State private var pending: Task<Void, Never>?
     @FocusState private var fieldFocused: Bool
 
-    /// `question` fills the field and answers it right away (used for snapshots).
-    init(engine: HelpEngine?, question: String = "", close: @escaping () -> Void = {}) {
+    /// `question` or `group` opens straight onto that page (for snapshots).
+    init(engine: HelpEngine?, model: HelpModel? = nil, guide: GuideController? = nil,
+         question: String = "", group: String? = nil, close: @escaping () -> Void = {}) {
         self.engine = engine
+        let m = model ?? HelpModel()
+        if model == nil {
+            if let group { m.push(.group(group)) }
+            let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !q.isEmpty, let engine { m.query = question; m.push(.answer(engine.answer(q))) }
+        }
+        self.model = m
+        self.guide = guide
         self.close = close
-        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        _query = State(initialValue: question)
-        _answer = State(initialValue: trimmed.isEmpty ? nil : engine?.answer(trimmed))
     }
 
     private var supportURL: URL { engine?.supportURL ?? AppInfo.supportURL }
+    private var browse: HelpBrowse { engine?.browse ?? .empty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            searchField
-                .padding(.top, 16)
+            topBar
+                .padding(.horizontal, 20)
+                .padding(.top, 30)
+                .padding(.bottom, 12)
+            Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let answer {
-                        HelpAnswerCard(answer: answer, ask: pick)
-                    } else {
-                        starters
+                    switch model.page {
+                    case .home: home
+                    case .group(let name): groupPage(name)
+                    case .answer(let answer): answerPage(answer)
                     }
                 }
-                .padding(.top, 18)
+                .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(minHeight: 260, maxHeight: 440)
+            .frame(minHeight: 340, maxHeight: 520)
+            Divider()
+            askBar
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
             footer
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 14)
         }
-        .padding(.horizontal, 26)
-        .padding(.top, 30)
-        .padding(.bottom, 18)
-        .frame(width: 540)
-        .onAppear { fieldFocused = true }
+        .frame(width: 480)
         .onExitCommand(perform: close)
     }
 
-    private var header: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "questionmark.bubble.fill")
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 38, height: 38)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accent.opacity(0.12)))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(AppInfo.name) Help")
-                    .font(.system(size: 18, weight: .semibold))
-                Text(engine?.greeting ?? "Ask anything about \(AppInfo.name), in your own words.")
-                    .font(.system(size: 12.5))
+    // MARK: Top bar: Back, where you are, Home
+
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            if model.canGoBack {
+                Button { model.back() } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left").font(.system(size: 12, weight: .semibold))
+                        Text("Back")
+                    }
+                }
+                .buttonStyle(QuietButtonStyle())
+                .keyboardShortcut("[", modifiers: .command)
+                .help("Back (⌘[)")
+                .guideAnchor("help.back")
+            } else {
+                Image(systemName: "questionmark.bubble.fill")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 34, height: 34)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.accent.opacity(0.12)))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(pageTitle)
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(1)
+                Text("Guided by \(AppInfo.name) Help")
+                    .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }
+            Spacer()
+            if model.canGoBack {
+                Button { model.home() } label: { Image(systemName: "house") }
+                    .buttonStyle(IconButtonStyle(size: 26))
+                    .help("All help")
+                    .accessibilityLabel("Help home")
+            }
         }
     }
 
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            TextField("", text: $query, prompt: Text("How do I…"))
-                .textFieldStyle(.plain)
-                .font(.system(size: 15))
-                .focused($fieldFocused)
-                .onSubmit { answerNow(query) }
-                .accessibilityLabel("Ask a question")
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                    answer = nil
-                    fieldFocused = true
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
+    private var pageTitle: String {
+        switch model.page {
+        case .home: return "\(AppInfo.name) Help"
+        case .group(let name): return name
+        case .answer(let a): return a.title ?? (a.isAnswered ? a.plainTopic : "Help")
+        }
+    }
+
+    // MARK: Home: common questions, then every feature
+
+    private var home: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Stuck on something in \(AppInfo.name)? Ask, and I'll show you where to click.")
+                .font(.system(size: 14))
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(browse.popular, id: \.self) { question in
+                    Button { ask(question) } label: { Text(question) }
+                        .buttonStyle(HelpPillStyle())
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.tertiary)
-                .help("Clear")
-                .accessibilityLabel("Clear the question")
             }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 40)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.control))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(fieldFocused ? Theme.accent.opacity(0.55) : Theme.hairline, lineWidth: 1)
-        )
-        .onChange(of: query) { value in
-            // Answer as you type, once you pause.
-            pending?.cancel()
-            pending = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 300_000_000)
-                guard !Task.isCancelled else { return }
-                answerNow(value)
-            }
-        }
-    }
-
-    private var starters: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HelpAskingTips()
-                .padding(.bottom, 12)
-            Text("Try asking")
+            Text("Or browse by feature")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
-                .padding(.bottom, 2)
-            ForEach(HelpView.popular, id: \.self) { question in
-                HelpSuggestionRow(text: question) { pick(question) }
+                .padding(.top, 10)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(browse.groups) { group in
+                    Button { model.push(.group(group.name)) } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: group.symbol)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(Theme.accent)
+                                .frame(width: 18)
+                            Text(group.name)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(Theme.primaryText)
+                                .lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text("\(group.count)")
+                                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Theme.secondaryText)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Theme.control))
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(height: 40)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(HelpTileStyle())
+                    .accessibilityLabel("\(group.name), \(group.count) answers")
+                }
             }
+            HelpAskingTips()
+                .padding(.top, 14)
+        }
+    }
+
+    // MARK: One feature: its how-tos and common problems
+
+    private func groupPage(_ name: String) -> some View {
+        let group = browse.groups.first { $0.name == name }
+        return VStack(alignment: .leading, spacing: 6) {
+            if let group {
+                Text("How to")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                ForEach(group.items, id: \.self) { title in
+                    HelpSuggestionRow(text: title) { open(title) }
+                }
+                if !group.problems.isEmpty {
+                    Text("If something's not working")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 10)
+                    ForEach(group.problems, id: \.self) { title in
+                        HelpSuggestionRow(text: title) { open(title) }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: An answer, with Show me
+
+    @MainActor
+    private func answerPage(_ answer: HelpAnswer) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HelpAnswerCard(answer: answer, ask: ask)
+            if answer.canShow {
+                Button { showMe(answer) } label: {
+                    Label("Show me on screen", systemImage: "hand.point.up.left.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PillButtonStyle(prominent: true))
+                .help("Temro opens the right place and circles each control, step by step")
+                .guideAnchor("help.showMe")
+            }
+            if answer.isHandoff || !answer.isAnswered {
+                Link(destination: supportURL) {
+                    Label("Open the support page", systemImage: "arrow.up.right.square")
+                        .font(.system(size: 13, weight: .medium))
+                }
+                .foregroundStyle(Theme.accent)
+            }
+        }
+    }
+
+    // MARK: Ask
+
+    private var askBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("", text: $model.query, prompt: Text("Ask how to do something…"))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 14))
+                    .focused($fieldFocused)
+                    .onSubmit { ask(model.query) }
+                    .accessibilityLabel("Ask a question")
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 38)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.control))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(fieldFocused ? Theme.accent.opacity(0.55) : Theme.hairline, lineWidth: 1)
+            )
+            .guideAnchor("help.ask")
+            Button("Ask") { ask(model.query) }
+                .buttonStyle(PillButtonStyle(prominent: true))
+                .disabled(model.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 
@@ -163,45 +319,70 @@ struct HelpView: View {
             Spacer()
             Link("Support page", destination: supportURL)
                 .foregroundStyle(Theme.accent)
+                .guideAnchor("help.support")
         }
         .font(.system(size: 11.5))
         .foregroundStyle(.secondary)
-        .padding(.top, 14)
     }
 
-    /// Questions people ask first, each one checked by the help tests.
-    static let popular = [
-        "How do I start a timer?",
-        "How do I hide or show the widget?",
-        "How do I add a break to a session?",
-        "How do I save a session?",
-        "How do I make a routine?",
-        "Can Pomodoro breaks be stretches?",
-        "How do I open Temro at login?",
-    ]
+    // MARK: Actions
 
-    /// A tapped question: put it in the field and answer it.
-    private func pick(_ question: String) {
-        query = question
-        answerNow(question)
-    }
-
-    private func answerNow(_ question: String) {
-        pending?.cancel()
+    private func ask(_ question: String) {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            answer = nil
-            return
-        }
-        answer = engine?.answer(trimmed) ?? HelpAnswer(
-            kind: .unresolved, topic: "", match: "none", title: nil,
-            text: "Help couldn't load. The support page has every answer.",
-            steps: [], suggestions: [], supportURL: AppInfo.supportURL, isHandoff: false
-        )
+        guard !trimmed.isEmpty else { return }
+        model.query = trimmed
+        model.push(.answer(engine?.answer(trimmed) ?? HelpView.unavailable))
+    }
+
+    private func open(_ title: String) {
+        model.push(.answer(engine?.topic(title) ?? HelpView.unavailable))
+    }
+
+    @MainActor
+    private func showMe(_ answer: HelpAnswer) {
+        guard let guide, answer.canShow else { return }
+        let steps = zip(answer.steps, answer.targets).map { GuideStep(instruction: $0.0, target: $0.1) }
+        guide.start(title: answer.title ?? answer.plainTopic, steps: steps)
+    }
+
+    static let unavailable = HelpAnswer(
+        kind: .unresolved, topic: "", match: "none", title: nil,
+        text: "Help couldn't load. The support page has every answer.",
+        steps: [], suggestions: [], supportURL: AppInfo.supportURL, isHandoff: false
+    )
+}
+
+/// A common question, as a rounded pill (like Sedi's).
+private struct HelpPillStyle: ButtonStyle {
+    @State private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13))
+            .foregroundStyle(Theme.primaryText)
+            .padding(.horizontal, 12)
+            .frame(height: 30)
+            .background(Capsule().fill(hovering || configuration.isPressed ? Theme.controlHover : Color.clear))
+            .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
+            .contentShape(Capsule())
+            .onHover { hovering = $0 }
     }
 }
 
-/// One answer: a how-to with numbered steps, a fix, a plain answer, or close questions to try.
+/// A feature tile in Browse.
+private struct HelpTileStyle: ButtonStyle {
+    @State private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(hovering || configuration.isPressed ? Theme.controlHover : Theme.control)
+            )
+            .onHover { hovering = $0 }
+    }
+}
+
 private struct HelpAnswerCard: View {
     let answer: HelpAnswer
     let ask: (String) -> Void

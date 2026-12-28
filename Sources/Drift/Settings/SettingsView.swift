@@ -75,6 +75,7 @@ struct SettingsView: View {
                             Button("Unlock \(AppInfo.name)", action: showPaywall)
                         }
                         Button("Restore Purchases") { Task { await purchases.restore() } }
+                            .guideAnchor("settings.purchase")
                     }
                     if let message = purchases.message {
                         Text(message).font(.caption).foregroundStyle(.secondary)
@@ -89,6 +90,7 @@ struct SettingsView: View {
                     Text("Plan my day")
                     Text("Scheduled sessions and the Today list")
                 }
+                .guideAnchor("settings.features")
                 Toggle(isOn: $settings.featureSounds) {
                     Text("Focus sounds")
                     Text("Rain, Lo-fi, Hush and more while a timer runs")
@@ -115,6 +117,7 @@ struct SettingsView: View {
                         settings.defaultDuration = seconds
                     }
                 }
+                .guideAnchor("settings.defaultLength")
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("Quick starts")
@@ -125,6 +128,7 @@ struct SettingsView: View {
                     }
                     QuickStartChips(presets: $settings.presets)
                 }
+                .guideAnchor("settings.quickStarts")
                 Picker("Keep finished timers", selection: $settings.finishedRetention) {
                     ForEach(AppSettings.FinishedRetention.allCases) { Text($0.title).tag($0) }
                 }
@@ -161,6 +165,7 @@ struct SettingsView: View {
                     ForEach(AppSettings.Appearance.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .guideAnchor("settings.appearance")
                 Picker("Widget size", selection: $settings.widgetSize) {
                     ForEach(AppSettings.WidgetSize.allCases) { Text($0.title).tag($0) }
                 }
@@ -172,10 +177,12 @@ struct SettingsView: View {
                 LabeledContent("Widget position") {
                     Button("Move to Top Left", action: resetWidgetPosition)
                 }
+                .guideAnchor("settings.widgetPosition")
             }
 
             Section("Sound") {
                 Toggle("Completion chime", isOn: $settings.completionSound)
+                    .guideAnchor("settings.sound")
                 Picker("When a timer finishes", selection: $settings.completionAlert) {
                     ForEach(AppSettings.CompletionAlert.allCases) { Text($0.title).tag($0) }
                 }
@@ -225,6 +232,7 @@ struct SettingsView: View {
                             onRecordingChanged: onRecordingChanged
                         )
                     }
+                    .guideAnchor(action == .newTimer ? "settings.shortcuts" : "settings.shortcuts.\(action.rawValue)")
                 }
                 Button("Restore Defaults") { settings.resetShortcuts() }
             } header: {

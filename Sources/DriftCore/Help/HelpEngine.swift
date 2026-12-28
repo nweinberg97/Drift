@@ -17,6 +17,8 @@ public struct HelpAnswer: Equatable, Sendable {
     public let title: String?
     public let text: String
     public let steps: [String]
+    /// For each step, the control Help points at (an id in help/temro-targets.json).
+    public let targets: [String]
     /// Close questions to offer when nothing matched.
     public let suggestions: [String]
     public let supportURL: URL?
@@ -24,13 +26,14 @@ public struct HelpAnswer: Equatable, Sendable {
     public let isHandoff: Bool
 
     public init(kind: Kind, topic: String, match: String, title: String?, text: String,
-                steps: [String], suggestions: [String], supportURL: URL?, isHandoff: Bool) {
+                steps: [String], targets: [String] = [], suggestions: [String], supportURL: URL?, isHandoff: Bool) {
         self.kind = kind
         self.topic = topic
         self.match = match
         self.title = title
         self.text = text
         self.steps = steps
+        self.targets = targets
         self.suggestions = suggestions
         self.supportURL = supportURL
         self.isHandoff = isHandoff
@@ -38,6 +41,9 @@ public struct HelpAnswer: Equatable, Sendable {
 
     /// True when help found something specific to show.
     public var isAnswered: Bool { kind != .unresolved && match != "none" }
+
+    /// Every step names a control Help can point at, so "Show me" works.
+    public var canShow: Bool { kind == .workflow && !steps.isEmpty && targets.count == steps.count && !targets.contains("") }
 
     /// The topic without its section prefix: "Troubleshooting: Voice doesn't hear me" → "Voice doesn't hear me".
     public var plainTopic: String {
@@ -52,6 +58,46 @@ public struct HelpAnswer: Equatable, Sendable {
     }
 }
 
+/// Where a step's control lives, from help/temro-targets.json.
+public struct HelpTarget: Decodable, Equatable, Sendable {
+    /// keys, menubar, widget, widgetHover, widgetOpen, dial, break, launcher, planner, settings, breaks, help
+    public let place: String
+    /// What it's called, or the keys to press ("⌥ T").
+    public let say: String
+    /// What has to happen first for it to show.
+    public let needs: String?
+
+    public init(place: String, say: String, needs: String?) {
+        self.place = place
+        self.say = say
+        self.needs = needs
+    }
+}
+
+/// Help's home: common questions and features to browse.
+public struct HelpBrowse: Decodable, Equatable, Sendable {
+    public struct Group: Decodable, Equatable, Sendable, Identifiable {
+        public let name: String
+        public let symbol: String
+        /// How-to titles.
+        public let items: [String]
+        /// Problem titles.
+        public let problems: [String]
+        public var id: String { name }
+        public var count: Int { items.count + problems.count }
+    }
+
+    public let popular: [String]
+    public let groups: [Group]
+
+    public static let empty = HelpBrowse(popular: [], groups: [])
+
+    public init(popular: [String], groups: [Group]) {
+        self.popular = popular
+        self.groups = groups
+    }
+}
+
 /// Temro's help center, answered on this Mac: the Navoro engine running in
 /// JavaScriptCore over a knowledge pack built from help/temro-help.md.
 /// Nothing is sent anywhere. Use one instance from one thread (the main thread).
@@ -60,14 +106,19 @@ public final class HelpEngine {
     /// Questions to offer before anything is typed.
     public let starters: [String]
     public let supportURL: URL?
+    public let browse: HelpBrowse
+    public let targets: [String: HelpTarget]
 
     private let context: JSContext
     private let askFunction: JSValue
+    private let topicFunction: JSValue
 
     private struct Meta: Decodable {
         let greeting: String
         let suggestions: [String]
         let supportUrl: String?
+        let browse: HelpBrowse?
+        let targets: [String: HelpTarget]?
     }
 
     private struct Raw: Decodable {
@@ -77,6 +128,7 @@ public final class HelpEngine {
         let title: String?
         let text: String
         let steps: [String]
+        let targets: [String]?
         let suggestions: [String]
         let supportUrl: String?
         let handoff: Bool
@@ -96,12 +148,16 @@ public final class HelpEngine {
               help.isObject,
               let load = help.objectForKeyedSubscript("load"),
               let ask = help.objectForKeyedSubscript("ask"),
+              let topic = help.objectForKeyedSubscript("topic"), topic.isObject,
               let info = load.call(withArguments: [pack])?.toString(),
               context.exception == nil,
               let infoData = info.data(using: .utf8),
               let meta = try? JSONDecoder().decode(Meta.self, from: infoData) else { return nil }
         self.context = context
         self.askFunction = ask
+        self.topicFunction = topic
+        self.browse = meta.browse ?? .empty
+        self.targets = meta.targets ?? [:]
         self.greeting = meta.greeting
         self.starters = meta.suggestions
         self.supportURL = meta.supportUrl.flatMap { URL(string: $0) }
@@ -109,10 +165,19 @@ public final class HelpEngine {
 
     /// Answers a typed question. Never throws: anything unexpected comes back unresolved.
     public func answer(_ question: String) -> HelpAnswer {
+        run(askFunction, question)
+    }
+
+    /// A how-to or problem by its exact title, from Browse.
+    public func topic(_ title: String) -> HelpAnswer {
+        run(topicFunction, title)
+    }
+
+    private func run(_ function: JSValue, _ question: String) -> HelpAnswer {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
         context.exception = nil
         guard !trimmed.isEmpty,
-              let json = askFunction.call(withArguments: [String(trimmed.prefix(500))])?.toString(),
+              let json = function.call(withArguments: [String(trimmed.prefix(500))])?.toString(),
               context.exception == nil,
               let data = json.data(using: .utf8),
               let raw = try? JSONDecoder().decode(Raw.self, from: data) else {
@@ -129,6 +194,7 @@ public final class HelpEngine {
             title: raw.title,
             text: raw.text,
             steps: raw.steps,
+            targets: raw.targets ?? [],
             suggestions: raw.suggestions,
             supportURL: raw.supportUrl.flatMap { URL(string: $0) } ?? supportURL,
             isHandoff: raw.handoff

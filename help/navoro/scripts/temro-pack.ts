@@ -40,7 +40,9 @@ async function main(): Promise<void> {
       : value;
   // Temro: intent rules live in their own file, named by the config's "intents" key.
   const intentsFile = (raw as { intents?: unknown }).intents;
-  if (raw && typeof raw === 'object') delete (raw as { intents?: unknown }).intents;
+  const targetsFile = (raw as { targets?: unknown }).targets;
+  const browseFile = (raw as { browse?: unknown }).browse;
+  if (raw && typeof raw === 'object') for (const k of ['intents', 'targets', 'browse']) delete (raw as Record<string, unknown>)[k];
   const config = parsePackConfig(rename(raw));
   const baseDir = path.dirname(configPath);
   const { pack, report } = await buildPack(config, baseDir, { allowPrivateUrls: flag('--allow-private-urls') });
@@ -52,6 +54,34 @@ async function main(): Promise<void> {
     for (const r of rules.intents) for (const s of [r.pattern, r.unless, r.also]) if (s) new RegExp(Object.entries(rules.defs ?? {}).reduce((a, [k, v]) => a.split(`{${k}}`).join(v), s), 'i');
     pack.intents = rules.intents.map(({ topic, pattern, unless, also }) => ({ topic, pattern, ...(unless ? { unless } : {}), ...(also ? { also } : {}) }));
     pack.intentDefs = rules.defs ?? {};
+  }
+  // Temro: every step points at a known control, and every control is used.
+  if (typeof targetsFile === 'string') {
+    const targets = JSON.parse(readFileSync(path.resolve(baseDir, targetsFile), 'utf8')) as NonNullable<typeof pack.targets>;
+    const problems: string[] = [];
+    const used = new Set<string>();
+    for (const w of pack.workflows) w.steps.forEach((st, i) => {
+      if (!st.targetKey) problems.push(`"${w.title}" step ${i + 1} has no {@target}`);
+      else if (!targets[st.targetKey]) problems.push(`"${w.title}" step ${i + 1} points at unknown ${st.targetKey}`);
+      else used.add(st.targetKey);
+    });
+    for (const key of Object.keys(targets)) if (!used.has(key)) problems.push(`target ${key} isn't used by any step`);
+    if (problems.length) throw new PackConfigError(`Help targets:\n  ${problems.join('\n  ')}`);
+    pack.targets = targets;
+  }
+  if (typeof browseFile === 'string') {
+    const browse = JSON.parse(readFileSync(path.resolve(baseDir, browseFile), 'utf8')) as NonNullable<typeof pack.browse>;
+    const howTos = new Set(pack.workflows.map((w) => w.title));
+    const fixes = new Set(pack.items.filter((i) => i.kind === 'known_error').map((i) => i.title));
+    const problems: string[] = [];
+    for (const g of browse.groups) {
+      for (const t of g.items) if (!howTos.has(t)) problems.push(`${g.name}: no how-to "${t}"`);
+      for (const t of g.problems) if (!fixes.has(t)) problems.push(`${g.name}: no problem "${t}"`);
+    }
+    const listed = new Set(browse.groups.flatMap((g) => [...g.items, ...g.problems]));
+    for (const t of [...howTos, ...fixes]) if (!listed.has(t)) problems.push(`"${t}" isn't in any browse group`);
+    if (problems.length) throw new PackConfigError(`Help browse:\n  ${problems.join('\n  ')}`);
+    pack.browse = browse;
   }
   const out = path.resolve(baseDir, option('--out') ?? config.out ?? 'clicky-pack.json');
   mkdirSync(path.dirname(out), { recursive: true });

@@ -68,6 +68,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         settingsWindow = SettingsWindowController(settings: settings)
         welcome = WelcomeWindowController(settings: settings)
         helpWindow = HelpWindowController()
+        // "Show me" opens the part of Temro each step needs, then circles the control.
+        helpWindow.guide.reveal = GuideReveal(
+            showWidget: { [weak self] in self?.widget.show() },
+            showWidgetControls: { [weak self] in self?.widget.openForGuide() },
+            openWidget: { [weak self] in self?.widget.openForGuide() },
+            openDial: { [weak self] in self?.widget.openDialForGuide() ?? false },
+            openLauncher: { [weak self] in
+                guard let self, !self.composer.isOpen else { return }
+                self.composer.show()
+            },
+            openPlanner: { [weak self] in self?.widget.editBlock(nil) },
+            openSettings: { [weak self] in self?.settingsWindow.show() },
+            openBreaks: { [weak self] in self?.breaksWindow.show() },
+            showHelp: { [weak self] in self?.helpWindow.show() },
+            hideHelp: { [weak self] in self?.helpWindow.hide() }
+        )
         breaksWindow = BreaksWindowController(settings: settings)
         breaksWindow.startBreak = { [weak self] kind, activity, seconds in
             var block = TimeBlock.rest(kind, seconds: seconds)

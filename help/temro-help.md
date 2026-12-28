@@ -8,7 +8,7 @@ Temro is built around three keyboard shortcuts that work from any app. ⌥Space 
 
 ## Feature: The widget
 
-The widget is the small floating timer, in the top-left corner when you first open Temro. It shows what you're working on and the time left, floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it asks "What are you working on?". The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
+The widget is the small floating timer, in the top-left corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, −5 / +5 min and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it's one line, "What are you working on?"; click it to open the launcher. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
 
 ## Feature: The launcher
 
@@ -40,7 +40,7 @@ A break tells you exactly what to do, with a moving picture to follow, the step 
 
 ## Feature: Focus sounds
 
-Focus sounds are made live on your Mac, never streamed: Rain, Ocean, Fireplace, Lo-fi, Ambient, Soft Pad, Hush, Binaural Focus and Binaural Calm. They play while a timer runs, go quiet during breaks and fade out when nothing is running. Turn them on in the widget or the menu bar.
+Focus sounds are made live on your Mac, never streamed: Rain, Ocean, Fireplace, Lo-fi, Ambient, Soft Pad, Hush, Binaural Focus and Binaural Calm. They play while a timer runs, go quiet during breaks and fade out when nothing is running. Turn them on with the sound chip at the bottom of the open widget, or in the menu bar.
 
 ## Feature: Voice
 
@@ -66,380 +66,372 @@ Temro is one purchase, Lifetime, with every feature and every update. No subscri
 
 ## How to start a timer
 
-1. Press **⌥Space** (Option and Space) from any app.
-2. Type what you're working on and how long, like "Reply to emails 25m".
-3. Press **Return**. The timer starts in the widget.
+1. Press **⌥Space** (Option and Space) from any app. {@keys.new}
+2. In the **launcher**, type what you're working on and how long, like "Reply to emails 25m". {@launcher.field}
+3. Press **Return**. The timer starts in the widget. {@keys.return}
 
 Also asked as: start a timer; new timer; set a timer; begin a timer; make a timer; create a timer; time something; start working; start a focus timer; how do i use temro; how does this work; time a task; start a countdown; set a countdown; option space; alt space; open the launcher; how do i start; timer for 25 minutes; start focusing; set a 25 minute timer; timer for an hour; make a 10 minute timer; start timing my work; time my work; focus for 50 minutes; start working on something; get going; what do i press to start; type a timer; track my time on a task; how do i begin; set a time for a task; fastest way to start a timer; how do i use this app; where do i start; getting started; tutorial; show me around; i dont know what to do; first steps
 
 ## How to start a timer without a name
 
-1. Press **⌥Space**.
-2. Type just the length, like "25" or "45m", or click a quick length like **25m**.
-3. Press **Return**. You can name it later by clicking + Add task in the widget.
+1. Press **⌥Space**. {@keys.new}
+2. Type just the length, like 25 or 45m, or click a **quick length** like 25m. {@launcher.quick}
+3. Press **Return**. Name it later by clicking **+ Add task** in the widget. {@keys.return}
 
 Also asked as: quick timer; timer with no name; just a countdown; start 25 minutes; untitled timer; start a timer fast; fastest way to start; plain countdown; no task name; without typing a task; do i have to name it; just a number; skip the name; quick countdown
 
 ## How to say a timer out loud
 
-1. Press **⌥V** (Option and V), or press ⌥Space twice.
-2. Say it, like "twenty five minutes to reply to emails". Pause as long as you need.
-3. Say "that's it", or press **Return**, to start it.
+1. Press **⌥V** (Option and V), or press ⌥Space twice. {@keys.voice}
+2. When the **launcher** shows it's listening, say it, like "twenty five minutes to reply to emails". Pause as long as you need. {@launcher.field}
+3. Say "that's it", or press **Return**, to start it. {@keys.return}
 
 Also asked as: voice; use my voice; talk to temro; speak a timer; dictate a timer; voice command; option v; alt v; microphone; mic; say it instead of typing; hands free; voice timer; talk instead of type; voice mode; use the microphone; start a timer with my voice; tell it what to do; what does option v do; voice commands; how does voice work; how do i use voice
 
 ## How to hide the widget
 
-1. Press **⌥T** (Option and T), or click **Hide** in the widget.
-2. The time now shows next to the Temro icon in the menu bar. Timers keep running.
-3. Press **⌥T** again to bring it back.
+1. Press **⌥T** (Option and T). {@keys.toggle}
+2. Or click **Hide ⌥T** at the bottom right of the open widget. {@widget.hide}
+3. The time then shows next to the **Temro icon** in the menu bar. Press ⌥T again to bring the widget back. {@menubar.icon}
 
 Also asked as: hide the timer; hide temro; make the widget go away; minimize the widget; get rid of the widget; widget in the way; put the timer away; option t; alt t; toggle the widget; tuck the timer away; hide while screen sharing; hide during a meeting; hide it from my screen; toggle the widget off; close the widget; hide temro while working; presenting; screen share
 
 ## How to show the widget again
 
-1. Press **⌥T** (Option and T, not Command and T).
-2. Or click the **Temro icon** in the menu bar and choose Show Timer Widget.
+1. Press **⌥T** (Option and T, not Command and T). {@keys.toggle}
+2. Or click the **Temro icon** in the menu bar and choose Show Timer Widget. {@menubar.icon}
 
 Also asked as: where did my timer go; where is the widget; the widget disappeared; my timer vanished; widget is gone; bring back the widget; show the timer; unhide the widget; i can't see the timer; lost the widget; timer missing; widget not showing; command t doesn't work; cmd t; i pressed command t; how do i get the widget back; show temro; i hid it how do i get it back; where is the widget; widget is missing; timer went away; see the timer again
 
 ## How to move the widget
 
-1. Drag the widget by any empty part of it.
-2. Let go where you want it. Temro remembers the spot, even across displays.
-3. To put it back in the top-left corner, open **Settings…** and use Widget position.
+1. Drag the **widget** by any empty part of it. {@widget.body}
+2. Let go where you want it. Temro remembers the spot, even across displays. {@widget.body}
+3. To put it back in the top-left corner, use **Widget position** in Settings. {@settings.widgetPosition}
 
 Also asked as: move the timer; drag the widget; reposition the widget; put the widget somewhere else; widget is in the wrong place; change widget position; move it to another screen; reset widget position; move it around; move it to my other screen; put it back in the corner
 
 ## How to move the launcher
 
-1. Press **⌥Space** to open the launcher.
-2. Drag it by its edge, not the text field.
-3. It opens there again until you quit Temro.
+1. Press **⌥Space** to open the launcher. {@keys.new}
+2. Drag the **launcher** by its edge, not the text field. It opens there again until you quit Temro. {@launcher.edge}
 
 Also asked as: move the launcher; drag the launcher; move the voice window; move the popup; move the box in the middle; launcher is in the way; drag the launcher somewhere else; launcher covers my work; move the box
 
 ## How to pause a timer
 
-1. Click the **pause button** in the widget, or press Space while the widget is selected.
-2. Click it again, or say "resume", to carry on.
+1. Point at the widget and click the **pause button**, or press Space while the widget is selected. {@widget.pause}
+2. Click the same button again, or say "resume", to carry on. {@widget.pause}
 
 Also asked as: pause; stop the timer for a moment; resume; hold the timer; take a pause; unpause; continue the timer; pause and resume; stop it for a minute; pause for a bit; break for a second
 
 ## How to add or take off time
 
-1. Point at the widget and click **+5 min** or **−5 min**.
-2. For other amounts, click the small arrow beside them and choose 1, 10, 15 or 30 minutes.
-3. Or click **Adjust time…** to turn the dial or type an exact time.
+1. Point at the widget and click **+5 min** or −5 min. {@widget.plus5}
+2. For other amounts, click the small **arrow beside +5 min** and choose 1, 5, 10, 15 or 30 minutes. {@widget.plusMenu}
+3. Or click **Adjust time…** to turn the dial or type an exact time. {@widget.adjust}
 
 Also asked as: add time; add five minutes; add 5 minutes; more time; extend the timer; take off time; remove time; shorten the timer; subtract minutes; minus five; plus five; add 10 minutes; give me more time; change the time left; make it longer; make it shorter; add more than 5 minutes; running out of time; need a few more minutes; add 15 minutes; add 20 minutes; give me more time
 
 ## How to change the time on a timer
 
-1. Click **Adjust time…** in the widget, or click the time itself.
-2. Drag around the dial (a minute per notch, a full turn is an hour), use the arrow keys, or pick a preset.
-3. Click **Done** to keep it, or Cancel.
-4. To type an exact time, double-click the middle of the dial.
+1. Click **Adjust time…** in the open widget. {@widget.adjust}
+2. Drag around the **dial** (a minute per notch, a full turn is an hour), use the arrow keys, or pick a preset. Double-click its middle to type an exact time. {@dial.face}
+3. Click **Done** to keep it, or Cancel. {@dial.done}
 
 Also asked as: adjust time; set the time; change the time; edit the time; change how long; change the length; dial; type a new time; set time left; reset the time; fix the time; set it to 12 minutes; change the length of my timer; change how long it is; how does the dial work; what is adjust time
 
 ## How to rename a timer
 
-1. Click the timer's name in the widget. A timer with no name shows + Add task.
-2. Type the new name and press **Return**.
+1. Click the **timer's name** in the widget. A timer with no name shows + Add task. {@widget.name}
+2. Type the new name and press **Return**. {@keys.return}
 
 Also asked as: rename; change the name; name a timer; add a task name; edit the task name; call it something else; label the timer
 
 ## How to cancel a timer
 
-1. Point at the widget and click the **×** next to the timer.
-2. Or click the **Temro icon** in the menu bar, choose the timer, then **Cancel Timer** (**End Session** for a session).
+1. Click the **×** next to the timer in the widget. {@widget.close}
+2. Or click the **Temro icon** in the menu bar, choose the timer, then Cancel Timer (End Session for a session). {@menubar.icon}
 
 Also asked as: cancel; stop a timer; delete a timer; end a timer; remove a timer; quit the timer; get rid of a timer; kill the timer; close the timer; started the wrong timer; stop counting; stop it completely; cancel my session; end my session
 
 ## How to run more than one timer
 
-1. Press **⌥Space** and start another timer while one is running.
-2. Open the widget with its **arrow** to see them all.
-3. Click one to bring it to the top.
+1. Press **⌥Space** and start another timer while one is running. {@keys.new}
+2. Open the widget with its **arrow** to see them all. {@widget.arrow}
+3. Click a **timer** in the list to bring it to the top. {@widget.timerList}
 
 Also asked as: two timers; several timers; multiple timers; another timer at the same time; second timer; run timers in parallel; switch between timers; see all my timers; run timers at the same time; laundry timer while working; timer for something else too
 
 ## How to start a session
 
-1. Press **⌥Space**.
-2. Type the blocks with commas, like "Inbox 10m, plan the day 10m, review calendar 5m". Add a name first if you like: "Morning startup: inbox 10m, plan the day 10m".
-3. Check the list of blocks under the field, then press **Return**.
+1. Press **⌥Space**. {@keys.new}
+2. In the **launcher**, type the blocks with commas, like "Inbox 10m, plan the day 10m, review calendar 5m". Put a name first if you like: "Morning startup: inbox 10m, plan the day 10m". {@launcher.field}
+3. Check the **list of blocks** under the field, then press Return. {@launcher.preview}
 
 Also asked as: session; plan a session; block my time; time blocks; time blocking; several tasks in a row; back to back tasks; queue tasks; chain timers; line up tasks; a list of tasks; schedule my morning; series of timers; work session; multiple blocks; start a work session; how do i do a session; how do i start a session; time block my morning; how do i do time blocking; schedule my next two hours; inbox then planning; set up blocks; type a session; session with three tasks; what is a session and how do i make one; several tasks one after another
 
 ## How to add a break to a session
 
-1. In the launcher, type the break between blocks, like "Writing 25m, move 5m, editing 25m". Use move, workout, walk, water, snack or breathe, or just "break 5m".
-2. Or open the planner and click **Add a break**.
-3. When the break starts, the widget shows what to do with a picture.
+1. In the **launcher**, type the break between blocks, like "Writing 25m, move 5m, editing 25m". Use move, workout, walk, water, snack or breathe, or just "break 5m". {@launcher.field}
+2. Or, in the planner, click **Add a break**. {@planner.addBreak}
+3. When the break starts, the **widget** shows what to do, with a picture. {@widget.body}
 
 Also asked as: add a break; breaks between blocks; break in a session; put a stretch break in; add a walk; add a water break; schedule a break; rest between tasks; include a break; break in between
 
 ## How to see a session's blocks
 
-1. Point at the widget and click its **arrow**.
-2. Every block is listed with its start time. The one you're on is highlighted.
-3. Click **Next** to move on early.
+1. Click the widget's **arrow** to open it. {@widget.arrow}
+2. Every block is in the **session list** with its start time. The one you're on is highlighted. {@widget.sessionList}
+3. Click **Next** to move on early. {@widget.next}
 
 Also asked as: see blocks; what's next; see my session; list of blocks; open the session; next block; skip to the next block; finish a block early; done early; see what is next; show the session list; rest of my session; what block am i on
 
 ## How to change a session while it runs
 
-1. Open the widget with its **arrow**.
-2. Click **Edit** above the blocks.
-3. Rename, resize, reorder, add or remove blocks, then click **Done**. The timer keeps running.
+1. Open the widget with its **arrow**. {@widget.arrow}
+2. Click **Edit** above the blocks. {@widget.edit}
+3. Rename, resize, reorder, add or remove blocks, then click **Done**. The timer keeps running. {@widget.edit}
 
 Also asked as: edit a session; change blocks; reorder blocks; add a block; remove a block; delete a block; change a block's length; edit my session while running; rearrange blocks; split a session evenly; make a block longer; rearrange the session; change the session without stopping; split my session
 
 ## How to save a session
 
-1. While the session runs, open the widget with its **arrow**.
-2. Click the **bookmark** next to Edit. It fills in when saved.
-3. Or, in the planner, click **Save session**.
+1. While the session runs, open the widget with its **arrow**. {@widget.arrow}
+2. Click the **bookmark** next to Edit. It fills in when saved. {@widget.bookmark}
+3. Or, in the planner, click **Save session**. {@planner.saveSession}
 
 Also asked as: save session; keep a session; save it for later; bookmark a session; save my session; remember this session; reuse a session; save a routine session; store a session; favorite a session; save this session; bookmark my session; save it so i dont have to retype; save the blocks; what does the bookmark do; save my morning routine session; keep this session
 
 ## How to run a saved session
 
-1. Click the **Temro icon** in the menu bar.
-2. Choose Saved Sessions, then the session.
-3. Or press **⌥Space** and type its name.
+1. Click the **Temro icon** in the menu bar and choose Saved Sessions, then the session. {@menubar.icon}
+2. Or press **⌥Space** and type its name. {@keys.new}
 
 Also asked as: run a saved session; start a saved session; use a saved session; my saved sessions; where are my saved sessions; run it again; repeat a session; start my morning routine again; where are my saved sessions; open saved sessions; repeat yesterdays session; start my saved morning session; run my saved session
 
 ## How to remove a saved session
 
-1. Run the saved session.
-2. Open the widget with its **arrow** and click the filled **bookmark** to unsave it.
+1. Run the saved session, then open the widget with its **arrow**. {@widget.arrow}
+2. Click the filled **bookmark** to unsave it. {@widget.bookmark}
 
 Also asked as: delete a saved session; unsave; remove from saved sessions; forget a saved session; i didn't save that session; i dont want that saved session; saved session i didnt save; delete saved session; unsave
 
 ## How to plan something for later today
 
-1. Press **⌥Space**.
-2. Type it with a time, like "Client call at 2pm for 30m". The time lights up blue and the switch shows Later today.
-3. Press **Return**. At 2pm Temro chimes and starts it.
+1. Press **⌥Space**. {@keys.new}
+2. In the **launcher**, type it with a time, like "Client call at 2pm for 30m". The time lights up blue and the switch shows Later today. {@launcher.field}
+3. Press **Return**. At 2pm Temro chimes and starts it. {@keys.return}
 
 Also asked as: plan later; schedule a timer; later today; start at a time; set a timer for 3pm; plan my day; schedule for this afternoon; start later; book a block; plan a meeting; remind me at; at 2pm; plan it for later; schedule a session for later; set a timer to start at 4; start at a certain time; plan for this afternoon
 
 ## How to make a routine
 
-1. Press **⌥Space**.
-2. Type it with days and a time, like "Deep work 9-10:30 weekdays" or "Gym from 6 to 7 pm Monday, Wednesday and Friday".
-3. Press **Return**. It starts on those days at that time.
+1. Press **⌥Space**. {@keys.new}
+2. In the **launcher**, type it with days and a time, like "Deep work 9-10:30 weekdays" or "Gym from 6 to 7 pm Monday, Wednesday and Friday". {@launcher.field}
+3. Press **Return**. It starts on those days at that time. {@keys.return}
 
 Also asked as: routine; repeat every day; recurring timer; repeating; every weekday; every morning; daily timer; weekly; habit; set up a routine; repeat a session; make it repeat; same time every day; schedule every day; recurring session; a timer that repeats; weekly planning every friday; repeat every week; routine every morning; how do routines work
 
 ## How to make a routine from a saved session
 
-1. Click **Plan** in the widget, then choose Routine.
-2. Click **Use a saved session** and pick the session.
-3. Choose the days and time, then click **Add routine**.
+1. Click **Plan** (the calendar, or + Plan above Today) in the open widget. {@widget.plan}
+2. Under Repeat, pick **Weekdays** or Every day, or tap the days you want. {@planner.routine}
+3. Click **Use a saved session** and pick the session. {@planner.useSaved}
+4. Set the time on the **timeline**, then click Add routine. {@planner.timeline}
 
 Also asked as: routine from saved session; turn a session into a routine; repeat a saved session; use a saved session for a routine; make my morning session repeat; routine using a saved session; saved session as a routine; turn my saved session into a routine
 
 ## How to use the planner
 
-1. Click **Plan** in the widget, or Plan a session in the menu.
-2. Name it, set the start and end times, and drag on the timeline to move or resize it.
-3. Add blocks or breaks, choose the days for a routine, then click **Plan it** or **Add routine**.
+1. Click **Plan** (the calendar, or + Plan above Today) in the open widget, or Plan a session in the menu. {@widget.plan}
+2. Name it, then drag on the **timeline** to set the start and end. {@planner.timeline}
+3. Add blocks or breaks, choose days for a routine, then click **Plan it** or Add routine. {@planner.planIt}
 
 Also asked as: planner; open the planner; plan a work session; use the timeline; plan with the mouse; plan without typing; edit plan
 
 ## How to change or move something you planned
 
-1. Click it in the widget's Today list, or in the menu bar under Today.
-2. Change the name, times, blocks or days in the planner.
-3. Click **Save**. For a routine, choose Just today or every day it repeats.
+1. Click it in the **Today** list in the open widget, or in the menu bar under Today. {@widget.today}
+2. Change the name, times, blocks or days on the **timeline**. {@planner.timeline}
+3. Click **Save**. For a routine, choose Just today or every day it repeats. {@planner.planIt}
 
 Also asked as: edit a plan; move a plan; change a routine; reschedule; change the time of a routine; edit routine; move it to later; change my plan; reschedule my plan; move my plan; change the time of a plan
 
 ## How to skip or delete something you planned
 
-1. Right-click it in the widget's Today list, or click it in the menu bar.
-2. Choose **Skip today** to skip just today, or Delete.
-3. Click **Undo** if you change your mind.
+1. Right-click it in the **Today** list in the open widget. {@widget.today}
+2. Choose **Skip Today** to skip just today, or Delete. Undo shows at the top if you change your mind. {@widget.today}
 
 Also asked as: skip today; delete a routine; delete a plan; remove a routine; stop a routine; cancel a planned timer; turn off a routine; remove from today; i dont want todays routine; skip my routine; not today
 
 ## How to start a Pomodoro
 
-1. Press **⌥Space**.
-2. Click **Pomodoro**, or type "pomodoro" (or "50/10" for other lengths).
-3. Press **Return**. The widget shows the round you're on and what's next.
+1. Press **⌥Space**. {@keys.new}
+2. Click **Pomodoro**, or type "pomodoro" (or "50/10" for other lengths). {@launcher.pomodoro}
+3. Press **Return**. The widget shows the round you're on and what's next. {@keys.return}
 
 Also asked as: pomodoro; pomodoro technique; 25 5; 25/5; focus and break; work and rest cycles; tomato timer; 50/10; 90/15; intervals; focus sprints
 
 ## How to choose your Pomodoro breaks
 
-1. Press **⌥Space** and type "pomodoro".
-2. Under the field, click the kinds of break you want, like Move or Breathe. Several take turns.
-3. Press **Return**. Settings › Breaks has the same choice and the long break.
+1. Press **⌥Space** and type "pomodoro". {@keys.new}
+2. Under the field, click the **break kinds** you want, like Move or Breathe. Several take turns. {@launcher.breakKinds}
+3. Press **Return**. Settings › Breaks has the same choice and the long break. {@keys.return}
 
 Also asked as: pomodoro breaks; choose the break; pomodoro gives me a random break; change pomodoro break; i don't want that break; pick my breaks; only stretching breaks; pomodoro break type; break kinds; random break; why did pomodoro give me a snack break; why did pomodoro pick that break; pomodoro picked a weird break; only move breaks in pomodoro
 
 ## How to change a break while it's on
 
-1. During a break, click the kind's name at the top of the break card, like **MOVE BREAK**, and pick another kind.
-2. Click the break's name to pick another break of the same kind.
-3. Or click **Swap** to get a different one.
+1. During a break, click the **kind's name** at the top of the break card, like MOVE BREAK, and pick another kind. {@break.kind}
+2. Click the **break's name** to pick another break of the same kind. {@break.name}
+3. Or click **Swap** to get a different one. {@break.swap}
 
 Also asked as: change break; swap break; different break; another stretch; change the exercise; i don't like this break; pick another break; change break type; switch to hydrate; switch to breathe
 
 ## How to fold the break card
 
-1. During a break, click the **arrow** at the top right of the break card.
-2. It folds to a slim row with a small picture and the clock.
-3. Click the row to open it again.
+1. During a break, click the **arrow** at the top right of the break card. {@break.fold}
+2. It folds to a slim row with a small picture and the clock. Click the **row** to open it again. {@widget.body}
 
 Also asked as: collapse break; minimize break; make the break smaller; hide the break card; fold the break; shrink the break
 
 ## How to end a break early
 
-1. Click **Done** on the break card.
-2. Or click **Skip** to move straight to what's next.
+1. Click **Done** on the break card. {@break.done}
+2. Or click **Skip** to move straight to what's next. {@break.skip}
 
 Also asked as: end break; finish break; skip break; stop the break; back to work; done with break
 
 ## How to see every break
 
-1. Click the **Temro icon** in the menu bar and choose Breaks….
-2. Pick a kind on the left (Move, Walk, Breathe…). One break shows with its moving picture.
-3. Click **Swap** to see the next one, or **Start a 5 min break** (the length depends on the kind) to take it now.
+1. Click the **Temro icon** in the menu bar and choose Breaks…. {@menubar.icon}
+2. Pick a **kind** on the left (Move, Walk, Breathe…). One break shows with its moving picture. {@breaks.sidebar}
+3. Click **Swap** to see the next one. {@breaks.swap}
+4. Click **Start a 5 min break** (the length depends on the kind) to take it now. {@breaks.start}
 
 Also asked as: breaks window; see all breaks; browse breaks; list of stretches; what breaks are there; break library; start a break now; take a break now; show me the exercises; what breaks are there; browse stretches; list of exercises; all the stretches
 
 ## How to turn guided breaks off or change them
 
-1. Open **Settings…** from the menu bar icon.
-2. Go to Breaks. Switch Guided breaks off for plain countdowns, or open a kind to turn breaks off or add your own.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under Breaks, switch **Guided breaks** off for plain countdowns. {@settings.guidedBreaks}
+3. Or open a **kind** below to turn its breaks off or add your own. {@settings.breakKinds}
 
 Also asked as: turn off breaks; no break pictures; plain breaks; customize breaks; add my own break; remove a break; edit break list; disable guided breaks; i dont want break pictures; no pictures on breaks; turn off break pictures
 
 ## How to play focus sounds
 
-1. Open the widget with its **arrow**.
-2. Turn on **Focus sound** and pick one, like Rain or Lo-fi.
-3. It plays while a timer runs and goes quiet on breaks.
+1. Open the widget with its **arrow**. {@widget.arrow}
+2. Click the **sound chip** at the bottom (it says Sound off until one plays) and pick one, like Rain or Lo-fi. It plays while a timer runs and goes quiet on breaks. {@widget.focusSound}
 
 Also asked as: music; sound; background noise; white noise; rain sounds; lo-fi; ambient; binaural; focus music; play sounds; turn on sound; change sound; turn off sound; binaural beats; change the sound to ocean; ambient sound while working; pick a focus sound
 
 ## How to clear your recent timers
 
-1. Press **⌥Space** with nothing typed.
-2. Click the **×** beside one to remove it, or **Clear all**.
-3. Saved sessions stay.
+1. Press **⌥Space** with nothing typed. {@keys.new}
+2. Click the **×** beside one recent to remove it, or Clear all. Saved sessions stay. {@launcher.recents}
+3. **Clear all** removes every recent at once. {@launcher.clearAll}
 
 Also asked as: clear recents; delete history; remove recent; clear history; forget recents; clean up recent; remove a recent timer
 
 ## How to make the launcher smaller
 
-1. Press **⌥Space**.
-2. Click **Show less** at the bottom. Only the field shows; point at the launcher to see the rest.
-3. Click Always show more to undo it.
+1. Press **⌥Space**. {@keys.new}
+2. Click **Show less** at the bottom. Only the field shows; point at the launcher to see the rest. Always show more undoes it. {@launcher.showLess}
 
 Also asked as: smaller launcher; minimize the launcher; compact launcher; hide recents; simpler launcher; less clutter; launcher is too big; launcher too cluttered
 
 ## How to open Temro at login
 
-1. Click the **Temro icon** in the menu bar.
-2. Choose **Open at Login**.
-3. If macOS asks, allow Temro in System Settings › General › Login Items.
+1. Click the **Temro icon** in the menu bar. {@menubar.icon}
+2. Choose **Open at Login**. If macOS asks, allow Temro in System Settings › General › Login Items. {@menubar.icon}
 
 Also asked as: open at login; start at login; launch at startup; open when my mac starts; autostart; start automatically; run on startup; login items; open on boot
 
 ## How to open Settings
 
-1. Click the **Temro icon** in the menu bar.
-2. Choose **Settings…**.
+1. Click the **Temro icon** in the menu bar. {@menubar.icon}
+2. Choose **Settings…**. {@menubar.icon}
 
 Also asked as: settings; preferences; options; configure; open settings; where are the settings; change settings
 
 ## How to change the default length
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Timer, type a new Default length, like 30m, and press Return.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under Timer, type a new **Default length**, like 30m, and press Return. {@settings.defaultLength}
 
 Also asked as: default length; default time; change 25 minutes; default timer length; standard length
 
 ## How to change the quick lengths
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Timer › Quick starts, click × to remove a length, or type one like 20m in **+ Add** and press Return.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under Timer › **Quick starts**, click × to remove a length, or type one like 20m in + Add and press Return. {@settings.quickStarts}
 
 Also asked as: quick starts; quick lengths; presets; change the buttons; 5m 10m buttons; add a preset; remove a preset; shortcut lengths
 
 ## How to change the shortcuts
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Shortcuts, click a shortcut and press the new keys.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under **Shortcuts**, click a shortcut and press the new keys. {@settings.shortcuts}
 
 Also asked as: change shortcut; change option space; different hotkey; keyboard shortcut; remap; change keys; shortcut conflict; option space conflicts with another app; change option t; change option v; change option space; another app uses option space
 
 ## How to turn features off
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Features, switch off Plan my day, Pomodoro, Focus sounds or Voice.
-3. They disappear from the widget, launcher and menu. Nothing is deleted.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under **Features**, switch off Plan my day, Pomodoro, Focus sounds or Voice. They disappear from the widget, launcher and menu; nothing is deleted. {@settings.features}
 
 Also asked as: simpler; turn off features; hide pomodoro; hide planning; disable voice; fewer buttons; minimal mode; make it simpler; too many options; simplify temro
 
 ## How to change the look
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Appearance, choose the Theme (light, dark or system), Widget size and Widget opacity.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under **Appearance**, choose the Theme (light, dark or system), Widget size and Widget opacity. {@settings.appearance}
 
 Also asked as: dark mode; light mode; theme; bigger widget; smaller widget; transparency; opacity; change colors; appearance; make it smaller on screen; make the widget smaller; widget too big; widget size
 
 ## How to change the sounds
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Sound, turn the Completion chime on or off, choose Keep chiming until I dismiss it or Chime once, and set the Chime volume. There's one chime sound; focus sounds like rain are under Focus Sound.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under **Sound**, turn the Completion chime on or off, choose Keep chiming until I dismiss it or Chime once, and set the Chime volume. There's one chime sound; focus sounds like rain are under Focus Sound. {@settings.sound}
 
 Also asked as: change chime; sound too loud; turn off the chime; quieter; alarm sound; notification sound; mute; ding; mute the sound when time is up; chime only once; time is up sound
 
 ## How to restore your purchase
 
-1. Open **Settings…** from the menu bar icon.
-2. Under Purchase, click **Restore Purchases**, signed in with the same Apple ID.
+1. Open **Settings…** from the Temro icon in the menu bar. {@menubar.icon}
+2. Under Purchase, click **Restore Purchases**, signed in with the same Apple ID. {@settings.purchase}
 
 Also asked as: restore purchase; new mac; bought it already; lost purchase; reinstall; unlock again; bought it on my other mac; already paid; purchase not showing
 
 ## How to find Temro
 
-1. Look at the top right of your screen, in the menu bar, for the **Temro icon**: a ring with a dot. Temro has no Dock icon.
-2. If the widget is hidden, press **⌥T** to show it.
-3. If the icon isn't there, Temro isn't running: open it from your Applications folder.
+1. Look at the top right of your screen, in the menu bar, for the **Temro icon**: a ring with a dot. Temro has no Dock icon. {@menubar.icon}
+2. If the widget is hidden, press **⌥T** to show it. If the icon isn't there, Temro isn't running: open it from your Applications folder. {@keys.toggle}
 
 Also asked as: where is temro; i can't find temro; i can't find the app; where did the app go; is temro running; temro disappeared; temro is gone; no dock icon; temro not in the menu bar; how do i open temro; open the app; temro closed
 
 ## How to see the break pictures
 
-1. Start a break: in a session ("Writing 25m, move 5m"), in a Pomodoro, or from Breaks… in the menu.
-2. The widget shows the break card with a moving picture. If it's a slim row, click it to open it.
-3. If you see only a plain countdown, open **Settings…** and switch on Guided breaks under Breaks.
+1. Start a break: in a session ("Writing 25m, move 5m"), in a Pomodoro, or from **Breaks…** in the menu. {@menubar.icon}
+2. The **widget** shows the break card with a moving picture. If it's a slim row, click it to open it. {@widget.body}
+3. If you see only a plain countdown, switch on **Guided breaks** in Settings › Breaks. {@settings.guidedBreaks}
 
 Also asked as: no break animation; i don't see the exercise picture; break is just a timer; where are the break pictures; animations not showing; no pictures on my break; break picture missing; how do i see the animation; the stretch picture isn't showing
 
 ## How to keep your data private
 
-1. Nothing to set up: Temro has no sign-up and no internet access, so nothing leaves your Mac.
-2. Voice is recognised on your Mac and never recorded.
-3. To clear your recent timers, click **Clear all** in the launcher.
+1. Nothing to set up: Temro has no sign-up and no internet access, so nothing leaves your Mac. Voice is recognised on your Mac and never recorded. {@menubar.icon}
+2. To clear your recent timers, click **Clear all** in the launcher. {@launcher.clearAll}
 
 Also asked as: does temro send my data anywhere; is my data private; does it track me; privacy; does temro collect data; analytics; is it safe; who can see my timers; does it upload anything; is my voice recorded; does it need internet; works offline
 
 ## How to get help
 
-1. Click the **Temro icon** in the menu bar and choose **Help…**.
-2. Type what you're trying to do, in your own words. Help shows the exact steps. It works offline.
-3. For anything else, click **Support page** at the bottom of Help.
+1. Click the **Temro icon** in the menu bar and choose Help…. {@menubar.icon}
+2. Ask in your own words, or browse by feature. Click **Show me** on an answer and Temro points at each control. {@help.ask}
+3. For anything else, click **Support page** at the bottom of Help. {@help.support}
 
 Also asked as: help; get help; i'm stuck; contact support; contact; support; more help; talk to someone; email support; report a problem
 
