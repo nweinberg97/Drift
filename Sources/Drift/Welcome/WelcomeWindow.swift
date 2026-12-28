@@ -271,14 +271,28 @@ private struct Words: View {
     }
 }
 
-/// Large keycaps, "⌥ Space" → [⌥] [Space].
+/// Large keycaps: "⌥ Space" → [⌥] [Space], "⌥T" → [⌥] [T].
 private struct BigKeys: View {
     let text: String
 
+    /// Each modifier symbol is its own key; whatever follows is the last key.
+    private var keys: [String] {
+        let modifiers: Set<Character> = ["⌃", "⌥", "⇧", "⌘"]
+        var out: [String] = []
+        var rest = Substring(text)
+        while let first = rest.first, modifiers.contains(first) {
+            out.append(String(first))
+            rest = rest.dropFirst()
+        }
+        let last = rest.trimmingCharacters(in: .whitespaces)
+        if !last.isEmpty { out.append(last) }
+        return out
+    }
+
     var body: some View {
         HStack(spacing: 8) {
-            ForEach(Array(text.split(separator: " ").enumerated()), id: \.offset) { _, key in
-                Text(String(key))
+            ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
+                Text(key)
                     .font(.system(size: 26, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.primaryText)
                     .padding(.horizontal, key.count > 1 ? 22 : 0)

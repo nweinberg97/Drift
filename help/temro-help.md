@@ -153,7 +153,7 @@ Also asked as: rename; change the name; name a timer; add a task name; edit the 
 ## How to cancel a timer
 
 1. Point at the widget and click the **×** next to the timer.
-2. Or click the **Temro icon** in the menu bar, choose the timer, then Cancel.
+2. Or click the **Temro icon** in the menu bar, choose the timer, then **Cancel Timer** (**End Session** for a session).
 
 Also asked as: cancel; stop a timer; delete a timer; end a timer; remove a timer; quit the timer; get rid of a timer; kill the timer; close the timer; started the wrong timer; stop counting; stop it completely; cancel my session; end my session
 
@@ -310,8 +310,8 @@ Also asked as: end break; finish break; skip break; stop the break; back to work
 ## How to see every break
 
 1. Click the **Temro icon** in the menu bar and choose Breaks….
-2. Pick a kind on the left to see its breaks with their pictures.
-3. Click Start a break to take one now.
+2. Pick a kind on the left (Move, Walk, Breathe…). One break shows with its moving picture.
+3. Click **Swap** to see the next one, or **Start a 5 min break** (the length depends on the kind) to take it now.
 
 Also asked as: breaks window; see all breaks; browse breaks; list of stretches; what breaks are there; break library; start a break now; take a break now; show me the exercises; what breaks are there; browse stretches; list of exercises; all the stretches
 
@@ -437,7 +437,7 @@ Also asked as: does temro send my data anywhere; is my data private; does it tra
 
 ## How to get help
 
-1. Click the **Temro icon** in the menu bar and choose Help.
+1. Click the **Temro icon** in the menu bar and choose **Help…**.
 2. Type what you're trying to do, in your own words. Help shows the exact steps. It works offline.
 3. For anything else, click **Support page** at the bottom of Help.
 

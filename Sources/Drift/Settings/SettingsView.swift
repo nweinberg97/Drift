@@ -50,6 +50,16 @@ struct SettingsView: View {
     @State private var needsApproval = SMAppService.mainApp.status == .requiresApproval
     @State private var defaultText = ""
 
+    // Written out because the private state above makes the automatic one
+    // file-private (the snapshot run builds this view too).
+    init(settings: AppSettings, onRecordingChanged: @escaping (Bool) -> Void, resetWidgetPosition: @escaping () -> Void,
+         showPaywall: @escaping () -> Void = {}) {
+        self.settings = settings
+        self.onRecordingChanged = onRecordingChanged
+        self.resetWidgetPosition = resetWidgetPosition
+        self.showPaywall = showPaywall
+    }
+
     var body: some View {
         Form {
             if purchases.isAppStoreBuild {

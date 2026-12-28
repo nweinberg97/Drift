@@ -63,6 +63,42 @@ jobs:
             build/Temro.zip.sha256
           retention-days: 30
 
+  # Your Mac's compiler: Swift 5.10. GitHub's Macs only have Swift 6, which
+  # accepts code 5.10 rejects, so Temro's core (DriftCore: parsing, timers,
+  # sessions, schedules) is built and tested here with the real 5.10 on Linux.
+  # The app itself needs macOS, so it isn't covered. Report-only for now
+  # (continue-on-error) until it has passed once.
+  core-swift-5-10:
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Swift version
+        run: swift --version
+      - name: Build and test DriftCore with Swift 5.10
+        run: |
+          mkdir -p /tmp/core/Sources /tmp/core/Tests
+          cp -R Sources/DriftCore /tmp/core/Sources/
+          cp -R Tests/DriftCoreTests /tmp/core/Tests/
+          cat > /tmp/core/Package.swift <<'SWIFT'
+          // swift-tools-version:5.9
+          import PackageDescription
+          let package = Package(
+              name: "DriftCore",
+              targets: [
+                  .target(name: "DriftCore"),
+                  .testTarget(name: "DriftCoreTests", dependencies: ["DriftCore"]),
+              ]
+          )
+          SWIFT
+          cd /tmp/core
+          swift build
+          swift test
+
   # The App Store build: archives Drift.xcodeproj (unsigned here; you sign
   # with your team in Xcode) and checks the bundle has what App Review needs.
   xcode-archive:

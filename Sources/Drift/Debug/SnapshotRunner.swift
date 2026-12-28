@@ -245,6 +245,16 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
     // MARK: - Rendering
 
     private func renderAll() async {
+        // Every agreed feature, driven through the real objects, before any pictures.
+        let checks = FeatureChecks.run(settings: settings, store: store)
+        let summary = "Feature checks: \(checks.passed.count) passed, \(checks.failed.count) failed\n\(checks.text)\n"
+        try? summary.write(to: directory.appendingPathComponent("feature-checks.txt"), atomically: true, encoding: .utf8)
+        print(summary)
+        if !checks.failed.isEmpty {
+            FileHandle.standardError.write(summary.data(using: .utf8)!)
+            exit(1)
+        }
+
         for s in scenarios() {
             store.replaceAll(s.timers, primary: s.primary)
             settings.focusSoundEnabled = s.focusSound
@@ -378,6 +388,9 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             ("29b-launcher-session-dark", "10m writing, 20m editing, 30m reading", true, true),
             ("29c-launcher-routine", "Weekly planning 30m fri at 4pm", true, false),
             ("29d-launcher-routine-session", "Morning startup: inbox 10m, plan the day 10m, weekdays at 8:30am", true, false),
+            // Typing "pomodoro" shows which breaks it will use (Move by default).
+            ("29e-launcher-pomodoro-breaks", "pomodoro", true, false),
+            ("29f-launcher-compact", "", true, false),
         ]
         for (name, text, returning, dark) in launcher {
             settings.forgetRecents()
@@ -386,6 +399,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                 settings.remember(task: "Reply to emails", seconds: 1_500)
                 settings.remember(task: "Draft proposal", seconds: 2_700)
             }
+            settings.launcherCompact = name == "29f-launcher-compact"
             let model = ComposerModel()
             model.text = text
             let view = ComposerView(
@@ -396,6 +410,34 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                 toggleVoice: {}, close: {}, resize: { _ in }
             )
             await render(view, name: name, dark: dark)
+        }
+        settings.launcherCompact = false
+
+        // Settings: Quick starts chips, Open at Login, the rest.
+        await render(SettingsView(settings: settings, onRecordingChanged: { _ in }, resetWidgetPosition: {})
+                        .frame(width: 460, height: 900)
+                        .background(Color(nsColor: .windowBackgroundColor)),
+                     name: "52-settings", dark: false)
+
+        // The menu bar icon: idle, running, paused and done, actual size and large.
+        let icons: [(Double, String)] = [(0, "idle"), (0.6, "run"), (0.4, "pause"), (0, "done")]
+        for dark in [false, true] {
+            let strip = VStack(alignment: .leading, spacing: 14) {
+                ForEach([18.0, 54.0], id: \.self) { size in
+                    HStack(spacing: 18) {
+                        ForEach(Array(icons.enumerated()), id: \.offset) { _, icon in
+                            Image(nsImage: MenuBarIcon.image(remainingFraction: icon.0, mode: icon.1))
+                                .renderingMode(.template)
+                                .resizable()
+                                .frame(width: size, height: size)
+                                .foregroundStyle(dark ? Color.white : Color.black)
+                        }
+                    }
+                }
+            }
+            .padding(16)
+            .background(dark ? Color(white: 0.16) : Color(white: 0.93))
+            await render(strip, name: dark ? "53b-menubar-icon-dark" : "53-menubar-icon", dark: dark)
         }
 
         // First-launch guide.

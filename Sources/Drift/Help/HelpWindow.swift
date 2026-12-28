@@ -142,6 +142,8 @@ struct HelpView: View {
 
     private var starters: some View {
         VStack(alignment: .leading, spacing: 6) {
+            HelpAskingTips()
+                .padding(.bottom, 12)
             Text("Try asking")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -216,7 +218,7 @@ private struct HelpAnswerCard: View {
     private var heading: String {
         if let title = answer.title { return title }
         if answer.isAnswered { return answer.plainTopic }
-        return answer.isHandoff ? "This one needs a person" : "No answer for that yet"
+        return answer.isHandoff ? "This one needs a person" : "Try asking it another way"
     }
 
     var body: some View {
@@ -250,6 +252,12 @@ private struct HelpAnswerCard: View {
                         .accessibilityLabel("Step \(index + 1): \(step)")
                     }
                 }
+            } else if !answer.isAnswered, !answer.isHandoff {
+                // A miss: show how to ask so the next try lands.
+                Text("Help knows \(AppInfo.name), so ask about something in it. Start with what you want to do, or say what went wrong.")
+                    .font(.system(size: 13.5))
+                    .fixedSize(horizontal: false, vertical: true)
+                HelpAskingTips(compact: true)
             } else {
                 Text(answer.text)
                     .font(.system(size: 13.5))
@@ -310,5 +318,51 @@ private struct HelpSuggestionRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+    }
+}
+
+/// How to ask so Help finds the answer: a goal, a problem, or a part of the app.
+private struct HelpAskingTips: View {
+    var compact = false
+
+    private struct Tip: Identifiable {
+        let symbol: String
+        let lead: String
+        let example: String
+        var id: String { lead }
+    }
+
+    private static let tips = [
+        Tip(symbol: "hand.point.right", lead: "Say what you want to do", example: "How do I add a break to a session?"),
+        Tip(symbol: "exclamationmark.bubble", lead: "Or what went wrong", example: "My routine didn't start"),
+        Tip(symbol: "square.grid.2x2", lead: "Name the part", example: "timer, widget, launcher, session, break, routine"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: compact ? 6 : 8) {
+            if !compact {
+                Text("How to ask")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(Self.tips) { tip in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: tip.symbol)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 16)
+                        .accessibilityHidden(true)
+                    (Text(tip.lead).fontWeight(.medium) + Text(": ") + Text(tip.example).foregroundColor(Theme.secondaryText))
+                        .font(.system(size: 12.5))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(compact ? 0 : 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(compact ? Color.clear : Theme.accent.opacity(0.06))
+        )
     }
 }

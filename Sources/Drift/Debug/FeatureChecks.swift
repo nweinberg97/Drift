@@ -1,0 +1,197 @@
+import DriftCore
+import Foundation
+
+/// Every feature we agreed on, driven through the app's real objects the way
+/// the launcher, widget and menu drive them. Runs in CI before the snapshots;
+/// any failure fails the build and is listed by name.
+@MainActor
+enum FeatureChecks {
+    struct Report {
+        var passed: [String] = []
+        var failed: [String] = []
+        var text: String {
+            (passed.map { "PASS  \($0)" } + failed.map { "FAIL  \($0)" }).joined(separator: "\n")
+        }
+    }
+
+    static func run(settings: AppSettings, store: TimerStore) -> Report {
+        var report = Report()
+        func check(_ name: String, _ ok: Bool, _ detail: @autoclosure () -> String = "") {
+            if ok {
+                report.passed.append(name)
+            } else {
+                let d = detail()
+                report.failed.append(d.isEmpty ? name : "\(name): \(d)")
+            }
+        }
+        func reset() {
+            store.replaceAll([], primary: nil)
+        }
+        let runner = CommandRunner(store: store, settings: settings)
+
+        // MARK: Defaults
+        check("Shortcuts default to ⌥Space, ⌥T and ⌥V",
+              settings.shortcuts[.newTimer]?.display == "⌥ Space"
+                && settings.shortcuts[.toggleWidget]?.display == "⌥T"
+                && settings.shortcuts[.voice]?.display == "⌥V",
+              "got \(settings.shortcuts[.newTimer]?.display ?? "-"), \(settings.shortcuts[.toggleWidget]?.display ?? "-"), \(settings.shortcuts[.voice]?.display ?? "-")")
+        check("Pomodoro short breaks default to Move", settings.breakShortKinds == [.move], "\(settings.breakShortKinds)")
+        check("Launcher starts showing everything (compact is opt-in)", settings.launcherCompact == false)
+        check("Guided breaks are on by default", settings.guidedBreaks)
+
+        // MARK: Timers from the launcher
+        reset()
+        _ = runner.run("Write the intro 25m")
+        if let t = store.timers.first {
+            check("“Write the intro 25m” starts a 25-minute timer for the intro",
+                  store.timers.count == 1 && (t.name ?? "").lowercased().contains("intro") && t.duration == 1_500 && t.isRunning,
+                  "count \(store.timers.count), name \(t.name ?? "nil"), \(t.duration)s, running \(t.isRunning)")
+        } else {
+            check("“Write the intro 25m” starts a timer", false, "no timer")
+        }
+        check("A timer you start goes to Recents", settings.recents.contains { $0.name.lowercased().contains("intro") })
+
+        reset()
+        _ = runner.run("45m")
+        check("A bare length (“45m”) starts a 45-minute timer", store.timers.first?.duration == 2_700,
+              "\(store.timers.first?.duration ?? -1)")
+
+        // MARK: Pause, adjust, rename, cancel, more than one
+        reset()
+        let t1 = store.create(seconds: 600, name: "Adjust me")
+        store.pause(t1.id)
+        check("Pause stops the clock", store.timer(t1.id)?.isPaused == true)
+        store.resume(t1.id)
+        check("Resume starts it again", store.timer(t1.id)?.isRunning == true)
+        let before = store.timer(t1.id)?.remaining(at: Date()) ?? 0
+        let added = store.adjust(t1.id, by: 300)
+        let afterAdd = store.timer(t1.id)?.remaining(at: Date()) ?? 0
+        check("+5 min adds five minutes", added && abs(afterAdd - before - 300) < 3, "before \(before), after \(afterAdd)")
+        _ = store.adjust(t1.id, by: -300)
+        let afterTake = store.timer(t1.id)?.remaining(at: Date()) ?? 0
+        check("−5 min takes five minutes off", abs(afterTake - before) < 3, "before \(before), after \(afterTake)")
+        store.setRemaining(t1.id, seconds: 1_200)
+        let set = store.timer(t1.id)?.remaining(at: Date()) ?? 0
+        check("Adjust time… sets the time left exactly", abs(set - 1_200) < 3, "\(set)")
+        store.rename(t1.id, to: "renamed task")
+        check("Rename changes the name (first letter capitalised)", store.timer(t1.id)?.name == "Renamed task",
+              store.timer(t1.id)?.name ?? "nil")
+        let t2 = store.create(seconds: 300, name: "Laundry")
+        check("Two timers can run at once", store.timers.filter(\.isRunning).count == 2)
+        store.remove(t2.id)
+        check("Cancel removes just that timer", store.timer(t2.id) == nil && store.timer(t1.id) != nil)
+
+        // MARK: Sessions, breaks, saved and recent
+        reset()
+        settings.forgetRecents()
+        _ = runner.run("email 15m, stretch 5m, deep work 50m")
+        if let s = store.timers.first, let steps = s.steps {
+            check("A typed session becomes one timer with its blocks in order",
+                  s.isSession && steps.map(\.seconds) == [900, 300, 3_000], "\(steps.map(\.seconds))")
+            check("“stretch 5m” in a session is a Move break",
+                  steps.count == 3 && steps[1].isBreak && steps[1].breakKind == .move,
+                  "isBreak \(steps.count == 3 && steps[1].isBreak), kind \(String(describing: steps.count == 3 ? steps[1].breakKind : nil))")
+        } else {
+            check("A typed session starts", false, "no session timer")
+        }
+        check("A session you run goes to Recent, not Saved",
+              !settings.recentSessions.isEmpty && settings.savedSessions.isEmpty,
+              "recent \(settings.recentSessions.count), saved \(settings.savedSessions.count)")
+
+        let steps = [TimeBlock(name: "Plan", seconds: 600), TimeBlock(name: "Write", seconds: 1_800)]
+        settings.save(session: "Morning", steps: steps)
+        check("Save keeps a session under Saved", settings.isSaved(session: "morning"))
+        if case .session = runner.plan("Morning") {
+            check("Typing a saved session's name runs it", true)
+        } else {
+            check("Typing a saved session's name runs it", false, "launcher plan was \(runner.plan("Morning"))")
+        }
+        settings.forgetRecents()
+        check("Clear all empties Recents but keeps Saved",
+              settings.recents.isEmpty && settings.recentSessions.isEmpty && settings.isSaved(session: "Morning"))
+        settings.remember(task: "Keep me", seconds: 600)
+        settings.remember(task: "Drop me", seconds: 600)
+        if let drop = settings.recents.first(where: { $0.name == "Drop me" }) {
+            settings.forget(recent: drop.id)
+        }
+        check("× removes one recent and keeps the rest",
+              settings.recents.map(\.name) == ["Keep me"], "\(settings.recents.map(\.name))")
+        settings.unsave(session: "Morning")
+        check("Unsave removes a saved session", !settings.isSaved(session: "Morning"))
+
+        // MARK: Pomodoro
+        reset()
+        _ = runner.run("pomodoro")
+        if var p = store.timers.first, p.pomodoro != nil {
+            settings.guide(&p)
+            check("Pomodoro starts, and its first break is a Move", p.pomodoro?.breakKind == .move,
+                  "\(String(describing: p.pomodoro?.breakKind))")
+        } else {
+            check("“pomodoro” starts a Pomodoro", false, "no pomodoro timer")
+        }
+        settings.toggleShortKind(.walk)
+        check("Picking Walk in the launcher adds it to the Pomodoro breaks", settings.breakShortKinds == [.move, .walk],
+              "\(settings.breakShortKinds)")
+        settings.toggleShortKind(.move)
+        check("Unpicking Move leaves just Walk", settings.breakShortKinds == [.walk], "\(settings.breakShortKinds)")
+        settings.toggleShortKind(.walk)
+        check("The last kind can't be unpicked", settings.breakShortKinds == [.walk], "\(settings.breakShortKinds)")
+        settings.toggleShortKind(.move)
+        settings.toggleShortKind(.walk)
+        check("Back to Move only", settings.breakShortKinds == [.move], "\(settings.breakShortKinds)")
+
+        // MARK: Planning
+        if case let .schedule(spec) = runner.plan("Email at 1pm for 30m") {
+            check("“Email at 1pm for 30m” plans it for later today", spec.startMinute == 13 * 60 && spec.days == nil,
+                  "start \(spec.startMinute), days \(String(describing: spec.days))")
+        } else {
+            check("“Email at 1pm for 30m” plans it for later today", false, "\(runner.plan("Email at 1pm for 30m"))")
+        }
+        if case let .schedule(spec) = runner.plan("Deep work 9-10:30 weekdays") {
+            check("“Deep work 9-10:30 weekdays” makes a weekday routine", spec.days == [1, 2, 3, 4, 5],
+                  "days \(String(describing: spec.days))")
+        } else {
+            check("“Deep work 9-10:30 weekdays” makes a weekday routine", false, "\(runner.plan("Deep work 9-10:30 weekdays"))")
+        }
+
+        // MARK: Break library: basic, safe, all drawable
+        let move = BreakCatalog.all.filter { $0.kind == .move }
+        let walk = BreakCatalog.all.filter { $0.kind == .walk }
+        check("At least 14 Move and 12 Walk breaks", move.count >= 14 && walk.count >= 12, "move \(move.count), walk \(walk.count)")
+        let risky = ["jump", "jack", "burpee", "high knee", "lunge", "plank", "sprint", "hamstring"]
+        let flagged = BreakCatalog.all.filter { ex in risky.contains { ex.name.lowercased().contains($0) } }.map(\.name)
+        check("No jumping or risky moves in the library", flagged.isEmpty, flagged.joined(separator: ", "))
+        let slugs = BreakCatalog.all.map(\.slug)
+        check("Every break has its own id", Set(slugs).count == slugs.count)
+
+        // MARK: Help
+        if let help = HelpEngine() {
+            check("Help loads inside the app", true)
+            let expected = [
+                "How do I start a timer?": "Start a timer",
+                "How do I hide or show the widget?": "Hide the widget|Show the widget again",
+                "How do I add a break to a session?": "Add a break to a session",
+                "How do I save a session?": "Save a session",
+                "How do I make a routine?": "Make a routine",
+                "Can Pomodoro breaks be stretches?": "Choose your Pomodoro breaks",
+                "How do I open Temro at login?": "Open Temro at login",
+                "My routine didn't start": "My plan didn't start",
+            ]
+            for question in HelpView.popular {
+                let a = help.answer(question)
+                let want = expected[question]?.split(separator: "|").map(String.init) ?? []
+                check("Help answers “\(question)”", a.isAnswered && (want.isEmpty || want.contains(a.plainTopic)),
+                      "got \(a.plainTopic)")
+            }
+            let tip = help.answer("My routine didn't start")
+            check("Help's own example “My routine didn't start” gets its fix", tip.plainTopic == "My plan didn't start", tip.plainTopic)
+            check("Help says no to things outside Temro", !help.answer("write me a poem").isAnswered)
+        } else {
+            check("Help loads inside the app", false, "HelpEngine() returned nil")
+        }
+
+        reset()
+        settings.forgetRecents()
+        return report
+    }
+}
