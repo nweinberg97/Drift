@@ -124,12 +124,13 @@
    ]
   },
   {
-   "name": "Privacy",
-   "symbol": "lock",
+   "name": "Help & privacy",
+   "symbol": "lifepreserver",
    "items": [
     "Keep your data private",
     "Restore your purchase",
-    "Get help"
+    "Get help",
+    "Report a bug"
    ],
    "problems": []
   }

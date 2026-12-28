@@ -492,6 +492,23 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                           index: 0, note: engine.targets["break.swap"]?.needs)
             await render(GuideCard(guide: guide), name: "49d-guide-card-note", dark: false)
             await render(HelpView(engine: engine, group: "Sessions").background(Color(nsColor: .windowBackgroundColor)), name: "49e-help-group", dark: false)
+            // Report a bug: empty, then filled in with the email preview.
+            await render(HelpView(engine: engine, report: BugReport()).background(Color(nsColor: .windowBackgroundColor)),
+                         name: "49f-bug-report", dark: false)
+            let filled = BugReport(area: .widget, happened: "I paused a timer and the clock kept counting down",
+                                   expected: "The clock stops until I press play", frequency: .sometimes,
+                                   screenshotName: "Screenshot 2026-12-28 at 2.41 PM.png")
+            await render(HelpView(engine: engine, report: filled).background(Color(nsColor: .windowBackgroundColor)),
+                         name: "49g-bug-report-filled", dark: false)
+            await render(HelpView(engine: engine, report: filled).background(Color(nsColor: .windowBackgroundColor)),
+                         name: "49h-bug-report-dark", dark: true)
+            let whole = HelpModel()
+            whole.report = filled
+            await render(BugReportPage(model: whole).padding(20).frame(width: 480)
+                            .background(Color(nsColor: .windowBackgroundColor)),
+                         name: "49g2-bug-report-whole-form", dark: false)
+            await render(HelpView(engine: engine, question: "I found a bug").background(Color(nsColor: .windowBackgroundColor)),
+                         name: "49i-help-found-a-bug", dark: false)
         }
 
         // Every control Help can point at, seen on screen in some scene above.

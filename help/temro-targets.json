@@ -324,5 +324,10 @@
   "place": "help",
   "say": "Support page",
   "shows": "The support page opens in your browser."
+ },
+ "help.report": {
+  "place": "help",
+  "say": "Report a bug",
+  "shows": "A short form opens: pick what's not working, say what happened, and attach a screenshot. Temro writes the email for you."
  }
 }

@@ -9,10 +9,16 @@ final class HelpModel: ObservableObject {
         case home
         case group(String)
         case answer(HelpAnswer)
+        case report
     }
 
     @Published private(set) var stack: [Page] = [.home]
     @Published var query = ""
+    /// The bug report being written. Only in memory, and cleared once the
+    /// draft opens or you leave Help's home.
+    @Published var report = BugReport()
+    @Published private(set) var screenshot: URL?
+    @Published private(set) var reportOpened = false
 
     var page: Page { stack.last ?? .home }
     var canGoBack: Bool { stack.count > 1 }
@@ -28,6 +34,29 @@ final class HelpModel: ObservableObject {
     func home() {
         stack = [.home]
         query = ""
+        clearReport()
+    }
+
+    func startReport() {
+        reportOpened = false
+        push(.report)
+    }
+
+    func setScreenshot(_ url: URL?) {
+        screenshot = url
+        report.screenshotName = url?.lastPathComponent
+    }
+
+    /// The draft is in the mail app: forget everything.
+    func finishReport() {
+        clearReport()
+        reportOpened = true
+    }
+
+    func clearReport() {
+        report = BugReport()
+        screenshot = nil
+        reportOpened = false
     }
 }
 
@@ -84,10 +113,12 @@ struct HelpView: View {
 
     /// `question` or `group` opens straight onto that page (for snapshots).
     init(engine: HelpEngine?, model: HelpModel? = nil, guide: GuideController? = nil,
-         question: String = "", group: String? = nil, close: @escaping () -> Void = {}) {
+         question: String = "", group: String? = nil, report: BugReport? = nil,
+         close: @escaping () -> Void = {}) {
         self.engine = engine
         let m = model ?? HelpModel()
         if model == nil {
+            if let report { m.report = report; m.push(.report) }
             if let group { m.push(.group(group)) }
             let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
             if !q.isEmpty, let engine { m.query = question; m.push(.answer(engine.answer(q))) }
@@ -113,6 +144,7 @@ struct HelpView: View {
                     case .home: home
                     case .group(let name): groupPage(name)
                     case .answer(let answer): answerPage(answer)
+                    case .report: BugReportPage(model: model)
                     }
                 }
                 .padding(20)
@@ -178,6 +210,7 @@ struct HelpView: View {
         case .home: return "\(AppInfo.name) Help"
         case .group(let name): return name
         case .answer(let a): return a.title ?? (a.isAnswered ? a.plainTopic : "Help")
+        case .report: return "Report a bug"
         }
     }
 
@@ -228,6 +261,25 @@ struct HelpView: View {
             }
             HelpAskingTips()
                 .padding(.top, 14)
+            Button { model.startReport() } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "ladybug")
+                        .foregroundStyle(Theme.accent)
+                    Text("Something not working? ")
+                        .foregroundColor(Theme.secondaryText)
+                    + Text("Report a bug").foregroundColor(Theme.accent).fontWeight(.semibold)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.secondaryText)
+                }
+                .font(.system(size: 13))
+                .padding(.horizontal, 12)
+                .frame(height: 40)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(HelpTileStyle())
+            .padding(.top, 6)
         }
     }
 
@@ -270,6 +322,14 @@ struct HelpView: View {
                 .buttonStyle(PillButtonStyle(prominent: true))
                 .help("Temro opens the right place and circles each control, step by step")
                 .guideAnchor("help.showMe")
+            }
+            if answer.title == "Report a bug" || answer.isHandoff || !answer.isAnswered {
+                Button { model.startReport() } label: {
+                    Label(answer.title == "Report a bug" ? "Start a bug report" : "Report a bug instead",
+                          systemImage: "ladybug")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PillButtonStyle(prominent: answer.title == "Report a bug"))
             }
             if answer.isHandoff || !answer.isAnswered {
                 Link(destination: supportURL) {
@@ -317,6 +377,10 @@ struct HelpView: View {
                 .accessibilityHidden(true)
             Text("Answered on this Mac. Nothing you type leaves it.")
             Spacer()
+            Button("Report a bug") { model.startReport() }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.accent)
+                .guideAnchor("help.report")
             Link("Support page", destination: supportURL)
                 .foregroundStyle(Theme.accent)
                 .guideAnchor("help.support")

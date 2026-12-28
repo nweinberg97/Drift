@@ -6,6 +6,10 @@
  },
  "intents": [
   {
+   "topic": "Report a bug",
+   "pattern": "\\b(report(ing)? (a |the |an )?(bug|problem|issue)|bug ?report|found a bug|file a bug|send (a |some )?(bug|feedback)|give feedback|leave feedback|bugs?|buggy|crash(ed|es|ing)?|glitch(es|y)?)\\b"
+  },
+  {
    "topic": "I pressed ⌘T and nothing happened",
    "pattern": "(\\b(cmd|command)\\s*[-+]?\\s*t\\b|⌘\\s*t\\b|\\b(cmd|command)\\s*[-+]?\\s*space\\b|\\b(cmd|command)\\b.{0,12}\\b(or|vs|versus)\\b.{0,12}\\b(option|alt|opt)\\b|\\b(option|alt|opt)\\b.{0,12}\\b(or|vs|versus)\\b.{0,12}\\b(cmd|command)\\b)"
   },

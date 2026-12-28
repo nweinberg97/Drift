@@ -627,7 +627,7 @@ private struct BreakDraw {
         }
         static let appleRed = rgb(200, 49, 47), appleShade = rgb(160, 34, 38)
         static let stem = rgb(110, 76, 48), leaf = rgb(96, 160, 64)
-        static let banana = rgb(244, 208, 63), bananaShade = rgb(222, 172, 34), bananaTip = rgb(92, 64, 36)
+        static let banana = rgb(244, 208, 63), bananaShade = rgb(222, 172, 34), bananaTip = rgb(92, 64, 36), bananaFlesh = rgb(250, 240, 200)
         static let blueberry = rgb(62, 76, 140), raspberry = rgb(206, 48, 70), berryLight = rgb(140, 150, 200)
         static let bowl = rgb(247, 244, 239), bowlRim = rgb(150, 160, 172)
         static let orange = rgb(242, 140, 40), orangeDeep = rgb(226, 112, 24), pith = rgb(252, 226, 190)
@@ -676,6 +676,10 @@ private struct BreakDraw {
 
     private func banana(_ ctx: Pen) {
         let n = max(1, total("bite")), b = count("bite"), cut = CGFloat(min(1, Double(b) / Double(n)))
+        // Peeled down to here (from the tip), then held by the peel while you eat.
+        let peeling = cue.pose == "peel"
+        let f = peeling ? CGFloat(min(1, into / cue.secs)) : 1
+        let peelX = 12 + 48 * f
         // A thick crescent: the tip on the left, the stem on the right.
         var body = Path()
         body.move(to: CGPoint(x: 14, y: 56))
@@ -688,21 +692,46 @@ private struct BreakDraw {
         var shine = Path()
         shine.move(to: CGPoint(x: 26, y: 66))
         shine.addCurve(to: CGPoint(x: 70, y: 60), control1: CGPoint(x: 38, y: 80), control2: CGPoint(x: 58, y: 78))
+        // The fruit: pale, a little thinner than the peel, eaten from the tip.
         do {
             var l = ctx
-            // Eaten from the tip end, bite by bite.
-            l.clip(to: Path(CGRect(x: 10 + cut * 66, y: 0, width: 100, height: 130)))
+            l.clip(to: Path(CGRect(x: 10 + cut * (peelX - 14), y: 0, width: max(0, peelX + 2 - (10 + cut * (peelX - 14))), height: 130)))
+            var fruit = l
+            fruit.translateBy(x: 48, y: 76)
+            fruit.scaleBy(x: 0.97, y: 0.86)
+            fruit.translateBy(x: -48, y: -76)
+            fruit.fill(body, with: .color(Food.bananaFlesh))
+        }
+        // The peel still on.
+        do {
+            var l = ctx
+            l.clip(to: Path(CGRect(x: peelX, y: 0, width: 100, height: 130)))
             l.fill(body, with: .color(Food.banana))
             l.stroke(underside, with: .color(Food.bananaShade), style: StrokeStyle(lineWidth: 5, lineCap: .round))
             l.stroke(shine, with: .color(.white.opacity(0.45)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             l.stroke(body, with: .color(Food.bananaShade), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
         }
-        if cut < 0.05 { dot(ctx, CGPoint(x: 14, y: 56), 3, Food.bananaTip) }
+        if f < 0.02 {
+            dot(ctx, CGPoint(x: 14, y: 56), 3, Food.bananaTip)
+        } else {
+            // Peel strips hanging down from where it's peeled to.
+            let drop = 10 + 24 * f
+            for (k, dx) in [CGFloat(-6), 2, 9].enumerated() {
+                var strip = Path()
+                let top = CGPoint(x: peelX + dx * 0.3, y: k == 0 ? 76 : (k == 1 ? 84 : 92))
+                strip.move(to: top)
+                strip.addQuadCurve(to: CGPoint(x: peelX + dx, y: top.y + drop),
+                                   control: CGPoint(x: peelX + dx * 1.6 - 4, y: top.y + drop * 0.45))
+                ctx.stroke(strip, with: .color(k == 1 ? Food.bananaShade : Food.banana),
+                           style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            }
+        }
         var stem = Path()
         stem.move(to: CGPoint(x: 81, y: 48))
         stem.addLine(to: CGPoint(x: 88, y: 34))
         ctx.stroke(stem, with: .color(Food.stem), style: StrokeStyle(lineWidth: 5, lineCap: .round))
         dot(ctx, CGPoint(x: 88, y: 34), 3, Food.bananaTip)
+        if peeling { return label(ctx, "Peeling…") }
         label(ctx, countLeft(n - b, "bite", "bites"))
     }
 

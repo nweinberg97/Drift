@@ -433,7 +433,16 @@ Also asked as: does temro send my data anywhere; is my data private; does it tra
 2. Ask in your own words, or browse by feature. Click **Show me on screen** on an answer: Temro shows you each step, then you try it. {@help.ask}
 3. For anything else, click **Support page** at the bottom of Help. {@help.support}
 
-Also asked as: help; get help; i'm stuck; contact support; contact; support; more help; talk to someone; email support; report a problem
+Also asked as: help; get help; i'm stuck; contact support; contact; support; more help; talk to someone; email support; 
+
+## How to report a bug
+
+1. Click the **Temro icon** in the menu bar and choose Help…. {@menubar.icon}
+2. Click **Report a bug** at the bottom of Help. {@help.report}
+3. Pick the part of Temro that isn't working, say what happened, and attach a screenshot if you have one. Temro writes it up as a short, clear email. {@help.report}
+4. Click **Open email draft**. It opens in your mail app, and nothing is sent until you press Send. Temro doesn't keep any of it. {@help.report}
+
+Also asked as: report a bug; found a bug; bug; bug report; something is broken; it crashed; temro crashed; send feedback; give feedback; feedback; report an issue; report a problem; something's wrong with temro; glitch; it's buggy; send you a screenshot; tell you about a problem; who do i tell about a bug
 
 ## Troubleshooting: I pressed ⌘T and nothing happened
 
