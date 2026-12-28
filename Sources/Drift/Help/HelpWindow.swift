@@ -375,7 +375,8 @@ struct HelpView: View {
             Image(systemName: "lock.fill")
                 .font(.system(size: 10))
                 .accessibilityHidden(true)
-            Text("Answered on this Mac. Nothing you type leaves it.")
+            Text("Nothing you type leaves this Mac.")
+                .lineLimit(1)
             Spacer()
             Button("Report a bug") { model.startReport() }
                 .buttonStyle(.plain)

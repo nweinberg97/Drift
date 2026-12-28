@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 enum BugReportMailer {
     static var version: String {
         let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        guard let short = info?["CFBundleShortVersionString"] as? String else { return "development build" }
         let build = info?["CFBundleVersion"] as? String
         return build.map { "\(short) (\($0))" } ?? short
     }
