@@ -158,8 +158,13 @@ enum FeatureChecks {
         let move = BreakCatalog.all.filter { $0.kind == .move }
         let walk = BreakCatalog.all.filter { $0.kind == .walk }
         check("At least 14 Move and 12 Walk breaks", move.count >= 14 && walk.count >= 12, "move \(move.count), walk \(walk.count)")
-        let risky = ["jump", "jack", "burpee", "high knee", "lunge", "plank", "sprint", "hamstring"]
-        let flagged = BreakCatalog.all.filter { ex in risky.contains { ex.name.lowercased().contains($0) } }.map(\.name)
+        // What you're told to do: the name and every on-screen step. ("Step jacks" are
+        // jacks without the jump, so the word "jack" alone isn't a problem.)
+        let risky = ["jump", "burpee", "high knee", "lunge", "plank", "sprint", "run in place", "hamstring"]
+        let flagged = BreakCatalog.all.filter { ex in
+            let said = ([ex.name] + ex.steps.map(\.cue.text)).joined(separator: " ").lowercased()
+            return risky.contains { said.contains($0) }
+        }.map(\.name)
         check("No jumping or risky moves in the library", flagged.isEmpty, flagged.joined(separator: ", "))
         let slugs = BreakCatalog.all.map(\.slug)
         check("Every break has its own id", Set(slugs).count == slugs.count)
