@@ -82,7 +82,10 @@ body.section .desk{min-height:520px;align-content:center}
 .segs i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--k)}
 .next{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;color:#a59b91}
 .next b{color:#f3eee7;font-weight:600}
-.btns{display:flex;gap:6px;margin-top:12px}
+.adj{display:flex;gap:2px;margin:8px -8px 0}
+.adj button{border:0;background:none;color:#a59b91;font:500 12.5px inherit;font-family:inherit;padding:4px 8px;border-radius:6px;cursor:pointer}
+.adj button:hover{background:rgba(255,255,255,.08);color:#f3eee7}
+.btns{display:flex;gap:6px;margin-top:8px}
 .btns button{border:0;border-radius:8px;height:32px;padding:0 13px;font-weight:600;font-size:13.5px;background:rgba(255,255,255,.08);color:#f3eee7;cursor:pointer}
 .btns button:hover{background:rgba(255,255,255,.14)}
 .btns .done{flex:1;background:var(--k);color:#1b1714}
@@ -287,7 +290,7 @@ const EX = {
   ],
   snack: [
     { viz:'apple', name:'An apple', area:'Fruit', why:'Fibre and a little natural sugar. Eat it away from the screen.', rep:[['Slow bite', 6, 'bite'], ['Chew, look around the room', 6, 'chew']], reps:8 },
-    { viz:'banana', name:'A banana', area:'Fruit', why:'Quick energy and potassium.', rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:6 },
+    { viz:'banana', name:'A banana', area:'Fruit', why:'Quick energy and potassium.', setup:['Peel it', 8, 'peel'], rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:6 },
     { viz:'nuts', name:'Handful of nuts', area:'Protein and fats', why:'A small handful, not the bag. Steady energy for hours.', rep:[['Take one', 5, 'bite'], ['Chew slowly', 5, 'chew']], reps:10 },
     { viz:'yogurt', name:'Greek yogurt', area:'Protein', why:'Protein that keeps you full until the next meal.', rep:[['A spoonful', 6, 'bite'], ['Savour it', 5, 'chew']], reps:8 },
     { viz:'carrots', name:'Carrots and hummus', area:'Vegetables', why:'Crunchy, filling, and the hummus adds protein.', rep:[['Dip and bite', 6, 'bite'], ['Chew', 5, 'chew']], reps:6 },
@@ -309,7 +312,8 @@ const EX = {
     { name:'Triangle breathing', area:'Steady', why:'In, hold, out, three counts each. Easy to remember.', rep:[['Breathe in', 3, 'in'], ['Hold', 3, 'hold'], ['Breathe out', 3, 'out']], reps:12 }
   ]
 };
-const LEN = { move:300, workout:300, walk:600, hydrate:180, snack:300, breathe:120 };
+// Breaks start at a minute, like the app; −1 / +1 min changes the one that's on.
+const LEN = { move:60, workout:60, walk:60, hydrate:60, snack:60, breathe:60 };
 
 /* Build a break: a routine of exercises that fills its length. */
 function expand(ex) {
@@ -334,7 +338,7 @@ function routine(kind, start = 0) {
 
 // On the landing page each card is one clear activity; in the app a Move or Workout break strings several together.
 const MULTI = k => !location.hash.startsWith('#stage-') && (k === 'move' || k === 'workout');
-let kind = 'move', plan = routine('move'), pi = 0, t = 0, speed = 1, back = null, offset = 0;
+let kind = 'move', plan = routine('move'), pi = 0, t = 0, speed = 1, back = null, offset = 0, adj = 0;
 const card = $('card'), desk = $('desk');
 $('kinds').innerHTML = Object.keys(EX).map(k => `<button type="button" data-k="${k}" style="--c:${COL[k]}" class="${k === kind ? 'on' : ''}"><i></i>${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
 
@@ -438,15 +442,15 @@ const VIZ = {
     const spots = [[74, 62], [28, 70], [70, 92], [32, 96], [52, 112], [50, 40], [80, 78], [22, 84]];
     const chew = x.c.pose === 'chew' ? 1 + .03 * Math.sin(x.t * 9) : 1;
     return `<svg viewBox="0 0 100 130" aria-hidden="true"><defs><mask id="bm"><rect width="100" height="130" fill="#fff"/>${spots.slice(0, bites).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="13" fill="#000"/>`).join('')}</mask></defs>
-      <g transform="translate(50 76) scale(${chew}) translate(-50 -76)"><path d="M50 46 C40 36 18 40 18 66 C18 92 36 114 50 108 C64 114 82 92 82 66 C82 40 60 36 50 46 Z" fill="${x.col}" mask="url(#bm)"/></g>
-      <path d="M50 46 C50 38 52 30 56 26" stroke="${x.col}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M55 32 C62 24 72 26 74 28 C68 34 60 36 55 32 Z" fill="${x.col}" fill-opacity=".6"/></svg>`;
+      <g mask="url(#bm)" transform="translate(50 76) scale(${chew}) translate(-50 -76)"><path d="M50 46 C40 36 18 40 18 66 C18 92 36 114 50 108 C64 114 82 92 82 66 C82 40 60 36 50 46 Z" fill="${F.red}"/><ellipse cx="68" cy="79" rx="12" ry="23" fill="${F.redShade}" fill-opacity=".45"/><ellipse cx="32.5" cy="65" rx="4.5" ry="9" fill="#fff" fill-opacity=".35"/></g>
+      <path d="M50 46 C50 38 52 30 56 26" stroke="${F.stem}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M55 32 C62 24 72 26 74 28 C68 34 60 36 55 32 Z" fill="${F.leaf}"/></svg>`;
   },
   nuts(x) {
     const taken = x.cues.slice(0, x.i).filter(c => c.pose === 'bite').length + (x.c.pose === 'bite' && x.ci > x.c.secs * .4 ? 1 : 0);
     const pile = [[50, 96], [38, 100], [62, 100], [44, 88], [56, 88], [30, 106], [70, 106], [50, 78], [40, 110], [60, 110]];
-    return `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="114" rx="40" ry="8" fill="${x.col}" fill-opacity=".18"/>
-      ${pile.slice(0, Math.max(0, pile.length - taken)).map(([a, b], k) => `<ellipse cx="${a}" cy="${b}" rx="8" ry="5.5" transform="rotate(${(k * 37) % 70 - 35} ${a} ${b})" fill="${x.col}" fill-opacity="${.65 + (k % 3) * .12}"/>`).join('')}
+    return `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="114" rx="40" ry="8" fill="#000" fill-opacity=".12"/>
+      ${pile.slice(0, Math.max(0, pile.length - taken)).map(([a, b], k) => `<g transform="translate(${a} ${b}) rotate(${(k * 37) % 70 - 35})"><path d="M-9 0 Q0 -11 8 0 Q0 11 -9 0Z" fill="${k % 2 ? F.nutDark : F.nut}"/><path d="M-5 -1 L4 -1" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" stroke-linecap="round"/></g>`).join('')}
       <text x="50" y="40" text-anchor="middle" font-size="11" font-weight="600" fill="${x.col}">${Math.max(0, pile.length - taken)} left</text></svg>`;
   }
 };
@@ -483,6 +487,8 @@ function walker(t0, col, scene, pace) {
 const bitesOf = x => x.cues.slice(0, x.i).filter(c => c.pose === 'bite').length + (x.c.pose === 'bite' && x.ci > x.c.secs * .4 ? 1 : 0);
 const totalBites = x => x.cues.filter(c => c.pose === 'bite').length;
 const label = (txt, col, y = 126) => `<text x="50" y="${y}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}">${txt}</text>`;
+// Snacks are drawn in their own colours, so a banana looks like a banana.
+const F = { red:'#c8312f', redShade:'#a02226', stem:'#6e4c30', leaf:'#60a040', banana:'#f4d03f', bananaShade:'#deac22', bananaTip:'#5c4024', bananaFlesh:'#faf0c8', blue:'#3e4c8c', blueLight:'#8c96c8', rasp:'#ce3046', bowl:'#f7f4ef', rim:'#96a0ac', orange:'#f28c28', orangeDeep:'#e27018', pith:'#fce2be', nut:'#a46a3a', nutDark:'#84522c', carrot:'#ee7a22', carrotTip:'#f6a050', hummus:'#e9dcc0', hummusTop:'#d6be8c', dish:'#aaa092', cup:'#8e9aa6', spoon:'#a7adb4', yogurt:'#faf8f4', eggWhite:'#faf8f2', eggEdge:'#cdc8be', yolk:'#f4b63a', pod:'#70a83e', bean:'#9ccc5c', choc:'#623e2a', chocDark:'#4a2e20', rind:'#48883a', flesh:'#dcf0c8', seed:'#b0d696', rice:'#ead6aa', peanut:'#ba7c3e' };
 const svg = inner => `<svg viewBox="0 0 100 130" aria-hidden="true">${inner}</svg>`;
 function biteMask(id, n, spots) { return `<mask id="${id}"><rect width="100" height="130" fill="#fff"/>${spots.slice(0, n).map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r || 12}" fill="#000"/>`).join('')}</mask>`; }
 const TINT = { water: ['#8ec3ea', .7], sparkling: ['#bfe3f7', .6], lemon: ['#f3e48a', .55], cucumber: ['#a9dcb0', .55], coconut: ['#efe7d6', .75], mint: ['#9fd8a8', .8], chamomile: ['#f1cd72', .85], green: ['#b9cf7a', .85], ginger: ['#f0c48c', .8] };
@@ -524,51 +530,57 @@ Object.assign(VIZ, {
   },
   banana(x) {
     const b = bitesOf(x), n = totalBites(x), cut = Math.min(1, b / n);
-    return svg(`<defs><clipPath id="bn"><rect x="${10 + cut * 76}" y="0" width="100" height="130"/></clipPath></defs>
-      <path clip-path="url(#bn)" d="M14 58 C26 96 70 108 90 76 C92 72 88 70 86 72 C68 92 34 84 22 54 Z" fill="${x.col}"/>
-      <path d="M14 58 l-4 -6" stroke="${x.col}" stroke-width="4" stroke-linecap="round" opacity="${cut < .05 ? 1 : 0}"/>${label(`${n - b} bites left`, x.col)}`);
+    const peeling = x.c.pose === 'peel', f = peeling ? Math.min(1, x.ci / x.c.secs) : 1, px = 12 + 48 * f;
+    const body = 'M14 56 C22 104 74 102 82 46 C70 76 32 82 14 56 Z';
+    const fx = 10 + cut * (px - 14), drop = 10 + 24 * f;
+    const strips = f < .02 ? `<circle cx="14" cy="56" r="3" fill="${F.bananaTip}"/>` : [[-6, 76], [2, 84], [9, 92]].map(([dx, y], k) => `<path d="M${px + dx * .3} ${y} Q${px + dx * 1.6 - 4} ${y + drop * .45} ${px + dx} ${y + drop}" stroke="${k === 1 ? F.bananaShade : F.banana}" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('');
+    return svg(`<defs><clipPath id="bnf"><rect x="${fx}" y="0" width="${Math.max(0, px + 2 - fx)}" height="130"/></clipPath><clipPath id="bnp"><rect x="${px}" y="0" width="100" height="130"/></clipPath></defs>
+      <g clip-path="url(#bnf)"><path d="${body}" fill="${F.bananaFlesh}" transform="translate(48 76) scale(.97 .86) translate(-48 -76)"/></g>
+      <g clip-path="url(#bnp)"><path d="${body}" fill="${F.banana}" stroke="${F.bananaShade}" stroke-width="1.5"/><path d="M18 64 C28 100 72 98 80 52" stroke="${F.bananaShade}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M26 66 C38 80 58 78 70 60" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+      ${strips}<path d="M81 48 L88 34" stroke="${F.stem}" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="34" r="3" fill="${F.bananaTip}"/>${label(peeling ? 'Peeling…' : `${n - b} bites left`, x.col)}`);
   },
   berries(x) {
     const b = bitesOf(x), spots = [[38,82],[50,78],[62,82],[44,88],[56,88],[32,90],[68,90],[50,70],[40,74],[60,74],[50,90],[44,96],[56,96],[38,96],[62,96],[50,64],[44,66],[56,66]];
     const left = Math.max(0, spots.length - b * 2);
-    return svg(`<path d="M18 90 Q50 128 82 90 Z" fill="${x.col}" fill-opacity=".25" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
-      ${spots.slice(0, left).map(([a, c], k) => `<circle cx="${a}" cy="${c}" r="5.5" fill="${x.col}" fill-opacity="${.65 + (k % 3) * .12}"/>`).join('')}`);
+    return svg(`${spots.slice(0, left).map(([a, c], k) => k % 3 === 1 ? `<circle cx="${a}" cy="${c}" r="5.5" fill="${F.rasp}"/>` : `<circle cx="${a}" cy="${c}" r="5.5" fill="${F.blue}"/><circle cx="${a}" cy="${c - 2.5}" r="1.3" fill="${F.blueLight}"/>`).join('')}
+      <path d="M18 90 Q50 128 82 90 Z" fill="${F.bowl}" stroke="${F.rim}" stroke-width="3" stroke-linejoin="round"/>`);
   },
   orange(x) {
-    if (x.c.pose === 'peel') { const f = Math.min(1, x.ci / x.c.secs); return svg(`<circle cx="50" cy="68" r="34" fill="${x.col}" fill-opacity="${.9 - .4 * f}"/><path d="M50 34 a34 34 0 0 1 ${34 * Math.sin(f * 6.28)} ${34 - 34 * Math.cos(f * 6.28)}" fill="none" stroke="${x.col}" stroke-width="6" stroke-linecap="round" opacity=".6"/>${label('Peeling…', x.col)}`); }
+    if (x.c.pose === 'peel') { const f = Math.min(1, x.ci / x.c.secs); return svg(`<circle cx="50" cy="68" r="34" fill="${F.orange}"/><circle cx="50" cy="68" r="30" fill="${F.pith}" fill-opacity="${f * .9}"/><path d="M50 34 a34 34 0 ${f > .5 ? 1 : 0} 1 ${34 * Math.sin(f * 6.28)} ${34 - 34 * Math.cos(f * 6.28)}" fill="none" stroke="${F.orangeDeep}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="35" r="3" fill="${F.leaf}"/>${label('Peeling…', x.col)}`); }
     const b = bitesOf(x), n = 10, left = Math.max(0, n - b);
-    return svg(`${Array.from({ length: left }, (_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2, a2 = a + Math.PI * 2 / n - .08; return `<path d="M50 68 L${50 + 34 * Math.cos(a)} ${68 + 34 * Math.sin(a)} A34 34 0 0 1 ${50 + 34 * Math.cos(a2)} ${68 + 34 * Math.sin(a2)} Z" fill="${x.col}" fill-opacity="${.7 + (k % 2) * .15}"/>`; }).join('')}${label(`${left} segments left`, x.col)}`);
+    return svg(`${Array.from({ length: left }, (_, k) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2, a2 = a + Math.PI * 2 / n - .08; return `<path d="M50 68 L${50 + 34 * Math.cos(a)} ${68 + 34 * Math.sin(a)} A34 34 0 0 1 ${50 + 34 * Math.cos(a2)} ${68 + 34 * Math.sin(a2)} Z" fill="${k % 2 ? F.orangeDeep : F.orange}" stroke="${F.pith}" stroke-width="1.5" stroke-linejoin="round"/>`; }).join('')}${label(`${left} segments left`, x.col)}`);
   },
   carrots(x) {
     const b = bitesOf(x), n = totalBites(x), left = Math.max(0, n - b);
-    return svg(`<ellipse cx="66" cy="96" rx="22" ry="10" fill="#e9dcc0" stroke="${x.col}" stroke-width="2.5"/><ellipse cx="66" cy="94" rx="15" ry="5" fill="#d8c08f"/>
-      ${Array.from({ length: left }, (_, k) => `<path d="M${16 + k * 7} ${106} L${26 + k * 7} ${46 + (k % 2) * 6} L${30 + k * 7} ${48 + (k % 2) * 6} L${22 + k * 7} 108 Z" fill="${x.col}"/>`).join('')}${label(`${left} left`, x.col)}`);
+    return svg(`<ellipse cx="66" cy="96" rx="22" ry="10" fill="${F.hummus}" stroke="${F.dish}" stroke-width="2.5"/><ellipse cx="66" cy="94" rx="15" ry="5" fill="${F.hummusTop}"/>
+      ${Array.from({ length: left }, (_, k) => `<path d="M${16 + k * 7} ${106} L${26 + k * 7} ${46 + (k % 2) * 6} L${30 + k * 7} ${48 + (k % 2) * 6} L${22 + k * 7} 108 Z" fill="${F.carrot}"/><path d="M${25 + k * 7} ${52 + (k % 2) * 6} L${30 + k * 7} ${48 + (k % 2) * 6}" stroke="${F.carrotTip}" stroke-width="2" stroke-linecap="round"/>`).join('')}${label(`${left} left`, x.col)}`);
   },
   yogurt(x) {
     const b = bitesOf(x), n = totalBites(x), level = 1 - b / n, top = 50, bot = 108, h = (bot - top - 6) * level;
-    return svg(`<defs><clipPath id="yg"><path d="M26 ${top} L74 ${top} L68 ${bot} L32 ${bot} Z"/></clipPath></defs><rect x="20" y="${bot - h}" width="60" height="${h}" fill="#f4efe6" clip-path="url(#yg)"/>
-      <path d="M26 ${top} L74 ${top} L68 ${bot} L32 ${bot} Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/>
-      <g transform="rotate(${x.c.pose === 'bite' ? -10 : 20} 70 40)"><ellipse cx="70" cy="${x.c.pose === 'bite' ? 30 : 44}" rx="6" ry="4" fill="${x.col}"/><line x1="72" y1="${x.c.pose === 'bite' ? 32 : 46}" x2="88" y2="${x.c.pose === 'bite' ? 6 : 18}" stroke="${x.col}" stroke-width="3" stroke-linecap="round"/></g>${label(`${n - b} spoonfuls left`, x.col)}`);
+    const berries = h > 8 ? [0, 1, 2].map(k => `<circle cx="${40 + k * 10}" cy="${bot - h + 3}" r="3.2" fill="${F.blue}" clip-path="url(#yg)"/>`).join('') : '';
+    return svg(`<defs><clipPath id="yg"><path d="M26 ${top} L74 ${top} L68 ${bot} L32 ${bot} Z"/></clipPath></defs><rect x="20" y="${top}" width="60" height="${bot - top}" fill="#fff" fill-opacity=".5" clip-path="url(#yg)"/><rect x="20" y="${bot - h}" width="60" height="${h}" fill="${F.yogurt}" clip-path="url(#yg)"/>${berries}
+      <path d="M26 ${top} L74 ${top} L68 ${bot} L32 ${bot} Z" fill="none" stroke="${F.cup}" stroke-width="3" stroke-linejoin="round"/>
+      <g transform="rotate(${x.c.pose === 'bite' ? -10 : 20} 70 40)"><ellipse cx="70" cy="${x.c.pose === 'bite' ? 30 : 44}" rx="6" ry="4" fill="${F.spoon}"/><line x1="72" y1="${x.c.pose === 'bite' ? 32 : 46}" x2="88" y2="${x.c.pose === 'bite' ? 6 : 18}" stroke="${F.spoon}" stroke-width="3" stroke-linecap="round"/></g>${label(`${n - b} spoonfuls left`, x.col)}`);
   },
   egg(x) {
     const b = bitesOf(x);
-    return svg(`<defs>${biteMask('em', b, [[50, 30, 16], [36, 54, 14], [64, 62, 14], [50, 90, 18]])}</defs><g mask="url(#em)"><ellipse cx="50" cy="66" rx="26" ry="34" fill="#f6f1e7"/><circle cx="50" cy="70" r="13" fill="${x.col}"/></g>${label(`${4 - b} bites left`, x.col)}`);
+    return svg(`<defs>${biteMask('em', b, [[50, 30, 16], [36, 54, 14], [64, 62, 14], [50, 90, 18]])}</defs><g mask="url(#em)"><ellipse cx="50" cy="66" rx="26" ry="34" fill="${F.eggWhite}" stroke="${F.eggEdge}" stroke-width="2.5"/><circle cx="50" cy="70" r="13" fill="${F.yolk}"/></g>${label(`${4 - b} bites left`, x.col)}`);
   },
   edamame(x) {
     const b = bitesOf(x), left = Math.max(0, 8 - b);
-    return svg(`<ellipse cx="50" cy="104" rx="40" ry="9" fill="${x.col}" fill-opacity=".18"/>${Array.from({ length: left }, (_, k) => { const cx = 26 + (k % 4) * 16, cy = 58 + Math.floor(k / 4) * 24; return `<g transform="rotate(${(k * 29) % 50 - 25} ${cx} ${cy})"><rect x="${cx - 7}" y="${cy - 16}" width="14" height="32" rx="7" fill="${x.col}" fill-opacity=".8"/>${[0, 1, 2].map(j => `<circle cx="${cx}" cy="${cy - 9 + j * 9}" r="3.6" fill="${x.col}"/>`).join('')}</g>`; }).join('')}${label(`${left} pods left`, x.col)}`);
+    return svg(`<ellipse cx="50" cy="104" rx="40" ry="9" fill="#000" fill-opacity=".12"/>${Array.from({ length: left }, (_, k) => { const cx = 26 + (k % 4) * 16, cy = 58 + Math.floor(k / 4) * 24; return `<g transform="rotate(${(k * 29) % 50 - 25} ${cx} ${cy})"><rect x="${cx - 7}" y="${cy - 16}" width="14" height="32" rx="7" fill="${F.pod}"/>${[0, 1, 2].map(j => `<circle cx="${cx}" cy="${cy - 9 + j * 9}" r="3.6" fill="${F.bean}"/>`).join('')}</g>`; }).join('')}${label(`${left} pods left`, x.col)}`);
   },
   chocolate(x) {
     const b = bitesOf(x), melt = x.c.pose === 'bite' ? Math.min(1, x.ci / x.c.secs) : 0;
-    return svg(`${[0, 1].map(k => k < 2 - b ? `<g transform="translate(${22 + k * 30} ${46 + (k === 2 - b - 1 ? melt * 6 : 0)}) scale(${k === 2 - b - 1 ? 1 - melt * .5 : 1})"><rect width="26" height="26" rx="3" fill="${x.col}"/><rect x="4" y="4" width="18" height="18" rx="2" fill="#000" fill-opacity=".18"/></g>` : '').join('')}${label(`${2 - b} ${2 - b === 1 ? 'square' : 'squares'} left`, x.col, 110)}`);
+    return svg(`${[0, 1].map(k => k < 2 - b ? `<g transform="translate(${22 + k * 30} ${46 + (k === 2 - b - 1 ? melt * 6 : 0)}) scale(${k === 2 - b - 1 ? 1 - melt * .5 : 1})"><rect width="26" height="26" rx="3" fill="${F.choc}"/><rect x="4" y="4" width="18" height="18" rx="2" fill="${F.chocDark}"/></g>` : '').join('')}${label(`${2 - b} ${2 - b === 1 ? 'square' : 'squares'} left`, x.col, 110)}`);
   },
   cucumber(x) {
     const b = bitesOf(x), left = Math.max(0, 10 - b);
-    return svg(`${Array.from({ length: left }, (_, k) => { const cx = 24 + (k % 4) * 17 + (Math.floor(k / 4) % 2) * 8, cy = 50 + Math.floor(k / 4) * 22; return `<circle cx="${cx}" cy="${cy}" r="9" fill="#d9f0d4" stroke="${x.col}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="${x.col}" fill-opacity=".35"/>`; }).join('')}${label(`${left} slices left`, x.col)}`);
+    return svg(`${Array.from({ length: left }, (_, k) => { const cx = 24 + (k % 4) * 17 + (Math.floor(k / 4) % 2) * 8, cy = 50 + Math.floor(k / 4) * 22; return `<circle cx="${cx}" cy="${cy}" r="9" fill="${F.flesh}" stroke="${F.rind}" stroke-width="3"/>${[0, 1, 2].map(j => `<circle cx="${cx + 3 * Math.cos(j * 2.094)}" cy="${cy + 3 * Math.sin(j * 2.094)}" r="1.3" fill="${F.seed}"/>`).join('')}`; }).join('')}${label(`${left} slices left`, x.col)}`);
   },
   ricecake(x) {
     const b = bitesOf(x);
-    return svg(`<defs>${biteMask('rc', b, [[80, 52, 14], [22, 70, 14], [78, 92, 14], [30, 104, 16], [50, 40, 16]])}</defs><g mask="url(#rc)"><circle cx="50" cy="72" r="34" fill="#efe3c8"/><circle cx="50" cy="72" r="28" fill="${x.col}" fill-opacity=".6"/>${Array.from({ length: 14 }, (_, k) => `<circle cx="${30 + (k * 13) % 40}" cy="${54 + (k * 17) % 36}" r="1.5" fill="#fff" fill-opacity=".5"/>`).join('')}</g>${label(`${5 - b} bites left`, x.col)}`);
+    return svg(`<defs>${biteMask('rc', b, [[80, 52, 14], [22, 70, 14], [78, 92, 14], [30, 104, 16], [50, 40, 16]])}</defs><g mask="url(#rc)"><circle cx="50" cy="72" r="34" fill="${F.rice}"/><circle cx="50" cy="72" r="28" fill="${F.peanut}"/>${Array.from({ length: 14 }, (_, k) => `<circle cx="${30 + (k * 13) % 40}" cy="${54 + (k * 17) % 36}" r="1.5" fill="#fff" fill-opacity=".35"/>`).join('')}</g>${label(`${5 - b} bites left`, x.col)}`);
   }
 });
 
@@ -583,7 +595,7 @@ const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 function frame() {
   const col = COL[kind];
   if (back !== null) return;
-  const total = LEN[kind], left = Math.max(0, total - t);
+  const total = LEN[kind] + adj, left = Math.max(0, total - t);
   while (pi < plan.length - 1 && t >= exStart(pi + 1)) pi++;
   const cur = plan[pi], into = t - exStart(pi), ex = cur.ex;
   // loop a single-exercise break's cues across the whole break
@@ -610,6 +622,7 @@ function frame() {
     card.innerHTML = `<div class="top"><span class="ic"></span><b></b><span class="area"></span><span class="tm"></span></div>
     <div class="body"><div class="fig"></div><div><div class="ex"></div><div class="why"></div><div class="cue"></div><div class="rep"></div></div></div>
     <div class="segs"></div><div class="next"></div>
+    <div class="adj"><button type="button" data-a="minus">−1 min</button><button type="button" data-a="plus">+1 min</button></div>
     <div class="btns"><button type="button" class="done" data-a="done">Done</button><button type="button" data-a="swap">Swap</button><button type="button" data-a="skip">Skip</button></div><div class="safe"></div>`;
   }
   const q = sel => card.querySelector(sel);
@@ -639,7 +652,7 @@ function renderBack() {
   card.innerHTML = `<div class="back"><span class="dot"></span><span><b>Editing</b><br><span style="color:#a59b91;font-size:13px">Back to work. The rising chime means go.</span></span><span class="tm">${clock(back)}</span></div><button class="again" type="button" data-a="again">Take another break</button>`;
 }
 function setKind(k) {
-  kind = k; offset = 0; plan = routine(k); pi = 0; t = 0; back = null;
+  kind = k; offset = 0; adj = 0; plan = routine(k); pi = 0; t = 0; back = null;
   desk.style.setProperty('--k', COL[k]);
   document.querySelectorAll('#kinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   frame();
@@ -648,6 +661,11 @@ $('kinds').addEventListener('click', e => { const b = e.target.closest('button')
 card.addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
   if (a === 'done' || a === 'skip') finish();
+  if (a === 'plus' || a === 'minus') {
+    const d = a === 'plus' ? 60 : -60, left = LEN[kind] + adj - t;
+    if (d < 0 && left <= 61) return;
+    adj += d; const last = plan[plan.length - 1]; last.d = Math.max(5, last.d + d); frame.planKey = null; frame();
+  }
   if (a === 'again') setKind(kind);
   if (a === 'swap') {
     const list = EX[kind], cur = plan[pi].ex, used = new Set(plan.map(p => p.ex));
@@ -660,7 +678,7 @@ $('cat').addEventListener('click', e => {
   const b = e.target.closest('[data-c]'); if (!b) return;
   const pick = EX[kind][+b.dataset.c]; back = null;
   if (MULTI(kind)) { const st = exStart(pi); plan[pi] = { ex: pick, d: Math.min(dur(pick), plan[pi].d + 30) }; t = st; }
-  else { plan = [{ ex: pick, d: LEN[kind] }]; pi = 0; t = 0; }
+  else { plan = [{ ex: pick, d: LEN[kind] + adj }]; pi = 0; t = 0; }
   frame.planKey = null; card.innerHTML = ''; frame();
   document.querySelector('#desk').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
