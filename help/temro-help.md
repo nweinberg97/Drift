@@ -308,7 +308,7 @@ Also asked as: end break; finish break; skip break; stop the break; back to work
 1. Click the **Temro icon** in the menu bar and choose Breaks…. {@menubar.icon}
 2. Pick a **kind** on the left (Move, Walk, Breathe…). One break shows with its moving picture. {@breaks.sidebar}
 3. Click **Swap** to see the next one. {@breaks.swap}
-4. Click **Start a 5 min break** (the length depends on the kind) to take it now. {@breaks.start}
+4. Click **Start a 1 min break** to take it now. Change its length with −1 min / +1 min. {@breaks.start}
 
 Also asked as: breaks window; see all breaks; browse breaks; list of stretches; what breaks are there; break library; start a break now; take a break now; show me the exercises; what breaks are there; browse stretches; list of exercises; all the stretches
 

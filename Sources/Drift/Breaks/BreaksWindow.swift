@@ -51,7 +51,7 @@ struct BreaksHomeView: View {
 
     private var list: [BreakExercise] { BreakCatalog.all.filter { $0.kind == kind } }
     private var exercise: BreakExercise { list[min(index, list.count - 1)] }
-    private var length: TimeInterval { BreakCatalog.length[kind] ?? 300 }
+    private var length: TimeInterval { BreakCatalog.length[kind] ?? 60 }
 
     private static let blurbs: [BreakKind: String] = [
         .move: "Stretches for your desk",

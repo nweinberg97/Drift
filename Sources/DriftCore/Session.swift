@@ -39,8 +39,8 @@ public struct TimeBlock: Codable, Equatable, Sendable {
         TimeBlock(name: kind.map { "\($0.title) break" } ?? "Break", seconds: seconds, isBreak: true, breakKind: kind)
     }
 
-    /// How long a break added with one click lasts: 10 minutes for a walk, 5 otherwise.
-    public static func breakLength(_ kind: BreakKind?) -> TimeInterval { kind == .walk ? 600 : 300 }
+    /// How long a break added with one click lasts: a minute. Change it on the break with −1 / +1.
+    public static func breakLength(_ kind: BreakKind?) -> TimeInterval { 60 }
 }
 
 /// What a time block's ⋯ menu can do, in the planner and in a running session.

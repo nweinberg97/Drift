@@ -97,7 +97,7 @@ struct BreakExercise: Identifiable, Equatable {
 
 enum BreakCatalog {
     /// Suggested break lengths, in seconds.
-    static let length: [BreakKind: TimeInterval] = [.move: 300, .workout: 300, .walk: 600, .hydrate: 180, .snack: 300, .breathe: 120]
+    static let length: [BreakKind: TimeInterval] = [.move: 60, .workout: 60, .walk: 60, .hydrate: 60, .snack: 60, .breathe: 60]
 
     /// The kinds whose activities are movements, which get a safety note.
     static func isExercise(_ kind: BreakKind) -> Bool { kind == .move || kind == .workout }

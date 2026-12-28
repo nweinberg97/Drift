@@ -313,7 +313,7 @@
  "breaks.start": {
   "place": "breaks",
   "say": "Start a break",
-  "shows": "The break starts in the widget, with its moving picture and a clock."
+  "shows": "A 1 minute break starts in the widget, with its moving picture and a clock. Use −1 min / +1 min to change it."
  },
  "help.ask": {
   "place": "help",

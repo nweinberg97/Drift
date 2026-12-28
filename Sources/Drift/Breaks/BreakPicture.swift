@@ -620,6 +620,29 @@ private struct BreakDraw {
 
     // MARK: Snacks
 
+    /// Snacks are drawn in their own colours, so a banana looks like a banana.
+    private enum Food {
+        static func rgb(_ r: Int, _ g: Int, _ b: Int) -> Color {
+            Color(red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255)
+        }
+        static let appleRed = rgb(200, 49, 47), appleShade = rgb(160, 34, 38)
+        static let stem = rgb(110, 76, 48), leaf = rgb(96, 160, 64)
+        static let banana = rgb(244, 208, 63), bananaShade = rgb(222, 172, 34), bananaTip = rgb(92, 64, 36)
+        static let blueberry = rgb(62, 76, 140), raspberry = rgb(206, 48, 70), berryLight = rgb(140, 150, 200)
+        static let bowl = rgb(247, 244, 239), bowlRim = rgb(150, 160, 172)
+        static let orange = rgb(242, 140, 40), orangeDeep = rgb(226, 112, 24), pith = rgb(252, 226, 190)
+        static let nut = rgb(164, 106, 58), nutDark = rgb(132, 82, 44)
+        static let carrot = rgb(238, 122, 34), carrotTip = rgb(246, 160, 80)
+        static let hummus = rgb(233, 220, 192), hummusTop = rgb(214, 190, 140), dish = rgb(170, 160, 146)
+        static let cup = rgb(142, 154, 166), spoon = rgb(167, 173, 180), yogurt = rgb(250, 248, 244)
+        static let eggWhite = rgb(250, 248, 242), eggEdge = rgb(205, 200, 190), yolk = rgb(244, 182, 58)
+        static let pod = rgb(112, 168, 62), bean = rgb(156, 204, 92)
+        static let chocolate = rgb(98, 62, 42), chocolateDark = rgb(74, 46, 32)
+        static let rind = rgb(72, 136, 58), flesh = rgb(220, 240, 200), seed = rgb(176, 214, 150)
+        static let rice = rgb(234, 214, 170), peanut = rgb(186, 124, 62)
+        static let shadow = Color.black.opacity(0.08)
+    }
+
     private func apple(_ ctx: Pen) {
         let spots: [(CGFloat, CGFloat, CGFloat)] = [(74, 62, 13), (28, 70, 13), (70, 92, 13), (32, 96, 13), (52, 112, 13), (50, 40, 13), (80, 78, 13), (22, 84, 13)]
         let chew = cue.pose == "chew" ? 1 + 0.03 * CGFloat(sin(t * 9)) : 1
@@ -635,33 +658,51 @@ private struct BreakDraw {
             g.translateBy(x: 50, y: 76)
             g.scaleBy(x: chew, y: chew)
             g.translateBy(x: -50, y: -76)
-            g.fill(body, with: .color(color))
+            g.fill(body, with: .color(Food.appleRed))
+            // A darker side and a shine, so it reads as round.
+            g.fill(Path(ellipseIn: CGRect(x: 56, y: 56, width: 24, height: 46)), with: .color(Food.appleShade.opacity(0.45)))
+            g.fill(Path(ellipseIn: CGRect(x: 28, y: 56, width: 9, height: 18)), with: .color(.white.opacity(0.35)))
         }
         var stem = Path()
         stem.move(to: CGPoint(x: 50, y: 46))
         stem.addCurve(to: CGPoint(x: 56, y: 26), control1: CGPoint(x: 50, y: 38), control2: CGPoint(x: 52, y: 30))
-        ctx.stroke(stem, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        ctx.stroke(stem, with: .color(Food.stem), style: StrokeStyle(lineWidth: 3, lineCap: .round))
         var leaf = Path()
         leaf.move(to: CGPoint(x: 55, y: 32))
         leaf.addCurve(to: CGPoint(x: 74, y: 28), control1: CGPoint(x: 62, y: 24), control2: CGPoint(x: 72, y: 26))
         leaf.addCurve(to: CGPoint(x: 55, y: 32), control1: CGPoint(x: 68, y: 34), control2: CGPoint(x: 60, y: 36))
-        ctx.fill(leaf, with: .color(color.opacity(0.6)))
+        ctx.fill(leaf, with: .color(Food.leaf))
     }
 
     private func banana(_ ctx: Pen) {
         let n = max(1, total("bite")), b = count("bite"), cut = CGFloat(min(1, Double(b) / Double(n)))
-        var p = Path()
-        p.move(to: CGPoint(x: 14, y: 58))
-        p.addCurve(to: CGPoint(x: 90, y: 76), control1: CGPoint(x: 26, y: 96), control2: CGPoint(x: 70, y: 108))
-        p.addCurve(to: CGPoint(x: 86, y: 72), control1: CGPoint(x: 92, y: 72), control2: CGPoint(x: 88, y: 70))
-        p.addCurve(to: CGPoint(x: 22, y: 54), control1: CGPoint(x: 68, y: 92), control2: CGPoint(x: 34, y: 84))
-        p.closeSubpath()
+        // A thick crescent: the tip on the left, the stem on the right.
+        var body = Path()
+        body.move(to: CGPoint(x: 14, y: 56))
+        body.addCurve(to: CGPoint(x: 82, y: 46), control1: CGPoint(x: 22, y: 104), control2: CGPoint(x: 74, y: 102))
+        body.addCurve(to: CGPoint(x: 14, y: 56), control1: CGPoint(x: 70, y: 76), control2: CGPoint(x: 32, y: 82))
+        body.closeSubpath()
+        var underside = Path()
+        underside.move(to: CGPoint(x: 18, y: 64))
+        underside.addCurve(to: CGPoint(x: 80, y: 52), control1: CGPoint(x: 28, y: 100), control2: CGPoint(x: 72, y: 98))
+        var shine = Path()
+        shine.move(to: CGPoint(x: 26, y: 66))
+        shine.addCurve(to: CGPoint(x: 70, y: 60), control1: CGPoint(x: 38, y: 80), control2: CGPoint(x: 58, y: 78))
         do {
             var l = ctx
-            l.clip(to: Path(CGRect(x: 10 + cut * 76, y: 0, width: 100, height: 130)))
-            l.fill(p, with: .color(color))
+            // Eaten from the tip end, bite by bite.
+            l.clip(to: Path(CGRect(x: 10 + cut * 66, y: 0, width: 100, height: 130)))
+            l.fill(body, with: .color(Food.banana))
+            l.stroke(underside, with: .color(Food.bananaShade), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            l.stroke(shine, with: .color(.white.opacity(0.45)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            l.stroke(body, with: .color(Food.bananaShade), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
         }
-        if cut < 0.05 { line(ctx, CGPoint(x: 14, y: 58), CGPoint(x: 10, y: 52), 4) }
+        if cut < 0.05 { dot(ctx, CGPoint(x: 14, y: 56), 3, Food.bananaTip) }
+        var stem = Path()
+        stem.move(to: CGPoint(x: 81, y: 48))
+        stem.addLine(to: CGPoint(x: 88, y: 34))
+        ctx.stroke(stem, with: .color(Food.stem), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+        dot(ctx, CGPoint(x: 88, y: 34), 3, Food.bananaTip)
         label(ctx, countLeft(n - b, "bite", "bites"))
     }
 
@@ -671,20 +712,32 @@ private struct BreakDraw {
         bowl.move(to: CGPoint(x: 18, y: 90))
         bowl.addQuadCurve(to: CGPoint(x: 82, y: 90), control: CGPoint(x: 50, y: 128))
         bowl.closeSubpath()
-        ctx.fill(bowl, with: .color(color.opacity(0.25)))
-        ctx.stroke(bowl, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
         let left = max(0, spots.count - count("bite") * 2)
-        for (k, s) in spots.prefix(left).enumerated() { dot(ctx, CGPoint(x: s.0, y: s.1), 5.5, color.opacity(0.65 + Double(k % 3) * 0.12)) }
+        for (k, s) in spots.prefix(left).enumerated() {
+            let c = CGPoint(x: s.0, y: s.1)
+            if k % 3 == 1 {
+                dot(ctx, c, 5.5, Food.raspberry)
+                dot(ctx, CGPoint(x: c.x - 1.5, y: c.y - 1.5), 1.4, .white.opacity(0.5))
+            } else {
+                dot(ctx, c, 5.5, Food.blueberry)
+                dot(ctx, CGPoint(x: c.x, y: c.y - 2.5), 1.3, Food.berryLight)
+            }
+        }
+        ctx.fill(bowl, with: .color(Food.bowl))
+        ctx.stroke(bowl, with: .color(Food.bowlRim), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
     }
 
     private func orange(_ ctx: Pen) {
         let c = CGPoint(x: 50, y: 68)
         if cue.pose == "peel" {
             let f = min(1, into / cue.secs)
-            dot(ctx, c, 34, color.opacity(0.9 - 0.4 * f))
+            dot(ctx, c, 34, Food.orange)
+            // The peel comes away, showing the pale fruit under it.
+            dot(ctx, c, 30, Food.pith.opacity(Double(f) * 0.9))
             var peel = Path()
             peel.addLines(arc(c, 34, from: -Double.pi / 2, to: -Double.pi / 2 + f * 2 * Double.pi, steps: 24))
-            ctx.stroke(peel, with: .color(color.opacity(0.6)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            ctx.stroke(peel, with: .color(Food.orangeDeep), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            dot(ctx, CGPoint(x: 50, y: 35), 3, Food.leaf)
             return label(ctx, "Peeling…")
         }
         let n = 10, left = max(0, n - count("bite"))
@@ -694,29 +747,39 @@ private struct BreakDraw {
             p.move(to: c)
             p.addLines([c] + arc(c, 34, from: a, to: a + Double.pi * 2 / Double(n) - 0.08, steps: 6))
             p.closeSubpath()
-            ctx.fill(p, with: .color(color.opacity(0.7 + Double(k % 2) * 0.15)))
+            ctx.fill(p, with: .color(k % 2 == 0 ? Food.orange : Food.orangeDeep))
+            ctx.stroke(p, with: .color(Food.pith), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
         }
         label(ctx, countLeft(left, "segment", "segments"))
     }
 
     private func nuts(_ ctx: Pen) {
         let pile: [(CGFloat, CGFloat)] = [(50, 96), (38, 100), (62, 100), (44, 88), (56, 88), (30, 106), (70, 106), (50, 78), (40, 110), (60, 110)]
-        ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 106, width: 80, height: 16)), with: .color(color.opacity(0.18)))
+        ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 106, width: 80, height: 16)), with: .color(Food.shadow))
         let left = max(0, pile.count - count("bite"))
         for (k, s) in pile.prefix(left).enumerated() {
             var g = ctx
             g.translateBy(x: s.0, y: s.1)
             g.rotate(by: .degrees(Double((k * 37) % 70 - 35)))
-            g.fill(Path(ellipseIn: CGRect(x: -8, y: -5.5, width: 16, height: 11)), with: .color(color.opacity(0.65 + Double(k % 3) * 0.12)))
+            // An almond: pointed at one end, with a lighter ridge.
+            var almond = Path()
+            almond.move(to: CGPoint(x: -9, y: 0))
+            almond.addQuadCurve(to: CGPoint(x: 8, y: 0), control: CGPoint(x: 0, y: -11))
+            almond.addQuadCurve(to: CGPoint(x: -9, y: 0), control: CGPoint(x: 0, y: 11))
+            g.fill(almond, with: .color(k % 2 == 0 ? Food.nut : Food.nutDark))
+            var ridge = Path()
+            ridge.move(to: CGPoint(x: -5, y: -1))
+            ridge.addLine(to: CGPoint(x: 4, y: -1))
+            g.stroke(ridge, with: .color(.white.opacity(0.25)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
         }
         label(ctx, "\(left) left", y: 40)
     }
 
     private func carrots(_ ctx: Pen) {
         let left = max(0, total("bite") - count("bite"))
-        ctx.fill(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(Color(red: 0.914, green: 0.863, blue: 0.753)))
-        ctx.stroke(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(color), lineWidth: 2.5)
-        ctx.fill(Path(ellipseIn: CGRect(x: 51, y: 89, width: 30, height: 10)), with: .color(Color(red: 0.847, green: 0.753, blue: 0.561)))
+        ctx.fill(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(Food.hummus))
+        ctx.stroke(Path(ellipseIn: CGRect(x: 44, y: 86, width: 44, height: 20)), with: .color(Food.dish), lineWidth: 2.5)
+        ctx.fill(Path(ellipseIn: CGRect(x: 51, y: 89, width: 30, height: 10)), with: .color(Food.hummusTop))
         for k in 0..<left {
             let x = CGFloat(k) * 7, lift = CGFloat(k % 2) * 6
             var p = Path()
@@ -725,7 +788,11 @@ private struct BreakDraw {
             p.addLine(to: CGPoint(x: 30 + x, y: 48 + lift))
             p.addLine(to: CGPoint(x: 22 + x, y: 108))
             p.closeSubpath()
-            ctx.fill(p, with: .color(color))
+            ctx.fill(p, with: .color(Food.carrot))
+            var tip = Path()
+            tip.move(to: CGPoint(x: 25 + x, y: 52 + lift))
+            tip.addLine(to: CGPoint(x: 30 + x, y: 48 + lift))
+            ctx.stroke(tip, with: .color(Food.carrotTip), style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         label(ctx, "\(left) left")
     }
@@ -742,42 +809,47 @@ private struct BreakDraw {
         do {
             var l = ctx
             l.clip(to: cup)
-            l.fill(Path(CGRect(x: 20, y: bot - h, width: 60, height: h)), with: .color(Color(red: 0.957, green: 0.937, blue: 0.902)))
+            l.fill(Path(CGRect(x: 20, y: top, width: 60, height: bot - top)), with: .color(.white.opacity(0.5)))
+            l.fill(Path(CGRect(x: 20, y: bot - h, width: 60, height: h)), with: .color(Food.yogurt))
+            if h > 8 {
+                // A few blueberries on top.
+                for k in 0..<3 { dot(l, CGPoint(x: 40 + CGFloat(k) * 10, y: bot - h + 3), 3.2, Food.blueberry) }
+            }
         }
-        ctx.stroke(cup, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        ctx.stroke(cup, with: .color(Food.cup), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
         let biting = cue.pose == "bite"
         var g = ctx
         g.translateBy(x: 70, y: 40)
         g.rotate(by: .degrees(biting ? -10 : 20))
         g.translateBy(x: -70, y: -40)
-        g.fill(Path(ellipseIn: CGRect(x: 64, y: (biting ? 30 : 44) - 4, width: 12, height: 8)), with: .color(color))
+        g.fill(Path(ellipseIn: CGRect(x: 64, y: (biting ? 30 : 44) - 4, width: 12, height: 8)), with: .color(Food.spoon))
         var handle = Path()
         handle.move(to: CGPoint(x: 72, y: biting ? 32 : 46))
         handle.addLine(to: CGPoint(x: 88, y: biting ? 6 : 18))
-        g.stroke(handle, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        g.stroke(handle, with: .color(Food.spoon), style: StrokeStyle(lineWidth: 3, lineCap: .round))
         label(ctx, countLeft(n - b, "spoonful", "spoonfuls"))
     }
 
     private func egg(_ ctx: Pen) {
         let b = count("bite")
         bitten(ctx, bites: b, spots: [(50, 30, 16), (36, 54, 14), (64, 62, 14), (50, 90, 18)]) { l in
-            l.fill(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(Color(red: 0.965, green: 0.945, blue: 0.906)))
-            l.stroke(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(color.opacity(0.55)), lineWidth: 2.5)
-            dot(l, CGPoint(x: 50, y: 70), 13, color)
+            l.fill(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(Food.eggWhite))
+            l.stroke(Path(ellipseIn: CGRect(x: 24, y: 32, width: 52, height: 68)), with: .color(Food.eggEdge), lineWidth: 2.5)
+            dot(l, CGPoint(x: 50, y: 70), 13, Food.yolk)
         }
         label(ctx, countLeft(max(0, 4 - b), "bite", "bites"))
     }
 
     private func edamame(_ ctx: Pen) {
         let left = max(0, 8 - count("bite"))
-        ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 95, width: 80, height: 18)), with: .color(color.opacity(0.18)))
+        ctx.fill(Path(ellipseIn: CGRect(x: 10, y: 95, width: 80, height: 18)), with: .color(Food.shadow))
         for k in 0..<left {
             let cx = 26 + CGFloat(k % 4) * 16, cy = 58 + CGFloat(k / 4) * 24
             var g = ctx
             g.translateBy(x: cx, y: cy)
             g.rotate(by: .degrees(Double((k * 29) % 50 - 25)))
-            g.fill(Path(roundedRect: CGRect(x: -7, y: -16, width: 14, height: 32), cornerRadius: 7), with: .color(color.opacity(0.8)))
-            for j in 0..<3 { dot(g, CGPoint(x: 0, y: -9 + CGFloat(j) * 9), 3.6, color) }
+            g.fill(Path(roundedRect: CGRect(x: -7, y: -16, width: 14, height: 32), cornerRadius: 7), with: .color(Food.pod))
+            for j in 0..<3 { dot(g, CGPoint(x: 0, y: -9 + CGFloat(j) * 9), 3.6, Food.bean) }
         }
         label(ctx, countLeft(left, "pod", "pods"))
     }
@@ -790,8 +862,8 @@ private struct BreakDraw {
             g.translateBy(x: 22 + CGFloat(k) * 30, y: 46 + (current ? melt * 6 : 0))
             let sc = current ? 1 - melt * 0.5 : 1
             g.scaleBy(x: sc, y: sc)
-            g.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 26, height: 26), cornerRadius: 3), with: .color(color))
-            g.fill(Path(roundedRect: CGRect(x: 4, y: 4, width: 18, height: 18), cornerRadius: 2), with: .color(.black.opacity(0.18)))
+            g.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 26, height: 26), cornerRadius: 3), with: .color(Food.chocolate))
+            g.fill(Path(roundedRect: CGRect(x: 4, y: 4, width: 18, height: 18), cornerRadius: 2), with: .color(Food.chocolateDark))
         }
         let left = max(0, 2 - b)
         label(ctx, "\(left) \(left == 1 ? "square" : "squares") left", y: 106)
@@ -802,9 +874,12 @@ private struct BreakDraw {
         for k in 0..<left {
             let row = k / 4
             let c = CGPoint(x: 24 + CGFloat(k % 4) * 17 + CGFloat(row % 2) * 8, y: 50 + CGFloat(row) * 22)
-            dot(ctx, c, 9, Color(red: 0.851, green: 0.941, blue: 0.831))
-            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - 9, y: c.y - 9, width: 18, height: 18)), with: .color(color), lineWidth: 3)
-            dot(ctx, c, 3, color.opacity(0.35))
+            dot(ctx, c, 9, Food.flesh)
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - 9, y: c.y - 9, width: 18, height: 18)), with: .color(Food.rind), lineWidth: 3)
+            for j in 0..<3 {
+                let a = Double(j) * 2 * Double.pi / 3
+                dot(ctx, CGPoint(x: c.x + 3 * CGFloat(cos(a)), y: c.y + 3 * CGFloat(sin(a))), 1.3, Food.seed)
+            }
         }
         label(ctx, countLeft(left, "slice", "slices"))
     }
@@ -812,9 +887,9 @@ private struct BreakDraw {
     private func ricecake(_ ctx: Pen) {
         let b = count("bite")
         bitten(ctx, bites: b, spots: [(80, 52, 14), (22, 70, 14), (78, 92, 14), (30, 104, 16), (50, 40, 16)]) { l in
-            dot(l, CGPoint(x: 50, y: 72), 34, Color(red: 0.937, green: 0.89, blue: 0.784))
-            dot(l, CGPoint(x: 50, y: 72), 28, color.opacity(0.6))
-            for k in 0..<14 { dot(l, CGPoint(x: 30 + CGFloat((k * 13) % 40), y: 54 + CGFloat((k * 17) % 36)), 1.5, .white.opacity(0.5)) }
+            dot(l, CGPoint(x: 50, y: 72), 34, Food.rice)
+            dot(l, CGPoint(x: 50, y: 72), 28, Food.peanut)
+            for k in 0..<14 { dot(l, CGPoint(x: 30 + CGFloat((k * 13) % 40), y: 54 + CGFloat((k * 17) % 36)), 1.5, .white.opacity(0.35)) }
         }
         label(ctx, countLeft(max(0, 5 - b), "bite", "bites"))
     }

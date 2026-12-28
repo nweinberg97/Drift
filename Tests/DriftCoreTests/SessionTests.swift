@@ -168,14 +168,14 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(b.map(\.isBreak), [false, true, false, true, false, true, false])
         XCTAssertEqual(b[1].breakKind, .hydrate)
         XCTAssertEqual(b[3].breakKind, .move, "an existing break stays")
-        XCTAssertEqual(b[1].seconds, 300)
+        XCTAssertEqual(b[1].seconds, 60, "breaks added with one click start at a minute")
     }
 
     func testBreaksBetweenOnlyAfterStart() {
         var b = blocks("A", "B", "C")
         XCTAssertEqual(b.insertBreaksBetween(.walk, after: 1), 1)
         XCTAssertEqual(b.map(\.name), ["A", "B", "Walk break", "C"])
-        XCTAssertEqual(b[2].seconds, 600)
+        XCTAssertEqual(b[2].seconds, 60)
     }
 
     func testMoveBlock() {
