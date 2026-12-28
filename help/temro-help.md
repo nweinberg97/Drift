@@ -323,7 +323,7 @@ Also asked as: turn off breaks; no break pictures; plain breaks; customize break
 ## How to play focus sounds
 
 1. Open the widget with its **arrow**. {@widget.arrow}
-2. Click the **sound chip** at the bottom (it says Sound off until one plays) and pick one, like Rain or Lo-fi. It plays while a timer runs and goes quiet on breaks. {@widget.focusSound}
+2. Click the **sound chip** at the bottom (it says Off until one plays) and pick one, like Rain or Lo-fi. It plays while a timer runs and goes quiet on breaks. {@widget.focusSound}
 
 Also asked as: music; sound; background noise; white noise; rain sounds; lo-fi; ambient; binaural; focus music; play sounds; turn on sound; change sound; turn off sound; binaural beats; change the sound to ocean; ambient sound while working; pick a focus sound
 

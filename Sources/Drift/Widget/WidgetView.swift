@@ -709,6 +709,8 @@ private struct ExpandedSection: View {
                 }
                 .buttonStyle(QuietButtonStyle(prominent: true))
                 .help("Write a task and a time, like “Reply to emails 25m”. Or press ⌥V and say it.")
+                .fixedSize()
+                .layoutPriority(1)
                 if settings.featurePlan && schedule.blocks.isEmpty {
                     Button {
                         ui.editBlock(nil, schedule: schedule)
@@ -917,7 +919,7 @@ private struct FocusSoundChip: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "headphones").font(.system(size: 10, weight: .semibold))
-                Text(settings.focusSoundEnabled ? settings.soundscape.title : "Sound off")
+                Text(settings.focusSoundEnabled ? settings.soundscape.title : "Off")
             }
             .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(settings.focusSoundEnabled ? Theme.accent : Theme.secondaryText)

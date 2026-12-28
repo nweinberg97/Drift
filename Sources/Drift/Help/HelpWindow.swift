@@ -159,7 +159,7 @@ struct HelpView: View {
                 Text(pageTitle)
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
-                Text("Guided by \(AppInfo.name) Help")
+                Text("Ask or browse; it can show you where to click")
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }

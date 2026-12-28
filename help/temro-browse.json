@@ -23,7 +23,7 @@
    ]
   },
   {
-   "name": "Launcher and voice",
+   "name": "Launcher",
    "symbol": "command",
    "items": [
     "Start a timer",
@@ -68,7 +68,7 @@
    "problems": []
   },
   {
-   "name": "Planning and routines",
+   "name": "Planning",
    "symbol": "calendar",
    "items": [
     "Plan something for later today",
@@ -124,7 +124,7 @@
    ]
   },
   {
-   "name": "Privacy and purchase",
+   "name": "Privacy",
    "symbol": "lock",
    "items": [
     "Keep your data private",
