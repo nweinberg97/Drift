@@ -395,7 +395,8 @@ private struct PrimaryRow: View {
         HStack(spacing: 9 * scale) {
             StatusDot(timer: timer, size: 7 * scale)
 
-            HStack(alignment: .firstTextBaseline, spacing: 7 * scale) {
+            // Dot, name and clock on one centre line.
+            HStack(alignment: .center, spacing: 7 * scale) {
                 TaskLabel(timer: timer, store: store, ui: ui, actions: actions,
                           size: 13 * scale, maxWidth: 104 * scale, fieldWidth: 120 * scale)
                     .guideAnchor("widget.name")
