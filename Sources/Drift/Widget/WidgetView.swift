@@ -1489,23 +1489,21 @@ private struct BlockRow: View {
                 } else if entry.block.isRepeating {
                     Image(systemName: "repeat").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.tertiaryText)
                 }
-                switch entry.state {
-                case .running: Tag(text: "Now", style: .strong)
-                case .next: Tag(text: "Next", style: .soft)
-                case .due: Tag(text: "Starting", style: .soft)
-                case .done: Tag(text: "Done", style: .plain)
-                case .skipped: Tag(text: "Skipped", style: .plain)
-                case .upcoming, .passed: EmptyView()
+                // The status tag sits on the right edge, in line with + Plan and the
+                // times above. Hovering swaps it for × (easy to remove; Undo shows at the top).
+                ZStack(alignment: .trailing) {
+                    stateTag
+                        .opacity(hovering ? 0 : 1)
+                    Button(action: remove) { Image(systemName: "xmark") }
+                        .buttonStyle(IconButtonStyle(size: 20))
+                        .opacity(hovering ? 1 : 0)
+                        .allowsHitTesting(hovering)
+                        .help(entry.block.isRepeating ? "Delete this routine" : "Delete")
+                        .accessibilityLabel("Delete \(entry.occurrence.name)")
                 }
-                // Easy to remove: hover and click ×. Undo shows at the top.
-                Button(action: remove) { Image(systemName: "xmark") }
-                    .buttonStyle(IconButtonStyle(size: 20))
-                    .opacity(hovering ? 1 : 0)
-                    .help(entry.block.isRepeating ? "Delete this routine" : "Delete")
-                    .accessibilityLabel("Delete \(entry.occurrence.name)")
             }
             .padding(.leading, 13)
-            .padding(.trailing, 5)
+            .padding(.trailing, 13)
             .frame(height: 26)
             .background(hovering ? Theme.control : Color.clear)
             .contentShape(Rectangle())
@@ -1521,6 +1519,19 @@ private struct BlockRow: View {
         }
         .accessibilityAction(named: "Delete", remove)
         .accessibilityLabel("\(entry.occurrence.name), \(Schedule.range(startMinute: entry.occurrence.startMinute, duration: entry.occurrence.duration))")
+    }
+}
+
+extension BlockRow {
+    @ViewBuilder fileprivate var stateTag: some View {
+        switch entry.state {
+        case .running: Tag(text: "Now", style: .strong)
+        case .next: Tag(text: "Next", style: .soft)
+        case .due: Tag(text: "Starting", style: .soft)
+        case .done: Tag(text: "Done", style: .plain)
+        case .skipped: Tag(text: "Skipped", style: .plain)
+        case .upcoming, .passed: EmptyView()
+        }
     }
 }
 
