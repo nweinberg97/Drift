@@ -16,6 +16,7 @@
 <style>
   :root {
     --night: #171513;
+    --hearth-bg: #0c0a08;
     --coal: #201D1B;
     --ash: #2B2825;
     --ember: #F2A36E;
@@ -56,6 +57,7 @@
   /* The light version: warm paper, ink, and the app's light-mode ember. */
   :root[data-theme=light] {
     --night: #F4F0EA;
+    --hearth-bg: var(--night);
     --coal: #FBF8F4;
     --ash: #ECE6DE;
     --ember: #B05226;
@@ -134,20 +136,18 @@
     text-align: center;
     isolation: isolate;
   }
-  .hero::before {
-    content: ""; position: absolute; inset: 0; z-index: -1;
-    background: none;
-  }
+  .hero { background: var(--hearth-bg); }
+  /* The dark hearth band eases into the page below it. */
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--night)); }
   .hero-in { width: min(980px, 100%); position: relative; }
   .hero h1 { font: 680 clamp(48px, 7.4vw, 96px)/1.02 var(--display); letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
   /* The hearth: warm light low on the horizon, breathing slowly, embers rising. */
   canvas.hearth, .cl-env { z-index: -1; pointer-events: none; }
   canvas.hearth { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hearth-glow { position: absolute; z-index: -2; pointer-events: none; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: 0;
-    background: radial-gradient(70% 60% at 50% var(--low), rgba(242,163,110,.62), rgba(201,119,74,.24) 38%, rgba(201,119,74,.07) 62%, transparent 80%);
-    animation: hearth 4s cubic-bezier(.37,0,.63,1) infinite alternate; opacity: .78; }
-  .hearth-glow::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); }
+    background: radial-gradient(90% 72% at 50% var(--low), rgba(246,170,116,.8), rgba(222,138,88,.46) 16%, rgba(201,119,74,.22) 36%, rgba(201,119,74,.09) 56%, rgba(201,119,74,.03) 72%, transparent 88%);
+    animation: hearth 4s cubic-bezier(.37,0,.63,1) infinite alternate; opacity: .8; }
   @keyframes hearth { to { opacity: 1; } }
   :root[data-theme=light] .hearth-glow { background: radial-gradient(70% 60% at 50% var(--low), rgba(196,98,47,.34), rgba(196,98,47,.12) 40%, transparent 78%); }
   .sw-controls .stp { display: inline-flex; align-items: center; gap: 9px; padding: 0 7px; border-radius: 6px; background: rgba(var(--ink-c), .07); }
@@ -989,7 +989,7 @@
   /* The ending is its own scene: a full-height hearth band, edge to edge. */
   #install { padding-top: 0; margin-top: 152px; position: relative; }
   #install::before { content: ""; position: absolute; z-index: -3; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: 0;
-    background: linear-gradient(to bottom, var(--night), color-mix(in srgb, var(--night) 82%, #000) 30%); border-top: 1px solid var(--line); }
+    background: linear-gradient(to bottom, var(--night), var(--hearth-bg) 160px); }
   :root[data-theme=light] #install::before { background: linear-gradient(to bottom, var(--night), color-mix(in srgb, var(--night) 92%, #c8a48a)); }
   .closing { min-height: 100vh; justify-content: center; padding: 120px 0 140px !important; }
   .closing .cl-icon { width: 112px; height: 112px; }
@@ -1384,8 +1384,7 @@
     <div class="try-stage">
       <div class="voice" id="voice">
         <button type="button" class="mic" id="mic" aria-pressed="false"><span class="mi"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg></span><span id="mic-l">Press and talk</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-        <button type="button" class="v-start" id="v-start" hidden>Start</button>
-        <p class="v-hint">Press to talk, press again to stop, then Start.</p>
+        <p class="v-hint">Press to talk, and press again when you're done.</p>
       </div>
         <form class="launcher" id="launcher" autocomplete="off">
           <label>
@@ -1644,6 +1643,21 @@
       .hd-icon .t { opacity: 0; transition: opacity .3s; }
       .hd-bar.time .hd-icon .t { opacity: 1; }
       .hd-icon.ringed { outline: 3px solid var(--ember-deep); }
+      .hd-bar.open .hd-icon { background: rgba(var(--ink-w), .16); }
+      .hd-menu { position: absolute; top: 31px; right: 74px; z-index: 4; width: 228px; padding: 5px; border-radius: 10px; font: 13px/1 var(--sans); color: var(--cream);
+        background: var(--glass, rgba(40,36,33,.92)); backdrop-filter: blur(20px); border: 1px solid rgba(var(--ink-w), .12); box-shadow: 0 16px 40px rgba(0,0,0,calc(.45 * var(--shade, 1)));
+        opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .18s, transform .18s; }
+      .hd-menu .mi[hidden] { display: none; }
+      .hd-menu.on { opacity: 1; transform: none; pointer-events: auto; }
+      .hd-menu .mi { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 5px; cursor: default; }
+      .hd-menu .mi[data-mi] { cursor: pointer; }
+      .hd-menu .mi[data-mi]:hover { background: rgba(var(--ink-w), .08); }
+      .hd-menu .mi kbd { font: inherit; color: var(--muted); }
+      .hd-menu .mi.dim { color: var(--muted); }
+      .hd-menu .q { display: flex; gap: 4px; padding: 3px 9px 6px; }
+      .hd-menu .q span { flex: 1; text-align: center; padding: 5px 0; border-radius: 5px; background: rgba(var(--ink-w), .07); font-size: 12px; }
+      .hd-menu hr { border: 0; border-top: 1px solid rgba(var(--ink-w), .1); margin: 4px 6px; }
+      .hd-menu .mi.ringed { outline: 3px solid var(--ember-deep); outline-offset: -1px; animation: hdpulse 1.6s ease-in-out infinite; }
       .hd-shot { position: relative; width: min(100%, 440px); transition: opacity .35s, transform .35s; }
       .hd-shot.gone { opacity: 0; transform: scale(.96); }
       .hd-shot img { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, calc(.4 * var(--shade))); }
@@ -1655,17 +1669,16 @@
       @keyframes hdrip { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
       .hd-card { background: var(--coal); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
       .hd-top { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
-      .hd-top b { color: var(--ember); }
-      .hd-top span { color: var(--muted); }
-      .hd-phase { margin: 12px 0 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
-      .hd-phase.turn { color: var(--ember); }
+      .hd-top { justify-content: space-between; }
+      .hd-top b { color: var(--muted); font-weight: 500; order: 2; }
+      .hd-top span { color: var(--cream); font-weight: 600; }
+      .hd-phase { display: none; }
       .hd-keys { display: flex; gap: 6px; margin: 6px 0; }
       .hd-keys span { min-width: 40px; height: 38px; padding: 0 10px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; font-size: 18px; transition: all .12s; }
       .hd-keys.press span { background: var(--ember-wash); border-color: var(--ember); color: var(--ember); transform: scale(.92); }
-      .hd-instr { font-size: 17px; margin: 6px 0; color: var(--cream); }
-      .hd-see { font-size: 14.5px; color: var(--muted); margin: 6px 0; }
-      .hd-see b { color: var(--cream); font-weight: 600; }
-      .hd-try { font-size: 15px; font-weight: 600; color: var(--ember); margin: 8px 0 0; min-height: 1.5em; }
+      .hd-instr { font: 600 19px/1.4 var(--display); letter-spacing: -.01em; margin: 14px 0 6px; color: var(--cream); }
+      .hd-see { font-size: 15px; color: var(--muted); margin: 0; }
+      .hd-try { font-size: 14px; color: var(--faint); margin: 14px 0 0; min-height: 1.5em; }
       .hd-row { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
       .hd-row button { font: 500 15px var(--sans); min-height: 44px; border-radius: 10px; padding: 0 16px; cursor: pointer; border: 0; }
       .hd-back { background: var(--ash); color: var(--cream); }
@@ -1686,6 +1699,18 @@
     <div class="hd">
       <div class="hd-desk" id="hd-desk">
         <div class="hd-bar" id="hd-bar"><span>Wi‑Fi</span><span class="hd-icon" id="hd-icon" role="button" aria-label="The Temro icon in the menu bar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="t">23:43</span></span><span>Mon 1:15 PM</span></div>
+        <div class="hd-menu" id="hd-menu" role="menu" aria-label="The Temro menu">
+          <div class="mi" data-mi="show" id="hd-mi-show" hidden>Show Timer Widget <kbd>⌥T</kbd></div>
+          <div class="mi dim">No timers running</div><hr>
+          <div class="mi" data-mi="new">New Timer…</div>
+          <div class="q" data-mi="new"><span>5m</span><span>15m</span><span>25m</span><span>45m</span><span>1h</span></div>
+          <div class="mi" data-mi="saved">Saved Sessions <kbd>›</kbd></div>
+          <div class="mi" data-mi="breaks">Breaks…</div><hr>
+          <div class="mi" data-mi="sound">Focus Sound: Rain <kbd>›</kbd></div><hr>
+          <div class="mi" data-mi="help">Help…</div>
+          <div class="mi" data-mi="settings">Settings…</div>
+          <div class="mi" data-mi="quit">Quit Temro</div>
+        </div>
         <div class="hd-shot" id="hd-shot"><img id="hd-img" alt=""><div class="hd-ring" id="hd-ring" role="button" aria-label="The circled control"></div></div>
         <div class="hd-ptr" id="hd-ptr"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 17 L21 17 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="hd-rip" id="hd-rip"></div></div>
       </div>
@@ -1724,12 +1749,14 @@
           { img: 'launcher', keys: ['⌥', 'Space'], instr: 'press ⌥ Space in any app and type it, like “Reply to emails 25m”, then Return. A plan with several lengths becomes a session.', see: 'The launcher opens; each length you type becomes a block.' },
           { img: 'idle', box: [35, 45, 14, 14], instr: 'with nothing running, click a length on the widget.', see: 'A timer starts right away, in the corner.' },
           { img: 'idle', box: [3, 64, 29, 15], instr: 'click Pomodoro, Session or Routine for the other kinds.', see: 'Pomodoro starts 25 / 5; Session and Routine open the planner.' },
-          { img: null, menubar: true, instr: 'click the Temro icon in the menu bar, then New Timer… or a quick length.', see: 'The menu opens with quick lengths, Pomodoro and your saved sessions.' }] },
+          { img: null, menubar: true, instr: 'Click the Temro icon in the menu bar.', see: 'The Temro menu opens.' },
+          { img: null, menu: 'new', sub: true, instr: 'Click New Timer…, or a length under it.', see: 'New Timer… opens the launcher. A length starts right away.' }] },
         hide: { title: 'Hide the widget', steps: [
-          { img: 'help', box: [8.6, 51.8, 28.6, 5.3], intro: true, instr: 'This is a Help answer. Click Show me on screen.', see: 'Temro starts the walkthrough, step by step.' },
+
           { img: 'open', keys: ['⌥', 'T'], instr: 'press ⌥T (Option and T), from any app.', see: 'The widget tucks away, and the time shows in the menu bar.' },
           { img: 'open', box: [78, 88, 18, 8], instr: 'click Hide ⌥T at the bottom right of the open widget.', see: 'The widget tucks away, and the time shows in the menu bar.', after: 'hide' },
-          { img: null, menubar: true, instr: 'The time now shows next to the Temro icon. The menu has Hide Widget and Show Timer Widget. Press ⌥T again to bring it back.', see: 'The Temro menu opens, with your timers, Today and Settings.' }] },
+          { img: null, menubar: true, instr: 'To bring it back, click the Temro icon. The time shows next to it while the widget is hidden.', see: 'The Temro menu opens.' },
+          { img: null, menu: 'show', sub: true, instr: 'Click Show Timer Widget, or press ⌥T again.', see: 'The widget comes back where it was.' }] },
         time: { title: 'Change the time on a timer', steps: [
           { img: 'open', box: [2, 32, 36, 11], instr: 'click − or + to take time off or add it. The step in the middle says how much.', see: 'The clock changes by the step. Pick 1, 5, 10, 15 or 30 min from it.' },
           { img: 'open', box: [40, 33, 25, 9], instr: 'click Adjust time… to open the dial.', see: "The dial opens, set to the time that's left." },
@@ -1738,14 +1765,17 @@
         save: { title: 'Save a session to run again', steps: [
           { img: 'session', box: [61, 22, 19, 10], instr: 'while a session runs, click Save next to Edit.', see: 'It changes to ✓ Saved, ready to start again in one click.' },
           { img: 'session', box: [82, 22, 14, 10], instr: 'change its blocks first with Edit. If it is already saved, Temro asks whether to keep the changes.', see: 'Each block becomes editable while the timer keeps running.' },
-          { img: null, menubar: true, instr: 'when it ends, click Save session on the Session complete card. Later: Temro icon › Saved Sessions › Start Now, Edit… or Delete.', see: 'Your saved sessions, one click away.' }] },
+          { img: null, menubar: true, instr: 'To run it again later, click the Temro icon.', see: 'The Temro menu opens.' },
+          { img: null, menu: 'saved', sub: true, instr: 'Point to Saved Sessions and pick one.', see: 'Each has Start Now, Edit… and Delete.' }] },
       };
       // Every walkthrough starts where you would: opening Help and asking.
       const ASK = { start: 'how do I start a timer', hide: 'how do I hide the widget', time: 'change the time on a timer', save: 'save a session' };
       for (const k in FLOWS) {
         FLOWS[k].steps.unshift(
-          { img: null, menubar: true, intro: true, instr: 'Open Help: click the Temro icon in the menu bar, then Help…. With nothing running, Help is on the widget too.', see: 'Help opens, ready for a question. It works offline.' },
-          { img: 'help', box: [9, 81.5, 73, 7], intro: true, instr: 'Type your question in your own words, then press Return.', see: `Here, something like “${ASK[k]}”. The answer lists every way to do it, with Show me on screen.` });
+          { img: null, menubar: true, intro: true, instr: 'Click the Temro icon in the menu bar.', see: 'The Temro menu opens.' },
+          { img: null, menu: 'help', intro: true, instr: 'Click Help… near the bottom of the menu.', see: 'Help opens. It works offline.' },
+          { img: 'help', box: [9, 81.5, 73, 7], intro: true, instr: `Ask, like “${ASK[k]}”, and press Return.`, see: 'The answer lists each way to do it.' },
+          { img: 'help', box: [8.6, 51.8, 28.6, 5.3], intro: true, instr: 'Click Show me on screen.', see: 'Temro shows each way, one at a time.' });
       }
       // Pictures load before they're needed, so a ring never lands on a half-loaded one.
       Object.keys(BASE).forEach(k => ['', '-dark'].forEach(v => { const im = new Image(); im.src = 'shots/' + (v ? BASE[k].replace('.', v + '.') : BASE[k]); }));
@@ -1755,7 +1785,8 @@
       const step = () => FLOWS[flow].steps[i];
       function rect(st) {
         const d = $('hd-desk').getBoundingClientRect();
-        if (st.menubar) { const r = $('hd-icon').getBoundingClientRect(); return { x: r.left - d.left, y: r.top - d.top, w: r.width, h: r.height }; }
+        const el = st.menubar ? $('hd-icon') : st.menu ? document.querySelector(`#hd-menu .mi[data-mi="${st.menu}"]`) : null;
+        if (el) { const r = el.getBoundingClientRect(); return { x: r.left - d.left, y: r.top - d.top, w: r.width, h: r.height }; }
         if (!st.box) return null;
         const s = $('hd-shot').getBoundingClientRect(), [x, y, w, h] = st.box;
         return { x: s.left - d.left + s.width * x / 100, y: s.top - d.top + s.height * y / 100, w: s.width * w / 100, h: s.height * h / 100 };
@@ -1763,6 +1794,7 @@
       function ring(st) {
         const r = $('hd-ring');
         $('hd-icon').classList.toggle('ringed', !!st.menubar);
+        document.querySelectorAll('#hd-menu .mi').forEach(m => m.classList.toggle('ringed', m.dataset.mi === st.menu));
         if (!st.box) { r.style.display = 'none'; return; }
         const [x, y, w, h] = st.box;
         Object.assign(r.style, { display: 'block', left: `calc(${x}% - 6px)`, top: `calc(${y}% - 6px)`, width: `calc(${w}% + 12px)`, height: `calc(${h}% + 12px)` });
@@ -1772,18 +1804,22 @@
         $('hd-phase').className = 'hd-phase' + (p === 'turn' ? ' turn' : '');
         $('hd-phase').textContent = p === 'turn' ? 'Your turn' : 'Watch';
         $('hd-again').style.visibility = p === 'turn' ? 'visible' : 'hidden';
-        $('hd-try').textContent = p === 'turn' ? (st.keys ? `Now you try: press ${st.keys.join('')}, or click Next.` : st.menubar ? 'Now you try: click the Temro icon in the menu bar, or Next.' : 'Now you try: click the circled control.') : '';
+        $('hd-try').textContent = p === 'turn' ? (st.keys ? `Your turn: press ${st.keys.join(' ')}, or Next.` : 'Your turn: click it, or Next.') : '';
       }
       async function show(n) {
         const F = FLOWS[flow], st = F.steps[n]; i = n; run++; const r = run;
-        const real = F.steps.filter(s => !s.intro).length, idx = F.steps.slice(0, n + 1).filter(s => !s.intro).length;
-        $('hd-step').textContent = st.intro ? 'Open Help' : `Way ${idx} of ${real}`;
+        const real = F.steps.filter(s => !s.intro && !s.sub).length, idx = F.steps.slice(0, n + 1).filter(s => !s.intro && !s.sub).length;
+        $('hd-step').textContent = st.intro ? 'Opening Help' : `Way ${idx} of ${real}`;
         $('hd-title').textContent = F.title;
         $('hd-instr').textContent = st.instr.charAt(0).toUpperCase() + st.instr.slice(1);
-        const see = $('hd-see'); see.textContent = ''; const b = document.createElement('b'); b.textContent = "You'll see: "; see.append(b, st.see);
+        $('hd-see').textContent = st.see;
+        $('hd-menu').classList.toggle('on', !!st.menu); $('hd-bar').classList.toggle('open', !!st.menu);
+        $('hd-mi-show').hidden = st.menu !== 'show';
+        if (st.menu) { const d = $('hd-desk').getBoundingClientRect(), ic = $('hd-icon').getBoundingClientRect(), m = $('hd-menu');
+          m.style.right = 'auto'; m.style.left = Math.max(8, Math.min(ic.left - d.left - 4, d.width - m.offsetWidth - 8)) + 'px'; }
         $('hd-back').disabled = n === 0;
         $('hd-next').textContent = n + 1 < F.steps.length ? 'Next' : 'Done';
-        $('hd-bar').classList.toggle('time', !!st.menubar);
+        $('hd-bar').classList.toggle('time', flow === 'hide' && !st.intro && (!!st.menubar || !!st.menu));
         $('hd-shot').classList.toggle('gone', !st.img);
         if (st.img) {
           const want = IMG(st.img), im = $('hd-img');
@@ -1823,16 +1859,26 @@
       }
       function finish() {
         run++; $('hd-ring').style.display = 'none'; $('hd-ptr').style.display = 'none'; $('hd-icon').classList.remove('ringed');
+        $('hd-menu').classList.remove('on'); $('hd-bar').classList.remove('open', 'time'); $('hd-shot').classList.remove('gone');
         $('hd-step').textContent = 'Done'; $('hd-phase').textContent = ''; $('hd-keys').hidden = true; $('hd-back').disabled = false;
-        $('hd-instr').textContent = "That's it. In the app, Help opens again so you can ask something else.";
-        $('hd-see').textContent = ''; $('hd-try').textContent = ''; $('hd-again').style.visibility = 'hidden'; $('hd-next').textContent = 'Start over';
+        $('hd-instr').textContent = "That's it.";
+        $('hd-see').textContent = 'In the app, Help opens again so you can ask something else.';
+        $('hd-try').textContent = ''; $('hd-again').style.visibility = 'hidden'; $('hd-next').textContent = 'Start over';
         i = -1;
       }
       $('hd-ring').addEventListener('click', () => { if (i >= 0) advance(); });
       $('hd-icon').addEventListener('click', () => {
         started = true;
-        if (i >= 0 && step().menubar) advance(); else show(0);
+        if (i >= 0 && step().menubar) { advance(); return; }
+        if (i >= 0 && step().menu) { show(i - 1); return; }   // clicking it again closes the menu
+        show(FLOWS[flow].steps.findIndex(x => x.menu === 'help'));
       });
+      // In the menu: the circled item moves on; Help… always opens Help.
+      document.querySelectorAll('#hd-menu [data-mi]').forEach(m => m.addEventListener('click', () => {
+        started = true;
+        if (i >= 0 && step().menu === m.dataset.mi) advance();
+        else if (m.dataset.mi === 'help') show(FLOWS[flow].steps.findIndex(x => x.menu === 'help') + 1);
+      }));
       $('hd-next').addEventListener('click', () => { if (i < 0) show(0); else advance(); });
       $('hd-back').addEventListener('click', () => {
         started = true;
@@ -1852,8 +1898,8 @@
         if (!(e.altKey && e.code === 'KeyT') || !inView) return;
         e.preventDefault(); e.stopImmediatePropagation(); started = true; run++;
         $('hd-ptr').style.display = 'none'; $('hd-ring').style.display = 'none';
-        const hideFlow = FLOWS.hide.steps, last = hideFlow.length - 1, keysAt = hideFlow.findIndex(x => x.keys);
-        if (flow === 'hide' && i === last) { show(keysAt); return; }
+        const hideFlow = FLOWS.hide.steps, keysAt = hideFlow.findIndex(x => x.keys), last = hideFlow.findIndex(x => x.menubar && !x.intro);
+        if (flow === 'hide' && i >= last) { show(keysAt); return; }
         if (flow !== 'hide') { flow = 'hide'; document.querySelectorAll('.hd-pick button').forEach(x => x.setAttribute('aria-pressed', x.dataset.flow === 'hide')); }
         $('hd-keys').hidden = false; $('hd-keys').classList.add('press');
         setTimeout(() => {
@@ -2022,8 +2068,9 @@
       col = { light, a: light ? [176, 82, 38] : [242, 163, 110], b: light ? [196, 98, 47] : [201, 119, 74] };
     };
     const size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; cx.setTransform(d, 0, 0, d, 0, 0); };
-    const spawn = any => ({ x: w / 2 + (Math.random() - .5) * w * (Math.random() < .6 ? .35 : .9), y: any ? h * (.3 + Math.random() * .7) : h + 8,
-      r: .8 + Math.random() * 1.8, v: 12 + Math.random() * 20, sw: Math.random() * 6.3, life: 0, max: 8 + Math.random() * 10 });
+    const rise = opts.rise || 1;
+    const spawn = any => ({ x: w / 2 + (Math.random() - .5) * w * (Math.random() < .6 ? .4 : .95), y: any ? h * (.08 + Math.random() * .92) : h + 8,
+      r: .8 + Math.random() * 1.9, v: (16 + Math.random() * 26) * rise, sw: Math.random() * 6.3, life: any ? Math.random() * 6 : 0, max: 11 + Math.random() * 13 });
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
     function draw(t) {
       const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
@@ -2051,8 +2098,8 @@
     }).observe(cv);
     addEventListener('resize', () => { size(); if (still) draw(1000); });
   };
-  window.temroHearth($('hero-hearth'), { low: 1.0 });
-  window.temroHearth($('cl-embers'), { low: 1.04, count: 110 });
+  window.temroHearth($('hero-hearth'), { low: 0.94, rise: 1.25, count: 110 });
+  window.temroHearth($('cl-embers'), { low: 1.0, rise: 1.7, count: 170 });
 
   /* ---------------- What the launcher understands (shared by the demo and Try it) ---------------- */
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3399,11 +3446,11 @@
     }); }
   /* ---------------- Voice: press to talk, press to stop ---------------- */
   { const hs = $('hero-say'); if (hs) hs.addEventListener('click', e => { e.preventDefault(); $('try').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
-  // Kept simple on purpose: nothing starts or stops on its own. Press to talk,
-  // press again to stop, check what it heard, then press Start.
+  // Press to talk, press again when you're done: what it heard shows in the
+  // launcher for a moment, then it starts, the way Return would.
   (() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const mic = $('mic'), micL = $('mic-l'), vmsg = $('v-msg'), vstart = $('v-start');
+    const mic = $('mic'), micL = $('mic-l'), vmsg = $('v-msg');
     let rec = null, listening = false, base = '', said = '', sim = 0, limit = null;
     const tidy = t => {
       t = t.replace(/\b(?:um+|uh+|erm+|hmm+)\b,?\s*/gi, '').replace(/\s{2,}/g, ' ').trim().replace(/[.!?…]+$/, '');
@@ -3415,8 +3462,6 @@
     const ui = () => {
       mic.classList.toggle('on', listening); mic.setAttribute('aria-pressed', listening);
       micL.textContent = listening ? 'Stop' : (q.value.trim() ? 'Talk again' : 'Press to talk');
-      vstart.hidden = listening || !q.value.trim();
-      if (q.value.trim()) { const m = model(q.value); vstart.textContent = (m.kind === 'sched' || (m.kind === 'session' && m.ss && m.ss.sched)) ? 'Add to Today' : 'Start'; }
     };
     function begin() {
       rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
@@ -3441,7 +3486,7 @@
       listening = false; clearTimeout(limit);
       if (rec) try { rec.stop(); } catch (e) {}
       put(q.value.trim()); ui();
-      if (q.value.trim()) { say(''); q.focus({ preventScroll: true }); }
+      if (q.value.trim()) { say(''); const id = ++sim; setTimeout(() => { if (id === sim && q.value.trim()) { form.requestSubmit(); ui(); } }, 700); }
     }
     async function play(text) {
       if (listening) stop();
@@ -3456,7 +3501,6 @@
       form.requestSubmit(); ui();
     }
     mic.addEventListener('click', () => listening ? stop() : start());
-    vstart.addEventListener('click', () => { if (q.value.trim()) form.requestSubmit(); ui(); });
     q.addEventListener('input', () => { if (!listening) ui(); });
     form.addEventListener('submit', () => setTimeout(ui, 0));
     document.querySelectorAll('.v-say .vs').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.v-say .vs').forEach(x => x.classList.toggle('on', x === b)); play(b.dataset.say); }));
