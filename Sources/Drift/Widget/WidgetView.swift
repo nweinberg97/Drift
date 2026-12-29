@@ -906,10 +906,11 @@ private struct ExpandedSection: View {
         let room = store.extraLeft(t)
         HStack(spacing: 2) {
             if t.isSession {
-                Button(t.nextBlock.map { "Next: \($0.name)" } ?? "Finish") { store.nextBlock(t.id) }
+                Button(t.nextBlock == nil ? "Finish" : "Next block") { store.nextBlock(t.id) }
                     .buttonStyle(QuietButtonStyle(prominent: true))
                     .lineLimit(1)
-                    .help("Done early? Move straight on.")
+                    .fixedSize()
+                    .help(t.nextBlock.map { "Done early? Start “\($0.name)” now." } ?? "Done early? Finish the session.")
                     .guideAnchor("widget.next")
                 TimeStepper(timer: t, store: store)
                 Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
@@ -995,11 +996,8 @@ private struct TimeStepper: View {
                     }
                 }
             } label: {
-                HStack(spacing: 2) {
-                    Text("\(minutes) min").monospacedDigit()
-                    Image(systemName: "chevron.down").font(.system(size: 7, weight: .bold))
-                }
-                .font(.system(size: 11.5, weight: .medium))
+                Text("\(minutes) min \(Image(systemName: "chevron.down"))")
+                    .font(.system(size: 11.5, weight: .medium).monospacedDigit())
                 .foregroundStyle(Theme.secondaryText)
             }
             .menuStyle(.borderlessButton)
@@ -1190,12 +1188,11 @@ struct TimerKind: Equatable {
         if let c = t.pomodoro {
             symbol = "arrow.triangle.2.circlepath"
             title = "Pomodoro"
-            detail = c.isBreak ? c.phaseName : "focus \(c.roundInSet) of \(c.roundsPerSet)"
+            detail = c.isBreak ? c.phaseName.lowercased() : "\(c.roundInSet) of \(c.roundsPerSet)"
         } else if let block = planned, block.isRepeating {
             symbol = "repeat"
             title = "Routine"
-            detail = t.isSession ? "\(schedule.describeDays(block)) · block \(t.step + 1) of \(t.steps?.count ?? 0)"
-                                 : schedule.describeDays(block)
+            detail = schedule.describeDays(block)
         } else if planned != nil || t.blockID != nil {
             symbol = "calendar"
             title = "Planned"
@@ -1203,7 +1200,7 @@ struct TimerKind: Equatable {
         } else if t.isSession {
             symbol = "list.bullet"
             title = "Session"
-            detail = "\(t.name ?? "Blocks") · \(t.step + 1) of \(t.steps?.count ?? 0)"
+            detail = t.name ?? "\(t.step + 1) of \(t.steps?.count ?? 0)"
         } else {
             symbol = "timer"
             title = "Timer"

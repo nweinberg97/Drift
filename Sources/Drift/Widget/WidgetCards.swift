@@ -547,12 +547,14 @@ struct SessionList: View {
         let end = (times.last ?? store.now).addingTimeInterval(steps.last?.seconds ?? 0)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
-                Text(timer.name ?? "Session")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.primaryText)
-                Text(editing ? "· ends \(clock(end))" : "· block \(timer.step + 1) of \(steps.count) · ends \(clock(end))")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Theme.tertiaryText)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(timer.name ?? "Session")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.primaryText)
+                    Text(editing ? "Ends \(clock(end))" : "Block \(timer.step + 1) of \(steps.count) · ends \(clock(end))")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.tertiaryText)
+                }
                 Spacer(minLength: 6)
                 if !editing, let name = timer.name, !name.isEmpty {
                     if settings.isSaved(session: name) {

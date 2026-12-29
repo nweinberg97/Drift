@@ -59,7 +59,7 @@ struct SavedSessionEditor: View {
                 Text("Step").font(.system(size: 11)).foregroundStyle(Theme.tertiaryText)
                 HStack(spacing: 2) {
                     ForEach([1, 5, 10], id: \.self) { m in
-                        Button("\(m) min") { ui.nudgeStep = m }
+                        Button("\(m)m") { ui.nudgeStep = m }
                             .buttonStyle(StepTabStyle(selected: ui.nudgeStep == m))
                     }
                 }
