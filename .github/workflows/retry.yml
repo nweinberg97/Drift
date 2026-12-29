@@ -42,5 +42,12 @@ jobs:
           sleep 900   # give GitHub's Mac pool 15 minutes to free up
           newest=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=$BRANCH&per_page=1" --jq '.workflow_runs[0].id')
           if [ "$newest" != "$RUN" ]; then echo "A newer run started while waiting; leaving $RUN alone."; exit 0; fi
-          gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
-          echo "Asked GitHub to re-run the jobs that never started."
+          # Someone may have re-run it by hand while this waited: then there's
+          # nothing to do, and GitHub refuses a second re-run (HTTP 403).
+          state=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.status')
+          if [ "$state" != "completed" ]; then echo "Run $RUN is already running again; nothing to do."; exit 0; fi
+          if gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"; then
+            echo "Asked GitHub to re-run the jobs that never started."
+          else
+            echo "GitHub wouldn't re-run $RUN (already re-run, or too old). Not a code problem; leaving it."
+          fi
