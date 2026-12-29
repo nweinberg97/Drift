@@ -141,7 +141,15 @@
   .hero-in { width: min(980px, 100%); position: relative; }
   .hero h1 { font: 680 clamp(48px, 7.4vw, 96px)/1.02 var(--display); letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
   /* The hearth: warm light low on the horizon, breathing slowly, embers rising. */
-  canvas.hearth { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  canvas.hearth, .cl-env { z-index: -1; pointer-events: none; }
+  canvas.hearth { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hearth-glow { position: absolute; z-index: -2; pointer-events: none; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: 0;
+    background: radial-gradient(70% 60% at 50% var(--low), rgba(242,163,110,.62), rgba(201,119,74,.24) 38%, rgba(201,119,74,.07) 62%, transparent 80%);
+    animation: hearth 4s cubic-bezier(.37,0,.63,1) infinite alternate; opacity: .78; }
+  .hearth-glow::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); }
+  @keyframes hearth { to { opacity: 1; } }
+  :root[data-theme=light] .hearth-glow { background: radial-gradient(70% 60% at 50% var(--low), rgba(196,98,47,.34), rgba(196,98,47,.12) 40%, transparent 78%); }
   .sw-controls .stp { display: inline-flex; align-items: center; gap: 9px; padding: 0 7px; border-radius: 6px; background: rgba(var(--ink-c), .07); }
   .lede { max-width: 30em; margin: 24px auto 0; color: var(--muted); font-size: clamp(18px, 2vw, 22px); line-height: 1.5; text-wrap: balance; }
   .lede kbd { color: var(--cream); }
@@ -951,8 +959,9 @@
   main > section.install { padding-top: 40px !important; position: relative; }
   main > section.install::before { content: ""; position: absolute; inset: -80px -30vw 0; background: radial-gradient(42% 46% at 50% 30%, rgba(242,163,110,.14), transparent 70%); pointer-events: none; z-index: -1; }
   main > section#pricing { padding-top: 8px !important; }
-  #pricing .price-card { text-align: left; animation: pcbob 3.4s ease-in-out infinite; will-change: transform; }
-  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 30px 60px -40px rgba(242,163,110,.25); } 50% { transform: translateY(-10px) rotate(-.25deg); box-shadow: 0 50px 90px -40px rgba(242,163,110,.48); } }
+  #pricing { padding-top: 120px; }
+  #pricing .price-card { text-align: left; animation: pcbob 5.2s cubic-bezier(.37,0,.63,1) infinite; will-change: transform; }
+  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 30px 60px -40px rgba(242,163,110,.25); } 50% { transform: translateY(-6px); box-shadow: 0 42px 80px -40px rgba(242,163,110,.4); } }
   @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
   /* Closing */
   .closing { text-align: center; padding: 8px 0 104px; display: flex; flex-direction: column; align-items: center; }
@@ -977,7 +986,14 @@
   /* The name's three roots, as one environment around it: a slow rhythm
      (tempus), calm water (ro, Scandinavian) and a hearth's embers (炉, ro). */
   .closing { position: relative; isolation: isolate; }
-  .cl-env { position: absolute; z-index: -1; left: 50%; top: -60px; width: 100vw; height: calc(100% + 60px); transform: translateX(-50%); pointer-events: none; }
+  /* The ending is its own scene: a full-height hearth band, edge to edge. */
+  #install { padding-top: 0; margin-top: 152px; position: relative; }
+  #install::before { content: ""; position: absolute; z-index: -3; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: 0;
+    background: linear-gradient(to bottom, var(--night), color-mix(in srgb, var(--night) 82%, #000) 30%); border-top: 1px solid var(--line); }
+  :root[data-theme=light] #install::before { background: linear-gradient(to bottom, var(--night), color-mix(in srgb, var(--night) 92%, #c8a48a)); }
+  .closing { min-height: 100vh; justify-content: center; padding: 120px 0 140px !important; }
+  .closing .cl-icon { width: 112px; height: 112px; }
+  .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
@@ -1363,13 +1379,13 @@
   </section>
 
   <section id="try" class="try3">
-    <h2>Say it. It starts.</h2>
-    <p class="sub">Press the button and say what you're working on and for how long. A timer appears in the corner of this page, just like it does on your Mac.</p>
+    <h2>Try it here.</h2>
+    <p class="sub">Say it or type it the way you would on your Mac, or tap an example and watch it start. The timer appears in the corner of this page.</p>
     <div class="try-stage">
       <div class="voice" id="voice">
         <button type="button" class="mic" id="mic" aria-pressed="false"><span class="mi"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg></span><span id="mic-l">Press and talk</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
         <button type="button" class="v-start" id="v-start" hidden>Start</button>
-        <p class="v-hint">Press to talk, press again to stop. Nothing starts until you press Start.</p>
+        <p class="v-hint">Press to talk, press again to stop, then Start.</p>
       </div>
         <form class="launcher" id="launcher" autocomplete="off">
           <label>
@@ -1391,7 +1407,7 @@
             <span class="hint">esc to clear</span>
           </div>
         </form>
-      <div class="v-say" role="group" aria-label="Try a mode"><span class="vl">Try a mode</span><button type="button" class="vs" data-say="Reply to emails for 25 minutes">One timer</button><button type="button" class="vs" data-say="Inbox for 10 minutes, then plan the day for 10 minutes, then review my calendar for 5 minutes">A session</button><button type="button" class="vs" data-say="Client call at 2 pm for 30 minutes">Later today</button><button type="button" class="vs" data-say="Deep work 9 to 10:30 weekdays">A routine</button><button type="button" class="vs" data-say="Pomodoro">Pomodoro</button><button type="button" class="vs" data-say="Tea for 10 seconds">Time's up</button></div>
+      <div class="v-say" role="group" aria-label="Try a mode"><span class="vl">Or tap one</span><button type="button" class="vs" data-say="Reply to emails for 25 minutes">One timer</button><button type="button" class="vs" data-say="Inbox for 10 minutes, then plan the day for 10 minutes, then review my calendar for 5 minutes">A session</button><button type="button" class="vs" data-say="Client call at 2 pm for 30 minutes">Later today</button><button type="button" class="vs" data-say="Deep work 9 to 10:30 weekdays">A routine</button><button type="button" class="vs" data-say="Pomodoro">Pomodoro</button><button type="button" class="vs" data-say="Tea for 3 seconds">Time's up</button></div>
       <p class="v-msg" id="v-msg" aria-live="polite" hidden></p>
     </div>
     <p class="try-note">Rather type? Click the box and write it the way you'd say it. Once a timer is running, click Edit in the corner to rename, reorder or add blocks.</p>
@@ -1399,7 +1415,7 @@
 
   <section id="breaks">
     <h2>Breaks that tell you what to do.</h2>
-    <p class="sub">Add a break between your blocks and Temro gives you something specific to do, with a small figure that moves in time with the clock. Pick a kind and tap Swap to see a few. The app has 61 in all.</p>
+    <p class="sub">Add a break between your blocks and Temro gives you something specific to do, with a small figure that moves in time with the clock. Pick a kind, then tap swap to see another.</p>
     <div class="bk">
       <div class="bk-kinds" role="group" aria-label="Kind of break"><button type="button" class="t-move on" data-kind="move"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg></span><b>Move</b><span>Stretches for your desk</span></button><button type="button" class="t-workout" data-kind="workout"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg></span><b>Workout</b><span>Wall push-ups, chair squats</span></button><button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg></span><b>Walk</b><span>Around the block, or just outside</span></button><button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg></span><b>Hydrate</b><span>Water, tea, electrolytes</span></button><button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg></span><b>Snack</b><span>An apple, a banana, some nuts</span></button><button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg></span><b>Breathe</b><span>Deep breaths, box breathing</span></button></div>
       <div class="bk-stage t-move">
@@ -1633,7 +1649,7 @@
       .hd-shot img { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, calc(.4 * var(--shade))); }
       .hd-ring { position: absolute; border: 3px solid var(--ember-deep); border-radius: 12px; background: rgba(201,119,74,.08); cursor: pointer; display: none; animation: hdpulse 1.6s ease-in-out infinite; }
       @keyframes hdpulse { 50% { box-shadow: 0 0 16px 6px rgba(242,163,110,.35); } }
-      .hd-ptr { position: absolute; left: 0; top: 0; pointer-events: none; transition: transform .9s cubic-bezier(.45,0,.25,1); display: none; z-index: 5; }
+      .hd-ptr { position: absolute; left: 0; top: 0; pointer-events: none; transition: transform .75s cubic-bezier(.33,0,.2,1); display: none; z-index: 5; will-change: transform; }
       .hd-rip { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border: 3px solid var(--ember-deep); border-radius: 50%; opacity: 0; }
       .hd-rip.go { animation: hdrip .55s ease-out; }
       @keyframes hdrip { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
@@ -1705,25 +1721,34 @@
                     idle: 'The Temro widget with nothing running', session: 'A session running in the widget', launcher: 'The launcher with a session typed in' };
       const FLOWS = {
         start: { title: 'Start a timer', steps: [
-          { img: 'launcher', keys: ['⌥', 'Space'], instr: 'Way 1: press ⌥ Space in any app and type it, like “Reply to emails 25m”, then Return. A plan with several lengths becomes a session.', see: 'The launcher opens; each length you type becomes a block.' },
-          { img: 'idle', box: [35, 45, 14, 14], instr: 'Way 2: with nothing running, click a length on the widget.', see: 'A timer starts right away, in the corner.' },
-          { img: 'idle', box: [3, 64, 29, 15], instr: 'Way 3: click Pomodoro, Session or Routine for the other kinds.', see: 'Pomodoro starts 25 / 5; Session and Routine open the planner.' },
-          { img: null, menubar: true, instr: 'Way 4: click the Temro icon in the menu bar, then New Timer… or a quick length.', see: 'The menu opens with quick lengths, Pomodoro and your saved sessions.' }] },
+          { img: 'launcher', keys: ['⌥', 'Space'], instr: 'press ⌥ Space in any app and type it, like “Reply to emails 25m”, then Return. A plan with several lengths becomes a session.', see: 'The launcher opens; each length you type becomes a block.' },
+          { img: 'idle', box: [35, 45, 14, 14], instr: 'with nothing running, click a length on the widget.', see: 'A timer starts right away, in the corner.' },
+          { img: 'idle', box: [3, 64, 29, 15], instr: 'click Pomodoro, Session or Routine for the other kinds.', see: 'Pomodoro starts 25 / 5; Session and Routine open the planner.' },
+          { img: null, menubar: true, instr: 'click the Temro icon in the menu bar, then New Timer… or a quick length.', see: 'The menu opens with quick lengths, Pomodoro and your saved sessions.' }] },
         hide: { title: 'Hide the widget', steps: [
           { img: 'help', box: [8.6, 51.8, 28.6, 5.3], intro: true, instr: 'This is a Help answer. Click Show me on screen.', see: 'Temro starts the walkthrough, step by step.' },
-          { img: 'open', keys: ['⌥', 'T'], instr: 'Way 1: press ⌥T (Option and T), from any app.', see: 'The widget tucks away, and the time shows in the menu bar.' },
-          { img: 'open', box: [78, 88, 18, 8], instr: 'Way 2: click Hide ⌥T at the bottom right of the open widget.', see: 'The widget tucks away, and the time shows in the menu bar.', after: 'hide' },
-          { img: null, menubar: true, instr: 'The time now shows next to the Temro icon. Way 3: the menu has Hide Widget and Show Timer Widget. Press ⌥T again to bring it back.', see: 'The Temro menu opens, with your timers, Today and Settings.' }] },
+          { img: 'open', keys: ['⌥', 'T'], instr: 'press ⌥T (Option and T), from any app.', see: 'The widget tucks away, and the time shows in the menu bar.' },
+          { img: 'open', box: [78, 88, 18, 8], instr: 'click Hide ⌥T at the bottom right of the open widget.', see: 'The widget tucks away, and the time shows in the menu bar.', after: 'hide' },
+          { img: null, menubar: true, instr: 'The time now shows next to the Temro icon. The menu has Hide Widget and Show Timer Widget. Press ⌥T again to bring it back.', see: 'The Temro menu opens, with your timers, Today and Settings.' }] },
         time: { title: 'Change the time on a timer', steps: [
-          { img: 'open', box: [2, 32, 36, 11], instr: 'Way 1: click − or + to take time off or add it. The step in the middle says how much.', see: 'The clock changes by the step. Pick 1, 5, 10, 15 or 30 min from it.' },
-          { img: 'open', box: [40, 33, 25, 9], instr: 'Way 2: click Adjust time… to open the dial.', see: "The dial opens, set to the time that's left." },
+          { img: 'open', box: [2, 32, 36, 11], instr: 'click − or + to take time off or add it. The step in the middle says how much.', see: 'The clock changes by the step. Pick 1, 5, 10, 15 or 30 min from it.' },
+          { img: 'open', box: [40, 33, 25, 9], instr: 'click Adjust time… to open the dial.', see: "The dial opens, set to the time that's left." },
           { img: 'dial', box: [24, 23.5, 52, 39], instr: 'Drag around the dial (a minute per notch, a full turn is an hour), or pick a preset.', see: 'The time changes as you turn.' },
-          { img: 'dial', box: [77, 86.6, 10.4, 5], instr: 'Click Done to keep it. Way 3: double-click the time on the widget and type it, like 40.', see: 'The timer keeps the new time.' }] },
+          { img: 'dial', box: [77, 86.6, 10.4, 5], instr: 'Click Done to keep it. Or double-click the time on the widget and type it, like 40.', see: 'The timer keeps the new time.' }] },
         save: { title: 'Save a session to run again', steps: [
-          { img: 'session', box: [61, 22, 19, 10], instr: 'Way 1: while a session runs, click Save next to Edit.', see: 'It changes to ✓ Saved, ready to start again in one click.' },
-          { img: 'session', box: [82, 22, 14, 10], instr: 'Way 2: change its blocks first with Edit. If it is already saved, Temro asks whether to keep the changes.', see: 'Each block becomes editable while the timer keeps running.' },
-          { img: null, menubar: true, instr: 'Way 3: when it ends, click Save session on the Session complete card. Later: Temro icon › Saved Sessions › Start Now, Edit… or Delete.', see: 'Your saved sessions, one click away.' }] },
+          { img: 'session', box: [61, 22, 19, 10], instr: 'while a session runs, click Save next to Edit.', see: 'It changes to ✓ Saved, ready to start again in one click.' },
+          { img: 'session', box: [82, 22, 14, 10], instr: 'change its blocks first with Edit. If it is already saved, Temro asks whether to keep the changes.', see: 'Each block becomes editable while the timer keeps running.' },
+          { img: null, menubar: true, instr: 'when it ends, click Save session on the Session complete card. Later: Temro icon › Saved Sessions › Start Now, Edit… or Delete.', see: 'Your saved sessions, one click away.' }] },
       };
+      // Every walkthrough starts where you would: opening Help and asking.
+      const ASK = { start: 'how do I start a timer', hide: 'how do I hide the widget', time: 'change the time on a timer', save: 'save a session' };
+      for (const k in FLOWS) {
+        FLOWS[k].steps.unshift(
+          { img: null, menubar: true, intro: true, instr: 'Open Help: click the Temro icon in the menu bar, then Help…. With nothing running, Help is on the widget too.', see: 'Help opens, ready for a question. It works offline.' },
+          { img: 'help', box: [9, 81.5, 73, 7], intro: true, instr: 'Type your question in your own words, then press Return.', see: `Here, something like “${ASK[k]}”. The answer lists every way to do it, with Show me on screen.` });
+      }
+      // Pictures load before they're needed, so a ring never lands on a half-loaded one.
+      Object.keys(BASE).forEach(k => ['', '-dark'].forEach(v => { const im = new Image(); im.src = 'shots/' + (v ? BASE[k].replace('.', v + '.') : BASE[k]); }));
       let flow = 'start', i = 0, run = 0, started = false;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wait = (ms, r) => new Promise(ok => setTimeout(() => ok(r === run), ms));
@@ -1752,15 +1777,19 @@
       async function show(n) {
         const F = FLOWS[flow], st = F.steps[n]; i = n; run++; const r = run;
         const real = F.steps.filter(s => !s.intro).length, idx = F.steps.slice(0, n + 1).filter(s => !s.intro).length;
-        $('hd-step').textContent = st.intro ? 'Help' : `Step ${idx} of ${real}`;
+        $('hd-step').textContent = st.intro ? 'Open Help' : `Way ${idx} of ${real}`;
         $('hd-title').textContent = F.title;
-        $('hd-instr').textContent = st.instr;
+        $('hd-instr').textContent = st.instr.charAt(0).toUpperCase() + st.instr.slice(1);
         const see = $('hd-see'); see.textContent = ''; const b = document.createElement('b'); b.textContent = "You'll see: "; see.append(b, st.see);
         $('hd-back').disabled = n === 0;
         $('hd-next').textContent = n + 1 < F.steps.length ? 'Next' : 'Done';
         $('hd-bar').classList.toggle('time', !!st.menubar);
         $('hd-shot').classList.toggle('gone', !st.img);
-        if (st.img) { $('hd-img').src = IMG(st.img); $('hd-img').alt = ALT[st.img]; }
+        if (st.img) {
+          const want = IMG(st.img), im = $('hd-img');
+          if (!im.src.endsWith(want)) { $('hd-ring').style.visibility = 'hidden'; im.src = want; }
+          im.alt = ALT[st.img];
+        }
         const k = $('hd-keys'); k.hidden = !st.keys; k.textContent = '';
         (st.keys || []).forEach(t => { const s = document.createElement('span'); s.textContent = t; k.append(s); });
         ring(st); $('hd-ptr').style.display = 'none'; phase('watch');
@@ -1794,15 +1823,21 @@
       }
       function finish() {
         run++; $('hd-ring').style.display = 'none'; $('hd-ptr').style.display = 'none'; $('hd-icon').classList.remove('ringed');
-        $('hd-step').textContent = 'Done'; $('hd-phase').textContent = ''; $('hd-keys').hidden = true;
+        $('hd-step').textContent = 'Done'; $('hd-phase').textContent = ''; $('hd-keys').hidden = true; $('hd-back').disabled = false;
         $('hd-instr').textContent = "That's it. In the app, Help opens again so you can ask something else.";
         $('hd-see').textContent = ''; $('hd-try').textContent = ''; $('hd-again').style.visibility = 'hidden'; $('hd-next').textContent = 'Start over';
         i = -1;
       }
       $('hd-ring').addEventListener('click', () => { if (i >= 0) advance(); });
-      $('hd-icon').addEventListener('click', () => { if (i >= 0 && step().menubar) advance(); });
+      $('hd-icon').addEventListener('click', () => {
+        started = true;
+        if (i >= 0 && step().menubar) advance(); else show(0);
+      });
       $('hd-next').addEventListener('click', () => { if (i < 0) show(0); else advance(); });
-      $('hd-back').addEventListener('click', () => { if (i > 0) show(i - 1); });
+      $('hd-back').addEventListener('click', () => {
+        started = true;
+        if (i < 0) show(FLOWS[flow].steps.length - 1); else if (i > 0) show(i - 1);
+      });
       $('hd-again').addEventListener('click', () => { if (i >= 0) { started = true; run++; const r = run; phase('watch'); demo(r); } });
       // ⌥T works whenever this section is on screen, as it would on the Mac:
       // it hides the widget (from any step), and brings it back once hidden.
@@ -1817,8 +1852,8 @@
         if (!(e.altKey && e.code === 'KeyT') || !inView) return;
         e.preventDefault(); e.stopImmediatePropagation(); started = true; run++;
         $('hd-ptr').style.display = 'none'; $('hd-ring').style.display = 'none';
-        const hideFlow = FLOWS.hide.steps, last = hideFlow.length - 1;
-        if (flow === 'hide' && i === last) { show(1); return; }
+        const hideFlow = FLOWS.hide.steps, last = hideFlow.length - 1, keysAt = hideFlow.findIndex(x => x.keys);
+        if (flow === 'hide' && i === last) { show(keysAt); return; }
         if (flow !== 'hide') { flow = 'hide'; document.querySelectorAll('.hd-pick button').forEach(x => x.setAttribute('aria-pressed', x.dataset.flow === 'hide')); }
         $('hd-keys').hidden = false; $('hd-keys').classList.add('press');
         setTimeout(() => {
@@ -1833,7 +1868,7 @@
         show(0);
       }));
       addEventListener('resize', () => { if (i >= 0) ring(step()); });
-      $('hd-img').addEventListener('load', () => { if (i >= 0) ring(step()); });
+      $('hd-img').addEventListener('load', () => { $('hd-ring').style.visibility = ''; if (i >= 0) ring(step()); });
       window.addEventListener('temro-theme', () => { const st = i >= 0 && step(); if (st && st.img) $('hd-img').src = IMG(st.img); });
       // Start demonstrating once the section scrolls into view.
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !started) { started = true; show(i < 0 ? 0 : i); io.disconnect(); } }, { threshold: 0.4 });
@@ -1911,7 +1946,6 @@
   const box = document.getElementById('coming-soon');
   if (!box) return;
   new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) box.classList.add('seen'); }, { threshold: 0.35 }).observe(box);
-  if (window.temroHearth) window.temroHearth(document.getElementById('cl-embers'), { low: .92, count: 80 });
 })();
 </script>
 
@@ -1993,14 +2027,7 @@
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
     function draw(t) {
       const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-      const breath = .5 - .5 * Math.cos(t / 1000 / 4 * 2 * Math.PI), k = col.light ? .55 : 1;
       cx.clearRect(0, 0, w, h);
-      const cy = h * (opts.low ?? 1.08);
-      const g = cx.createRadialGradient(w / 2, cy, 10, w / 2, cy, Math.max(w, h) * (.62 + .05 * breath));
-      g.addColorStop(0, rgba(col.a, (.55 + .15 * breath) * k));
-      g.addColorStop(.35, rgba(col.b, (.22 + .08 * breath) * k));
-      g.addColorStop(1, rgba(col.b, 0));
-      cx.fillStyle = g; cx.fillRect(0, 0, w, h);
       if (!P.length) for (let n = 0; n < (opts.count || 90); n++) P.push(spawn(true));
       P.forEach((p, n) => {
         p.life += dt; p.y -= p.v * dt; p.sw += dt * .8; p.x += Math.sin(p.sw) * 9 * dt;
@@ -2012,6 +2039,11 @@
       cx.globalAlpha = 1;
       if (on && !still) requestAnimationFrame(draw);
     }
+    // The glow is its own layer: a fixed gradient that only fades brighter and
+    // softer on the breath, so no bands ever move across the page.
+    const glow = document.createElement('div');
+    glow.className = 'hearth-glow'; glow.style.setProperty('--low', ((opts.low ?? 1.08) * 100) + '%');
+    cv.after(glow);
     read(); window.addEventListener('temro-theme', () => { read(); if (still) draw(1000); });
     new IntersectionObserver(es => {
       const v = es.some(e => e.isIntersecting);
@@ -2020,6 +2052,7 @@
     addEventListener('resize', () => { size(); if (still) draw(1000); });
   };
   window.temroHearth($('hero-hearth'), { low: 1.0 });
+  window.temroHearth($('cl-embers'), { low: 1.04, count: 110 });
 
   /* ---------------- What the launcher understands (shared by the demo and Try it) ---------------- */
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3417,7 +3450,10 @@
       let t = '';
       for (const w of text.split(' ')) { if (id !== sim) return; t += (t ? ' ' : '') + w; put(t); await new Promise(r => setTimeout(r, 140 + Math.random() * 90)); }
       if (id !== sim) return;
-      mic.classList.remove('on'); ui(); q.focus({ preventScroll: true });
+      mic.classList.remove('on'); ui();
+      // An example starts by itself, the way Return would.
+      await new Promise(r => setTimeout(r, 450)); if (id !== sim) return;
+      form.requestSubmit(); ui();
     }
     mic.addEventListener('click', () => listening ? stop() : start());
     vstart.addEventListener('click', () => { if (q.value.trim()) form.requestSubmit(); ui(); });
