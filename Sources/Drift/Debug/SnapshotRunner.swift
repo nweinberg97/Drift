@@ -205,6 +205,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "09-finished-alerting", timers: [done, laundry], primary: done.id, alerting: true, shaking: true),
             Scenario(name: "09b-finished-expanded", timers: [done, laundry], primary: done.id, expanded: true),
             Scenario(name: "16-session-collapsed", timers: [morning], primary: morning.id),
+            // Dark twins for the website's hero, which plays the same session through.
+            Scenario(name: "16d-session-collapsed-dark", timers: [morning], primary: morning.id, dark: true),
+            Scenario(name: "19f-session-complete-dark", timers: [sessionDone], primary: sessionDone.id, dark: true,
+                     configure: { ui in ui.askSave = nil }),
             Scenario(name: "17-session-expanded", timers: [morning], primary: morning.id, expanded: true),
             Scenario(name: "18-session-handoff", timers: [handoff], primary: handoff.id),
             Scenario(name: "19-session-complete", timers: [sessionDone], primary: sessionDone.id),
@@ -448,6 +452,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             ("26-launcher-schedule", "Deep work 9-10:30 weekdays", true, false),
             ("27-launcher-schedule-at", "Client call at 2pm for 30m", true, true),
             ("28-launcher-session", "Morning startup: inbox 10m, plan the day 10m, review calendar 5m", true, false),
+            ("28d-launcher-session-dark", "Morning startup: inbox 10m, plan the day 10m, review calendar 5m", true, true),
             ("29-launcher-session-later", "10m writing, 20m editing, 30m reading, 15m email triage, starting at 11:30pm today", true, false),
             ("29b-launcher-session-dark", "10m writing, 20m editing, 30m reading", true, true),
             ("29c-launcher-routine", "Weekly planning 30m fri at 4pm", true, false),
