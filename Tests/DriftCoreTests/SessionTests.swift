@@ -124,6 +124,12 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(s.steps[1].seconds, 180)
     }
 
+    func testElectrolytesAreAHydrateBreak() throws {
+        let s = try XCTUnwrap(parse("Writing 25m, electrolytes 3m, editing 25m"))
+        XCTAssertEqual(s.steps.map(\.breakKind), [nil, .hydrate, nil])
+        XCTAssertEqual(s.steps[1].seconds, 180)
+    }
+
     func testPlainBreakIsLeftToThePlan() throws {
         let s = try XCTUnwrap(parse("Inbox 15m, break 5m, calls 30m, coffee break 10m"))
         XCTAssertEqual(s.steps.map(\.isBreak), [false, true, false, true])

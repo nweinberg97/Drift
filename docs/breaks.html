@@ -58,7 +58,7 @@ body.section .desk{min-height:520px;align-content:center}
 <div class="page">
 <header>
   <h1>Guided breaks</h1>
-  <p>Every break in Temro is something specific to do, from a library of 60, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
+  <p>Every break in Temro is something specific to do, from a library of 61, with a picture to follow in time with the clock. Move is for stretches, Workout is for real exercise, and every Walk is an actual walk. Pick a kind, browse the list, and try a few.</p>
 </header>
 
 <div class="stage">
@@ -294,6 +294,7 @@ const EX = {
     { viz:'mug', tint:'green', name:'Green tea', area:'Tea', why:'Gentle caffeine for a morning lift.', setup:['Steep about two minutes', 15, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Breathe', 5, 'rest']], reps:8 },
     { viz:'glass', tint:'lemon', name:'Lemon water', area:'Water', why:'A slice of lemon makes plain water easier to finish.', setup:['Add a slice of lemon', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
     { viz:'glass', tint:'sparkling', name:'Sparkling water', area:'Water', why:'All the fizz of a soda, none of the sugar.', setup:['Pour a glass', 8, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
+    { viz:'glass', tint:'electrolyte', name:'Electrolyte drink', area:'Electrolytes', why:'Water with a little salt and potassium. Handy after a workout or on a hot day.', setup:['Add the mix, stir', 10, 'fill'], rep:[['Sip', 4, 'sip'], ['Breathe', 3, 'rest']], reps:8 },
     { viz:'mug', tint:'mint', name:'Peppermint tea', area:'Herbal tea', why:'Caffeine-free and good after a meal.', setup:['Steep for a few minutes', 20, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Hold the mug, breathe', 5, 'rest']], reps:8 },
     { viz:'mug', tint:'chamomile', name:'Chamomile tea', area:'Herbal tea', why:'Caffeine-free. Good later in the day.', setup:['Steep for a few minutes', 20, 'steep'], rep:[['Warm sip', 5, 'sip'], ['Hold the mug, breathe', 5, 'rest']], reps:8 },
   ],
@@ -500,7 +501,7 @@ const label = (txt, col, y = 126) => `<text x="50" y="${y}" text-anchor="middle"
 const F = { red:'#c8312f', redShade:'#a02226', stem:'#6e4c30', leaf:'#60a040', banana:'#f4d03f', bananaShade:'#deac22', bananaTip:'#5c4024', bananaFlesh:'#faf0c8', blue:'#3e4c8c', blueLight:'#8c96c8', rasp:'#ce3046', bowl:'#f7f4ef', rim:'#96a0ac', orange:'#f28c28', orangeDeep:'#e27018', pith:'#fce2be', nut:'#a46a3a', nutDark:'#84522c', carrot:'#ee7a22', carrotTip:'#f6a050', hummus:'#e9dcc0', hummusTop:'#d6be8c', dish:'#aaa092', cup:'#8e9aa6', spoon:'#a7adb4', yogurt:'#faf8f4', eggWhite:'#faf8f2', eggEdge:'#cdc8be', yolk:'#f4b63a', pod:'#70a83e', bean:'#9ccc5c', choc:'#623e2a', chocDark:'#4a2e20', rind:'#48883a', flesh:'#dcf0c8', seed:'#b0d696', rice:'#ead6aa', peanut:'#ba7c3e' };
 const svg = inner => `<svg viewBox="0 0 100 130" aria-hidden="true">${inner}</svg>`;
 function biteMask(id, n, spots) { return `<mask id="${id}"><rect width="100" height="130" fill="#fff"/>${spots.slice(0, n).map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r || 12}" fill="#000"/>`).join('')}</mask>`; }
-const TINT = { water: ['#8ec3ea', .7], sparkling: ['#bfe3f7', .6], lemon: ['#f3e48a', .55], cucumber: ['#a9dcb0', .55], coconut: ['#efe7d6', .75], mint: ['#9fd8a8', .8], chamomile: ['#f1cd72', .85], green: ['#b9cf7a', .85], ginger: ['#f0c48c', .8] };
+const TINT = { water: ['#8ec3ea', .7], sparkling: ['#bfe3f7', .6], lemon: ['#f3e48a', .55], cucumber: ['#a9dcb0', .55], coconut: ['#efe7d6', .75], mint: ['#9fd8a8', .8], chamomile: ['#f1cd72', .85], green: ['#b9cf7a', .85], ginger: ['#f0c48c', .8], electrolyte: ['#f6a6a0', .62] };
 Object.assign(VIZ, {
   glass(x) {
     const [tc, to] = TINT[x.ex.tint || 'water'];
@@ -517,6 +518,7 @@ Object.assign(VIZ, {
       ${level > .05 ? Array.from({ length: bubbles }, (_, k) => `<circle cx="${36 + (k * 7) % 28}" cy="${bot - 6 - ((x.t * (14 + k * 3) + k * 11) % Math.max(4, h - 6))}" r="${x.ex.tint === 'sparkling' ? 1.4 : 1.8}" fill="#fff" fill-opacity=".7" clip-path="url(#gl)"/>`).join('') : ''}
       <g clip-path="url(#gl)">${level > .1 ? extra : ''}</g>
       <path d="M28 ${top} L72 ${top} L66 ${bot} L34 ${bot} Z" fill="none" stroke="${x.col}" stroke-width="3" stroke-linejoin="round"/></g>
+      ${x.ex.tint === 'electrolyte' && x.c.pose === 'fill' ? `<g transform="translate(76 12) rotate(-35)"><rect x="-5" y="-14" width="10" height="28" rx="2" fill="${x.col}"/></g>` + Array.from({ length: 4 }, (_, k) => { const f = (x.t * 1.6 + k * .25) % 1; return `<circle cx="${66 - f * 10}" cy="${22 + f * 30}" r="1.6" fill="${x.col}" fill-opacity="${.8 * (1 - f)}"/>`; }).join('') : ''}
       ${label(`${Math.max(0, n - sips)} ${n - sips === 1 ? 'sip' : 'sips'} left`, x.col)}`);
   },
   mug(x) {

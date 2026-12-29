@@ -150,6 +150,7 @@ public enum BreakKind: String, Codable, CaseIterable, Sendable, Identifiable {
         "workout": .workout, "exercise": .workout, "exercises": .workout, "squats": .workout, "training": .workout,
         "walk": .walk, "walking": .walk, "stroll": .walk,
         "water": .hydrate, "hydrate": .hydrate, "hydration": .hydrate, "drink": .hydrate,
+        "electrolyte": .hydrate, "electrolytes": .hydrate,
         "snack": .snack, "food": .snack, "eat": .snack,
         "breathe": .breathe, "breathing": .breathe, "breath": .breathe, "breathwork": .breathe,
     ]

@@ -57,7 +57,7 @@ struct BreaksHomeView: View {
         .move: "Stretches for your desk",
         .workout: "Office-friendly: wall push-ups, chair squats",
         .walk: "Get outside for a bit",
-        .hydrate: "Water, tea, a refill",
+        .hydrate: "Water, tea, electrolytes",
         .snack: "Fruit, nuts, something light",
         .breathe: "Slow, guided breaths",
     ]

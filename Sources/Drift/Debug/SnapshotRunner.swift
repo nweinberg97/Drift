@@ -156,6 +156,8 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         let snackBreak = breakShot(.snack, "An apple", left: 260.0)
         let reachBreak = breakShot(.move, "Reach for the sky", left: 296.5)
         let oldNameBreak = breakShot(.move, "Leg swings", left: 280)
+        // A few seconds in: the mix going into the glass.
+        let electrolyteBreak = breakShot(.hydrate, "Electrolyte drink", left: 295.5)
         var focusNext = PomodoroCycle()
         focusNext.round = 2
         focusNext.breakKind = .walk
@@ -234,6 +236,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80k-break-walk-dark", timers: [walkBreak], primary: walkBreak.id, dark: true),
             Scenario(name: "80l-break-snack-dark", timers: [snackBreak], primary: snackBreak.id, dark: true),
             Scenario(name: "80g-break-old-name", timers: [oldNameBreak], primary: oldNameBreak.id),
+            Scenario(name: "80m-break-electrolyte", timers: [electrolyteBreak], primary: electrolyteBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
             Scenario(name: "86b-session-save-changes", timers: [morning], primary: morning.id, expanded: true, saved: [morningSaved],

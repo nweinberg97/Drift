@@ -501,6 +501,7 @@ private struct BreakDraw {
         "coconut": (Color(red: 0.937, green: 0.906, blue: 0.839), 0.75), "mint": (Color(red: 0.624, green: 0.847, blue: 0.659), 0.8),
         "chamomile": (Color(red: 0.945, green: 0.804, blue: 0.447), 0.85), "green": (Color(red: 0.725, green: 0.812, blue: 0.478), 0.85),
         "ginger": (Color(red: 0.941, green: 0.769, blue: 0.549), 0.8),
+        "electrolyte": (Color(red: 0.965, green: 0.651, blue: 0.627), 0.62),
     ]
 
     private func glass(_ ctx: Pen) {
@@ -546,6 +547,17 @@ private struct BreakDraw {
             }
         }
         g.stroke(shape, with: .color(color), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        // Electrolytes: a stick pack tips its powder in while the glass fills.
+        if exercise.tint == "electrolyte", cue.pose == "fill" {
+            var p = ctx
+            p.translateBy(x: 76, y: 12)
+            p.rotate(by: .degrees(-35))
+            p.fill(Path(roundedRect: CGRect(x: -5, y: -14, width: 10, height: 28), cornerRadius: 2), with: .color(color))
+            for k in 0..<4 {
+                let f = (t * 1.6 + Double(k) * 0.25).truncatingRemainder(dividingBy: 1)
+                dot(ctx, CGPoint(x: 66 - CGFloat(f) * 10, y: 22 + CGFloat(f) * 30), 1.6, color.opacity(0.8 * (1 - f)))
+            }
+        }
         let left = max(0, n - sips)
         label(ctx, "\(left) \(left == 1 ? "sip" : "sips") left", y: 124)
     }
