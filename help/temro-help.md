@@ -24,7 +24,7 @@ A session is one timer made of blocks that run back to back: each block starts w
 
 ## Feature: Saved sessions
 
-A saved session is one you chose to keep, so you can run it again in one click or use it for a routine. Save a session with the bookmark button in the widget while it runs, or with Save session in the planner. Saved sessions show in the menu under Saved Sessions and in the planner under Use a saved session. Sessions you just run go to Recent instead, which you can clear.
+A saved session is one you chose to keep, so you can run it again in one click or use it for a routine. Save a session with the bookmark button in the widget while it runs, with Save session on the Session complete card when it ends, or with Save session in the planner. Saved sessions show in the menu under Saved Sessions and in the planner under Use a saved session. Each one in the menu has Start Now, Edit… and Delete. Edit… opens it in the widget, where you can rename it and change its blocks. If you change a saved session's blocks while it runs, Temro asks whether to save the changes for next time or use them just this once. Sessions you just run go to Recent instead, which you can clear.
 
 ## Feature: Later today and routines
 
@@ -199,21 +199,30 @@ Also asked as: edit a session; change blocks; reorder blocks; add a block; remov
 
 1. While the session runs, open the widget with its **arrow**. {@widget.arrow}
 2. Click the **bookmark** next to Edit. It fills in when saved. {@widget.bookmark}
-3. Or, in the planner, click **Save session**. {@planner.saveSession}
+3. Or, when the session ends, click **Save session** on the Session complete card. {@card.saveSession}
+4. Or, in the planner, click **Save session**. {@planner.saveSession}
 
 Also asked as: save session; keep a session; save it for later; bookmark a session; save my session; remember this session; reuse a session; save a routine session; store a session; favorite a session; save this session; bookmark my session; save it so i dont have to retype; save the blocks; what does the bookmark do; save my morning routine session; keep this session
 
 ## How to run a saved session
 
-1. Click the **Temro icon** in the menu bar and choose Saved Sessions, then the session. {@menubar.icon}
+1. Click the **Temro icon** in the menu bar, choose Saved Sessions, then the session, then Start Now. {@menubar.icon}
 2. Or press **⌥Space** and type its name. {@keys.new}
 
 Also asked as: run a saved session; start a saved session; use a saved session; my saved sessions; where are my saved sessions; run it again; repeat a session; start my morning routine again; where are my saved sessions; open saved sessions; repeat yesterdays session; start my saved morning session; run my saved session
 
+## How to edit a saved session
+
+1. Click the **Temro icon** in the menu bar, choose Saved Sessions, then the session, then **Edit…**. It opens in the widget. {@menubar.icon}
+2. Rename it, drag the ⠿ handles to reorder blocks, change lengths with − and +, or add blocks and breaks. {@saved.editor}
+3. Click **Save changes**. The next time you start it, it uses them. {@saved.save}
+
+Also asked as: edit a saved session; change a saved session; rename a saved session; update a saved session; change the blocks in a saved session; fix a saved session; edit my saved sessions; manage saved sessions; reorder a saved session; make a saved session longer; add a break to a saved session; change my saved morning session; rename my saved session; edit saved
+
 ## How to remove a saved session
 
-1. Run the saved session, then open the widget with its **arrow**. {@widget.arrow}
-2. Click the filled **bookmark** to unsave it. {@widget.bookmark}
+1. Click the **Temro icon** in the menu bar, choose Saved Sessions, then the session, then **Delete**. {@menubar.icon}
+2. Changed your mind? Click **Undo** in the widget within a few seconds. {@saved.undo}
 
 Also asked as: delete a saved session; unsave; remove from saved sessions; forget a saved session; i didn't save that session; i dont want that saved session; saved session i didnt save; delete saved session; unsave
 

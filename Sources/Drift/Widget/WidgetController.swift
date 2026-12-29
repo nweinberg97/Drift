@@ -37,6 +37,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
         panel.wantsKeyboard = { [weak self] in
             guard let ui = self?.ui else { return false }
             return ui.typingID != nil || ui.renamingID != nil || ui.editingSession != nil || ui.blockDraft != nil
+                || ui.savedDraft != nil
         }
         panel.onDragEnded = { [weak self] in self?.savePlacement() }
 
@@ -49,6 +50,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
             ui.$renamingID.map { (id: UUID?) -> Bool in id != nil }.eraseToAnyPublisher(),
             ui.$editingSession.map { (id: UUID?) -> Bool in id != nil }.eraseToAnyPublisher(),
             ui.$blockDraft.map { (draft: BlockDraft?) -> Bool in draft != nil }.eraseToAnyPublisher(),
+            ui.$savedDraft.map { (draft: WidgetUIState.SavedDraft?) -> Bool in draft != nil }.eraseToAnyPublisher(),
         ]
         for publisher in opened {
             publisher
@@ -65,6 +67,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
         let actions = WidgetActions(
             openComposer: { [weak self] in
                 self?.ui.blockDraft = nil
+                self?.ui.savedDraft = nil
                 self?.ui.idleDial = false
                 self?.openComposer()
             },
@@ -153,6 +156,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
         // Scrolling over the open dial turns it too.
         scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
             guard let self, event.window === self.panel else { return event }
+            if self.ui.savedDraft != nil { return event }
             if self.ui.blockDraft != nil {
                 self.scrollPlanner(event)
                 return nil
@@ -271,6 +275,21 @@ final class WidgetController: NSObject, NSWindowDelegate {
     func deleteBlock(_ id: UUID) {
         show()
         ui.delete(id, schedule: schedule)
+    }
+
+    /// Opens a saved session in the widget's editor (the menu's Edit…).
+    func editSaved(_ name: String) {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let session = settings.savedSessions.first(where: { $0.id == key }) else { return }
+        show()
+        ui.editSaved(session)
+        focus()
+    }
+
+    /// Deletes a saved session, with Undo in the widget (the menu's Delete).
+    func deleteSaved(_ name: String) {
+        show()
+        ui.deleteSaved(name, settings: settings)
     }
 
     /// Opens the dial for a timer.
@@ -393,6 +412,10 @@ final class WidgetController: NSObject, NSWindowDelegate {
     private func handleEscape() {
         if ui.typingID != nil {
             ui.typingID = nil
+        } else if ui.savedDraft != nil {
+            ui.savedDraft = nil
+            // The planner it opened over is still there, and still typing.
+            if ui.blockDraft != nil { return }
         } else if ui.blockDraft != nil {
             ui.blockDraft = nil
         } else if ui.idleDial {
@@ -441,7 +464,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
             default: return false
             }
         }
-        guard ui.renamingID == nil, ui.blockDraft == nil, let primary = store.primary else { return false }
+        guard ui.renamingID == nil, ui.blockDraft == nil, ui.savedDraft == nil, let primary = store.primary else { return false }
         switch event.charactersIgnoringModifiers {
         case " ":
             if primary.isFinished { acknowledge(); store.remove(primary.id) }

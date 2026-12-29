@@ -21,6 +21,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         /// Opens the block editor; nil for a new block.
         var editBlock: (UUID?) -> Void
         var startSession: (AppSettings.SavedSession) -> Void
+        /// A saved session's Edit… and Delete, by name.
+        var editSaved: (String) -> Void
+        var deleteSaved: (String) -> Void
         var showWidget: () -> Void
         var planToday: () -> Void
         var newRoutine: () -> Void
@@ -217,10 +220,26 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         if !settings.savedSessions.isEmpty {
             let saved = NSMenu()
             saved.autoenablesItems = false
-            for (i, session) in settings.savedSessions.enumerated() {
-                let item = action("\(session.name)   \(session.steps.count) blocks · \(TimeFormatter.compact(session.total))", #selector(startSavedSession(_:)))
-                item.tag = i
-                saved.addItem(item)
+            // Each one: start it, change it in the widget, or delete it (with Undo there).
+            for session in settings.savedSessions {
+                let row = NSMenuItem(title: "\(session.name)   \(session.steps.count) blocks · \(TimeFormatter.compact(session.total))",
+                                     action: nil, keyEquivalent: "")
+                let sub = NSMenu()
+                sub.autoenablesItems = false
+                let start = action("Start Now", #selector(startSavedSession(_:)))
+                start.representedObject = session.name
+                sub.addItem(start)
+                let edit = action("Edit…", #selector(editSavedSession(_:)))
+                edit.representedObject = session.name
+                edit.toolTip = "Rename it or change its blocks, in the widget"
+                sub.addItem(edit)
+                sub.addItem(.separator())
+                let delete = action("Delete", #selector(deleteSavedSession(_:)))
+                delete.representedObject = session.name
+                delete.toolTip = "You can undo this in the widget for a few seconds"
+                sub.addItem(delete)
+                row.submenu = sub
+                saved.addItem(row)
             }
             let savedItem = NSMenuItem(title: "Saved Sessions", action: nil, keyEquivalent: "")
             savedItem.submenu = saved
@@ -502,8 +521,19 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func startSavedSession(_ sender: NSMenuItem) {
-        guard settings.savedSessions.indices.contains(sender.tag) else { return }
-        actions.startSession(settings.savedSessions[sender.tag])
+        guard let name = sender.representedObject as? String,
+              let session = settings.savedSessions.first(where: { $0.id == name.lowercased() }) else { return }
+        actions.startSession(session)
+    }
+
+    @objc private func editSavedSession(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String else { return }
+        actions.editSaved(name)
+    }
+
+    @objc private func deleteSavedSession(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String else { return }
+        actions.deleteSaved(name)
     }
 
     private func volumeItem() -> NSMenuItem {

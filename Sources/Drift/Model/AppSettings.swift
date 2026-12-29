@@ -301,14 +301,53 @@ final class AppSettings: ObservableObject {
         savedSessions = Array(list.prefix(20))
     }
 
-    func unsave(session name: String) {
+    /// Deletes a saved session. Returns where it was in the list, for Undo.
+    @discardableResult
+    func unsave(session name: String) -> Int? {
         let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        savedSessions.removeAll { $0.id == key }
+        guard let i = savedSessions.firstIndex(where: { $0.id == key }) else { return nil }
+        savedSessions.remove(at: i)
+        return i
+    }
+
+    /// Undo for a deleted saved session: back where it was.
+    func restore(saved session: SavedSession, at index: Int) {
+        var list = savedSessions.filter { $0.id != session.id }
+        list.insert(session, at: min(max(0, index), list.count))
+        savedSessions = Array(list.prefix(20))
+    }
+
+    /// The saved-session editor's Save changes: new blocks, and a new name if
+    /// you renamed it. It keeps its place in the list. If the new name is
+    /// another saved session's, this one takes its place.
+    func update(saved oldName: String, name: String, steps: [TimeBlock]) {
+        let oldKey = oldName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !steps.isEmpty else { return }
+        let entry = SavedSession(name: trimmed, steps: Self.cleanSteps(steps))
+        var list = savedSessions
+        if let i = list.firstIndex(where: { $0.id == oldKey }) {
+            list[i] = entry
+            list = list.enumerated().filter { $0.offset == i || $0.element.id != entry.id }.map(\.element)
+        } else {
+            list.removeAll { $0.id == entry.id }
+            list.insert(entry, at: 0)
+        }
+        savedSessions = Array(list.prefix(20))
     }
 
     func isSaved(session name: String) -> Bool {
         let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return savedSessions.contains { $0.id == key }
+    }
+
+    /// True when these blocks are what's saved under this name: the same
+    /// names, lengths and breaks, in the same order. Extra time and the break
+    /// picked on the day don't count.
+    func savedMatches(session name: String, steps: [TimeBlock]) -> Bool {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let saved = savedSessions.first(where: { $0.id == key }) else { return false }
+        return TimeBlock.samePlan(saved.steps, steps)
     }
 
     /// A saved session first, then a recent one, by name.

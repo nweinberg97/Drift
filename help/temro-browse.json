@@ -63,6 +63,7 @@
     "Change a session while it runs",
     "Save a session",
     "Run a saved session",
+    "Edit a saved session",
     "Remove a saved session"
    ],
    "problems": []

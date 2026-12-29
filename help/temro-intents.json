@@ -124,13 +124,18 @@
    "pattern": "(saved session.{0,40}\\b(routine|every|repeat\\w*|daily)\\b|\\b(routine|every|repeat\\w*)\\b.{0,40}saved session|\\b(session|this|it) into a routine\\b)"
   },
   {
+   "topic": "Edit a saved session",
+   "pattern": "(\\b(edit|change|rename|update|fix|modify|reorder|manage|tweak|adjust|alter)\\b.{0,40}\\bsaved\\b|\\bsaved (session|one)s?\\b.{0,30}\\b(edit|change|rename|update|longer|shorter|blocks?)\\b)",
+   "unless": "\\b(delete|remove|unsave|forget|mistake|accident|routine|every|repeat\\w*|daily|weekdays?)\\b"
+  },
+  {
    "topic": "Run a saved session",
    "pattern": "(\\b(run|start|use|open|launch|load|where( are| do| is)?)\\b.{0,30}\\bsaved\\b|\\bsaved (session|one)s?\\b.{0,25}\\b(start|run|use|where|show|find))",
    "unless": "\\b(delete|remove|unsave|forget|mistake|accident|didn'?t save|don'?t want)\\b"
   },
   {
    "topic": "Remove a saved session",
-   "pattern": "(\\b(delete|remove|unsave|forget)\\b.{0,25}\\bsaved\\b|\\bsaved\\b.{0,40}\\b(didn'?t save|don'?t want|remove|delete)|\\bun-?bookmark\\w*\\b|\\bsaved\\b.{0,25}\\bby (mistake|accident)\\b)"
+   "pattern": "(\\b(delet(e|ed|ing)|remov(e|ed|ing)|unsave|forget)\\b.{0,25}\\bsaved\\b|\\bsaved\\b.{0,40}\\b(didn'?t save|don'?t want|remove|delete)|\\bun-?bookmark\\w*\\b|\\bsaved\\b.{0,25}\\bby (mistake|accident)\\b)"
   },
   {
    "topic": "Save a session",

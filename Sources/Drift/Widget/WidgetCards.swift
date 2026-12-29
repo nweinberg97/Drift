@@ -51,10 +51,11 @@ struct IdleRow: View {
                 .help(mode == 2 ? "Set up a work session" : "Write the task and how long")
                 .accessibilityLabel(question)
                 Spacer(minLength: 4)
-                if ui.blockDraft != nil || ui.idleDial {
+                if ui.blockDraft != nil || ui.idleDial || ui.savedDraft != nil {
                     // Something's open: the arrow puts it away and shrinks the widget.
                     Button {
                         ui.blockDraft = nil
+                        ui.savedDraft = nil
                         ui.idleDial = false
                         ui.expanded = false
                         actions.releaseFocus()
@@ -371,12 +372,55 @@ struct TimesUpCard: View {
                 .buttonStyle(CardButtonStyle(scale: scale))
             }
             .padding(.top, 11)
+            saveLine
         }
         .padding(.leading, 13 * scale)
         .padding(.trailing, 8 * scale)
         .padding(.vertical, 11)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(timer.isSession ? "Session complete" : "Time's up"): \(name)")
+    }
+
+    /// A session's name, when it can be saved: more than one block, and
+    /// a name to save it under.
+    private var sessionName: String? {
+        guard timer.isSession, (timer.steps?.count ?? 0) > 1,
+              let name = timer.name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return nil }
+        return name
+    }
+
+    /// Changes to a saved session still waiting on "Save these changes?";
+    /// or, for a session that isn't saved, Save session. Planned sessions
+    /// already come back on their own, so they aren't offered it.
+    @ViewBuilder
+    private var saveLine: some View {
+        if let name = sessionName, let steps = timer.steps {
+            if ui.askSave == timer.id {
+                SaveChangesRow(name: name, scale: scale,
+                               keep: { actions.acknowledge(); ui.answerSave(timer, keep: true, store: store) },
+                               skip: { actions.acknowledge(); ui.answerSave(timer, keep: false, store: store) })
+                    .padding(.top, 10)
+                    .padding(.trailing, 5 * scale)
+            } else if ui.justSaved.contains(timer.id), settings.isSaved(session: name) {
+                SaveOfferRow(saved: true, scale: scale, save: {}, edit: {
+                    actions.acknowledge()
+                    if let session = settings.savedSessions.first(where: { $0.id == name.lowercased() }) {
+                        ui.editSaved(session)
+                        actions.focusPanel()
+                    }
+                })
+                .padding(.top, 10)
+                .padding(.trailing, 5 * scale)
+            } else if timer.blockID == nil, !settings.isSaved(session: name) {
+                SaveOfferRow(saved: false, scale: scale, save: {
+                    actions.acknowledge()
+                    store.save(session: name, steps: steps)
+                    ui.justSaved.insert(timer.id)
+                }, edit: {})
+                .padding(.top, 10)
+                .padding(.trailing, 5 * scale)
+            }
+        }
     }
 }
 
@@ -489,6 +533,7 @@ struct SessionList: View {
     let timer: DriftTimer
     let steps: [TimeBlock]
     @ObservedObject var store: TimerStore
+    @ObservedObject var settings: AppSettings
     @ObservedObject var ui: WidgetUIState
     let scale: CGFloat
     /// Gives the widget the keyboard when editing starts, and hands it back after.
@@ -512,9 +557,9 @@ struct SessionList: View {
                     .foregroundStyle(Theme.tertiaryText)
                 Spacer(minLength: 6)
                 if !editing, let name = timer.name, !name.isEmpty {
-                    let saved = store.isSaved(session: name)
+                    let saved = settings.isSaved(session: name)
                     Button {
-                        if saved { store.unsave(session: name) } else { store.save(session: name, steps: steps) }
+                        if saved { ui.deleteSaved(name, settings: settings) } else { store.save(session: name, steps: steps) }
                     } label: {
                         Image(systemName: saved ? "bookmark.fill" : "bookmark")
                             .foregroundStyle(saved ? Theme.accent : Theme.secondaryText)
@@ -525,16 +570,30 @@ struct SessionList: View {
                     .guideAnchor("widget.bookmark")
                 }
                 Button(editing ? "Done" : "Edit") {
-                    if editing { store.finishEditing(timer.id); returnKeyboard() } else { takeKeyboard() }
-                    withAnimation(Theme.quick) { ui.editingSession = editing ? nil : timer.id }
+                    if editing {
+                        store.finishEditing(timer.id)
+                        returnKeyboard()
+                        withAnimation(Theme.quick) { ui.endEditing(store.timer(timer.id) ?? timer, store: store) }
+                    } else {
+                        takeKeyboard()
+                        withAnimation(Theme.quick) { ui.beginEditing(timer) }
+                    }
                 }
                 .buttonStyle(PillButtonStyle(prominent: editing))
-                .help(editing ? "Close the editor (changes are already saved)" : "Change the blocks without stopping the timer")
+                .help(editing ? "Close the editor. This run uses your changes right away." : "Change the blocks without stopping the timer")
                 .guideAnchor("widget.edit")
             }
             .lineLimit(1)
             .padding(.horizontal, 13 * scale)
             .padding(.bottom, 4)
+            if !editing, ui.askSave == timer.id, let name = timer.name {
+                SaveChangesRow(name: name, scale: scale,
+                               keep: { withAnimation(Theme.quick) { ui.answerSave(timer, keep: true, store: store) } },
+                               skip: { withAnimation(Theme.quick) { ui.answerSave(timer, keep: false, store: store) } })
+                    .padding(.horizontal, 8 * scale)
+                    .padding(.bottom, 6)
+                    .transition(.opacity)
+            }
             ForEach(Array(steps.enumerated()), id: \.offset) { item in
                 if editing {
                     editRow(item.offset, item.element, start: times[item.offset])
@@ -549,7 +608,7 @@ struct SessionList: View {
         .onDisappear {
             if editing {
                 store.finishEditing(timer.id)
-                ui.editingSession = nil
+                ui.endEditing(store.timer(timer.id) ?? timer, store: store)
             }
         }
     }
@@ -827,39 +886,40 @@ struct ScheduledCard: View {
 
 // MARK: - Undo
 
-/// "Deleted “Deep work” · Undo", for a few seconds after deleting.
+/// "Deleted “Deep work” · Undo", for a few seconds after deleting a planned
+/// session, a routine or a saved session.
 struct UndoBar: View {
-    let block: ScheduledBlock
-    @ObservedObject var ui: WidgetUIState
-    @ObservedObject var schedule: ScheduleStore
+    let name: String
+    /// Restarts the countdown when something else is deleted.
+    let id: String
+    let undo: () -> Void
+    /// The few seconds are up.
+    let expire: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "trash")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Theme.secondaryText)
-            Text("Deleted “\(block.name)”")
+            Text("Deleted “\(name)”")
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(Theme.primaryText)
                 .lineLimit(1)
             Spacer(minLength: 6)
-            Button("Undo") {
-                schedule.restore(block)
-                ui.deleted = nil
-            }
-            .buttonStyle(PillButtonStyle(prominent: true))
+            Button("Undo", action: undo)
+                .buttonStyle(PillButtonStyle(prominent: true))
         }
         .padding(.leading, 12)
         .padding(.trailing, 8)
         .frame(height: 38)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.control))
         .padding(6)
-        .task(id: block.id) {
+        .task(id: id) {
             try? await Task.sleep(nanoseconds: 6_000_000_000)
-            if ui.deleted?.id == block.id { ui.deleted = nil }
+            expire()
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Deleted \(block.name)")
+        .accessibilityLabel("Deleted \(name)")
     }
 }
 

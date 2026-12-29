@@ -105,13 +105,19 @@ final class TimerStore: ObservableObject {
         return timer
     }
 
-    /// Starts a session: time blocks that run back to back, one timer.
-    @discardableResult
-    // Saved sessions, for the widget's Save button.
+    // Saved sessions, for the widget's Save button and its save prompts.
     func isSaved(session name: String) -> Bool { settings.isSaved(session: name) }
+    func savedMatches(session name: String, steps: [TimeBlock]) -> Bool { settings.savedMatches(session: name, steps: steps) }
     func save(session name: String, steps: [TimeBlock]) { objectWillChange.send(); settings.save(session: name, steps: steps) }
     func unsave(session name: String) { objectWillChange.send(); settings.unsave(session: name) }
+    /// Keeps a running session's changed blocks in its saved version, in its place in the list.
+    func updateSaved(session name: String, steps: [TimeBlock]) {
+        objectWillChange.send()
+        settings.update(saved: name, name: name, steps: steps)
+    }
 
+    /// Starts a session: time blocks that run back to back, one timer.
+    @discardableResult
     func startSession(name: String?, steps: [TimeBlock], remember: Bool = true) -> DriftTimer {
         let current = Date()
         // Keep each block's break kind and activity: dropping them turned

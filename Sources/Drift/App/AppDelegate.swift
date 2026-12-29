@@ -154,6 +154,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
                 self?.store.startSession(name: saved.name, steps: saved.steps)
                 self?.widget.show()
             },
+            editSaved: { [weak self] name in self?.widget.editSaved(name) },
+            deleteSaved: { [weak self] name in self?.widget.deleteSaved(name) },
             showWidget: { [weak self] in self?.widget.show() },
             planToday: { [weak self] in self?.widget.editBlock(nil, routine: false) },
             newRoutine: { [weak self] in self?.widget.editBlock(nil, routine: true) },

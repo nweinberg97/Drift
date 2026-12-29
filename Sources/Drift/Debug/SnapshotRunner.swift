@@ -69,6 +69,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         var deletedFor: Int?
         /// Open the running session's block editor.
         var editingSession = false
+        /// Saved sessions for this scene (the only ones it has).
+        var saved: [AppSettings.SavedSession] = []
+        /// Anything else to set up in the widget's state.
+        var configure: ((WidgetUIState) -> Void)?
     }
 
     private func running(_ name: String?, total: TimeInterval, left: TimeInterval, pomodoro: PomodoroCycle? = nil) -> DriftTimer {
@@ -163,6 +167,15 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                             TimeBlock(name: "Hydrate break", seconds: 120, isBreak: true, breakKind: .hydrate)]
         withBreaks.stepIndex = 1
 
+        // Saved sessions: the editor, the prompts and Undo.
+        let morningSaved = AppSettings.SavedSession(name: "Morning startup", steps: morning.steps ?? [])
+        let routineSaved = AppSettings.SavedSession(name: "Morning startup", steps: [
+            TimeBlock(name: "Inbox", seconds: 600), TimeBlock(name: "Plan the day", seconds: 600),
+            TimeBlock.rest(.move, seconds: 120), TimeBlock(name: "Review calendar", seconds: 300),
+            TimeBlock(name: "Team updates", seconds: 300)])
+        let deepSaved = AppSettings.SavedSession(name: "Deep work", steps: [
+            TimeBlock(name: "Outline", seconds: 900), TimeBlock(name: "Write", seconds: 2_700)])
+
         return [
             Scenario(name: "01-idle", timers: []),
             Scenario(name: "01b-idle-pomodoro", timers: [], idleMode: 1),
@@ -183,6 +196,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "17-session-expanded", timers: [morning], primary: morning.id, expanded: true),
             Scenario(name: "18-session-handoff", timers: [handoff], primary: handoff.id),
             Scenario(name: "19-session-complete", timers: [sessionDone], primary: sessionDone.id),
+            Scenario(name: "19d-session-complete-saved", timers: [sessionDone], primary: sessionDone.id, saved: [morningSaved],
+                     configure: { ui in _ = ui.justSaved.insert(sessionDone.id) }),
+            Scenario(name: "19e-session-complete-changes-dark", timers: [sessionDone], primary: sessionDone.id, dark: true,
+                     saved: [morningSaved], configure: { $0.askSave = sessionDone.id }),
             Scenario(name: "19b-session-dark", timers: [morning], primary: morning.id, expanded: true, dark: true),
             Scenario(name: "19c-session-typed-dark", timers: [typedPlan], primary: typedPlan.id, expanded: true, dark: true),
             Scenario(name: "10-hide-hint", timers: [writing], primary: writing.id, hideHint: true),
@@ -219,6 +236,16 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80g-break-old-name", timers: [oldNameBreak], primary: oldNameBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
+            Scenario(name: "86b-session-save-changes", timers: [morning], primary: morning.id, expanded: true, saved: [morningSaved],
+                     configure: { $0.askSave = morning.id }),
+            Scenario(name: "92-saved-editor", timers: [], saved: [routineSaved, deepSaved],
+                     configure: { $0.editSaved(routineSaved) }),
+            Scenario(name: "92b-saved-editor-dark", timers: [writing], primary: writing.id, dark: true, saved: [routineSaved, deepSaved],
+                     configure: { $0.editSaved(routineSaved) }),
+            Scenario(name: "92c-saved-editor-name-taken", timers: [], saved: [routineSaved, deepSaved],
+                     configure: { ui in ui.editSaved(routineSaved); ui.savedDraft?.name = "Deep work" }),
+            Scenario(name: "92d-saved-undo-delete", timers: [], saved: [deepSaved],
+                     configure: { $0.deletedSaved = .init(session: routineSaved, index: 0) }),
             Scenario(name: "87-session-editing-breaks-dark", timers: [withBreaks], primary: withBreaks.id, expanded: true, dark: true, editingSession: true),
             Scenario(name: "83-pomodoro-next-break", timers: [pomoNext], primary: pomoNext.id),
             Scenario(name: "84-planner-with-breaks", timers: [], blocks: plan(), editBlock: 3, editChange: { d in
@@ -307,6 +334,9 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                     ui.blockDraft = d
                 }
             }
+            for old in settings.savedSessions { settings.unsave(session: old.name) }
+            for keep in s.saved.reversed() { settings.save(session: keep.name, steps: keep.steps) }
+            s.configure?(ui)
             let actions = WidgetActions(
                 openComposer: {}, openVoice: {}, acknowledge: {}, hide: {},
                 resize: { _ in }, focusPanel: {}, releaseFocus: {}
@@ -325,6 +355,8 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                 await render(panel, name: panelName, dark: s.dark)
             }
         }
+
+        for old in settings.savedSessions { settings.unsave(session: old.name) }
 
         // The real path, end to end: typed text → parser → startSession. The
         // scenes above build timers directly, which once hid a bug where

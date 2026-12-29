@@ -119,6 +119,54 @@ enum FeatureChecks {
         settings.unsave(session: "Morning")
         check("Unsave removes a saved session", !settings.isSaved(session: "Morning"))
 
+        // MARK: Saved sessions: edit, rename, delete with Undo
+        settings.save(session: "Alpha", steps: steps)
+        settings.save(session: "Beta", steps: steps)
+        settings.save(session: "Gamma", steps: steps)
+        let longer = [TimeBlock(name: "Plan", seconds: 900), TimeBlock(name: "Write", seconds: 1_800), TimeBlock.rest(.walk, seconds: 300)]
+        settings.update(saved: "Beta", name: "Beta two", steps: longer)
+        check("Editing a saved session renames it and keeps its place",
+              settings.savedSessions.map(\.name) == ["Gamma", "Beta two", "Alpha"] && settings.savedSessions[1].steps.count == 3,
+              "\(settings.savedSessions.map(\.name))")
+        settings.update(saved: "Beta two", name: "alpha", steps: steps)
+        check("Renaming onto another saved session's name replaces that one",
+              settings.savedSessions.map(\.name) == ["Gamma", "alpha"], "\(settings.savedSessions.map(\.name))")
+        if let gamma = settings.savedSessions.first, let i = settings.unsave(session: "gamma") {
+            check("Deleting a saved session says where it was, for Undo", i == 0 && !settings.isSaved(session: "Gamma"), "\(i)")
+            settings.restore(saved: gamma, at: i)
+            check("Undo puts a deleted saved session back where it was",
+                  settings.savedSessions.map(\.name) == ["Gamma", "alpha"], "\(settings.savedSessions.map(\.name))")
+        } else {
+            check("Deleting a saved session", false, "nothing to delete")
+        }
+        var ran = steps
+        ran[0].extra = 300
+        ran[1].activity = "Anything"
+        check("A run with extra time still matches its saved session", settings.savedMatches(session: "Alpha", steps: ran))
+        ran[1].seconds += 300
+        check("Longer blocks no longer match the saved session", !settings.savedMatches(session: "Alpha", steps: ran))
+
+        // Changing a saved session while it runs asks whether to keep the changes.
+        reset()
+        settings.save(session: "Deep work", steps: steps)
+        let deep = store.startSession(name: "Deep work", steps: steps, remember: false)
+        let ui = WidgetUIState()
+        ui.beginEditing(deep)
+        store.editBlock(deep.id, at: 1) { up, k in up[k].seconds += 600 }
+        if let now = store.timer(deep.id) { ui.endEditing(now, store: store) }
+        check("Changing a saved session while it runs asks to save the changes", ui.askSave == deep.id)
+        if let now = store.timer(deep.id) { ui.answerSave(now, keep: true, store: store) }
+        check("Save changes updates the saved session",
+              settings.savedSessions.first { $0.id == "deep work" }?.steps.last?.seconds == 2_400 && ui.askSave == nil,
+              "\(settings.savedSessions.first { $0.id == "deep work" }?.steps.map(\.seconds) ?? [])")
+        if let now = store.timer(deep.id) {
+            ui.beginEditing(now)
+            ui.endEditing(now, store: store)
+        }
+        check("Closing the editor with no changes doesn't ask", ui.askSave == nil)
+        for s in settings.savedSessions { settings.unsave(session: s.name) }
+        reset()
+
         // MARK: Pomodoro
         reset()
         _ = runner.run("pomodoro")

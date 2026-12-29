@@ -34,6 +34,14 @@ public struct TimeBlock: Codable, Equatable, Sendable {
         activity = try c.decodeIfPresent(String.self, forKey: .activity)
     }
 
+    /// The same plan: names, lengths and breaks, in the same order. Extra time
+    /// and the activity picked on the day don't count.
+    public static func samePlan(_ a: [TimeBlock], _ b: [TimeBlock]) -> Bool {
+        a.count == b.count && zip(a, b).allSatisfy {
+            $0.name == $1.name && $0.seconds == $1.seconds && $0.isBreak == $1.isBreak && $0.breakKind == $1.breakKind
+        }
+    }
+
     /// A break of `kind` (or one Temro picks, when nil).
     public static func rest(_ kind: BreakKind?, seconds: TimeInterval) -> TimeBlock {
         TimeBlock(name: kind.map { "\($0.title) break" } ?? "Break", seconds: seconds, isBreak: true, breakKind: kind)

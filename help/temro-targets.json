@@ -239,6 +239,30 @@
   "say": "Save session",
   "shows": "The session is saved, ready to use again from the launcher or planner."
  },
+ "card.saveSession": {
+  "place": "widget",
+  "say": "Save session, on the Session complete card",
+  "needs": "This shows when a session you typed or started ends, if it isn't saved yet.",
+  "shows": "The session is saved. Start it again from Saved Sessions in the menu, or type its name in the launcher."
+ },
+ "saved.editor": {
+  "place": "widget",
+  "say": "The saved session editor",
+  "needs": "Open it from the menu: Saved Sessions, then a session, then Edit….",
+  "shows": "Your changes show as you make them. Nothing is saved until you click Save changes."
+ },
+ "saved.save": {
+  "place": "widget",
+  "say": "Save changes",
+  "needs": "Open a saved session first: Saved Sessions, then a session, then Edit… in the menu.",
+  "shows": "The saved session keeps your changes. The next time you start it, it uses them."
+ },
+ "saved.undo": {
+  "place": "widget",
+  "say": "Undo",
+  "needs": "This shows for a few seconds after you delete a saved session.",
+  "shows": "The saved session is back, in the same place in the list."
+ },
  "planner.routine": {
   "place": "planner",
   "say": "Routine",

@@ -34,6 +34,18 @@ final class WidgetUIState: ObservableObject {
     @Published var confirmation: Confirmation?
     /// Just deleted: a bar with Undo shows for a few seconds.
     @Published var deleted: ScheduledBlock?
+    /// A saved session open in its editor (rename, change blocks, delete).
+    @Published var savedDraft: SavedDraft?
+    /// A saved session just deleted: Undo shows for a few seconds.
+    @Published var deletedSaved: DeletedSaved?
+    /// A saved session you changed while it ran: "Save these changes?" waits
+    /// for an answer, in the session list or on the Session complete card.
+    @Published var askSave: UUID?
+    /// Sessions saved (or updated) from one of those questions, so the
+    /// Session complete card can say so.
+    @Published var justSaved: Set<UUID> = []
+    /// The blocks a running session had when Edit was pressed.
+    var editSnapshot: [TimeBlock]?
     /// The idle widget's tab: 0 Start now, 1 Later today, 2 Routine.
     @Published var idleMode = 0
     /// The dial is open with no timer yet: Start begins one.
@@ -55,6 +67,20 @@ final class WidgetUIState: ObservableObject {
         var updated: Bool
         var until: Date
     }
+
+    /// A saved session in its editor: the name it's saved under, and the
+    /// name and blocks as you change them.
+    struct SavedDraft: Equatable {
+        var original: String
+        var name: String
+        var steps: [TimeBlock]
+        var total: TimeInterval { steps.reduce(0) { $0 + $1.seconds } }
+    }
+
+    struct DeletedSaved: Equatable {
+        var session: AppSettings.SavedSession
+        var index: Int
+    }
 }
 
 extension WidgetUIState {
@@ -67,6 +93,66 @@ extension WidgetUIState {
         if confirmation?.blockID == id { confirmation = nil }
         if blockDraft?.id == id { blockDraft = nil }
         deleted = block
+    }
+
+    /// Opens a saved session in its editor. The planner, if it's open, waits
+    /// underneath and comes back when this closes.
+    func editSaved(_ session: AppSettings.SavedSession) {
+        closeDial(commit: true, store: nil)
+        renamingID = nil
+        idleDial = false
+        savedDraft = SavedDraft(original: session.name, name: session.name, steps: session.steps)
+    }
+
+    /// Deletes a saved session, with Undo.
+    func deleteSaved(_ name: String, settings: AppSettings) {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let session = settings.savedSessions.first(where: { $0.id == key }),
+              let index = settings.unsave(session: name) else { return }
+        if savedDraft?.original.lowercased() == key { savedDraft = nil }
+        deletedSaved = DeletedSaved(session: session, index: index)
+    }
+
+    /// Saves the editor's changes. A planner that was filled in from this
+    /// session picks up the new version.
+    func saveSavedDraft(settings: AppSettings) {
+        guard let d = savedDraft else { return }
+        settings.update(saved: d.original, name: d.name, steps: d.steps)
+        if var plan = blockDraft, plan.name.trimmingCharacters(in: .whitespaces).lowercased() == d.original.lowercased() {
+            plan.name = d.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            plan.steps = d.steps
+            plan.duration = d.total
+            blockDraft = plan
+        }
+        savedDraft = nil
+    }
+
+    /// Edit mode opened on a running session: remember its blocks, to tell
+    /// later whether anything changed.
+    func beginEditing(_ t: DriftTimer) {
+        editSnapshot = t.steps
+        if askSave == t.id { askSave = nil }
+        editingSession = t.id
+    }
+
+    /// Edit mode closed (Done, or the list folded away). If this is a saved
+    /// session and its blocks changed, ask whether to keep the changes.
+    func endEditing(_ t: DriftTimer, store: TimerStore) {
+        let before = editSnapshot
+        editSnapshot = nil
+        editingSession = nil
+        guard let before, let name = t.name, let steps = t.steps, store.isSaved(session: name),
+              !TimeBlock.samePlan(before, steps), !store.savedMatches(session: name, steps: steps) else { return }
+        askSave = t.id
+    }
+
+    /// Answers "Save these changes?".
+    func answerSave(_ t: DriftTimer, keep: Bool, store: TimerStore) {
+        if keep, let name = t.name, let steps = t.steps {
+            store.updateSaved(session: name, steps: steps)
+            justSaved.insert(t.id)
+        }
+        if askSave == t.id { askSave = nil }
     }
 
     /// Opens the editor on an existing block (as it runs today) or a new one:
@@ -210,11 +296,12 @@ struct WidgetView: View {
 
     private var width: CGFloat? {
         if ui.hideHint { return nil }
-        if ui.blockDraft != nil { return max(editorWidth, cardWidth) }
+        if ui.blockDraft != nil || ui.savedDraft != nil { return max(editorWidth, cardWidth) }
         // The idle row, cards and sessions need room; a single timer hugs its content.
         if let p = store.primary, settings.breakNow(p) != nil { return cardWidth }
         if store.primary == nil || store.primary?.isFinished == true || store.primary?.isWaiting == true
-            || store.primary?.isSession == true || ui.confirmation != nil || ui.deleted != nil { return cardWidth }
+            || store.primary?.isSession == true || ui.confirmation != nil || ui.deleted != nil
+            || ui.deletedSaved != nil { return cardWidth }
         if ui.expanded || ui.dialID != nil || schedule.prompt != nil { return cardWidth }
         return nil
     }
@@ -226,7 +313,16 @@ struct WidgetView: View {
                     .transition(.opacity)
             }
             if !ui.hideHint, let gone = ui.deleted {
-                UndoBar(block: gone, ui: ui, schedule: schedule)
+                UndoBar(name: gone.name, id: gone.id.uuidString,
+                        undo: { schedule.restore(gone); ui.deleted = nil },
+                        expire: { if ui.deleted?.id == gone.id { ui.deleted = nil } })
+                    .transition(.opacity)
+            }
+            if !ui.hideHint, let gone = ui.deletedSaved {
+                UndoBar(name: gone.session.name, id: "saved." + gone.session.id,
+                        undo: { settings.restore(saved: gone.session, at: gone.index); ui.deletedSaved = nil },
+                        expire: { if ui.deletedSaved == gone { ui.deletedSaved = nil } })
+                    .guideAnchor("saved.undo")
                     .transition(.opacity)
             }
             if !ui.hideHint, let c = ui.confirmation, let block = schedule.block(c.blockID) {
@@ -289,7 +385,10 @@ struct WidgetView: View {
                 IdleRow(store: store, settings: settings, ui: ui, schedule: schedule, scale: scale, actions: actions)
             }
 
-            if ui.blockDraft != nil, !ui.hideHint {
+            if ui.savedDraft != nil, !ui.hideHint {
+                SavedSessionEditor(ui: ui, settings: settings, actions: actions)
+                    .transition(.opacity)
+            } else if ui.blockDraft != nil, !ui.hideHint {
                 BlockEditor(ui: ui, schedule: schedule, actions: actions)
                     .transition(.opacity)
             } else if let id = ui.dialID, let t = store.timer(id), !ui.hideHint {
@@ -317,9 +416,11 @@ struct WidgetView: View {
         .animation(reduceMotion ? nil : Theme.quick, value: ui.dialID)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.idleDial)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.blockDraft == nil)
+        .animation(reduceMotion ? nil : Theme.quick, value: ui.savedDraft == nil)
         .animation(reduceMotion ? nil : Theme.quick, value: schedule.prompt)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.confirmation)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.deleted)
+        .animation(reduceMotion ? nil : Theme.quick, value: ui.deletedSaved)
         .animation(reduceMotion ? nil : Theme.quick, value: store.primary?.isWaiting)
         .animation(reduceMotion ? nil : Theme.quick, value: store.timers.map(\.id))
         .fixedSize()
@@ -668,7 +769,7 @@ private struct ExpandedSection: View {
                     PomodoroStrip(cycle: cycle, scale: scale)
                 }
                 if t.isSession, let steps = t.steps {
-                    SessionList(timer: t, steps: steps, store: store, ui: ui, scale: scale,
+                    SessionList(timer: t, steps: steps, store: store, settings: settings, ui: ui, scale: scale,
                                 takeKeyboard: actions.focusPanel, returnKeyboard: actions.releaseFocus)
                         .guideAnchor("widget.sessionList")
                 }
@@ -1656,6 +1757,13 @@ private struct BlockEditor: View {
                                 ui.blockDraft?.duration = session.total
                             }
                         }
+                        Divider()
+                        // Change one, or delete it. This plan waits underneath.
+                        Menu("Edit or delete a saved session") {
+                            ForEach(saved) { session in
+                                Button(session.name) { ui.editSaved(session) }
+                            }
+                        }
                     } label: {
                         HStack(spacing: 3) {
                             Image(systemName: "bookmark")
@@ -2638,7 +2746,7 @@ struct PillButtonStyle: ButtonStyle {
 }
 
 /// A part of the editor's 1 min · 5 min · 10 min step switch.
-private struct StepTabStyle: ButtonStyle {
+struct StepTabStyle: ButtonStyle {
     let selected: Bool
     @State private var hovering = false
 
