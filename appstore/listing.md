@@ -29,9 +29,9 @@ The app is a **free download** that unlocks with one in-app purchase, Lifetime. 
 
 | Reference name | Product ID | Type | Price | Display name (30) | Description (45) |
 |---|---|---|---|---|---|
-| Lifetime | `drift.lifetime` | Non-Consumable | $4.99, then $24.99 | Temro Lifetime | Every feature, every update. One-time purchase. |
+| Lifetime | `drift.lifetime` | Non-Consumable | $4.99, then $19.99 | Temro Lifetime | Every feature, every update. One-time purchase. |
 
-- **Price schedule:** in Pricing and Availability, set $4.99 starting on launch day, then add a scheduled price change to $24.99 starting [END DATE] (30 days after launch). The app reads the price from the App Store, so it needs no update when it changes. People who bought at $4.99 keep it.
+- **Price schedule:** in Pricing and Availability, set $4.99 starting on launch day, then add a scheduled price change to $19.99 starting [END DATE] (30 days after launch). The app reads the price from the App Store, so it needs no update when it changes. People who bought at $4.99 keep it.
 - **No free trial and no introductory offers.** The download is free; the paywall asks for Lifetime before the first timer.
 - **Family Sharing:** turn on.
 - **Review screenshot:** `50-paywall.png` from the `ci-snapshots` branch (the paywall as it appears in the app).
@@ -52,7 +52,7 @@ The Terms of Use (EULA) and privacy links are at the bottom of the description b
 
 ## Promotional text (170, can change any time without review)
 
-Launch offer: Lifetime for $4.99 for the first 30 days, then $24.99.
+Launch offer: Lifetime for $4.99 for the first 30 days, then $19.99.
 
 ```
 Launch offer: get Temro for life for $4.99, once. After launch it's $1.99/month or $9.99/year. Write what you're working on, and Temro keeps the time.
@@ -80,7 +80,7 @@ Temro is a calm focus timer that lives in the corner of your screen.
 Press ⌥ Space in any app, write what you're working on and for how long, and press Return. "Reply to emails 25m." "Draft proposal 45m." A small timer appears, named for your task, and you get back to work.
 
 PAY ONCE, KEEP IT FOR LIFE
-For the first 30 days, Lifetime is $4.99, once, and yours forever. After that, $24.99. No subscription. Every feature and every update included.
+For the first 30 days, Lifetime is $4.99, once, and yours forever. After that, $19.99. No subscription. Every feature and every update included.
 
 START, POMODORO OR PLAN
 With nothing running, the widget offers three ways in:

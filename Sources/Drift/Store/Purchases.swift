@@ -7,7 +7,7 @@ import StoreKit
 /// Temro is a free download that unlocks with one purchase before first use
 /// (no free trial, no subscription): Lifetime, a one-time purchase with every
 /// feature and every update. The price is set in App Store Connect: $4.99 for
-/// the first 30 days after launch, then $24.99 (a scheduled price change, so
+/// the first 30 days after launch, then $19.99 (a scheduled price change, so
 /// the app needs no update when it switches).
 ///
 /// Only the App Store build (the Xcode project, which defines APPSTORE)

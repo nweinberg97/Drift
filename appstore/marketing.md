@@ -6,7 +6,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 
 **The one-liner:** A calm focus timer for your Mac. Write what you're working on, and Temro keeps the time.
 
-**The offer:** **Lifetime, $4.99, for the first 30 days** (until [END DATE]). After that, Lifetime is $24.99. One purchase, every feature, no subscription.
+**The offer:** **Lifetime, $4.99, for the first 30 days** (until [END DATE]). After that, Lifetime is $19.99. One purchase, every feature, no subscription.
 
 **Three proof points to repeat everywhere:**
 
@@ -42,7 +42,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 
   A few things I'm proud of: sessions of time blocks that hand off with a small card, a planner where you drag a session into place, and a widget that shakes when time's up so you notice even with the sound off.
 
-  For the first 30 days, Lifetime is $4.99, once. After that it's $24.99, still once, with every feature. I'd love to hear what you'd change.
+  For the first 30 days, Lifetime is $4.99, once. After that it's $19.99, still once, with every feature. I'd love to hear what you'd change.
 
 ---
 
@@ -56,7 +56,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > A calm timer in the corner of your screen. Time blocks hand off on their own. No sign-up, no tracking.
 >
-> $4.99 for life for the first 30 days, then $24.99. [link]
+> $4.99 for life for the first 30 days, then $19.99. [link]
 
 **X / Threads (day 3, demo video):**
 
@@ -76,7 +76,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > I made a small Mac timer: ⌥ Space from any app, type "Code review 30m" or "inbox 10m, plan 10m, review 5m", Return. A tiny widget counts down; blocks hand off on their own. It also does routines ("Deep work 9–10:30 weekdays"), Pomodoro and on-device focus sounds. No sign-up, no network access.
 >
-> Lifetime is $4.99 for the first 30 days, then $24.99. One purchase, no subscription. Happy to answer anything and take feature requests.
+> Lifetime is $4.99 for the first 30 days, then $19.99. One purchase, no subscription. Happy to answer anything and take feature requests.
 
 ---
 
@@ -100,7 +100,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 >
 > Press ⌥ Space, type "Reply to emails 25m", press Return. That's it. Line up time blocks, plan your day, or run a Pomodoro with soft focus sounds.
 >
-> Until [END DATE], Lifetime is $4.99, once. After that it's $24.99.
+> Until [END DATE], Lifetime is $4.99, once. After that it's $19.99.
 >
 > Thanks for being early.
 > Forth Ventures
@@ -109,7 +109,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 
 > Subject: Last day for Temro at $4.99 for life
 >
-> Tomorrow Temro goes to $24.99. If you've been trying it, today is the day to keep it for $4.99, once: [link]
+> Tomorrow Temro goes to $19.99. If you've been trying it, today is the day to keep it for $4.99, once: [link]
 
 **Press pitch (one per writer, personalised first line):**
 
@@ -131,7 +131,7 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 - The six screenshots (2880 × 1800)
 - 30-second demo video
 - The 50-word description above
-- Fact sheet: Developer Forth Ventures, Vancouver · Platform macOS 13 or newer, Apple silicon and Intel · Price $4.99 lifetime for the first 30 days (until [END DATE]), then $24.99 lifetime · Launch date [date] · Contact press@[domain]
+- Fact sheet: Developer Forth Ventures, Vancouver · Platform macOS 13 or newer, Apple silicon and Intel · Price $4.99 lifetime for the first 30 days (until [END DATE]), then $19.99 lifetime · Launch date [date] · Contact press@[domain]
 - Founder quote: "I wanted a timer I could start without thinking about the timer. Temro is one keystroke and one line of text, and then it gets out of your way."
 
 ## Launch calendar
@@ -143,5 +143,5 @@ Copy for launch, ready to paste. Swap "Temro" for the final name once it clears.
 | 1 week before | App approved and set to manual release (or pre-order); promo codes for press |
 | Launch day (Tue–Thu) | Release at 12:01am PT; Product Hunt, X, Threads, LinkedIn, Reddit, waitlist email |
 | First 30 days | Reply to every comment, review and email; day-3 demo post |
-| Day 30 ([END DATE]) | "Last day" email; next day the price goes to $24.99 and the promotional text switches |
+| Day 30 ([END DATE]) | "Last day" email; next day the price goes to $19.99 and the promotional text switches |
 | After | Rating prompt is built in (after the 3rd, 15th and 50th finished timer); cross-promote from your other apps |

@@ -62,7 +62,7 @@ Also asked as: iphone; ipad; apple watch; windows; web version; sync; google cal
 
 ## Feature: Purchase
 
-Temro is one purchase, Lifetime, with every feature and every update. No subscription. It's $4.99 for the first 30 days after launch, then $24.99. Buy it in the Mac App Store; on a new Mac, use Restore Purchases in Settings › Purchase. Family Sharing is included.
+Temro is one purchase, Lifetime, with every feature and every update. No subscription. It's $4.99 for the first 30 days after launch, then $19.99. Buy it in the Mac App Store; on a new Mac, use Restore Purchases in Settings › Purchase. Family Sharing is included.
 
 ## How to start a timer
 
