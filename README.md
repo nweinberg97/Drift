@@ -232,3 +232,7 @@ To open in Xcode: `open Package.swift`. Note that notifications and the app sand
 - **Global shortcut conflicts.** If another app (often Alfred or Raycast with ⌥ Space) already owns a combination, macOS gives it to whichever app registered first. Reassign it in Settings.
 - **Keyboard control of the widget itself** (space to pause, +/−, Return, Esc) works while the widget has focus, for example after renaming or with the dial open. From other apps, the launcher's commands (`pause`, `add 5 minutes`…) are the keyboard path. This is deliberate, so the widget never steals your typing.
 - **No Siri / App Intents integration yet.** SwiftPM builds can't produce App Intents metadata. The `drift://` + Shortcuts route covers the same ground.
+
+## License
+
+All rights reserved. You may view the code and build Temro on your own Mac for personal testing; see LICENSE.
