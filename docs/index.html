@@ -157,15 +157,27 @@
   .hd2-shot.w { right: 2.4%; top: 7.5%; width: 33%; }
   .hd2-shot.c { left: 50%; top: 30%; width: 58%; margin-left: -29%; }
   .hd2-shot.on { opacity: 1; transform: none; }
-  .hd2-steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; text-align: left; }
+  /* The launcher flies into the corner and becomes the running timer. */
+  .hd2-shot.c.fly { opacity: 0; transform: translate(34%, -52%) scale(.42); transition: opacity .55s ease .25s, transform .8s cubic-bezier(.6,0,.2,1); }
+  .hd2-shot.w.pop { animation: hdpop .9s cubic-bezier(.2,.9,.3,1.25); }
+  @keyframes hdpop { from { opacity: 0; transform: translateY(-10px) scale(.9); } }
+  .hd2-desk::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 50% at 80% 30%, var(--hd2-glow, transparent), transparent 70%); transition: background 1s ease; }
+  .hd2-ret { position: absolute; left: 50%; top: 66%; transform: translateX(-50%) scale(.9); font: 600 13px var(--sans); color: var(--on-ember); background: var(--ember); border-radius: 8px; padding: 6px 12px; opacity: 0; transition: opacity .25s, transform .25s; }
+  .hd2-ret.on { opacity: 1; transform: translateX(-50%) scale(1); }
+  .hd2-tag { position: absolute; right: 2.4%; top: calc(7.5% + 33% * 500 / 592 * 16 / 8.4 + 1.5%); font: 600 13px var(--sans); color: #1b1714; background: #F2A36E; border-radius: 999px; padding: 6px 12px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  .hd2-tag.on { opacity: 1; transform: none; }
+  .hd2-steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
+  .hd2-steps li { position: relative; }
+  .hd2-steps li::before { content: ""; position: absolute; left: 0; top: -2px; height: 2px; width: 0; background: var(--ember); }
+  .hd2-steps li.on::before { width: 100%; transition: width var(--dur, 4s) linear; }
   .hd2-steps li { padding: 12px 0 0; border-top: 2px solid var(--line); transition: border-color .5s; cursor: pointer; }
   .hd2-steps li b { display: block; font: 600 15px var(--display); color: var(--muted); transition: color .5s; }
   .hd2-steps li span { display: block; margin-top: 3px; font-size: 14px; color: var(--faint); }
-  .hd2-steps li.on { border-color: var(--ember); }
+  .hd2-steps li.on { border-color: var(--line); }
   .hd2-steps li.on b { color: var(--cream); }
   .hd2-note { margin-top: 14px; font-size: 13px; color: var(--faint); text-align: left; }
   @media (max-width: 720px) {
-    .hd2-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .hd2-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .hd2-shot.w { width: 46%; } .hd2-shot.c { width: 88%; margin-left: -44%; top: 26%; }
     .hd2-win { width: 70%; }
   }
@@ -978,8 +990,8 @@
   main > section.install { padding-top: 40px !important; position: relative; }
   main > section.install::before { content: ""; position: absolute; inset: -80px -30vw 0; background: radial-gradient(42% 46% at 50% 30%, rgba(242,163,110,.14), transparent 70%); pointer-events: none; z-index: -1; }
   main > section#pricing { padding-top: 8px !important; }
-  #pricing .price-card { text-align: left; animation: pcbob 7s ease-in-out infinite; will-change: transform; }
-  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 30px 60px -40px rgba(242,163,110,.25); } 50% { transform: translateY(-8px); box-shadow: 0 46px 80px -40px rgba(242,163,110,.42); } }
+  #pricing .price-card { text-align: left; animation: pcbob 3.4s ease-in-out infinite; will-change: transform; }
+  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 30px 60px -40px rgba(242,163,110,.25); } 50% { transform: translateY(-10px) rotate(-.25deg); box-shadow: 0 50px 90px -40px rgba(242,163,110,.48); } }
   @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
   /* Closing */
   .closing { text-align: center; padding: 8px 0 104px; display: flex; flex-direction: column; align-items: center; }
@@ -1001,38 +1013,10 @@
   .cl-tag { margin: 12px 0 0; font: 500 22px var(--display); color: var(--ember); }
   .cl-def { margin: 44px 0 0; font: 500 24px/1.3 var(--display); color: var(--cream); letter-spacing: -.01em; }
   .cl-def b { font-weight: 700; color: var(--ember); }
-  /* The three roots of the name, across the whole width. */
-  .roots { width: min(1180px, calc(100vw - 32px)); margin: 72px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; text-align: left; }
-  .root { position: relative; overflow: hidden; isolation: isolate; padding: 26px 26px 28px; border-radius: 22px; border: 1px solid var(--line); min-height: 330px;
-    opacity: 0; transform: translateY(18px); transition: opacity 1.1s ease, transform 1.2s cubic-bezier(.2,.8,.2,1); }
-  .closing.seen .root { opacity: 1; transform: none; }
-  .closing.seen .root:nth-child(2) { transition-delay: .25s; } .closing.seen .root:nth-child(3) { transition-delay: .5s; }
-  .root svg { display: block; width: 100%; height: auto; max-height: 150px; }
-  .root .w { margin: 14px 0 0; font: 400 46px/1 "Iowan Old Style", "Palatino", Georgia, serif; color: var(--cream); letter-spacing: -.01em; }
-  .root .w i { font-style: italic; }
-  .root .o { margin: 10px 0 0; font: 600 13px var(--sans); color: var(--ember); }
-  .root .d { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 26em; }
-  .r-lat { background: radial-gradient(90% 70% at 50% 0%, rgba(var(--ink-c), .07), transparent 70%), var(--coal); }
-  .r-lat line, .r-lat circle { stroke: var(--cream); stroke-width: 2; stroke-linecap: round; fill: var(--cream); }
-  .r-lat .dial-h { opacity: .35; } .r-lat .ticks line { opacity: .4; }
-  .r-lat .shadow { transform-origin: 120px 118px; animation: sundial 24s ease-in-out infinite; }
-  .r-lat .shadow line { stroke: var(--ember); stroke-width: 3; }
-  @keyframes sundial { 0%, 100% { transform: rotate(-62deg); } 50% { transform: rotate(62deg); } }
-  .r-sca { background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 10%, var(--coal)), var(--coal) 70%); }
-  .r-sca .hz { stroke: var(--sky); stroke-width: 1.5; opacity: .5; }
-  .r-sca .moon { fill: var(--sky); opacity: .55; }
-  .r-sca .rp { fill: none; stroke: var(--sky); stroke-width: 1.4; opacity: 0; transform-origin: 120px 92px; animation: ripple 9s ease-out infinite; }
-  .r-sca .rp.b { animation-delay: 3s; } .r-sca .rp.c { animation-delay: 6s; }
-  @keyframes ripple { 0% { transform: scale(.4); opacity: .7; } 100% { transform: scale(9); opacity: 0; } }
-  .r-jpn { background: radial-gradient(70% 70% at 50% 85%, rgba(242,163,110,.22), transparent 70%), var(--coal); }
-  .r-jpn .cl-embers { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-  .r-jpn .hearth { fill: none; stroke: var(--ember-deep); stroke-width: 3; stroke-linecap: round; }
-  .r-jpn .flame { transform-origin: 120px 120px; }
-  .r-jpn .f1 { fill: color-mix(in srgb, var(--ember) 55%, transparent); animation: flick 3.2s ease-in-out infinite; }
-  .r-jpn .f2 { fill: var(--ember-hot); animation: flick 2.4s ease-in-out infinite reverse; }
-  @keyframes flick { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(.94, 1.07) skewX(2deg); } 70% { transform: scale(1.04, .95) skewX(-2deg); } }
-  @media (max-width: 860px) { .roots { grid-template-columns: minmax(0, 1fr); } .root { min-height: 0; } }
-  @media (prefers-reduced-motion: reduce) { .root { opacity: 1; transform: none; transition: none; } .r-lat .shadow, .r-sca .rp, .r-jpn .flame { animation: none; } .r-sca .rp.a { opacity: .5; transform: scale(3); } }
+  /* The name's three roots, as one environment around it: a slow rhythm
+     (tempus), calm water (ro, Scandinavian) and a hearth's embers (炉, ro). */
+  .closing { position: relative; isolation: isolate; }
+  .cl-env { position: absolute; z-index: -1; left: 50%; top: -20px; bottom: -40px; width: 100vw; height: calc(100% + 60px); transform: translateX(-50%); pointer-events: none; }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
@@ -1261,7 +1245,7 @@
 <header class="hero" id="top">
   <div class="hero-in">
     <h1>Work in calm, timed blocks.</h1>
-    <p class="lede">Temro is a desk companion for your Mac. Tell it what you're working on and for how long. It lines up your work in timed blocks, keeps the time in a corner of your screen, and walks you through short breaks between them.</p>
+    <p class="lede">Type a plan. Temro runs it in the corner of your Mac, block by block, and gets you up for a real break in between.</p>
     <div class="actions">
       <a class="btn btn-ember" href="#waitlist">Join the waitlist</a>
       <a class="btn btn-ghost" href="#features">See how it works</a>
@@ -1270,18 +1254,18 @@
       <div class="hd2-desk">
         <div class="hd2-bar"><span class="hd2-app"><b>Pages</b> File Edit View</span><span class="hd2-r"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span>Tue 9:41 AM</span></span></div>
         <div class="hd2-win" aria-hidden="true"><i class="h"></i><i></i><i></i><i style="width:70%"></i><i></i><i style="width:84%"></i><i style="width:58%"></i></div>
-        <img class="hd2-shot w" data-k="idle" alt="">
         <img class="hd2-shot c" data-k="launcher" alt="">
         <img class="hd2-shot w" data-k="session" alt="">
         <img class="hd2-shot w" data-k="break" alt="">
+        <span class="hd2-ret" id="hd2-ret" aria-hidden="true">return</span>
+        <span class="hd2-tag" id="hd2-tag" aria-hidden="true">Move break · 1 min · it shows you each step</span>
       </div>
       <ol class="hd2-steps" id="hd2-steps">
-        <li data-s="0"><b>Waits in a corner</b><span>Pick a length, or press ⌥ Space</span></li>
-        <li data-s="1"><b>Type or say your plan</b><span>Each length becomes a block</span></li>
-        <li data-s="2"><b>Runs while you work</b><span>Each block starts when the last ends</span></li>
-        <li data-s="3"><b>Breaks you actually take</b><span>It shows you what to do</span></li>
+        <li data-s="0"><b>Type a plan</b></li>
+        <li data-s="1"><b>It runs in the corner</b></li>
+        <li data-s="2"><b>Then a real break</b></li>
       </ol>
-      <figcaption class="hd2-note">Pictures of the real app, in your Mac's appearance.</figcaption>
+      <figcaption class="hd2-note">The real app, as it looks on your Mac.</figcaption>
     </figure>
     <div class="hero-wl-box" id="waitlist">
       <h3>Be first when it launches.</h3>
@@ -1951,6 +1935,7 @@
       </div>
     </div>
     <div class="closing" id="coming-soon">
+      <canvas class="cl-env" id="cl-embers" aria-hidden="true"></canvas>
       <div class="cl-mark" id="cl-mark">
         <svg class="cl-ring" viewBox="0 0 300 300" aria-hidden="true">
           <circle class="cl-track" cx="150" cy="150" r="130"/>
@@ -1961,42 +1946,8 @@
       <h2 class="cl-name">Temro</h2>
       <p class="cl-tag">Stay with it.</p>
       <p class="cl-def"><span class="cl-w"><b>Tem</b>, for time.</span> <span class="cl-w"><b>Ro</b>, for calm.</span></p>
-      <div class="roots">
-        <div class="root r-lat">
-          <svg viewBox="0 0 240 150" aria-hidden="true">
-            <line class="dial-h" x1="20" y1="118" x2="220" y2="118"/>
-            <g class="shadow"><line x1="120" y1="118" x2="120" y2="30"/></g>
-            <circle cx="120" cy="118" r="4"/>
-            <g class="ticks"><line x1="40" y1="118" x2="44" y2="110"/><line x1="72" y1="118" x2="74" y2="106"/><line x1="168" y1="118" x2="166" y2="106"/><line x1="200" y1="118" x2="196" y2="110"/></g>
-          </svg>
-          <p class="w"><i>tempus</i></p>
-          <p class="o">Latin · time</p>
-          <p class="d">The root of tempo. A day has a rhythm; Temro keeps it.</p>
-        </div>
-        <div class="root r-sca">
-          <svg viewBox="0 0 240 150" aria-hidden="true">
-            <line class="hz" x1="10" y1="92" x2="230" y2="92"/>
-            <ellipse class="rp a" cx="120" cy="92" rx="10" ry="3"/>
-            <ellipse class="rp b" cx="120" cy="92" rx="10" ry="3"/>
-            <ellipse class="rp c" cx="120" cy="92" rx="10" ry="3"/>
-            <circle class="moon" cx="176" cy="40" r="9"/>
-          </svg>
-          <p class="w"><i>ro</i></p>
-          <p class="o">Norwegian, Danish, Swedish · calm</p>
-          <p class="d">Peace and quiet. Still water after the noise of the day.</p>
-        </div>
-        <div class="root r-jpn">
-          <canvas class="cl-embers" id="cl-embers" aria-hidden="true"></canvas>
-          <svg viewBox="0 0 240 150" aria-hidden="true">
-            <path class="hearth" d="M70 128 Q120 112 170 128"/>
-            <path class="flame f1" d="M120 120 C104 100 112 84 120 66 C128 84 136 100 120 120Z"/>
-            <path class="flame f2" d="M120 120 C110 106 115 96 120 86 C125 96 130 106 120 120Z"/>
-          </svg>
-          <p class="w"><span lang="ja">炉</span> <i>ro</i></p>
-          <p class="o">Japanese · the hearth</p>
-          <p class="d">The warm place people gather around. Somewhere to come back to.</p>
-        </div>
-      </div>
+      <p class="cl-origin cl-w">From the Latin <i>tempus</i>, the root of tempo. <i>Ro</i> is calm in the Scandinavian languages, and in Japanese 炉 is the hearth.</p>
+    </div>
     </div>
   </section>
   <section id="pricing">
@@ -2013,28 +1964,53 @@
   </section>
 </main>
 <script>
-/* The name section: a few embers drift up slowly, like a hearth; the
-   words settle in when the section is in view. Still for reduced motion. */
+/* The name section's environment, drawn around the words:
+   - tempus, rhythm: a soft ring leaves the icon every 4 seconds, like a slow beat;
+   - ro, calm: the rings spread wide and faint, like still water;
+   - 炉 ro, the hearth: embers drift up across the whole section, warmest under the icon.
+   The words settle in when the section comes into view. Still for reduced motion. */
 (() => {
-  const box = document.getElementById('coming-soon'), cv = document.getElementById('cl-embers');
+  const box = document.getElementById('coming-soon'), cv = document.getElementById('cl-embers'), mark = document.getElementById('cl-mark');
   if (!box || !cv) return;
   new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) box.classList.add('seen'); }, { threshold: 0.35 }).observe(box);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cx = cv.getContext('2d'); let on = false, P = [], last = 0;
+  const cx = cv.getContext('2d'); let on = false, P = [], last = 0, t0 = performance.now();
   const size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0); };
-  const spawn = (w, h, any) => ({ x: w / 2 + (Math.random() - .5) * w * .7, y: any ? Math.random() * h : h * .55 + Math.random() * 30,
-    r: .8 + Math.random() * 1.8, v: 6 + Math.random() * 12, sway: Math.random() * 6.28, life: 0, max: 7 + Math.random() * 7 });
+  const spawn = (w, h, any) => {
+    const near = Math.random() < .45;   // more embers rise from under the icon, like a hearth
+    return { x: near ? w / 2 + (Math.random() - .5) * 260 : Math.random() * w, y: any ? Math.random() * h : h + 6,
+      r: .7 + Math.random() * 1.9, v: 10 + Math.random() * 22, sway: Math.random() * 6.28, life: 0, max: 9 + Math.random() * 10 };
+  };
   function frame(t) {
     if (!on) return;
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
     const r = cv.getBoundingClientRect(), w = r.width, h = r.height;
-    if (!P.length) for (let k = 0; k < 22; k++) P.push(spawn(w, h, true));
+    const m = mark.getBoundingClientRect(), mx = m.left + m.width / 2 - r.left, my = m.top + m.height / 2 - r.top;
+    if (!P.length) for (let k = 0; k < 70; k++) P.push(spawn(w, h, true));
     cx.clearRect(0, 0, w, h);
-    const ember = getComputedStyle(document.documentElement).getPropertyValue('--ember').trim() || '#F2A36E';
+    const css = getComputedStyle(document.documentElement);
+    const ember = css.getPropertyValue('--ember').trim() || '#F2A36E', sky = css.getPropertyValue('--sky').trim() || '#9CCBEE';
+    // The hearth's warmth, breathing with the beat.
+    const beat = 4, ph = ((t - t0) / 1000) % beat / beat, breath = .5 + .5 * Math.cos(ph * 6.283);
+    const g = cx.createRadialGradient(mx, my + 40, 10, mx, my + 40, 420);
+    const rgb = hex => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex) || [0, 'f2', 'a3', '6e']; return m.slice(1, 4).map(x => parseInt(x, 16)).join(','); };
+    g.addColorStop(0, `rgba(${rgb(ember)},${(.16 + .10 * breath).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${rgb(ember)},0)`);
+    cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+    // Calm water: rings that leave on the beat and spread out, fading.
+    cx.lineWidth = 1.2;
+    for (let k = 0; k < 4; k++) {
+      const p = (((t - t0) / 1000) / beat + k / 4) % 1;
+      const rad = 160 + p * Math.min(w, 1400) * .55;
+      cx.globalAlpha = (1 - p) * .28;
+      cx.strokeStyle = k % 2 ? sky : ember;
+      cx.beginPath(); cx.ellipse(mx, my, rad, rad * .42, 0, 0, 6.283); cx.stroke();
+    }
+    // Embers.
     cx.fillStyle = ember;
     P.forEach((p, k) => {
-      p.life += dt; p.y -= p.v * dt; p.sway += dt * .6; p.x += Math.sin(p.sway) * 6 * dt;
-      const a = Math.sin(Math.PI * Math.min(1, p.life / p.max)) * .55;
+      p.life += dt; p.y -= p.v * dt; p.sway += dt * .7; p.x += Math.sin(p.sway) * 8 * dt;
+      const a = Math.sin(Math.PI * Math.min(1, p.life / p.max)) * .75;
       if (p.life > p.max || p.y < -10) P[k] = spawn(w, h, false);
       cx.globalAlpha = Math.max(0, a); cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
     });
@@ -2044,7 +2020,7 @@
   new IntersectionObserver(es => {
     const v = es.some(e => e.isIntersecting);
     if (v && !on) { on = true; size(); last = performance.now(); requestAnimationFrame(frame); } else if (!v) on = false;
-  }).observe(cv);
+  }).observe(box);
   addEventListener('resize', () => { if (on) size(); });
 })();
 </script>
@@ -2112,22 +2088,42 @@
 
   /* ---------------- Hero: the real app, step by step ---------------- */
   {
-    const fig = $('hd2'), shots = [...fig.querySelectorAll('.hd2-shot')], steps = [...$('hd2-steps').children];
-    const order = ['idle', 'launcher', 'session', 'break'], hold = [3600, 4200, 4200, 4200];
+    const fig = $('hd2'), desk = fig.querySelector('.hd2-desk'), steps = [...$('hd2-steps').children];
+    const shot = k => fig.querySelector(`.hd2-shot[data-k="${k}"]`), L = shot('launcher'), S = shot('session'), B = shot('break');
+    const ret = $('hd2-ret'), tag = $('hd2-tag');
     const src = k => `shots/app-${k}${document.documentElement.dataset.theme === 'light' ? '' : '-dark'}.png`;
-    const load = () => shots.forEach(im => { im.src = src(im.dataset.k); });
+    const load = () => [L, S, B].forEach(im => { im.src = src(im.dataset.k); });
     load(); window.addEventListener('temro-theme', load);
-    let at = -1, timer = null, visible = true;
-    function show(n) {
-      at = n;
-      shots.forEach(im => im.classList.toggle('on', im.dataset.k === order[n]));
-      steps.forEach((li, i) => li.classList.toggle('on', i === n));
-      clearTimeout(timer);
-      if (!reduce) timer = setTimeout(() => { if (visible && !document.hidden) show((at + 1) % order.length); else show(at); }, hold[n]);
+    let gen = 0, visible = true;
+    const wait = (ms, g) => new Promise(ok => setTimeout(() => ok(g === gen), ms));
+    const ready = async g => { while (g === gen && (!visible || document.hidden)) await new Promise(ok => setTimeout(ok, 300)); return g === gen; };
+    function mark(n, dur) { steps.forEach((li, i) => { li.classList.toggle('on', i === n); li.style.setProperty('--dur', dur + 'ms'); }); }
+    function reset() { [L, S, B].forEach(im => im.classList.remove('on', 'fly', 'pop')); ret.classList.remove('on'); tag.classList.remove('on'); desk.style.removeProperty('--hd2-glow'); }
+    async function play(g, from) {
+      while (g === gen) {
+        if (from <= 0) {
+          reset(); mark(0, 3800);
+          if (!await ready(g)) return; L.classList.add('on');
+          if (!await wait(2300, g)) return; ret.classList.add('on');
+          if (!await wait(700, g)) return; ret.classList.remove('on');
+          if (!await wait(150, g)) return;
+        }
+        if (from <= 1) {
+          if (from === 1) { reset(); }
+          mark(1, 4200); L.classList.add('fly');
+          if (!await wait(380, g)) return; S.classList.add('on', 'pop');
+          if (!await wait(3800, g) || !await ready(g)) return;
+        }
+        mark(2, 4600); S.classList.remove('on'); B.classList.add('on', 'pop');
+        desk.style.setProperty('--hd2-glow', 'rgba(242,163,110,.32)');
+        if (!await wait(500, g)) return; tag.classList.add('on');
+        if (!await wait(4100, g) || !await ready(g)) return;
+        from = 0;
+      }
     }
-    steps.forEach((li, i) => li.addEventListener('click', () => show(i)));
+    steps.forEach((li, i) => li.addEventListener('click', () => { gen++; reset(); if (i === 0) L.classList.add('on'); play(gen, i); }));
     new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); }, { threshold: 0.2 }).observe(fig);
-    show(reduce ? 2 : 0);
+    if (reduce) { S.classList.add('on'); mark(1, 0); } else play(gen, 0);
   }
 
   /* ---------------- What the launcher understands (shared by the demo and Try it) ---------------- */
