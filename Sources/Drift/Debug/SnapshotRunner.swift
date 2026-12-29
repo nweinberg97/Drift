@@ -92,9 +92,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         return t
     }
 
-    private func session(_ name: String, step: Int, left: TimeInterval, waiting: TimeInterval? = nil) -> DriftTimer {
-        let steps = [TimeBlock(name: "Inbox", seconds: 600), TimeBlock(name: "Plan the day", seconds: 600),
-                     TimeBlock(name: "Review calendar", seconds: 300), TimeBlock(name: "Team updates", seconds: 300)]
+    private func session(_ name: String, step: Int, left: TimeInterval, waiting: TimeInterval? = nil,
+                         steps given: [TimeBlock]? = nil) -> DriftTimer {
+        let steps = given ?? [TimeBlock(name: "Inbox", seconds: 600), TimeBlock(name: "Plan the day", seconds: 600),
+                              TimeBlock(name: "Review calendar", seconds: 300), TimeBlock(name: "Team updates", seconds: 300)]
         var t = running(name, total: steps[step].seconds, left: left)
         t.steps = steps
         t.stepIndex = step
@@ -108,6 +109,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
 
     private func scenarios() -> [Scenario] {
         let writing = running("Draft proposal", total: 2_700, left: 1_453.4)
+        // The plan typed in the App Store art ("10m writing, 20m editing, 30m reading"), running.
+        let typedPlan = session("Writing, Editing, Reading", step: 1, left: 1_103.4,
+                                steps: [TimeBlock(name: "Writing", seconds: 600), TimeBlock(name: "Editing", seconds: 1_200),
+                                        TimeBlock(name: "Reading", seconds: 1_800)])
         let unnamed = running(nil, total: 1_500, left: 1_213.4)
         let laundry = running("Code review", total: 3_600, left: 2_462.4)
         let tea = paused("Prep for standup", total: 600, left: 192)
@@ -179,11 +184,15 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "18-session-handoff", timers: [handoff], primary: handoff.id),
             Scenario(name: "19-session-complete", timers: [sessionDone], primary: sessionDone.id),
             Scenario(name: "19b-session-dark", timers: [morning], primary: morning.id, expanded: true, dark: true),
+            Scenario(name: "19c-session-typed-dark", timers: [typedPlan], primary: typedPlan.id, expanded: true, dark: true),
             Scenario(name: "10-hide-hint", timers: [writing], primary: writing.id, hideHint: true),
             Scenario(name: "11-dark-expanded", timers: [writing, laundry, tea], primary: writing.id, expanded: true, focusSound: true, dark: true),
             Scenario(name: "12-dark-collapsed", timers: [writing, laundry], primary: writing.id, dark: true),
             Scenario(name: "13-unnamed-collapsed", timers: [unnamed], primary: unnamed.id),
             Scenario(name: "14-dial", timers: [writing], primary: writing.id, dial: 1_920),
+            // Dark twins of the shots in the website's Help demo (docs/shots/help-*-dark.jpg).
+            Scenario(name: "14d-dial-dark", timers: [writing], primary: writing.id, dial: 1_920, dark: true),
+            Scenario(name: "31d-plan-expanded-dark", timers: [writing], primary: writing.id, expanded: true, blocks: plan(), dark: true),
             Scenario(name: "15-dial-dark-hours", timers: [laundry], primary: laundry.id, dial: 5_400, dark: true),
             Scenario(name: "30-plan-idle-next", timers: [], blocks: plan()),
             Scenario(name: "31-plan-expanded", timers: [writing], primary: writing.id, expanded: true, blocks: plan()),
@@ -202,6 +211,11 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80d-break-breathe-dark", timers: [breatheBreak], primary: breatheBreak.id, dark: true),
             Scenario(name: "80e-break-snack", timers: [snackBreak], primary: snackBreak.id),
             Scenario(name: "80f-break-reach-dark", timers: [reachBreak], primary: reachBreak.id, dark: true),
+            // Every kind in dark, for the App Store art.
+            Scenario(name: "80i-break-move-dark", timers: [moveBreak], primary: moveBreak.id, dark: true),
+            Scenario(name: "80j-break-workout-dark", timers: [workoutBreak], primary: workoutBreak.id, dark: true),
+            Scenario(name: "80k-break-walk-dark", timers: [walkBreak], primary: walkBreak.id, dark: true),
+            Scenario(name: "80l-break-snack-dark", timers: [snackBreak], primary: snackBreak.id, dark: true),
             Scenario(name: "80g-break-old-name", timers: [oldNameBreak], primary: oldNameBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
@@ -301,7 +315,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             await render(view, name: s.name, dark: s.dark)
             // The menu bar's break panel, for the same break.
             let panels = ["80-break-move": "88-menu-break-move", "80b-break-workout": "88b-menu-break-workout",
-                          "81-break-hydrate-dark": "88c-menu-break-hydrate-dark"]
+                          "81-break-hydrate-dark": "88c-menu-break-hydrate-dark",
+                          "80d-break-breathe-dark": "88d-menu-break-breathe-dark", "80i-break-move-dark": "88e-menu-break-move-dark",
+                          "80j-break-workout-dark": "88f-menu-break-workout-dark", "80k-break-walk-dark": "88g-menu-break-walk-dark",
+                          "80l-break-snack-dark": "88h-menu-break-snack-dark"]
             if let panelName = panels[s.name] {
                 let panel = BreakMenuPanel(store: store, settings: settings, width: 300)
                     .background(Color(nsColor: .windowBackgroundColor))
@@ -454,6 +471,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         for (name, question, dark) in [
             ("45-help-start", "", false),
             ("46-help-howto", "how do i hide the widget", false),
+            ("46d-help-howto-dark", "how do i hide the widget", true),
             ("47-help-fix", "voice isn't hearing me", false),
             ("48-help-none", "write me a poem", false),
             ("49-help-dark", "can pomodoro breaks be stretches", true),
