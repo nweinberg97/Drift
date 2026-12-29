@@ -92,9 +92,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         return t
     }
 
-    private func session(_ name: String, step: Int, left: TimeInterval, waiting: TimeInterval? = nil) -> DriftTimer {
-        let steps = [TimeBlock(name: "Inbox", seconds: 600), TimeBlock(name: "Plan the day", seconds: 600),
-                     TimeBlock(name: "Review calendar", seconds: 300), TimeBlock(name: "Team updates", seconds: 300)]
+    private func session(_ name: String, step: Int, left: TimeInterval, waiting: TimeInterval? = nil,
+                         steps given: [TimeBlock]? = nil) -> DriftTimer {
+        let steps = given ?? [TimeBlock(name: "Inbox", seconds: 600), TimeBlock(name: "Plan the day", seconds: 600),
+                              TimeBlock(name: "Review calendar", seconds: 300), TimeBlock(name: "Team updates", seconds: 300)]
         var t = running(name, total: steps[step].seconds, left: left)
         t.steps = steps
         t.stepIndex = step
@@ -108,6 +109,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
 
     private func scenarios() -> [Scenario] {
         let writing = running("Draft proposal", total: 2_700, left: 1_453.4)
+        // The plan typed in the App Store art ("10m writing, 20m editing, 30m reading"), running.
+        let typedPlan = session("Writing, Editing, Reading", step: 1, left: 1_103.4,
+                                steps: [TimeBlock(name: "Writing", seconds: 600), TimeBlock(name: "Editing", seconds: 1_200),
+                                        TimeBlock(name: "Reading", seconds: 1_800)])
         let unnamed = running(nil, total: 1_500, left: 1_213.4)
         let laundry = running("Code review", total: 3_600, left: 2_462.4)
         let tea = paused("Prep for standup", total: 600, left: 192)
@@ -179,6 +184,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "18-session-handoff", timers: [handoff], primary: handoff.id),
             Scenario(name: "19-session-complete", timers: [sessionDone], primary: sessionDone.id),
             Scenario(name: "19b-session-dark", timers: [morning], primary: morning.id, expanded: true, dark: true),
+            Scenario(name: "19c-session-typed-dark", timers: [typedPlan], primary: typedPlan.id, expanded: true, dark: true),
             Scenario(name: "10-hide-hint", timers: [writing], primary: writing.id, hideHint: true),
             Scenario(name: "11-dark-expanded", timers: [writing, laundry, tea], primary: writing.id, expanded: true, focusSound: true, dark: true),
             Scenario(name: "12-dark-collapsed", timers: [writing, laundry], primary: writing.id, dark: true),
