@@ -300,7 +300,7 @@ const EX = {
   ],
   snack: [
     { viz:'apple', name:'An apple', area:'Fruit', why:'Fibre and a little natural sugar. Eat it away from the screen.', rep:[['Slow bite', 6, 'bite'], ['Chew, look around the room', 6, 'chew']], reps:8 },
-    { viz:'banana', name:'A banana', area:'Fruit', why:'Quick energy and potassium.', setup:['Peel it', 8, 'peel'], rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:6 },
+    { viz:'banana', name:'A banana', area:'Fruit', why:'Quick energy and potassium.', setup:['Peel it from the top', 4, 'peel'], rep:[['Bite', 6, 'bite'], ['Chew slowly', 6, 'chew']], reps:6 },
     { viz:'nuts', name:'Handful of nuts', area:'Protein and fats', why:'A small handful, not the bag. Steady energy for hours.', rep:[['Take one', 5, 'bite'], ['Chew slowly', 5, 'chew']], reps:10 },
     { viz:'yogurt', name:'Greek yogurt', area:'Protein', why:'Protein that keeps you full until the next meal.', rep:[['A spoonful', 6, 'bite'], ['Savour it', 5, 'chew']], reps:8 },
     { viz:'carrots', name:'Carrots and hummus', area:'Vegetables', why:'Crunchy, filling, and the hummus adds protein.', rep:[['Dip and bite', 6, 'bite'], ['Chew', 5, 'chew']], reps:6 },
@@ -540,15 +540,17 @@ Object.assign(VIZ, {
     return svg(`${rays}<circle cx="50" cy="46" r="${r}" fill="${x.col}"/><path d="M4 112 Q30 96 50 106 T96 100 L96 124 L4 124Z" fill="${x.col}" fill-opacity=".35"/>`);
   },
   banana(x) {
+    // Peeled from the stem end, like people do, and bitten from that end too.
     const b = bitesOf(x), n = totalBites(x), cut = Math.min(1, b / n);
-    const peeling = x.c.pose === 'peel', f = peeling ? Math.min(1, x.ci / x.c.secs) : 1, px = 12 + 48 * f;
+    const peeling = x.c.pose === 'peel', f = peeling ? Math.min(1, x.ci / x.c.secs) : 1, px = 86 - 48 * f;
     const body = 'M14 56 C22 104 74 102 82 46 C70 76 32 82 14 56 Z';
-    const fx = 10 + cut * (px - 14), drop = 10 + 24 * f;
-    const strips = f < .02 ? `<circle cx="14" cy="56" r="3" fill="${F.bananaTip}"/>` : [[-6, 76], [2, 84], [9, 92]].map(([dx, y], k) => `<path d="M${px + dx * .3} ${y} Q${px + dx * 1.6 - 4} ${y + drop * .45} ${px + dx} ${y + drop}" stroke="${k === 1 ? F.bananaShade : F.banana}" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('');
-    return svg(`<defs><clipPath id="bnf"><rect x="${fx}" y="0" width="${Math.max(0, px + 2 - fx)}" height="130"/></clipPath><clipPath id="bnp"><rect x="${px}" y="0" width="100" height="130"/></clipPath></defs>
+    const eaten = 88 - cut * (88 - px), drop = 10 + 24 * f;
+    const top = f < .02 ? `<path d="M81 48 L88 34" stroke="${F.stem}" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="34" r="3" fill="${F.bananaTip}"/>`
+      : [[6, 62], [-2, 72], [-9, 82]].map(([dx, y], k) => `<path d="M${px + dx * .3} ${y} Q${px + dx * 1.6 + 8} ${y + drop * .45} ${px + dx + 6} ${y + drop}" stroke="${k === 1 ? F.bananaShade : F.banana}" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('');
+    return svg(`<defs><clipPath id="bnf"><rect x="${px - 2}" y="0" width="${Math.max(0, eaten - px + 2)}" height="130"/></clipPath><clipPath id="bnp"><rect x="0" y="0" width="${px}" height="130"/></clipPath></defs>
       <g clip-path="url(#bnf)"><path d="${body}" fill="${F.bananaFlesh}" transform="translate(48 76) scale(.97 .86) translate(-48 -76)"/></g>
       <g clip-path="url(#bnp)"><path d="${body}" fill="${F.banana}" stroke="${F.bananaShade}" stroke-width="1.5"/><path d="M18 64 C28 100 72 98 80 52" stroke="${F.bananaShade}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M26 66 C38 80 58 78 70 60" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-      ${strips}<path d="M81 48 L88 34" stroke="${F.stem}" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="34" r="3" fill="${F.bananaTip}"/>${label(peeling ? 'Peeling…' : `${n - b} bites left`, x.col)}`);
+      <circle cx="14" cy="56" r="3" fill="${F.bananaTip}"/>${top}${label(peeling ? 'Peeling…' : `${n - b} bites left`, x.col)}`);
   },
   berries(x) {
     const b = bitesOf(x), spots = [[38,82],[50,78],[62,82],[44,88],[56,88],[32,90],[68,90],[50,70],[40,74],[60,74],[50,90],[44,96],[56,96],[38,96],[62,96],[50,64],[44,66],[56,66]];

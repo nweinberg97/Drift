@@ -131,13 +131,14 @@ static inline void voices_tick(double *l, double *r) {
 // ---------- soundscapes ----------
 typedef void (*Scape)(double *l, double *r);
 
-// 1. Brown noise: deep and smooth.
-static Brown bnL, bnR; static OnePole bnLpL, bnLpR; static Wander bnW;
-static void brown_init(void) { op_set(&bnLpL, 700); op_set(&bnLpR, 700); wander_init(&bnW, 19); }
+// 1. Brown noise (Hush): deep and smooth. Two gentle low-pass stages take
+// off the hiss that made it sound harsh; a little more gain keeps its level.
+static Brown bnL, bnR; static OnePole bnLpL, bnLpR, bnLp2L, bnLp2R; static Wander bnW;
+static void brown_init(void) { op_set(&bnLpL, 420); op_set(&bnLpR, 420); op_set(&bnLp2L, 520); op_set(&bnLp2R, 520); wander_init(&bnW, 19); }
 static void brown_tick(double *l, double *r) {
   double a = brown(&bnL), b = brown(&bnR), g = 0.88 + 0.12 * wander(&bnW);
-  double L = op_lp(&bnLpL, a * 0.8 + b * 0.2), R = op_lp(&bnLpR, b * 0.8 + a * 0.2);
-  *l = L * g * 1.25; *r = R * g * 1.25;
+  double L = op_lp(&bnLp2L, op_lp(&bnLpL, a * 0.8 + b * 0.2)), R = op_lp(&bnLp2R, op_lp(&bnLpR, b * 0.8 + a * 0.2));
+  *l = L * g * 1.55; *r = R * g * 1.55;
 }
 
 // 2. Rain: soft steady bed, close drops, distant rumble, a little room.

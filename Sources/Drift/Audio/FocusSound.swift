@@ -456,7 +456,7 @@ final class SoundGenerator: @unchecked Sendable {
 
     // Brown
     private var bnL = Brown(), bnR = Brown()
-    private var bnLpL = OnePole(700), bnLpR = OnePole(700)
+    private var bnLpL = OnePole(420), bnLpR = OnePole(420), bnLp2L = OnePole(520), bnLp2R = OnePole(520)
     private var bnW: Wander
 
     // Rain
@@ -831,8 +831,9 @@ final class SoundGenerator: @unchecked Sendable {
     private func brownTick() -> (Double, Double) {
         let a = bnL.next(white()), b = bnR.next(white())
         let g = 0.88 + 0.12 * bnW.next(&rng)
-        let l = bnLpL.lp(a * 0.8 + b * 0.2), r = bnLpR.lp(b * 0.8 + a * 0.2)
-        return (l * g * 1.25, r * g * 1.25)
+        // Two gentle low-pass stages: no hiss (it sounded harsh), a little more gain to match.
+        let l = bnLp2L.lp(bnLpL.lp(a * 0.8 + b * 0.2)), r = bnLp2R.lp(bnLpR.lp(b * 0.8 + a * 0.2))
+        return (l * g * 1.55, r * g * 1.55)
     }
 
     private func rainTick() -> (Double, Double) {
