@@ -48,6 +48,9 @@ final class WidgetUIState: ObservableObject {
     var editSnapshot: [TimeBlock]?
     /// The idle widget's tab: 0 Start now, 1 Later today, 2 Routine.
     @Published var idleMode = 0
+    /// With nothing running, the widget opens to its ways to start; its
+    /// arrow folds it to one line. Open when Temro starts.
+    @Published var idleOpen = true
     /// The dial is open with no timer yet: Start begins one.
     @Published var idleDial = false
     /// The timer whose time is being typed in place (double-click the time).
@@ -274,6 +277,7 @@ struct WidgetActions {
     var resize: (CGSize) -> Void
     var focusPanel: () -> Void
     var releaseFocus: () -> Void
+    var openHelp: () -> Void = {}
 }
 
 /// The floating widget. Collapsed, it's one line: what's happening, how much
@@ -830,14 +834,31 @@ private struct ExpandedSection: View {
 
             Hairline()
             HStack(spacing: 4) {
-                Button { actions.openComposer() } label: {
+                // A quick one is what most people want here: lengths first,
+                // then the launcher for anything with a name.
+                Menu {
+                    ForEach([300.0, 900, 1_500, 2_700, 3_600], id: \.self) { seconds in
+                        Button("Start \(TimeFormatter.compact(seconds))") { store.create(seconds: seconds) }
+                    }
+                    if settings.featurePomodoro {
+                        Divider()
+                        Button("Pomodoro 25 / 5") { store.startPomodoro(focus: 1_500, rest: 300) }
+                    }
+                    Divider()
+                    Button("Type a task and time…  \(settings.shortcuts[.newTimer]?.display ?? "⌥ Space")") { actions.openComposer() }
+                } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "plus").font(.system(size: 10, weight: .bold))
                         Text("New timer")
                     }
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 8)
+                    .frame(height: 22)
                 }
-                .buttonStyle(QuietButtonStyle(prominent: true))
-                .help("Write a task and a time, like “Reply to emails 25m”. Or press ⌥V and say it.")
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .help("Start a quick timer, or type a task and a time")
                 .fixedSize()
                 .layoutPriority(1)
                 if settings.featurePlan && schedule.blocks.isEmpty {

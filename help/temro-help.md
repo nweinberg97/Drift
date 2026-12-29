@@ -8,7 +8,7 @@ Temro is built around three keyboard shortcuts that work from any app. ⌥Space 
 
 ## Feature: The widget
 
-The widget is the small floating timer, in the top-left corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, − and + (5 minutes unless you pick another step) and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it's one line, "What are you working on?"; click it to open the launcher. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
+The widget is the small floating timer, in the top-right corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, − and + (5 minutes unless you pick another step) and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it opens to ways to start: a few lengths, Pomodoro, Session and Routine, and Help; its arrow folds it to one line. Click "What are you working on?" to type in the launcher. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
 
 ## Feature: The launcher
 
@@ -107,7 +107,7 @@ Also asked as: where did my timer go; where is the widget; the widget disappeare
 
 1. Drag the **widget** by any empty part of it. {@widget.body}
 2. Let go where you want it. Temro remembers the spot, even across displays. {@widget.body}
-3. To put it back in the top-left corner, use **Widget position** in Settings. {@settings.widgetPosition}
+3. To put it back in the top-right corner, use **Widget position** in Settings. {@settings.widgetPosition}
 
 Also asked as: move the timer; drag the widget; reposition the widget; put the widget somewhere else; widget is in the wrong place; change widget position; move it to another screen; reset widget position; move it around; move it to my other screen; put it back in the corner
 

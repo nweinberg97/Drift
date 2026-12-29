@@ -10,7 +10,7 @@ extension Notification.Name {
     static let widgetShortcutUsed = Notification.Name("TemroWidgetShortcutUsed")
 }
 
-/// First launch: four quick steps, each one tried for real. A menu-bar app has
+/// First launch: five quick steps, each one tried for real. A menu-bar app has
 /// no Dock icon and no window, so this is how someone new (and App Review)
 /// learns the two shortcuts, breaks and Open at Login. Help… answers the rest.
 @MainActor
@@ -19,6 +19,8 @@ final class WelcomeWindowController {
     private let settings: AppSettings
     /// Opens the launcher.
     var tryIt: () -> Void = {}
+    /// Opens Help.
+    var openHelp: () -> Void = {}
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -29,7 +31,8 @@ final class WelcomeWindowController {
             let view = WelcomeView(
                 settings: settings,
                 tryIt: { [weak self] in self?.tryIt() },
-                close: { [weak self] in self?.window?.close() }
+                close: { [weak self] in self?.window?.close() },
+                openHelp: { [weak self] in self?.openHelp() }
             )
             let hosting = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: hosting)
@@ -52,21 +55,25 @@ struct WelcomeView: View {
     @ObservedObject var settings: AppSettings
     let tryIt: () -> Void
     let close: () -> Void
+    let openHelp: () -> Void
 
     @State private var page: Int
     @State private var triedLauncher = false
     @State private var triedHide = false
+    @State private var triedHelp = false
     @State private var loginOn = SMAppService.mainApp.status == .enabled || SMAppService.mainApp.status == .requiresApproval
     @State private var loginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
     @State private var loginError: String?
     @State private var started = Date()
 
-    private static let pageCount = 4
+    private static let pageCount = 5
 
-    init(settings: AppSettings, page: Int = 0, tryIt: @escaping () -> Void, close: @escaping () -> Void) {
+    init(settings: AppSettings, page: Int = 0, tryIt: @escaping () -> Void, close: @escaping () -> Void,
+         openHelp: @escaping () -> Void = {}) {
         self.settings = settings
         self.tryIt = tryIt
         self.close = close
+        self.openHelp = openHelp
         _page = State(initialValue: max(0, min(page, Self.pageCount - 1)))
     }
 
@@ -145,6 +152,22 @@ struct WelcomeView: View {
                     SessionChip(symbol: "envelope", text: "Email", time: "15m", tint: Theme.primaryText)
                 }
             }
+        case 3:
+            VStack(spacing: 16) {
+                Image(systemName: "questionmark.circle.fill")
+                    .font(.system(size: 48, weight: .regular))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                if triedHelp {
+                    done(true, "That's Help. Ask it anything, in your own words.")
+                } else {
+                    Button("Open Help") {
+                        openHelp()
+                        withAnimation(Theme.quick) { triedHelp = true }
+                    }
+                    .controlSize(.large)
+                }
+            }
         default:
             VStack(spacing: 14) {
                 Image(systemName: "sunrise.fill")
@@ -182,9 +205,12 @@ struct WelcomeView: View {
         case 2:
             Words(title: "Breaks that get you moving",
                   detail: "Put a break between blocks, like “Deep work 50m, stretch 5m, email 15m”. When it's time, \(AppInfo.name) shows a simple move to do, then gets you back to it.")
+        case 3:
+            Words(title: "Help is one click away",
+                  detail: "Click ? on the widget, or the \(AppInfo.name) icon in the menu bar, then Help…. Ask in your own words, like “how do I add a break”, and it shows you on screen, then lets you try.")
         default:
             Words(title: "Ready when your Mac is",
-                  detail: "Keep \(AppInfo.name) running so your timers and plans are always there. Stuck later? Click the \(AppInfo.name) icon in the menu bar, then Help…, and ask in your own words.")
+                  detail: "Keep \(AppInfo.name) running so your timers and plans are always there. The widget waits at the top right; drag it anywhere and it stays there.")
         }
     }
 

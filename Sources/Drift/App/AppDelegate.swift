@@ -96,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             Task { @MainActor in self.breaksWindow.show() }
         }
         welcome.tryIt = { [weak self] in self?.composer.show() }
+        welcome.openHelp = { [weak self] in self?.helpWindow.show() }
         paywall = PaywallWindowController(purchases: purchases)
         purchases.start()
         settingsWindow.showPaywall = { [weak self] in self?.paywall.show() }
@@ -120,6 +121,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             )
         }
         widget.openComposer = { [weak self] in self?.composer.show() }
+        widget.openHelp = { [weak self] in self?.helpWindow.show() }
         composer.openPlanner = { [weak self] routine in self?.widget.editBlock(nil, routine: routine) }
         widget.openVoice = { [weak self] in self?.composer.show(listening: true) }
         widget.acknowledge = { [weak self] in self?.stopAlert() }

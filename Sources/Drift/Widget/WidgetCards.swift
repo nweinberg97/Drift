@@ -16,99 +16,93 @@ struct IdleRow: View {
 
     private var hasPlan: Bool { settings.featurePlan && !schedule.blocks.isEmpty }
 
-    /// The tabs that are switched on: 0 Start now, 1 Pomodoro, 2 Plan.
-    private var tabs: [Int] {
-        [0] + (settings.featurePomodoro ? [1] : []) + (settings.featurePlan ? [2] : [])
-    }
-    private var mode: Int { tabs.contains(ui.idleMode) ? ui.idleMode : 0 }
-
-    /// Folded, the idle widget is one line, like the launcher's field; the
-    /// start options show once it's opened or something's in progress.
-    private var showOptions: Bool { ui.expanded || ui.blockDraft != nil || ui.idleDial || mode != 0 }
-
-    private var question: String {
-        switch mode {
-        case 1: return "Focus in rounds, with breaks"
-        case 2: return "Plan a work session"
-        default: return "What are you working on?"
-        }
-    }
+    /// Something else is open under it (the planner, a saved session, the dial).
+    private var busy: Bool { ui.blockDraft != nil || ui.idleDial || ui.savedDraft != nil }
+    /// The start options show when it's open and nothing else is.
+    private var showOptions: Bool { ui.idleOpen && !busy }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8 * scale) {
+            // The launcher's field, in miniature: click it to type.
+            HStack(spacing: 9 * scale) {
                 Circle()
                     .fill(Theme.accent)
                     .frame(width: 7 * scale, height: 7 * scale)
                     .frame(width: 11 * scale, height: 11 * scale)
-                Button { mode == 2 ? openEditor(routine: false, start: nil, days: nil) : actions.openComposer() } label: {
-                    Text(question)
-                        .font(.system(size: 14.5 * scale, weight: showOptions ? .semibold : .regular))
-                        .foregroundStyle(showOptions ? Theme.primaryText : Theme.secondaryText)
+                Button { actions.openComposer() } label: {
+                    Text("What are you working on?")
+                        .font(.system(size: 15 * scale, weight: .regular))
+                        .foregroundStyle(Theme.secondaryText)
                         .lineLimit(1)
                 }
                 .buttonStyle(EditableTextStyle(active: false))
-                .help(mode == 2 ? "Set up a work session" : "Write the task and how long")
-                .accessibilityLabel(question)
+                .help("Type a task and how long, like “Emails 25m”")
+                .accessibilityLabel("What are you working on? Opens the launcher")
                 Spacer(minLength: 4)
-                if ui.blockDraft != nil || ui.idleDial || ui.savedDraft != nil {
-                    // Something's open: the arrow puts it away and shrinks the widget.
-                    Button {
+                if showOptions, ui.voiceEnabled {
+                    Button { actions.openVoice() } label: { Image(systemName: "mic") }
+                        .buttonStyle(IconButtonStyle(size: 24 * scale))
+                        .help("Say it instead")
+                        .accessibilityLabel("Say a timer")
+                } else if !ui.idleOpen, !busy, let shortcut = settings.shortcuts[.newTimer] {
+                    KeyCaps(text: shortcut.display)
+                }
+                Button {
+                    if busy {
                         ui.blockDraft = nil
                         ui.savedDraft = nil
                         ui.idleDial = false
-                        ui.expanded = false
                         actions.releaseFocus()
-                    } label: {
-                        Image(systemName: "chevron.up").font(.system(size: 10 * scale, weight: .bold))
+                    } else {
+                        ui.idleOpen.toggle()
+                        if hasPlan { ui.expanded = ui.idleOpen }
                     }
-                    .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: false))
-                    .help("Collapse")
-                    .accessibilityLabel("Collapse")
-                } else if hasPlan {
-                    Button { ui.expanded.toggle() } label: {
-                        Image(systemName: ui.expanded ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 10 * scale, weight: .bold))
-                    }
-                    .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: !ui.expanded))
-                    .help(ui.expanded ? "Collapse" : "Today's plan")
-                    .guideAnchor("widget.arrow")
-                    .accessibilityLabel(ui.expanded ? "Collapse" : "Show today's plan")
-                } else if mode == 0, let shortcut = settings.shortcuts[.newTimer] {
-                    KeyCaps(text: shortcut.display)
+                } label: {
+                    Image(systemName: ui.idleOpen || busy ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 10 * scale, weight: .bold))
                 }
+                .buttonStyle(ExpandButtonStyle(scale: scale, highlighted: false))
+                .help(ui.idleOpen || busy ? "Fold it to one line" : "Show ways to start")
+                .accessibilityLabel(ui.idleOpen || busy ? "Collapse" : "Expand")
+                .guideAnchor("widget.arrow")
             }
             .padding(.leading, 13 * scale)
             .padding(.trailing, 8 * scale)
-            .padding(.top, (showOptions ? 9 : 13) * scale)
-            .padding(.bottom, (showOptions ? 6 : 13) * scale)
-
-            // Start now, Pomodoro, or plan, once the widget is opened.
-            if showOptions && tabs.count > 1 {
-                HStack(spacing: 2) {
-                    tab("Start now", 0)
-                    if tabs.contains(1) { tab("Pomodoro", 1) }
-                    if tabs.contains(2) { tab("Plan", 2) }
-                }
-                .padding(2)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
-                .padding(.horizontal, 8 * scale)
-                .padding(.bottom, 6 * scale)
-            }
+            .padding(.vertical, 11 * scale)
 
             if showOptions {
-                Group {
-                    switch mode {
-                    case 1: pomodoroRow
-                    case 2: planRow
-                    default: startRow
-                    }
+                Rectangle().fill(Theme.hairline).frame(height: 0.5)
+                VStack(alignment: .leading, spacing: 6 * scale) {
+                    Text("Start one now")
+                        .font(.system(size: 11 * scale, weight: .semibold))
+                        .foregroundStyle(Theme.tertiaryText)
+                    startRow
+                    kindsRow
                 }
-                .padding(.horizontal, 8 * scale)
-                .padding(.bottom, 9 * scale)
+                .padding(.horizontal, 10 * scale)
+                .padding(.top, 9 * scale)
+                .padding(.bottom, 6 * scale)
+                HStack(spacing: 6) {
+                    Button { actions.openHelp() } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "questionmark.circle").font(.system(size: 10.5, weight: .semibold))
+                            Text("Help")
+                        }
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                    .help("Ask how to do anything, in your own words")
+                    .guideAnchor("widget.help")
+                    Spacer(minLength: 4)
+                    Text("drag to move")
+                        .font(.system(size: 10.5 * scale))
+                        .foregroundStyle(Theme.tertiaryText)
+                }
+                .padding(.leading, 5 * scale)
+                .padding(.trailing, 12 * scale)
+                .padding(.bottom, 7 * scale)
             }
 
-            if hasPlan, !ui.expanded, ui.confirmation == nil, let next = schedule.next() {
+            if hasPlan, !ui.expanded, ui.confirmation == nil, !busy, let next = schedule.next() {
                 NextBlockLine(entry: next.entry, tomorrow: next.tomorrow, ui: ui, schedule: schedule, actions: actions, scale: scale)
                     .padding(.leading, -20 * scale)
                     .padding(.top, -2)
@@ -116,89 +110,71 @@ struct IdleRow: View {
         }
     }
 
-    private func tab(_ title: String, _ index: Int) -> some View {
-        Button(title) {
-            // Switching tabs puts away whatever was open.
-            ui.blockDraft = nil
-            ui.idleDial = false
-            ui.idleMode = index
-        }
-        .buttonStyle(IdleTabStyle(selected: mode == index, scale: scale))
-        .help(index == 0 ? "Start a timer now" : index == 1 ? "Focus and break, on repeat" : "A work session later today, or a routine")
-    }
-
-    /// 25 / 5, 50 / 10 or 90 / 15: one tap.
-    private var pomodoroRow: some View {
-        HStack(spacing: 4 * scale) {
-            Button { store.startPomodoro(focus: 1_500, rest: 300) } label: {
-                HStack(spacing: 6 * scale) {
-                    Image(systemName: "play.fill").font(.system(size: 9 * scale, weight: .bold))
-                    Text("Start 25 / 5")
-                }
-            }
-            .buttonStyle(StartChipStyle(scale: scale, prominent: true))
-            .help("25 min focus, then a 5 min break, on repeat. Every 4th break is 15 min.")
-            Button("50 / 10") { store.startPomodoro(focus: 3_000, rest: 600) }
-                .buttonStyle(StartChipStyle(scale: scale))
-                .help("50 min focus, 10 min break")
-            Button("90 / 15") { store.startPomodoro(focus: 5_400, rest: 900) }
-                .buttonStyle(StartChipStyle(scale: scale))
-                .help("90 min focus, 15 min break")
-        }
-    }
-
-    /// Today, a routine, or your own days: each opens the planner set up, ready to adjust.
-    private var planRow: some View {
-        let cal = Calendar.current
-        let now = schedule.now
-        let nowMinute = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
-        let next = min(23 * 60 + 30, Int((Double(nowMinute + 10) / 30).rounded(.up)) * 30)
-        let today = cal.component(.weekday, from: now) - 1
-        return HStack(spacing: 4 * scale) {
-            Button("Today") { openEditor(routine: false, start: next, days: nil) }
-                .buttonStyle(StartChipStyle(scale: scale))
-                .help("A work session later today, at \(Schedule.time(next))")
-            Button("Routine") { openEditor(routine: true, start: 9 * 60, days: [1, 2, 3, 4, 5]) }
-                .buttonStyle(StartChipStyle(scale: scale))
-                .help("Weekdays at 9:00 AM; change it in the next step")
-            Button("Custom…") { openEditor(routine: true, start: 9 * 60, days: [today]) }
-                .buttonStyle(StartChipStyle(scale: scale))
-                .help("Pick your own days and time")
-        }
-    }
-
+    /// A few lengths, one tap each, and the dial for any other.
     private var startRow: some View {
-        let def = settings.defaultDuration
-        let quick = Array([600.0, 900, 1_500, 2_700, 3_600].filter { $0 != def }.prefix(3))
-        return HStack(spacing: 4 * scale) {
-            Button { store.create(seconds: def) } label: {
-                HStack(spacing: 6 * scale) {
-                    Image(systemName: "play.fill").font(.system(size: 9 * scale, weight: .bold))
-                    Text("Start \(TimeFormatter.compact(def))")
-                }
-            }
-            .buttonStyle(StartChipStyle(scale: scale, prominent: true))
-            .help("Start a \(TimeFormatter.compact(def)) timer now")
-            .accessibilityLabel("Start \(TimeFormatter.spoken(def))")
-            ForEach(quick, id: \.self) { seconds in
+        let lengths: [TimeInterval] = [300, 900, 1_500, 2_700, 3_600]
+        return HStack(spacing: 5 * scale) {
+            ForEach(lengths, id: \.self) { seconds in
                 Button(TimeFormatter.compact(seconds)) { store.create(seconds: seconds) }
-                    .buttonStyle(StartChipStyle(scale: scale))
+                    .buttonStyle(LauncherChipStyle(scale: scale))
                     .help("Start \(TimeFormatter.compact(seconds)) now")
                     .accessibilityLabel("Start \(TimeFormatter.spoken(seconds))")
             }
-            // Any length: the dial.
             Button {
                 ui.blockDraft = nil
                 ui.openIdleDial(settings.defaultDuration)
                 actions.focusPanel()
             } label: {
-                Image(systemName: "timer").font(.system(size: 12 * scale, weight: .semibold))
+                Image(systemName: "timer").font(.system(size: 11.5 * scale, weight: .semibold))
             }
-            .buttonStyle(StartChipStyle(scale: scale))
-            .frame(width: 30 * scale)
+            .buttonStyle(LauncherChipStyle(scale: scale))
             .help("Pick any length on the dial")
             .accessibilityLabel("Pick any length")
         }
+    }
+
+    /// Pomodoro, a session of blocks, or a routine.
+    private var kindsRow: some View {
+        HStack(spacing: 5 * scale) {
+            if settings.featurePomodoro {
+                Menu {
+                    Button("25 / 5") { store.startPomodoro(focus: 1_500, rest: 300) }
+                    Button("50 / 10") { store.startPomodoro(focus: 3_000, rest: 600) }
+                    Button("90 / 15") { store.startPomodoro(focus: 5_400, rest: 900) }
+                } label: {
+                    kindLabel("arrow.triangle.2.circlepath", "Pomodoro")
+                } primaryAction: {
+                    store.startPomodoro(focus: 1_500, rest: 300)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .help("25 min focus, 5 min break, on repeat. Hold for 50 / 10 or 90 / 15.")
+                .accessibilityLabel("Start a Pomodoro")
+            }
+            if settings.featurePlan {
+                Button { openEditor(routine: false, start: nil, days: nil) } label: { kindLabel("list.bullet", "Session") }
+                    .buttonStyle(.plain)
+                    .help("Plan blocks that run back to back, later today")
+                    .guideAnchor("widget.plan")
+                Button { openEditor(routine: true, start: 9 * 60, days: [1, 2, 3, 4, 5]) } label: { kindLabel("repeat", "Routine") }
+                    .buttonStyle(.plain)
+                    .help("Something that repeats on set days, like weekdays at 9")
+            }
+        }
+    }
+
+    private func kindLabel(_ symbol: String, _ title: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: symbol).font(.system(size: 10 * scale, weight: .semibold))
+            Text(title)
+        }
+        .font(.system(size: 12 * scale, weight: .medium))
+        .foregroundStyle(Theme.secondaryText)
+        .lineLimit(1)
+        .frame(maxWidth: .infinity)
+        .frame(height: 26 * scale)
+        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
+        .contentShape(Rectangle())
     }
 
     private func openEditor(routine: Bool, start: Int?, days: [Int]?) {
@@ -225,6 +201,28 @@ struct IdleTabStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(selected ? Theme.surface : Color.clear)
                     .shadow(color: .black.opacity(selected ? 0.12 : 0), radius: 1, y: 0.5)
+            )
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+    }
+}
+
+/// The launcher's chip, for the idle widget: soft fill, darker on hover.
+struct LauncherChipStyle: ButtonStyle {
+    let scale: CGFloat
+    @State private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12 * scale, weight: .medium).monospacedDigit())
+            .foregroundStyle(hovering ? Theme.primaryText : Theme.secondaryText)
+            .lineLimit(1)
+            .fixedSize()
+            .frame(maxWidth: .infinity)
+            .frame(height: 26 * scale)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(configuration.isPressed || hovering ? Theme.controlHover : Theme.control)
             )
             .contentShape(Rectangle())
             .onHover { hovering = $0 }

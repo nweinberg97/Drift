@@ -191,6 +191,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "01c-idle-plan", timers: [], idleMode: 2),
             Scenario(name: "01d-idle-dark", timers: [], dark: true),
             Scenario(name: "01e-idle-dial", timers: [], idleDial: true),
+            Scenario(name: "01f-idle-folded", timers: [], configure: { $0.idleOpen = false }),
             Scenario(name: "02b-typing-time", timers: [writing], primary: writing.id, typing: true),
             Scenario(name: "02-running-collapsed", timers: [writing], primary: writing.id),
             Scenario(name: "03-several-collapsed", timers: [writing, laundry, tea], primary: writing.id),
@@ -509,7 +510,8 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         await render(WelcomeView(settings: settings, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "41-welcome-dark", dark: true)
         await render(WelcomeView(settings: settings, page: 1, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "42-welcome-hide", dark: false)
         await render(WelcomeView(settings: settings, page: 2, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "43-welcome-breaks", dark: false)
-        await render(WelcomeView(settings: settings, page: 3, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "44-welcome-login", dark: true)
+        await render(WelcomeView(settings: settings, page: 3, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "44b-welcome-help", dark: false)
+        await render(WelcomeView(settings: settings, page: 4, tryIt: {}, close: {}).background(Color(nsColor: .windowBackgroundColor)), name: "44-welcome-login", dark: true)
 
         // Help: answered on this Mac from the bundled help center.
         let help = HelpEngine()

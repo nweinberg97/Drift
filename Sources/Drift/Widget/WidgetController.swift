@@ -18,6 +18,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
 
     var openComposer: () -> Void = {}
     var openVoice: () -> Void = {}
+    var openHelp: () -> Void = {}
     var acknowledge: () -> Void = {}
     private var hideWork: DispatchWorkItem?
 
@@ -76,7 +77,8 @@ final class WidgetController: NSObject, NSWindowDelegate {
             hide: { [weak self] in self?.hide() },
             resize: { [weak self] size in self?.resize(to: size) },
             focusPanel: { [weak self] in self?.focus() },
-            releaseFocus: { [weak self] in self?.releaseFocus() }
+            releaseFocus: { [weak self] in self?.releaseFocus() },
+            openHelp: { [weak self] in self?.openHelp() }
         )
         let view = WidgetView(store: store, settings: settings, ui: ui, schedule: schedule, actions: actions)
         let hosting = PanelHostingView(rootView: view)
@@ -487,7 +489,8 @@ final class WidgetController: NSObject, NSWindowDelegate {
 
     // MARK: - Size & position
 
-    /// Keeps the top-left corner pinned as the content grows or shrinks.
+    /// Keeps the top corner pinned as the content grows or shrinks: the left
+    /// one on the left half of the screen, the right one on the right half.
     private func resize(to size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
         let rounded = CGSize(width: ceil(size.width), height: ceil(size.height))
@@ -495,7 +498,12 @@ final class WidgetController: NSObject, NSWindowDelegate {
         contentSize = rounded
         let frame = panel.frame
         let top = frame.maxY
-        var newFrame = NSRect(x: frame.minX, y: top - rounded.height, width: rounded.width, height: rounded.height)
+        // On the right half of the screen the right edge stays put, so a
+        // widget near the right edge grows to the left instead of creeping.
+        let screen = panel.screen ?? NSScreen.screens.first { $0.frame.intersects(frame) }
+        let rightSide = screen.map { frame.midX > $0.visibleFrame.midX } ?? false
+        let x = rightSide ? frame.maxX - rounded.width : frame.minX
+        var newFrame = NSRect(x: x, y: top - rounded.height, width: rounded.width, height: rounded.height)
         newFrame = clamped(newFrame)
         panel.setFrame(newFrame, display: true, animate: false)
     }
@@ -518,6 +526,13 @@ final class WidgetController: NSObject, NSWindowDelegate {
 
     private func restorePlacement() {
         let size = panel.frame.size
+        // The home spot moved to the top right (Dec 2026): move there once,
+        // then wherever you drag it is remembered as before.
+        if !UserDefaults.standard.bool(forKey: "widgetMovedTopRight") {
+            UserDefaults.standard.set(true, forKey: "widgetMovedTopRight")
+            moveToDefaultPosition()
+            return
+        }
         if let data = UserDefaults.standard.data(forKey: Self.placementKey),
            let placement = try? JSONDecoder().decode(Placement.self, from: data),
            NSScreen.screens.contains(where: { $0.displayID == placement.screenID }) {
@@ -527,7 +542,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Top-left of the main display, just under the menu bar. `remember` is
+    /// Top-right of the main display, just under the menu bar. `remember` is
     /// false when we're only moving it because its own display is missing,
     /// so it goes back there when that display returns.
     func moveToDefaultPosition(remember: Bool = true) {
@@ -535,7 +550,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
         let visible = screen.visibleFrame
         let size = panel.frame.size
         repositioning = true
-        panel.setFrameOrigin(NSPoint(x: visible.minX + Self.inset, y: visible.maxY - Self.inset * 0.7 - size.height))
+        panel.setFrameOrigin(NSPoint(x: visible.maxX - Self.inset - max(size.width, 296), y: visible.maxY - Self.inset * 0.7 - size.height))
         repositioning = false
         if remember { savePlacement() }
     }
