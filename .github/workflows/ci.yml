@@ -99,6 +99,19 @@ jobs:
           swift build
           swift test
 
+  # The app itself can't be built with 5.10 here, and on Dec 27 one line that
+  # Swift 6 accepts stopped the install on a 5.10 Mac. This checks the app's
+  # code for the patterns 5.10 rejects.
+  app-swift-5-10-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Look for code Swift 5.10 rejects
+        run: python3 scripts/lint-swift510.py
+
   # The App Store build: archives Drift.xcodeproj (unsigned here; you sign
   # with your team in Xcode) and checks the bundle has what App Review needs.
   xcode-archive:

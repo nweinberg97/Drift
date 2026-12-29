@@ -74,7 +74,10 @@ final class GuideController: ObservableObject {
             return event
         }
         follow = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.place() }
+            // Swift 5.10 (Command Line Tools 15) rejects `self?` inside the
+            // Task; unwrap first, like every other timer in the app.
+            guard let self else { return }
+            Task { @MainActor in self.place() }
         }
         show(0)
     }
