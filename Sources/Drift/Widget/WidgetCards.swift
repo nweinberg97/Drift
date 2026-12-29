@@ -31,9 +31,10 @@ struct IdleRow: View {
                     .frame(width: 11 * scale, height: 11 * scale)
                 Button { actions.openComposer() } label: {
                     Text("What are you working on?")
-                        .font(.system(size: 15 * scale, weight: .regular))
+                        .font(.system(size: 14 * scale, weight: .regular))
                         .foregroundStyle(Theme.secondaryText)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 .buttonStyle(EditableTextStyle(active: false))
                 .help("Type a task and how long, like “Emails 25m”")
@@ -146,7 +147,8 @@ struct IdleRow: View {
                 } primaryAction: {
                     store.startPomodoro(focus: 1_500, rest: 300)
                 }
-                .menuStyle(.borderlessButton)
+                .menuStyle(.button)
+                .buttonStyle(.plain)
                 .menuIndicator(.hidden)
                 .help("25 min focus, 5 min break, on repeat. Hold for 50 / 10 or 90 / 15.")
                 .accessibilityLabel("Start a Pomodoro")

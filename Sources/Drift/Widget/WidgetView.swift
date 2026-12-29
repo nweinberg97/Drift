@@ -855,9 +855,12 @@ private struct ExpandedSection: View {
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 8)
                     .frame(height: 22)
+                    .contentShape(Rectangle())
                 }
-                .menuStyle(.borderlessButton)
+                .menuStyle(.button)
+                .buttonStyle(.plain)
                 .menuIndicator(.hidden)
+                .fixedSize()
                 .help("Start a quick timer, or type a task and a time")
                 .fixedSize()
                 .layoutPriority(1)
