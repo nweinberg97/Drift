@@ -293,8 +293,12 @@ final class ScheduleStore: ObservableObject {
             if blocks[i].status[key] == .missed, now < occ.start { blocks[i].status[key] = nil }
             // A running block follows the change.
             if let t = timers.timers.first(where: { $0.blockID == id && $0.blockDay == key && !$0.isFinished }) {
-                timers.setRemaining(t.id, seconds: max(60, occ.end.timeIntervalSince(Date())))
-                if !t.isSession { timers.rename(t.id, to: occ.name) }
+                if t.isSession {
+                    timers.refit(t.id, toEnd: occ.end)
+                } else {
+                    timers.setRemaining(t.id, seconds: max(60, occ.end.timeIntervalSince(Date())))
+                    timers.rename(t.id, to: occ.name)
+                }
             }
         }
         save()

@@ -8,7 +8,7 @@ Temro is built around three keyboard shortcuts that work from any app. ⌥Space 
 
 ## Feature: The widget
 
-The widget is the small floating timer, in the top-left corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, −5 / +5 min and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it's one line, "What are you working on?"; click it to open the launcher. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
+The widget is the small floating timer, in the top-left corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, − and + (5 minutes unless you pick another step) and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it's one line, "What are you working on?"; click it to open the launcher. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
 
 ## Feature: The launcher
 
@@ -127,8 +127,8 @@ Also asked as: pause; stop the timer for a moment; resume; hold the timer; take 
 
 ## How to add or take off time
 
-1. Point at the widget and click **+5 min** or −5 min. {@widget.plus5}
-2. For other amounts, click the small **arrow beside +5 min** and choose 1, 5, 10, 15 or 30 minutes. {@widget.plusMenu}
+1. Point at the widget and click **+** to add time or − to take it off. Each click is 5 minutes. {@widget.plus5}
+2. To change how much each click adds, click the **step** between − and + and choose 1, 5, 10, 15 or 30 minutes. It doesn't change the time by itself. {@widget.plusMenu}
 3. Or click **Adjust time…** to turn the dial or type an exact time. {@widget.adjust}
 
 Also asked as: add time; add five minutes; add 5 minutes; more time; extend the timer; take off time; remove time; shorten the timer; subtract minutes; minus five; plus five; add 10 minutes; give me more time; change the time left; make it longer; make it shorter; add more than 5 minutes; running out of time; need a few more minutes; add 15 minutes; add 20 minutes; give me more time

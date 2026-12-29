@@ -103,15 +103,15 @@
  },
  "widget.plus5": {
   "place": "widgetOpen",
-  "say": "+5 min",
+  "say": "+, beside the step",
   "needs": "Start a timer first (⌥Space), then this shows on the widget.",
-  "shows": "Five minutes are added to the clock (or taken off with −5 min)."
+  "shows": "The clock changes by the step, 5 minutes unless you picked another (− takes it off). In a session it changes the block you're on."
  },
  "widget.plusMenu": {
   "place": "widgetOpen",
-  "say": "The arrow beside +5 min",
+  "say": "The step between − and +",
   "needs": "Start a timer first (⌥Space), then this shows on the widget.",
-  "shows": "A short list of amounts opens. Pick one and the clock changes by that much."
+  "shows": "A short list opens: 1, 5, 10, 15 or 30 min. Pick one and − and + use it from then on."
  },
  "widget.adjust": {
   "place": "widgetOpen",

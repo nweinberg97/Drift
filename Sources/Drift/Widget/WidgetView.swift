@@ -880,10 +880,6 @@ private struct ExpandedSection: View {
         return room >= 60 ? "Grace period: \(TimeFormatter.compact(room)) of extra time left" : "Grace period used. Time to wrap up."
     }
 
-    private func plusTitle(_ room: TimeInterval) -> String {
-        room.isInfinite || room >= 300 ? "+5 min" : "+\(TimeFormatter.compact(max(60, room)))"
-    }
-
     @ViewBuilder
     private func controls(for t: DriftTimer) -> some View {
         let room = store.extraLeft(t)
@@ -894,10 +890,7 @@ private struct ExpandedSection: View {
                     .lineLimit(1)
                     .help("Done early? Move straight on.")
                     .guideAnchor("widget.next")
-                if room >= 1 {
-                    Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
-                        .buttonStyle(QuietButtonStyle())
-                }
+                TimeStepper(timer: t, store: store)
                 Button("Adjust time…") { ui.openDial(t, now: Date(), room: room); actions.focusPanel() }
                     .buttonStyle(QuietButtonStyle())
                     .guideAnchor("widget.adjust")
@@ -906,9 +899,7 @@ private struct ExpandedSection: View {
                 Button("Skip to \(cycle.upNext.name.lowercased())") { store.skipPhase(t.id) }
                     .buttonStyle(QuietButtonStyle())
                     .help("End this \(cycle.phaseName.lowercased()) now and start the \(cycle.upNext.name.lowercased())")
-                Button(plusTitle(room)) { store.adjust(t.id, by: 300) }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(room < 1)
+                TimeStepper(timer: t, store: store)
                 Spacer()
             } else {
                 QuickControls(timer: t, store: store, ui: ui, actions: actions, showPause: false)
@@ -943,8 +934,7 @@ private struct QuickControls: View {
                 .accessibilityLabel(timer.isRunning ? "Pause" : "Resume")
                 .guideAnchor("widget.pause")
             }
-            stepMenu(timer, sign: -1, room: room)
-            stepMenu(timer, sign: 1, room: room)
+            TimeStepper(timer: timer, store: store)
             Button("Adjust time…") { ui.openDial(timer, now: Date(), room: room); actions.focusPanel() }
                 .buttonStyle(QuietButtonStyle(prominent: true))
                 .help("Turn a dial or pick 5, 10, 15, 20, 25, 30, 45 min, 1 h or 2 h")
@@ -952,38 +942,76 @@ private struct QuickControls: View {
         }
     }
 
-    private func plusTitle(_ room: TimeInterval) -> String {
-        room.isInfinite || room >= 300 ? "+5 min" : "+\(TimeFormatter.compact(max(60, room)))"
-    }
 
-    /// − or +: a click takes off or adds 5 minutes; the arrow offers 1, 5,
-    /// 10, 15 or 30.
-    private func stepMenu(_ t: DriftTimer, sign: Double, room: TimeInterval) -> some View {
-        let left = t.remaining(at: store.now)
-        let steps: [TimeInterval] = [60, 300, 600, 900, 1_800]
-        let allowed: (TimeInterval) -> Bool = { step in
-            sign < 0 ? left > step + 1 : room >= step
-        }
-        return Menu {
-            ForEach(steps, id: \.self) { step in
-                Button("\(sign < 0 ? "−" : "+")\(TimeFormatter.compact(step))") { store.adjust(t.id, by: sign * step) }
-                    .disabled(!allowed(step))
+}
+
+/// − and + with the step between them. The menu only picks the step (1, 5,
+/// 10, 15 or 30 min); − and + change the time by it. In a session, − and +
+/// change the current block (a change to the plan, so the grace period
+/// doesn't block it); a planned session keeps its end time when it can.
+private struct TimeStepper: View {
+    let timer: DriftTimer
+    @ObservedObject var store: TimerStore
+    @AppStorage("adjustStepMinutes") private var minutes = 5
+
+    var body: some View {
+        let step = TimeInterval(minutes * 60)
+        let left = timer.remaining(at: store.now)
+        let room = timer.isSession ? .infinity : store.extraLeft(timer)
+        HStack(spacing: 0) {
+            Button { change(-step) } label: {
+                Image(systemName: "minus").font(.system(size: 9.5, weight: .bold))
+                    .frame(width: 24, height: 24).contentShape(Rectangle())
             }
-        } label: {
-            Text(sign < 0 ? "−5 min" : plusTitle(room))
-        } primaryAction: {
-            store.adjust(t.id, by: sign < 0 ? -300 : min(300, room))
+            .disabled(left <= step + 59)
+            .help("\(minutes) min less")
+            .accessibilityLabel("\(minutes) minutes less")
+            .guideAnchor("widget.minus5")
+            Menu {
+                ForEach([1, 5, 10, 15, 30], id: \.self) { m in
+                    Button { minutes = m } label: {
+                        if m == minutes { Label("\(m) min", systemImage: "checkmark") } else { Text("\(m) min") }
+                    }
+                }
+            } label: {
+                HStack(spacing: 2) {
+                    Text("\(minutes) min").monospacedDigit()
+                    Image(systemName: "chevron.down").font(.system(size: 7, weight: .bold))
+                }
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(Theme.secondaryText)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("How much − and + change the time. Picking one doesn't change the time.")
+            .accessibilityLabel("Step, \(minutes) minutes")
+            .guideAnchor("widget.minusMenu")
+            .guideAnchor("widget.plusMenu")
+            Button { change(step) } label: {
+                Image(systemName: "plus").font(.system(size: 9.5, weight: .bold))
+                    .frame(width: 24, height: 24).contentShape(Rectangle())
+            }
+            .disabled(room < 1)
+            .help(room < 1 ? "Grace period used" : "\(minutes) min more")
+            .accessibilityLabel("\(minutes) minutes more")
+            .guideAnchor("widget.plus5")
         }
-        .menuStyle(.borderlessButton)
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.primaryText)
+        .padding(.trailing, 2)
+        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
         .fixedSize()
-        .padding(.horizontal, 4)
-        .disabled(sign < 0 ? left <= 61 : room < 1)
-        .help(sign < 0 ? "Take off 5 minutes. The arrow has 1, 10, 15 and 30." : (room < 1 ? "Grace period used" : "Add 5 minutes. The arrow has 1, 10, 15 and 30."))
-        .accessibilityLabel(sign < 0 ? "Remove time" : "Add time")
-        .guideAnchor(sign < 0 ? "widget.minus5" : "widget.plus5")
-        .guideAnchor(sign < 0 ? "widget.minusMenu" : "widget.plusMenu")
     }
 
+    private func change(_ delta: TimeInterval) {
+        if timer.isSession {
+            if !store.nudgeBlock(timer.id, by: delta) { NSSound.beep() }
+        } else {
+            let room = store.extraLeft(timer)
+            store.adjust(timer.id, by: delta > 0 ? min(delta, room) : delta)
+        }
+    }
 }
 
 /// Shows where you are in a Pomodoro set and what's next:

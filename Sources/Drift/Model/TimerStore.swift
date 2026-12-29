@@ -167,6 +167,44 @@ final class TimerStore: ObservableObject {
         return ok
     }
 
+    /// −/+ on a session's current block: a change to the plan, not extra time,
+    /// so the grace period doesn't limit it. A planned session keeps its end
+    /// time when it can: its last block gives or takes the difference.
+    @discardableResult
+    func nudgeBlock(_ id: UUID, by delta: TimeInterval) -> Bool {
+        var ok = false
+        mutate(id) { t in
+            guard t.resizeCurrentBlock(by: delta, at: Date()) else { return }
+            ok = true
+            if t.blockID != nil, var s = t.steps {
+                let last = s.count - 1
+                if last > t.step, s[last].seconds - delta >= 60 {
+                    s[last].seconds -= delta
+                    t.steps = s
+                }
+            }
+        }
+        return ok
+    }
+
+    /// A planned session's time changed in the planner while it runs: what's
+    /// left (this block and the ones after it) is fitted to the new end. Before,
+    /// the current block took all of the time and the rest ran past the end.
+    func refit(_ id: UUID, toEnd end: Date) {
+        let now = Date()
+        mutate(id) { t in
+            guard let s = t.steps, s.indices.contains(t.step), !t.isFinished else { return }
+            let left = t.remaining(at: now)
+            let rest = [TimeBlock(name: s[t.step].name, seconds: left)] + Array(s[(t.step + 1)...])
+            let fitted = ScheduleStore.fit(rest, to: max(60, end.timeIntervalSince(now)))
+            t.setRemaining(max(60, fitted[0].seconds), at: now)
+            if var after = t.steps {
+                after.replaceSubrange((t.step + 1)..., with: fitted.dropFirst())
+                t.steps = after
+            }
+        }
+    }
+
     func renameCurrentBlock(_ id: UUID, to name: String) {
         mutate(id) { $0.renameCurrentBlock(name) }
     }

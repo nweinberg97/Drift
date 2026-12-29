@@ -167,6 +167,26 @@ enum FeatureChecks {
         for s in settings.savedSessions { settings.unsave(session: s.name) }
         reset()
 
+        // MARK: Planned sessions: − / + and changing the plan while it runs
+        let planned = store.startSession(name: "Planned", steps: [TimeBlock(name: "A", seconds: 1_200),
+                                                                 TimeBlock(name: "B", seconds: 1_200)], remember: false)
+        store.attachBlock(planned.id, block: UUID(), day: "today")
+        store.nudgeBlock(planned.id, by: 300)
+        let nudged = store.timer(planned.id)?.steps?.map(\.seconds) ?? []
+        check("+ on a planned session changes its block and keeps the end", nudged == [1_500, 900], "\(nudged)")
+        store.refit(planned.id, toEnd: Date().addingTimeInterval(3_600))
+        if let t = store.timer(planned.id), let st = t.steps {
+            let end = t.remaining(at: Date()) + st.dropFirst().reduce(0) { $0 + $1.seconds }
+            check("A planned session moved in the planner ends at its new end", abs(end - 3_600) < 5,
+                  "ends in \(Int(end))s, blocks \(st.map(\.seconds))")
+        }
+        let plain = store.startSession(name: "Plain", steps: [TimeBlock(name: "A", seconds: 600),
+                                                              TimeBlock(name: "B", seconds: 600)], remember: false)
+        store.nudgeBlock(plain.id, by: -300)
+        check("− on a session shortens the block you're on",
+              store.timer(plain.id)?.steps?.map(\.seconds) == [300, 600], "\(store.timer(plain.id)?.steps?.map(\.seconds) ?? [])")
+        reset()
+
         // MARK: Pomodoro
         reset()
         _ = runner.run("pomodoro")
