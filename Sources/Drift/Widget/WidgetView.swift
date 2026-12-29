@@ -764,6 +764,13 @@ private struct ExpandedSection: View {
             if let t = store.primary, !t.isFinished {
                 ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
                     .padding(.horizontal, 13 * scale)
+                // Sessions and Pomodoro say what they are below; a plain timer
+                // or a planned one says so here.
+                if !t.isSession, t.pomodoro == nil, other(store.others) {
+                    TimerKindLine(kind: TimerKind(t, schedule: schedule), scale: scale)
+                        .padding(.leading, 13 * scale)
+                        .padding(.bottom, 2)
+                }
 
                 if let cycle = t.pomodoro {
                     PomodoroStrip(cycle: cycle, scale: scale)
@@ -788,7 +795,7 @@ private struct ExpandedSection: View {
                 Hairline()
                 VStack(spacing: 0) {
                     ForEach(others) { other in
-                        OtherTimerRow(timer: other, store: store, ui: ui, actions: actions, scale: scale)
+                        OtherTimerRow(timer: other, store: store, ui: ui, schedule: schedule, actions: actions, scale: scale)
                     }
                 }
                 .padding(.vertical, 4)
@@ -843,6 +850,9 @@ private struct ExpandedSection: View {
             .padding(.vertical, 5)
         }
     }
+
+    /// Only worth saying when other timers are in the list to tell it from.
+    private func other(_ list: [DriftTimer]) -> Bool { !list.isEmpty }
 
     /// Shown once extra time has been used under a grace period.
     private func graceNote(_ t: DriftTimer) -> String? {
@@ -1040,6 +1050,7 @@ private struct OtherTimerRow: View {
     let timer: DriftTimer
     @ObservedObject var store: TimerStore
     @ObservedObject var ui: WidgetUIState
+    @ObservedObject var schedule: ScheduleStore
     let actions: WidgetActions
     let scale: CGFloat
     @State private var hovering = false
@@ -1047,8 +1058,12 @@ private struct OtherTimerRow: View {
     var body: some View {
         HStack(spacing: 8) {
             StatusDot(timer: timer, size: 6 * scale)
-            TaskLabel(timer: timer, store: store, ui: ui, actions: actions,
-                      size: 12 * scale, maxWidth: 150 * scale, fieldWidth: 130 * scale)
+            // The task, and under it what kind of timer it is.
+            VStack(alignment: .leading, spacing: 1) {
+                TaskLabel(timer: timer, store: store, ui: ui, actions: actions,
+                          size: 12 * scale, maxWidth: 150 * scale, fieldWidth: 130 * scale)
+                TimerKindLine(kind: TimerKind(timer, schedule: schedule), scale: scale)
+            }
             Spacer(minLength: 6)
             if timer.isFinished {
                 Text("Done")
@@ -1079,7 +1094,7 @@ private struct OtherTimerRow: View {
                 .help(timer.isFinished ? "Dismiss" : "Cancel")
                 .accessibilityLabel(timer.isFinished ? "Dismiss" : "Cancel")
         }
-        .frame(height: 28 * scale)
+        .frame(minHeight: 38 * scale)
         .padding(.leading, 13 * scale)
         .padding(.trailing, 7 * scale)
         .background(hovering ? Theme.control : Color.clear)
@@ -1091,6 +1106,64 @@ private struct OtherTimerRow: View {
         .accessibilityAction(named: "Show at top") { store.makePrimary(timer.id) }
         .accessibilityAction(named: timer.isRunning ? "Pause" : "Resume") { store.toggle(timer.id) }
         .accessibilityAction(named: "Cancel") { store.remove(timer.id) }
+    }
+}
+
+/// What kind of timer this is, for the list of all timers: a plain timer,
+/// a session of blocks, Pomodoro, a routine or something planned for today.
+struct TimerKind: Equatable {
+    var symbol: String
+    var title: String
+    var detail: String
+
+    @MainActor
+    init(_ t: DriftTimer, schedule: ScheduleStore) {
+        let planned = t.blockID.flatMap { schedule.block($0) }
+        if let c = t.pomodoro {
+            symbol = "arrow.triangle.2.circlepath"
+            title = "Pomodoro"
+            detail = c.isBreak ? c.phaseName : "focus \(c.roundInSet) of \(c.roundsPerSet)"
+        } else if let block = planned, block.isRepeating {
+            symbol = "repeat"
+            title = "Routine"
+            detail = t.isSession ? "\(schedule.describeDays(block)) · block \(t.step + 1) of \(t.steps?.count ?? 0)"
+                                 : schedule.describeDays(block)
+        } else if planned != nil || t.blockID != nil {
+            symbol = "calendar"
+            title = "Planned"
+            detail = t.isSession ? "block \(t.step + 1) of \(t.steps?.count ?? 0)" : "today"
+        } else if t.isSession {
+            symbol = "list.bullet"
+            title = "Session"
+            detail = "\(t.name ?? "Blocks") · \(t.step + 1) of \(t.steps?.count ?? 0)"
+        } else {
+            symbol = "timer"
+            title = "Timer"
+            detail = TimeFormatter.compact(t.duration)
+        }
+    }
+}
+
+/// "↻ Pomodoro · focus 2 of 4", small and quiet under a timer's name.
+struct TimerKindLine: View {
+    let kind: TimerKind
+    let scale: CGFloat
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: kind.symbol)
+                .font(.system(size: 8.5 * scale, weight: .semibold))
+                .frame(width: 11 * scale)
+            Text(kind.title).fontWeight(.semibold)
+                .foregroundStyle(Theme.secondaryText)
+            Text("· \(kind.detail)")
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .font(.system(size: 10.5 * scale))
+        .foregroundStyle(Theme.tertiaryText)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(kind.title), \(kind.detail)")
     }
 }
 

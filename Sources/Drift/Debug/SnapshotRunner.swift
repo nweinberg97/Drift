@@ -169,6 +169,13 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                             TimeBlock(name: "Hydrate break", seconds: 120, isBreak: true, breakKind: .hydrate)]
         withBreaks.stepIndex = 1
 
+        // Every kind of timer in one list: a timer, a session, Pomodoro and a routine.
+        let kindsPlan = plan()
+        var routineTimer = running("Deep work", total: 5_400, left: 4_260.4)
+        routineTimer.blockID = kindsPlan[0].id
+        routineTimer.blockDay = Schedule.dayKey(Date())
+        let kinds = [writing, morning, pomo, routineTimer]
+
         // Saved sessions: the editor, the prompts and Undo.
         let morningSaved = AppSettings.SavedSession(name: "Morning startup", steps: morning.steps ?? [])
         let routineSaved = AppSettings.SavedSession(name: "Morning startup", steps: [
@@ -188,6 +195,8 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "02-running-collapsed", timers: [writing], primary: writing.id),
             Scenario(name: "03-several-collapsed", timers: [writing, laundry, tea], primary: writing.id),
             Scenario(name: "04-several-expanded", timers: [writing, laundry, tea], primary: writing.id, expanded: true),
+            Scenario(name: "04b-all-kinds-expanded", timers: kinds, primary: writing.id, expanded: true, blocks: kindsPlan),
+            Scenario(name: "04c-all-kinds-dark", timers: kinds, primary: writing.id, expanded: true, blocks: kindsPlan, dark: true),
             Scenario(name: "05-unnamed-expanded", timers: [unnamed], primary: unnamed.id, expanded: true, focusSound: true),
             Scenario(name: "06-renaming", timers: [unnamed], primary: unnamed.id, expanded: true, renaming: true),
             Scenario(name: "07-pomodoro-focus-expanded", timers: [pomo], primary: pomo.id, expanded: true),
