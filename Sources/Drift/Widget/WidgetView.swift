@@ -288,6 +288,8 @@ struct WidgetView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Pointing at the folded widget shows its controls; otherwise it's one quiet line.
     @State private var hovering = false
+    /// Leaving waits a moment, so brushing past an edge doesn't flicker it.
+    @State private var hoverOut: Task<Void, Never>?
     private var scale: CGFloat { settings.widgetSize.scale }
     private var expandedWidth: CGFloat { 272 * scale }
     private var editorWidth: CGFloat { 344 }
@@ -358,13 +360,20 @@ struct WidgetView: View {
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,
                                othersCount: store.others.count, actions: actions)
-                    if hovering, !ui.expanded, ui.dialID == nil, ui.renamingID == nil, ui.typingID == nil,
+                    if !ui.expanded, ui.dialID == nil, ui.renamingID == nil, ui.typingID == nil,
                        !primary.isFinished, !primary.isWaiting {
+                        // Always laid out, folded to no height until you point
+                        // at the widget: its width is already counted, so the
+                        // widget only grows down, never sideways.
                         QuickControls(timer: primary, store: store, ui: ui, actions: actions, showPause: true)
                             .padding(.horizontal, 7 * scale)
                             .padding(.top, 2)
                             .padding(.bottom, 6)
-                            .transition(.opacity)
+                            .frame(height: hovering ? nil : 0, alignment: .top)
+                            .clipped()
+                            .opacity(hovering ? 1 : 0)
+                            .allowsHitTesting(hovering)
+                            .accessibilityHidden(!hovering)
                     }
                 }
                 if settings.guidedBreaks, !ui.expanded, ui.dialID == nil, let cycle = primary.pomodoro,
@@ -407,9 +416,19 @@ struct WidgetView: View {
         .driftSurface(cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15), opacity: settings.widgetOpacity)
         .overlay(AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15)))
         .onReceive(settings.$featureVoice) { ui.voiceEnabled = $0 }
-        .onHover { inside in hovering = inside }
+        .onHover { inside in
+            hoverOut?.cancel()
+            if inside {
+                hovering = true
+            } else {
+                hoverOut = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 180_000_000)
+                    if !Task.isCancelled { hovering = false }
+                }
+            }
+        }
         .contextMenu { contextMenu }
-        .animation(reduceMotion ? nil : Theme.quick, value: hovering)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: hovering)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.expanded)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.collapsedBreak)
         .animation(reduceMotion ? nil : Theme.quick, value: ui.hideHint)
