@@ -99,6 +99,19 @@ jobs:
           swift build
           swift test
 
+  # The focus sounds: the app's Swift generator against the C reference the
+  # previews are rendered from, sample for sample, compiled with Swift 5.10.
+  sound-parity:
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Swift generator matches tools/soundscapes/scapes.c
+        run: tools/soundscapes/parity.sh 20
+
   # The App Store build: archives Drift.xcodeproj (unsigned here; you sign
   # with your team in Xcode) and checks the bundle has what App Review needs.
   xcode-archive:

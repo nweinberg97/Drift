@@ -221,51 +221,6 @@ static void fire_tick(double *l, double *r) {
   *l = roarL + flame + hiss + cl + wl; *r = roarR + flame + hiss + cr + wr;
 }
 
-// 5. Soft pad: slow major-seventh/ninth chords in a big room.
-#define PV 5
-static const double chords[4][PV] = {
-  {146.83, 220.00, 277.18, 329.63, 369.99}, // Dmaj9
-  {123.47, 185.00, 220.00, 277.18, 293.66}, // Bm9
-  { 98.00, 146.83, 185.00, 220.00, 246.94}, // Gmaj9
-  {110.00, 164.81, 220.00, 246.94, 277.18}, // A6/9
-};
-static double padPh[2][PV][2]; static Wander padW[PV]; static Biquad padLp[2]; static Reverb padRv; static double padT; static Brown padAir;
-static void pad_init(void) {
-  for (int v = 0; v < PV; v++) wander_init(&padW[v], 6 + v * 1.7);
-  bq_lowpass(&padLp[0], 1600, 0.6); bq_lowpass(&padLp[1], 1600, 0.6);
-  rv_init(&padRv, 0.88, 0.35); padT = 0; memset(padPh, 0, sizeof padPh);
-}
-static inline double padOsc(double ph) { return sin(ph) + 0.22 * sin(2 * ph) + 0.07 * sin(3 * ph); }
-static void pad_tick(double *l, double *r) {
-  const double chordLen = 14.0, fade = 5.0;
-  padT += 1.0 / FS;
-  double pos = fmod(padT, chordLen * 4);
-  int ci = (int)(pos / chordLen), ni = (ci + 1) % 4;
-  double into = pos - ci * chordLen, mix = 0;
-  if (into > chordLen - fade) mix = (1 - cos((into - (chordLen - fade)) / fade * M_PI)) * 0.5;
-  // Fade in from silence at start.
-  double startGain = padT < 4 ? padT / 4 : 1;
-  double sum[2] = {0, 0};
-  for (int v = 0; v < PV; v++) {
-    double f = chords[ci][v] * (1 - mix) + chords[ni][v] * mix; // gentle glide between chords
-    double amp = (0.55 + 0.45 * wander(&padW[v])) * (v == 0 ? 0.32 : 0.2);
-    // The root sits in the middle; the other voices spread left to right.
-    static const double padPan[5] = {0.5, 0.3, 0.7, 0.4, 0.6};
-    double pan = padPan[v];
-    for (int d = 0; d < 2; d++) {
-      double det = d == 0 ? 0.9983 : 1.0017;
-      padPh[0][v][d] += TAU * f * det / FS;
-      if (padPh[0][v][d] > TAU) padPh[0][v][d] -= TAU;
-      double s = padOsc(padPh[0][v][d]) * amp * 0.5;
-      sum[0] += s * (1 - pan) * 2; sum[1] += s * pan * 2;
-    }
-  }
-  double air = brown(&padAir) * 0.015;
-  double L = bq(&padLp[0], sum[0]) * startGain + air, R = bq(&padLp[1], sum[1]) * startGain + air;
-  double wl = rv_channel(&padRv, 0, (L + R) * 0.02), wr = rv_channel(&padRv, 1, (L + R) * 0.02);
-  *l = (L * 0.55 + wl * 1.0) * 0.9; *r = (R * 0.55 + wr * 1.0) * 0.9;
-}
-
 // Transparent below 0.7, rounds peaks off smoothly above (never exceeds 1).
 static inline double softclip(double x) {
   double a = fabs(x);
@@ -369,48 +324,582 @@ static void lofi_tick(double *l, double *r) {
   *l = L + hiss + pop; *r = R + hiss + pop;
 }
 
-// 7. Ambient: a slow drone with sparse, unhurried bell notes in a big room.
-static const double amScale[10] = {293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77};
-static double amT, amNext, amEcho, amEchoF, drPh[2]; static Wander amW[2]; static Reverb amRv; static Biquad amLp[2];
-static void ambient_init(void) {
-  amT = 0; amNext = 1.0; amEcho = -1; drPh[0] = drPh[1] = 0;
-  wander_init(&amW[0], 9); wander_init(&amW[1], 11.5);
-  rv_init(&amRv, 0.90, 0.3); bq_lowpass(&amLp[0], 4000, 0.6); bq_lowpass(&amLp[1], 4000, 0.6);
-  memset(notes, 0, sizeof notes);
-}
-static void ambient_tick(double *l, double *r) {
-  amT += 1.0 / FS;
-  if (amT >= amNext) {
-    int i = (int)(rnd01() * 10);
-    note_on(1, amScale[i], 0.22 + 0.12 * rnd01(), 0.15 + 0.7 * rnd01());
-    if (rnd01() < 0.25) { amEcho = amT + 0.18 + 0.2 * rnd01(); amEchoF = amScale[(i + 2) % 10]; }
-    amNext = amT + 0.9 + 2.6 * rnd01();
-  }
-  if (amEcho > 0 && amT >= amEcho) { note_on(1, amEchoF, 0.15, 0.15 + 0.7 * rnd01()); amEcho = -1; }
-  double nl = 0, nr = 0; notes_tick(1.0, &nl, &nr);
-  double d1 = sin(drPh[0]) * (0.018 + 0.018 * wander(&amW[0])), d2 = sin(drPh[1]) * (0.018 + 0.018 * wander(&amW[1]));
-  drPh[0] += TAU * 73.42 / FS; drPh[1] += TAU * 110.0 / FS;
-  if (drPh[0] > TAU) drPh[0] -= TAU; if (drPh[1] > TAU) drPh[1] -= TAU;
-  double wl = rv_channel(&amRv, 0, (nl + nr) * 0.03), wr = rv_channel(&amRv, 1, (nl + nr) * 0.03);
-  *l = bq(&amLp[0], nl * 0.6 + wl) + d1 + d2 * 0.6; *r = bq(&amLp[1], nr * 0.6 + wr) + d1 * 0.6 + d2;
+// Levels and reverb sends for the music scapes, set from renders (see README).
+#ifndef LN_SEND
+#define LN_SEND 0.0148
+#define LN_LEVEL 0.35
+#define CF_SEND 0.020
+#define CF_LEVEL 0.39
+#define SP_SEND 0.023
+#define SP_LEVEL 0.60
+#define GT_SEND 0.0145
+#define GT_LEVEL 1.2
+#define BB_SEND 0.05
+#define BB_BROWN 0.69
+#define BB_LEVEL_FOCUS 0.60
+#define BB_LEVEL_CALM 0.94
+#define BB_LEVEL_DEEP 0.87
+#endif
+
+// ---------- music: shared pieces ----------
+static inline double mtof(double m) { return 440.0 * pow(2.0, (m - 69.0) / 12.0); }
+static inline double hum(void) { return 0.9 + 0.2 * rnd01(); }
+static inline double decay_for(double seconds) { return exp(-1.0 / (seconds * FS)); }
+static void bq_bandpass(Biquad *b, double fc, double q) { // peak gain 1 at fc
+  double w = TAU * fc / FS, c = cos(w), s = sin(w), al = s / (2 * q), a0 = 1 + al;
+  b->b0 = al / a0; b->b1 = 0; b->b2 = -al / a0; b->a1 = -2 * c / a0; b->a2 = (1 - al) / a0;
 }
 
-// 8/9. Binaural beats: a slightly different tone in each ear, over a soft bed.
-// Needs headphones. Focus = 15 Hz (beta), Calm = 10 Hz (alpha).
-static double bbPh[2], bbBeat, bbCarrier; static Pink bbP[2]; static Biquad bbLp[2]; static Wander bbW;
-static void binaural_setup(double carrier, double beat) {
-  bbPh[0] = bbPh[1] = 0; bbCarrier = carrier; bbBeat = beat;
-  bq_lowpass(&bbLp[0], 900, 0.6); bq_lowpass(&bbLp[1], 900, 0.6); wander_init(&bbW, 8);
+// Felt piano: inharmonic partials that fade high-first, the lowest three
+// doubled by a second string a hair out of tune, and a soft hammer thump.
+// Each partial is a rotating phasor, so a note costs no sin() per sample.
+#define NPV 20
+#define NPP 11
+typedef struct { int m, wait; double lvl, lvlDecay, att, attStep, hold, rel, relDecay, thump, thumpDecay, pan; OnePole thumpLp; } PianoVoice;
+static PianoVoice pv[NPV];
+static double pRe[NPV * NPP], pIm[NPV * NPP], pC[NPV * NPP], pS[NPV * NPP];
+static void piano_clear(void) { for (int i = 0; i < NPV; i++) pv[i].lvl = 0; }
+static void piano_on(double f, double vel, double dur, double pan, double delay) {
+  int slot = 0; double quiet = 1e9;
+  for (int i = 0; i < NPV; i++) { double q = pv[i].lvl * pv[i].rel; if (q < quiet) { quiet = q; slot = i; } }
+  PianoVoice *v = &pv[slot];
+  double k = pow(220.0 / (f > 110 ? f : 110), 0.35);
+  int m = 0;
+  for (int n = 1; n <= 8; n++) {
+    double fn = n * f * sqrt(1 + 0.00035 * n * n);
+    if (fn > 7000) break;
+    double a = pow(vel, 0.6 + 0.15 * n) / pow(n, 1.35);
+    double r = exp(-1.0 / (3.2 / (1 + 0.55 * (n - 1)) * k * FS));
+    int strings = n <= 3 ? 2 : 1;
+    for (int s = 0; s < strings; s++) {
+      double det = strings == 1 ? 1.0 : (s == 0 ? 0.9997 : 1.0003);
+      double w = TAU * fn * det / FS, ph = rnd01() * TAU;
+      int j = slot * NPP + m;
+      pRe[j] = a / strings * cos(ph); pIm[j] = a / strings * sin(ph);
+      pC[j] = r * cos(w); pS[j] = r * sin(w);
+      m++;
+    }
+  }
+  v->m = m; v->wait = (int)(delay * FS);
+  v->lvl = pow(vel, 0.75); v->lvlDecay = exp(-1.0 / (3.2 * k * FS));
+  v->att = 0; v->attStep = 1.0 / (0.006 * FS);
+  v->hold = dur * FS; v->rel = 1; v->relDecay = decay_for(0.15);
+  v->thump = 0.25 * vel; v->thumpDecay = decay_for(0.012);
+  v->thumpLp.y = 0; op_set(&v->thumpLp, 600);
+  v->pan = pan;
 }
-static void bfocus_init(void) { binaural_setup(220, 15); }
-static void bcalm_init(void) { binaural_setup(160, 10); }
-static void binaural_tick(double *l, double *r) {
-  double swell = 0.85 + 0.15 * wander(&bbW);
-  bbPh[0] += TAU * bbCarrier / FS; bbPh[1] += TAU * (bbCarrier + bbBeat) / FS;
-  if (bbPh[0] > TAU) bbPh[0] -= TAU; if (bbPh[1] > TAU) bbPh[1] -= TAU;
-  double bedL = bq(&bbLp[0], pink(&bbP[0])) * 0.55, bedR = bq(&bbLp[1], pink(&bbP[1])) * 0.55;
-  *l = sin(bbPh[0]) * 0.16 * swell + bedL; *r = sin(bbPh[1]) * 0.16 * swell + bedR;
+static inline void piano_tick(double *l, double *r) {
+  for (int i = 0; i < NPV; i++) {
+    PianoVoice *v = &pv[i];
+    if (v->lvl * v->rel < 1e-4) continue;
+    if (v->wait > 0) { v->wait--; continue; }
+    double out = 0;
+    for (int k = i * NPP, e = i * NPP + v->m; k < e; k++) {
+      double re = pRe[k] * pC[k] - pIm[k] * pS[k];
+      pIm[k] = pRe[k] * pS[k] + pIm[k] * pC[k];
+      pRe[k] = re;
+      out += pIm[k];
+    }
+    if (v->att < 1) { v->att += v->attStep; if (v->att > 1) v->att = 1; }
+    double th = op_lp(&v->thumpLp, white()) * v->thump;
+    v->thump *= v->thumpDecay;
+    if (v->hold > 0) v->hold -= 1; else v->rel *= v->relDecay;
+    v->lvl *= v->lvlDecay;
+    double s = (out + th) * v->att * v->rel * 0.55;
+    *l += s * (1 - v->pan) * 2; *r += s * v->pan * 2;
+  }
 }
+
+// Electric piano (FM): a warm body whose brightness falls away, a short
+// bell-like tine on top, and a slow tremolo shared by every note.
+#define NEP 16
+typedef struct { int wait; double f, ph, tph, amp, decay, idx, idxDecay, tine, tineDecay, att, attStep, hold, rel, relDecay, pan, send; } EPVoice;
+static EPVoice ep[NEP];
+static void ep_clear(void) { for (int i = 0; i < NEP; i++) ep[i].amp = 0; }
+static void ep_on(double f, double vel, double dur, double pan, double send, double delay) {
+  int slot = 0; double quiet = 1e9;
+  for (int i = 0; i < NEP; i++) { double q = ep[i].amp * ep[i].rel; if (q < quiet) { quiet = q; slot = i; } }
+  EPVoice *v = &ep[slot];
+  memset(v, 0, sizeof *v);
+  v->f = f; v->amp = vel; v->decay = decay_for(2.4);
+  v->idx = 0.9 + 1.1 * vel; v->idxDecay = decay_for(0.4);
+  v->tine = 0.22 * vel; v->tineDecay = decay_for(0.05);
+  v->attStep = 1.0 / (0.004 * FS); v->hold = dur * FS; v->rel = 1; v->relDecay = decay_for(0.12);
+  v->pan = pan; v->send = send; v->wait = (int)(delay * FS);
+}
+static inline void ep_tick(double wow, double trem, double *l, double *r, double *sendL, double *sendR) {
+  for (int i = 0; i < NEP; i++) {
+    EPVoice *v = &ep[i];
+    if (v->amp * v->rel < 1e-4) continue;
+    if (v->wait > 0) { v->wait--; continue; }
+    double f = v->f * wow;
+    double s = sin(v->ph + (v->idx + 0.15) * sin(v->ph));
+    if (v->tine > 1e-4) {
+      s += v->tine * sin(v->tph);
+      v->tph += TAU * f * 14.02 / FS; if (v->tph > TAU) v->tph -= TAU;
+      v->tine *= v->tineDecay;
+    }
+    v->ph += TAU * f / FS; if (v->ph > TAU) v->ph -= TAU;
+    if (v->att < 1) { v->att += v->attStep; if (v->att > 1) v->att = 1; }
+    v->idx *= v->idxDecay;
+    if (v->hold > 0) v->hold -= 1; else v->rel *= v->relDecay;
+    s *= v->amp * v->att * v->rel * trem;
+    v->amp *= v->decay;
+    double sl = s * (1 - v->pan) * 2, sr = s * v->pan * 2;
+    *l += sl; *r += sr; *sendL += sl * v->send; *sendR += sr * v->send;
+  }
+}
+
+// Bass: kind 0 is a round sub; kind 1 an upright, thumpier, its overtones
+// fading fast.
+#define NBV 4
+typedef struct { double f, ph, amp, decay, h2, h2Decay, h3, h3Decay, att, attStep, hold, rel, relDecay, pan; } BassVoice;
+static BassVoice bv[NBV];
+static void bass_clear(void) { for (int i = 0; i < NBV; i++) bv[i].amp = 0; }
+static void bass_on(int kind, double f, double vel, double dur, double pan) {
+  int slot = 0; double quiet = 1e9;
+  for (int i = 0; i < NBV; i++) { double q = bv[i].amp * bv[i].rel; if (q < quiet) { quiet = q; slot = i; } }
+  BassVoice *v = &bv[slot];
+  memset(v, 0, sizeof *v);
+  v->f = f; v->amp = vel; v->hold = dur * FS; v->rel = 1; v->pan = pan;
+  if (kind == 0) {
+    v->decay = decay_for(1.2); v->h2 = 0.12; v->h2Decay = 1; v->h3 = 0; v->h3Decay = 1;
+    v->attStep = 1.0 / (0.01 * FS); v->relDecay = decay_for(0.06);
+  } else {
+    v->decay = decay_for(0.6); v->h2 = 0.35; v->h2Decay = decay_for(0.15); v->h3 = 0.1; v->h3Decay = decay_for(0.08);
+    v->attStep = 1.0 / (0.008 * FS); v->relDecay = decay_for(0.05);
+  }
+}
+static inline void bass_tick(double *l, double *r) {
+  for (int i = 0; i < NBV; i++) {
+    BassVoice *v = &bv[i];
+    if (v->amp * v->rel < 1e-4) continue;
+    double s = sin(v->ph) + v->h2 * sin(2 * v->ph) + v->h3 * sin(3 * v->ph);
+    v->ph += TAU * v->f / FS; if (v->ph > TAU) v->ph -= TAU;
+    if (v->att < 1) { v->att += v->attStep; if (v->att > 1) v->att = 1; }
+    if (v->hold > 0) v->hold -= 1; else v->rel *= v->relDecay;
+    s *= v->amp * v->att * v->rel;
+    v->amp *= v->decay; v->h2 *= v->h2Decay; v->h3 *= v->h3Decay;
+    *l += s * (1 - v->pan) * 2; *r += s * v->pan * 2;
+  }
+}
+
+// Plucked strings (Karplus-Strong, tuned with an all-pass). The loop starts
+// as the string's shape at the moment it's let go: a soft triangle peaked
+// where the finger was, a little texture, rounded off so it sounds like a
+// fingertip rather than a pick.
+#define NKS 12
+#define KSN 2048
+static float ksBuf[NKS * KSN];
+typedef struct { int n, w, str, wait; double f, C, g, ap1, lp1, lvl, lvlDecay, rel, relDecay, att, attStep, pan; } KSVoice;
+static KSVoice ks[NKS];
+static void ks_clear(void) { for (int i = 0; i < NKS; i++) { ks[i].lvl = 0; ks[i].str = -1; } }
+static void ks_pluck(int str, double f, double vel, double bright, double t60, double pan, double delay) {
+  // the finger that plucks a string stops what it was still playing
+  for (int i = 0; i < NKS; i++) if (ks[i].str == str && ks[i].lvl * ks[i].rel >= 1e-4) ks[i].relDecay = decay_for(0.05);
+  int slot = 0; double quiet = 1e9;
+  for (int i = 0; i < NKS; i++) { double q = ks[i].lvl * ks[i].rel; if (q < quiet) { quiet = q; slot = i; } }
+  KSVoice *v = &ks[slot];
+  double D = FS / f;
+  int n = (int)floor(D - 0.5 - 0.1);
+  if (n > KSN - 2) n = KSN - 2;
+  double d = D - 0.5 - n; // what the all-pass adds, 0.1 to 1.1 samples
+  v->n = n; v->w = n; v->str = str; v->f = f; v->wait = (int)(delay * FS);
+  v->C = (1 - d) / (1 + d); v->ap1 = 0; v->lp1 = 0;
+  // loop gain for this decay time (the averaging filter loses cos(pi f/fs) a lap)
+  v->g = pow(10.0, -3.0 / (f * t60)) / cos(M_PI * f / FS);
+  if (v->g > 0.9995) v->g = 0.9995;
+  v->lvl = vel; v->lvlDecay = pow(10.0, -3.0 / (t60 * FS)); v->rel = 1; v->relDecay = 1; v->pan = pan;
+  v->att = 0; v->attStep = 1.0 / (0.004 * FS); // the soft give of a fingertip
+  float *b = &ksBuf[slot * KSN];
+  double beta = 0.13 + 0.1 * rnd01(), nz = 0;
+  for (int i = 0; i < n; i++) {
+    double x = (double)i / n;
+    double tri = x < beta ? x / beta : (1 - x) / (1 - beta);
+    nz += 0.35 * (white() - nz);
+    b[i] = (float)(tri * 0.8 + nz * 0.5 * (0.5 - 0.5 * cos(TAU * x)));
+  }
+  b[KSN - 1] = 0;
+  // round it off: two one-poles, run a lap first so the end meets the start
+  double a = 1 - exp(-TAU * (700 + 2600 * bright) / FS), y1 = 0, y2 = 0, mean = 0;
+  for (int i = 0; i < n; i++) { y1 += a * (b[i] - y1); y2 += a * (y1 - y2); }
+  for (int i = 0; i < n; i++) { y1 += a * (b[i] - y1); y2 += a * (y1 - y2); b[i] = (float)y2; mean += y2; }
+  mean /= n;
+  for (int i = 0; i < n; i++) b[i] = (float)((b[i] - mean) * vel);
+}
+static inline void ks_tick(double *l, double *r) {
+  for (int i = 0; i < NKS; i++) {
+    KSVoice *v = &ks[i];
+    if (v->lvl * v->rel < 1e-4) continue;
+    if (v->wait > 0) { v->wait--; continue; }
+    float *b = &ksBuf[i * KSN];
+    double x0 = b[(v->w - v->n) & (KSN - 1)], x1 = b[(v->w - v->n - 1) & (KSN - 1)];
+    double lp = v->g * 0.5 * (x0 + x1);
+    double ap = v->C * lp + v->lp1 - v->C * v->ap1;
+    v->lp1 = lp; v->ap1 = ap;
+    b[v->w] = (float)ap;
+    v->w = (v->w + 1) & (KSN - 1);
+    v->rel *= v->relDecay; v->lvl *= v->lvlDecay;
+    if (v->att < 1) { v->att += v->attStep; if (v->att > 1) v->att = 1; }
+    double s = x0 * v->rel * v->att;
+    *l += s * (1 - v->pan) * 2; *r += s * v->pan * 2;
+  }
+}
+
+// A soft pad: four chord tones, each a detuned pair, that crossfades to the
+// next chord instead of gliding.
+#define CPV 4
+typedef struct { double f[2][CPV], ph[2][CPV][2], g[2], tgt[2], step; int cur; Biquad lp; } ChordPad;
+static void cp_init(ChordPad *p, double fade, double lpHz) {
+  memset(p, 0, sizeof *p); p->step = 1.0 / (fade * FS); bq_lowpass(&p->lp, lpHz, 0.6);
+}
+static void cp_set(ChordPad *p, const int *notes) {
+  int nxt = 1 - p->cur;
+  for (int v = 0; v < CPV; v++) {
+    p->f[nxt][v] = mtof(notes[v]);
+    p->ph[nxt][v][0] = rnd01() * TAU;
+    p->ph[nxt][v][1] = rnd01() * TAU;
+  }
+  p->tgt[p->cur] = 0; p->tgt[nxt] = 1; p->cur = nxt;
+}
+static inline double cp_tick(ChordPad *p) {
+  double sum = 0;
+  for (int L = 0; L < 2; L++) {
+    if (p->g[L] < p->tgt[L]) { p->g[L] += p->step; if (p->g[L] > p->tgt[L]) p->g[L] = p->tgt[L]; }
+    else if (p->g[L] > p->tgt[L]) { p->g[L] -= p->step; if (p->g[L] < p->tgt[L]) p->g[L] = p->tgt[L]; }
+    if (p->g[L] <= 0) continue;
+    double s = 0;
+    for (int v = 0; v < CPV; v++) for (int d = 0; d < 2; d++) {
+      p->ph[L][v][d] += TAU * p->f[L][v] * (d == 0 ? 0.997 : 1.003) / FS;
+      if (p->ph[L][v][d] > TAU) p->ph[L][v][d] -= TAU;
+      double ph = p->ph[L][v][d];
+      s += sin(ph) + 0.2 * sin(2 * ph);
+    }
+    sum += s * sin(p->g[L] * M_PI / 2);
+  }
+  return bq(&p->lp, sum);
+}
+
+// Drums, softly: a falling-sine kick, a snare of filtered noise with a short
+// body tone, brushes that swell in, and a closed hat.
+typedef struct {
+  double kAmp, kPh, kF, kClick, sAmp, sTone, sPh, hAmp, hDecay, bAmp[4], bAtt[4];
+  double kFall, kDecay, clickDecay, sDecay, toneDecay, bDecay; int bNext;
+  Biquad sHp, sLp, sOut, hHp, bHp, bLp; OnePole clickLp;
+} Kit;
+static void kit_init(Kit *k) {
+  memset(k, 0, sizeof *k);
+  k->kF = 46; k->hDecay = decay_for(0.03);
+  k->kFall = decay_for(0.035); k->kDecay = decay_for(0.22); k->clickDecay = decay_for(0.002);
+  k->sDecay = decay_for(0.11); k->toneDecay = decay_for(0.05); k->bDecay = decay_for(0.16);
+  bq_highpass(&k->sHp, 900, 0.7); bq_lowpass(&k->sLp, 5500, 0.7); bq_lowpass(&k->sOut, 4200, 0.7);
+  bq_highpass(&k->hHp, 7000, 0.7); bq_highpass(&k->bHp, 1500, 0.7); bq_lowpass(&k->bLp, 6000, 0.7);
+  op_set(&k->clickLp, 3000);
+}
+static void kit_kick(Kit *k, double vel) { k->kAmp = vel; k->kF = 116; k->kClick = 0.15 * vel; }
+static void kit_snare(Kit *k, double vel) { k->sAmp = vel; k->sTone = 0.5 * vel; }
+static void kit_hat(Kit *k, double vel, double tau) { k->hAmp = vel; k->hDecay = decay_for(tau); }
+static void kit_brush(Kit *k, double vel) { int i = k->bNext; k->bNext = (k->bNext + 1) % 4; k->bAmp[i] = vel * 0.8; k->bAtt[i] = 0; }
+static inline void kit_tick(Kit *k, double *drums, double *hats) {
+  double kick = sin(k->kPh) * k->kAmp + op_lp(&k->clickLp, white() * 1.7) * k->kClick;
+  k->kPh += TAU * k->kF / FS; if (k->kPh > TAU) k->kPh -= TAU;
+  k->kF = 46 + (k->kF - 46) * k->kFall; k->kAmp *= k->kDecay; k->kClick *= k->clickDecay;
+  double sn = bq(&k->sLp, bq(&k->sHp, white() * 1.7)) * k->sAmp + sin(k->sPh) * k->sTone;
+  sn = bq(&k->sOut, sn);
+  k->sPh += TAU * 185 / FS; if (k->sPh > TAU) k->sPh -= TAU;
+  k->sAmp *= k->sDecay; k->sTone *= k->toneDecay;
+  double env = 0;
+  for (int i = 0; i < 4; i++) {
+    if (k->bAtt[i] < 1) { k->bAtt[i] += 1.0 / (0.012 * FS); if (k->bAtt[i] > 1) k->bAtt[i] = 1; }
+    env += k->bAmp[i] * k->bAtt[i];
+    k->bAmp[i] *= k->bDecay;
+  }
+  double brush = bq(&k->bLp, bq(&k->bHp, white() * 1.7)) * env;
+  *hats = bq(&k->hHp, white() * 1.7) * k->hAmp;
+  k->hAmp *= k->hDecay;
+  *drums = kick + sn + brush;
+}
+
+// A ping-pong echo whose repeats darken.
+#define ECHO_N 65536
+static float echoBuf[2 * ECHO_N]; static int echoW; static OnePole echoLp[2];
+static void echo_clear(void) { memset(echoBuf, 0, sizeof echoBuf); echoW = 0; op_set(&echoLp[0], 3000); op_set(&echoLp[1], 3000); echoLp[0].y = echoLp[1].y = 0; }
+static inline void echo_run(double inL, double inR, int delay, double fb, double *outL, double *outR) {
+  int rd = (echoW - delay) & (ECHO_N - 1);
+  double dl = echoBuf[rd], dr = echoBuf[ECHO_N + rd];
+  echoBuf[echoW] = (float)(inL + op_lp(&echoLp[0], dr) * fb);
+  echoBuf[ECHO_N + echoW] = (float)(inR + op_lp(&echoLp[1], dl) * fb);
+  echoW = (echoW + 1) & (ECHO_N - 1);
+  *outL = dl; *outR = dr;
+}
+
+// Vinyl: a soft hiss and the odd pop.
+typedef struct { Biquad lp, hp; OnePole popLp; } Vinyl;
+static void vinyl_init(Vinyl *v) { memset(v, 0, sizeof *v); bq_lowpass(&v->lp, 6000, 0.7); bq_highpass(&v->hp, 300, 0.7); op_set(&v->popLp, 4000); }
+static inline double vinyl_tick(Vinyl *v, double level) {
+  double hiss = bq(&v->hp, bq(&v->lp, white() * 1.7)) * level;
+  double pop = 0;
+  if (rnd01() < 5.0 / FS) { double a = 0.05 + 0.2 * rnd01(); pop = rnd01() < 0.5 ? -a : a; }
+  return hiss + op_lp(&v->popLp, pop);
+}
+
+// 6. Late night: dusky electric-piano chords, a lazy melody with an echo,
+// a soft swung beat, a little tape wobble and vinyl.
+static const int lnProg[4][5] = {{55, 59, 62, 66, 69}, {54, 57, 61, 64, 71}, {52, 55, 59, 62, 66}, {57, 61, 64, 66, 67}};
+static const int lnRoot[4] = {43, 42, 40, 45};
+static const int lnPenta[6] = {74, 76, 78, 81, 83, 86};
+static double lnT, lnNext, lnWow[2], lnTrem; static int lnStep;
+static Kit lnKit; static Reverb lnRv; static Biquad lnBassLp[2], lnDrumLp, lnOut[2]; static Vinyl lnVinyl;
+static void late_init(void) {
+  lnT = 0; lnNext = 0; lnStep = 0; lnWow[0] = lnWow[1] = 0; lnTrem = 0;
+  ep_clear(); bass_clear(); echo_clear(); kit_init(&lnKit); rv_init(&lnRv, 0.86, 0.45); vinyl_init(&lnVinyl);
+  bq_lowpass(&lnBassLp[0], 300, 0.7); bq_lowpass(&lnBassLp[1], 300, 0.7); bq_lowpass(&lnDrumLp, 5000, 0.7);
+  bq_lowpass(&lnOut[0], 7200, 0.7); bq_lowpass(&lnOut[1], 7200, 0.7);
+}
+static void late_step(int step) {
+  int bar = step / 16, k = step % 16, c = bar % 4;
+  const double beat = 60.0 / 72.0;
+  if (k == 0) for (int v = 0; v < 5; v++) ep_on(mtof(lnProg[c][v]), 0.32 * hum(), 2 * beat, 0.3 + 0.1 * v, 0, 0.012 * v);
+  if (k == 10 && bar % 2 == 1) for (int v = 0; v < 5; v++) ep_on(mtof(lnProg[c][v]), 0.18 * hum(), beat, 0.3 + 0.1 * v, 0, 0.01 * v);
+  if ((k == 6 || k == 9 || k == 14) && rnd01() < 0.45) {
+    int i = (int)(rnd01() * 6); if (i > 5) i = 5;
+    double vel = 0.2 * hum(), pan = 0.3 + 0.4 * rnd01();
+    ep_on(mtof(lnPenta[i]), vel, 0.6 * beat, pan, 1, 0);
+  }
+  if (k == 0) bass_on(0, mtof(lnRoot[c]), 0.55, 2.5 * beat, 0.5);
+  if (k == 11) bass_on(0, mtof(lnRoot[c] + 7), 0.35, 0.8 * beat, 0.5);
+  if (bar < 2) return; // the beat comes in after two bars
+  if (k == 0 || k == 7 || k == 10) kit_kick(&lnKit, (k == 0 ? 0.8 : 0.55) * hum());
+  if (k == 4 || k == 12) kit_snare(&lnKit, 0.42 * hum());
+  if (k % 2 == 0) kit_hat(&lnKit, (k % 4 == 0 ? 0.16 : 0.1) * hum(), 0.03);
+}
+static void late_tick(double *l, double *r) {
+  const double s16 = 60.0 / 72.0 / 4.0, swing = 0.58;
+  lnT += 1.0 / FS;
+  while (lnT >= lnNext) { late_step(lnStep); lnNext += s16 * 2 * (lnStep % 2 == 0 ? swing : 1 - swing); lnStep++; }
+  lnWow[0] += TAU * 0.5 / FS; if (lnWow[0] > TAU) lnWow[0] -= TAU;
+  lnWow[1] += TAU * 7.1 / FS; if (lnWow[1] > TAU) lnWow[1] -= TAU;
+  lnTrem += TAU * 4.3 / FS; if (lnTrem > TAU) lnTrem -= TAU;
+  double wow = 1 + 0.0006 * sin(lnWow[0]) + 0.0009 * sin(lnWow[1]);
+  double kl = 0, kr = 0, el = 0, er = 0;
+  ep_tick(wow, 1 + 0.06 * sin(lnTrem), &kl, &kr, &el, &er);
+  double dl, dr;
+  echo_run(el * 0.35, er * 0.35, 27562, 0.4, &dl, &dr); // three sixteenths at 72 bpm
+  kl += dl; kr += dr;
+  double wl = rv_channel(&lnRv, 0, (kl + kr) * LN_SEND), wr = rv_channel(&lnRv, 1, (kl + kr) * LN_SEND);
+  double bl = 0, br = 0; bass_tick(&bl, &br);
+  double drums, hats; kit_tick(&lnKit, &drums, &hats);
+  drums = bq(&lnDrumLp, drums) * 0.75;
+  double vin = vinyl_tick(&lnVinyl, 0.010);
+  double L = (kl + wl) * 0.9 + bq(&lnBassLp[0], bl) * 0.9 + drums + hats * 0.38 + vin;
+  double R = (kr + wr) * 0.9 + bq(&lnBassLp[1], br) * 0.9 + drums + hats * 0.62 + vin;
+  L = bq(&lnOut[0], L) * LN_LEVEL; R = bq(&lnOut[1], R) * LN_LEVEL;
+  *l = tanh(L * 1.2) / 1.2; *r = tanh(R * 1.2) / 1.2;
+}
+
+// 7. Rainy café: a jazz piano trio (felt piano, walking upright bass,
+// brushes) in a warm room, with rain on the window.
+static const int cfProg[4][4] = {{58, 62, 65, 69}, {58, 62, 64, 69}, {57, 60, 64, 67}, {57, 60, 64, 65}};
+static const int cfWalk[4][4] = {{43, 46, 50, 47}, {48, 52, 55, 46}, {41, 45, 48, 39}, {38, 41, 45, 42}};
+static double cfT, cfNext; static int cfStep; static Kit cfKit; static Reverb cfRv;
+static Biquad cfBassLp[2], cfRainHp[2], cfRainLp[2], cfOut[2];
+static void cafe_init(void) {
+  cfT = 0; cfNext = 0; cfStep = 0;
+  piano_clear(); bass_clear(); kit_init(&cfKit); rv_init(&cfRv, 0.84, 0.5);
+  for (int c = 0; c < 2; c++) {
+    bq_lowpass(&cfBassLp[c], 900, 0.7); bq_highpass(&cfRainHp[c], 400, 0.7); bq_lowpass(&cfRainLp[c], 5000, 0.7);
+    bq_lowpass(&cfOut[c], 8500, 0.7);
+  }
+}
+static void cafe_step(int step) {
+  int bar = step / 8, k = step % 8, c = bar % 4, b = k / 2;
+  const double beat = 60.0 / 82.0;
+  if (k == 0) for (int v = 0; v < 4; v++) piano_on(mtof(cfProg[c][v]), 0.42 * hum(), 1.4 * beat, 0.35 + 0.08 * v, 0.018 * v);
+  if (k == 3) for (int v = 0; v < 4; v++) piano_on(mtof(cfProg[c][v]), 0.28 * hum(), 1.2 * beat, 0.35 + 0.08 * v, 0.014 * v);
+  if (bar % 2 == 1 && k >= 4 && k <= 6) { // a short right-hand phrase every other bar
+    int pick = (int)(rnd01() * 5); if (pick > 4) pick = 4;
+    int note = pick < 4 ? cfProg[c][pick] + 12 : cfProg[c][1] + 24;
+    piano_on(mtof(note), 0.3 * hum(), 0.5 * beat, 0.6, 0);
+  }
+  if (bar < 1) return; // the bass and brushes come in after a bar
+  if (k % 2 == 0) {
+    bass_on(1, mtof(cfWalk[c][b]), 0.6 * hum(), 0.9 * beat, 0.48);
+    kit_brush(&cfKit, 0.18 * hum());
+    if (b == 1 || b == 3) kit_brush(&cfKit, 0.30 * hum());
+    if (k == 0) kit_kick(&cfKit, 0.35);
+  } else {
+    kit_hat(&cfKit, 0.06 * hum(), 0.05);
+  }
+}
+static void cafe_tick(double *l, double *r) {
+  const double beat = 60.0 / 82.0, swing = 0.62;
+  cfT += 1.0 / FS;
+  while (cfT >= cfNext) { cafe_step(cfStep); cfNext += beat * (cfStep % 2 == 0 ? swing : 1 - swing); cfStep++; }
+  double pl = 0, pr = 0; piano_tick(&pl, &pr);
+  double wl = rv_channel(&cfRv, 0, (pl + pr) * CF_SEND), wr = rv_channel(&cfRv, 1, (pl + pr) * CF_SEND);
+  double bl = 0, br = 0; bass_tick(&bl, &br);
+  double drums, hats; kit_tick(&cfKit, &drums, &hats);
+  double rl = bq(&cfRainLp[0], bq(&cfRainHp[0], white() * 1.7)) * 0.035;
+  double rr = bq(&cfRainLp[1], bq(&cfRainHp[1], white() * 1.7)) * 0.035;
+  if (rnd01() < 30.0 / FS) { double amp = (0.02 + 0.06 * rnd01()) * 1.7, pan = rnd01() < 0.5 ? 0.0 : 1.0; voice_spawn(amp, 0.00136, 0, 1, pan, 1, 2000); }
+  double dl = 0, dr = 0; voices_tick(&dl, &dr);
+  double L = (pl + wl) * 0.85 + bq(&cfBassLp[0], bl) * 0.8 + drums * 0.55 + hats * 0.24 + rl + dl;
+  double R = (pr + wr) * 0.85 + bq(&cfBassLp[1], br) * 0.8 + drums * 0.55 + hats * 0.56 + rr + dr;
+  L = bq(&cfOut[0], L) * CF_LEVEL; R = bq(&cfOut[1], R) * CF_LEVEL;
+  *l = tanh(L * 1.2) / 1.2; *r = tanh(R * 1.2) / 1.2;
+}
+
+// 8. Slow piano: unhurried arpeggios over a quiet pad, in a big soft room.
+static const int spProg[4][6] = {{45, 52, 55, 59, 60, 64}, {41, 48, 52, 55, 57, 64}, {36, 43, 47, 50, 55, 59}, {43, 47, 50, 52, 55, 62}};
+static const int spPat[8] = {0, 2, 3, 4, 5, 4, 3, 2};
+static double spT, spNext; static int spStep; static ChordPad spPad; static Reverb spRv; static Biquad spAirLp, spAirHp, spOut[2];
+static void slow_init(void) {
+  spT = 0; spNext = 0; spStep = 0;
+  piano_clear(); cp_init(&spPad, 1.5, 1400); rv_init(&spRv, 0.90, 0.45);
+  bq_lowpass(&spAirLp, 5000, 0.7); bq_highpass(&spAirHp, 500, 0.7);
+  bq_lowpass(&spOut[0], 7000, 0.7); bq_lowpass(&spOut[1], 7000, 0.7);
+}
+static void slow_step(int step) {
+  int bar = step / 8, k = step % 8, c = bar % 4, idx = spPat[k];
+  const double beat = 60.0 / 58.0;
+  double vel = (k == 0 ? 0.38 : 0.22) * hum(), delay = 0.008 * rnd01();
+  piano_on(mtof(spProg[c][idx]), vel, (k == 0 ? 3 : 1.2) * beat, 0.3 + 0.07 * idx, delay);
+  if (k == 0) cp_set(&spPad, spProg[c]);
+  if (bar % 4 == 3 && k == 6) piano_on(mtof(spProg[c][5] + 12), 0.2, 2 * beat, 0.7, 0); // one high note closes each turn
+}
+static void slow_tick(double *l, double *r) {
+  const double eighth = 60.0 / 58.0 / 2.0;
+  spT += 1.0 / FS;
+  while (spT >= spNext) { slow_step(spStep); spNext += eighth; spStep++; }
+  double pl = 0, pr = 0; piano_tick(&pl, &pr);
+  double wl = rv_channel(&spRv, 0, (pl + pr) * SP_SEND), wr = rv_channel(&spRv, 1, (pl + pr) * SP_SEND);
+  double pad = cp_tick(&spPad) * 0.0125 * 0.9;
+  double air = bq(&spAirHp, bq(&spAirLp, white() * 1.7)) * 0.004;
+  double L = pl + wl + pad + air, R = pr + wr + pad + air;
+  L = bq(&spOut[0], L) * SP_LEVEL; R = bq(&spOut[1], R) * SP_LEVEL;
+  *l = tanh(L * 1.2) / 1.2; *r = tanh(R * 1.2) / 1.2;
+}
+
+// 9. Sunday guitar: a soft, fingerpicked acoustic guitar in a small room.
+// Strings low E to high e are 0 to 5; -1 is a string left out.
+static const int gtChords[8][6] = {
+  {-1, 48, 52, 55, 59, 64}, // Cmaj7
+  {-1, 45, 52, 55, 60, 64}, // Am7
+  {41, -1, 53, 57, 60, 64}, // Fmaj7
+  {43, 47, 50, 55, 59, 64}, // G6
+  {-1, 48, 52, 55, 59, 64}, // Cmaj7
+  {40, 47, 52, 55, 62, 67}, // Em7
+  {41, -1, 53, 57, 60, 64}, // Fmaj7
+  {43, -1, 50, 55, 60, 67}, // Gsus4
+};
+// Which strings each eighth plucks: 1 bass, 2 second bass, 4 G, 8 B, 16 high e.
+static const int gtPats[3][8] = {{1, 4, 8, 16, 2, 8, 4, 8}, {17, 4, 8, 4, 2, 4, 8, 4}, {1, 8, 4, 8, 18, 8, 4, 8}};
+static const double gtPan[6] = {0.40, 0.44, 0.48, 0.52, 0.56, 0.60};
+static double gtT, gtNext; static int gtStep, gtPat;
+static Biquad gtBody[2][4], gtLp[2]; static Reverb gtRv;
+static void guitar_init(void) {
+  gtT = 0; gtNext = 0; gtStep = 0; gtPat = 0; ks_clear();
+  for (int c = 0; c < 2; c++) {
+    bq_bandpass(&gtBody[c][0], 100, 4); bq_bandpass(&gtBody[c][1], 204, 3.5);
+    bq_bandpass(&gtBody[c][2], 410, 2.5); bq_bandpass(&gtBody[c][3], 2500, 0.9);
+    bq_lowpass(&gtLp[c], 6500, 0.6);
+  }
+  rv_init(&gtRv, 0.82, 0.45);
+}
+static void gt_pluck(int str, int note, double vel, double bright, double t60, double delay) {
+  double jitter = 0.006 * rnd01();
+  ks_pluck(str, mtof(note), vel, bright, t60, gtPan[str], delay + jitter);
+}
+static void guitar_step(int step) {
+  int bar = step / 8, k = step % 8, c = bar % 8;
+  const int *ch = gtChords[c];
+  if (k == 0) {
+    // the left hand moves: strings whose note changes stop ringing
+    for (int i = 0; i < NKS; i++) {
+      if (ks[i].lvl * ks[i].rel < 1e-4 || ks[i].str < 0) continue;
+      int want = ch[ks[i].str];
+      if (want < 0 || fabs(mtof(want) - ks[i].f) > 0.5) ks[i].relDecay = decay_for(0.12);
+    }
+    gtPat = c == 0 ? 1 : (rnd01() < 0.7 ? 0 : 2);
+  }
+  int mask = gtPats[gtPat][k];
+  int B = 0; while (ch[B] < 0) B++;
+  int A = B + 1; while (ch[A] < 0) A++;
+  double h = 0.88 + 0.24 * rnd01();
+  if (mask & 1) gt_pluck(B, ch[B], 0.46 * h * (k == 0 ? 1.08 : 1.0), 0.25, 5.0, 0);
+  if (mask & 2) gt_pluck(A, ch[A], 0.38 * h, 0.3, 4.2, 0);
+  if (mask & 4) gt_pluck(3, ch[3], 0.33 * h, 0.5, 3.4, 0);
+  if (mask & 8) gt_pluck(4, ch[4], 0.35 * h, 0.5, 3.2, 0);
+  if (mask & 16) gt_pluck(5, ch[5], 0.40 * h, 0.55, 3.0, (mask & 1) ? 0.012 : 0);
+  if (k == 7 && bar % 2 == 1 && rnd01() < 0.35) { // now and then a little lift on the top string
+    int top = ch[5];
+    gt_pluck(5, top + (top % 12 == 4 ? 3 : 2), 0.30 * h, 0.55, 2.6, 0);
+  }
+}
+static void guitar_tick(double *l, double *r) {
+  const double eighth = 60.0 / 66.0 / 2.0, swing = 0.54;
+  gtT += 1.0 / FS;
+  while (gtT >= gtNext) { guitar_step(gtStep); gtNext += eighth * 2 * (gtStep % 2 == 0 ? swing : 1 - swing); gtStep++; }
+  double sl = 0, sr = 0; ks_tick(&sl, &sr);
+  double in[2] = {sl, sr}, out[2];
+  for (int c = 0; c < 2; c++) { // the guitar's body: its air and wood resonances
+    double x = in[c];
+    double y = x * 0.8 + bq(&gtBody[c][0], x) * 0.5 + bq(&gtBody[c][1], x) * 0.5 + bq(&gtBody[c][2], x) * 0.35 + bq(&gtBody[c][3], x) * 0.15;
+    out[c] = bq(&gtLp[c], y);
+  }
+  double wl = rv_channel(&gtRv, 0, (out[0] + out[1]) * GT_SEND), wr = rv_channel(&gtRv, 1, (out[0] + out[1]) * GT_SEND);
+  double L = (out[0] + wl) * GT_LEVEL, R = (out[1] + wr) * GT_LEVEL;
+  *l = tanh(L * 1.2) / 1.2; *r = tanh(R * 1.2) / 1.2;
+}
+
+// 10-12. Binaural beats under warm chords: a tone in each ear a few hertz
+// apart (the difference is the beat), a slow pad, and a soft bed. Needs
+// headphones. Focus 14 Hz over brown noise, Calm 10 Hz over slow waves,
+// Deep 6 Hz on its own.
+static const double bbCarrier[3] = {196, 174, 136}, bbBeatHz[3] = {14, 10, 6}, bbLevel[3] = {BB_LEVEL_FOCUS, BB_LEVEL_CALM, BB_LEVEL_DEEP};
+static const int bbChords[3][4][4] = {
+  {{50, 57, 61, 64}, {47, 54, 57, 61}, {43, 50, 54, 57}, {45, 52, 54, 57}}, // Dmaj9, Bm9, Gmaj7, A6
+  {{41, 48, 52, 57}, {38, 45, 48, 52}, {46, 53, 57, 60}, {48, 55, 60, 64}}, // Fmaj7, Dm9, Bbmaj7, C
+  {{40, 47, 52, 55}, {36, 43, 48, 52}, {38, 45, 50, 53}, {35, 42, 47, 50}}, // Em, Cmaj7, Dm, Bm
+};
+static double bbT, bbNextChord, bbPh[2], bbSwell, bbWave; static int bbChord;
+static ChordPad bbPad; static Reverb bbRv; static Brown bbB[2]; static Biquad bbBedHp[2], bbBedLp[2], bbWaveLp[2], bbOut[2];
+static void binaural_init(void) {
+  bbT = 0; bbNextChord = 0; bbPh[0] = bbPh[1] = 0; bbSwell = 0; bbWave = 0; bbChord = 0;
+  cp_init(&bbPad, 3.0, 1400); rv_init(&bbRv, 0.90, 0.5);
+  for (int c = 0; c < 2; c++) {
+    bbB[c].y = 0; bq_highpass(&bbBedHp[c], 25, 0.7); bq_lowpass(&bbBedLp[c], 600, 0.7);
+    bq_lowpass(&bbWaveLp[c], 900, 0.7); bq_lowpass(&bbOut[c], 5000, 0.7);
+  }
+}
+static void binaural_tick(int kind, double *l, double *r) {
+  bbT += 1.0 / FS;
+  if (bbT >= bbNextChord) { cp_set(&bbPad, bbChords[kind][bbChord % 4]); bbChord++; bbNextChord += 12; }
+  bbSwell += TAU * 0.05 / FS; if (bbSwell > TAU) bbSwell -= TAU;
+  double swell = 0.85 + 0.15 * sin(bbSwell);
+  bbPh[0] += TAU * bbCarrier[kind] / FS; bbPh[1] += TAU * (bbCarrier[kind] + bbBeatHz[kind]) / FS;
+  if (bbPh[0] > TAU) bbPh[0] -= TAU;
+  if (bbPh[1] > TAU) bbPh[1] -= TAU;
+  double pad = cp_tick(&bbPad) * 0.03;
+  double wl = rv_channel(&bbRv, 0, pad * BB_SEND), wr = rv_channel(&bbRv, 1, pad * BB_SEND);
+  double bedL = 0, bedR = 0;
+  if (kind == 0) {
+    bedL = bq(&bbBedLp[0], bq(&bbBedHp[0], brown(&bbB[0]))) * BB_BROWN;
+    bedR = bq(&bbBedLp[1], bq(&bbBedHp[1], brown(&bbB[1]))) * BB_BROWN;
+  } else if (kind == 1) {
+    bbWave += TAU / (9.5 * FS); if (bbWave > TAU) bbWave -= TAU;
+    double e = (0.35 + 0.65 * (0.5 + 0.5 * sin(bbWave))) * 0.12;
+    bedL = bq(&bbWaveLp[0], white() * 1.7) * e;
+    bedR = bq(&bbWaveLp[1], white() * 1.7) * e;
+  }
+  double L = sin(bbPh[0]) * 0.11 * swell + pad + wl + bedL;
+  double R = sin(bbPh[1]) * 0.11 * swell + pad + wr + bedR;
+  L = bq(&bbOut[0], L) * bbLevel[kind]; R = bq(&bbOut[1], R) * bbLevel[kind];
+  *l = tanh(L * 1.2) / 1.2; *r = tanh(R * 1.2) / 1.2;
+}
+static void bfocus_tick(double *l, double *r) { binaural_tick(0, l, r); }
+static void bcalm_tick(double *l, double *r) { binaural_tick(1, l, r); }
+static void bdeep_tick(double *l, double *r) { binaural_tick(2, l, r); }
 
 // ---------- render ----------
 static void write_wav(const char *path, const float *data, int frames) {
@@ -427,17 +916,18 @@ static void write_wav(const char *path, const float *data, int frames) {
 
 int main(int argc, char **argv) {
   double seconds = argc > 1 ? atof(argv[1]) : 20;
-  const char *names[] = {"brown", "rain", "ocean", "fire", "pad", "lofi", "ambient", "bfocus", "bcalm"};
-  void (*inits[])(void) = {brown_init, rain_init, ocean_init, fire_init, pad_init, lofi_init, ambient_init, bfocus_init, bcalm_init};
-  Scape ticks[] = {brown_tick, rain_tick, ocean_tick, fire_tick, pad_tick, lofi_tick, ambient_tick, binaural_tick, binaural_tick};
-#define NSCAPE 9
+  const char *names[] = {"brown", "rain", "ocean", "fire", "lofi", "late", "cafe", "piano", "guitar", "bfocus", "bcalm", "bdeep"};
+  void (*inits[])(void) = {brown_init, rain_init, ocean_init, fire_init, lofi_init, late_init, cafe_init, slow_init, guitar_init, binaural_init, binaural_init, binaural_init};
+  Scape ticks[] = {brown_tick, rain_tick, ocean_tick, fire_tick, lofi_tick, late_tick, cafe_tick, slow_tick, guitar_tick, bfocus_tick, bcalm_tick, bdeep_tick};
+#define NSCAPE 12
   int frames = (int)(seconds * FS);
   float *buf = malloc(sizeof(float) * frames * 2);
-  double gains[NSCAPE] = {1, 1, 1, 1, 1, 1, 1, 1, 1};
+  double gains[NSCAPE] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
   for (int i = 0; i < NSCAPE && 2 + i < argc; i++) gains[i] = atof(argv[2 + i]);
   const char *only = getenv("ONLY");
   for (int s = 0; s < NSCAPE; s++) {
     if (only && !strstr(only, names[s])) continue;
+    if (getenv("RESEED")) rng = 0x9E3779B97F4A7C15ULL; // start each like a fresh app generator (parity.sh)
     memset(voices, 0, sizeof voices);
     inits[s]();
     Biquad dcL, dcR; memset(&dcL, 0, sizeof dcL); memset(&dcR, 0, sizeof dcR);

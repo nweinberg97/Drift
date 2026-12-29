@@ -194,7 +194,7 @@ final class AppSettings: ObservableObject {
         soundVolume = defaults.object(forKey: "soundVolume2") as? Double ?? 0.85
         notifications = defaults.object(forKey: "notifications") as? Bool ?? true
         focusSoundEnabled = defaults.object(forKey: "focusSoundEnabled") as? Bool ?? false
-        soundscape = Soundscape(rawValue: defaults.string(forKey: "soundscape") ?? "") ?? .rain
+        soundscape = Soundscape(stored: defaults.string(forKey: "soundscape"))
         focusVolume = defaults.object(forKey: "focusVolume") as? Double ?? 0.35
         widgetHidden = defaults.object(forKey: "widgetHidden") as? Bool ?? false
         hasLearnedShortcut = defaults.object(forKey: "hasLearnedShortcut") as? Bool ?? false
