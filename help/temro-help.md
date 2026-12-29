@@ -40,7 +40,7 @@ A break tells you exactly what to do, with a moving picture to follow, the step 
 
 ## Feature: Focus sounds
 
-Focus sounds are made live on your Mac, never streamed: Rain, Ocean, Fireplace, Lo-fi, Ambient, Soft Pad, Hush, Binaural Focus and Binaural Calm. They play while a timer runs, go quiet during breaks and fade out when nothing is running. Turn them on with the sound chip at the bottom of the open widget, or in the menu bar.
+Focus sounds are made live on your Mac, never streamed: Rain, Ocean and Fireplace; music (Lo-fi, Late Night, Rainy Café, Slow Piano and Sunday Guitar, a soft acoustic guitar); and Hush plus Binaural Focus, Calm and Deep (use headphones for the binaural ones). They play while a timer runs, go quiet during breaks and fade out when nothing is running. Turn them on with the sound chip at the bottom of the open widget, or in the menu bar.
 
 ## Feature: Voice
 
@@ -325,7 +325,7 @@ Also asked as: turn off breaks; no break pictures; plain breaks; customize break
 1. Open the widget with its **arrow**. {@widget.arrow}
 2. Click the **sound chip** at the bottom (it says Off until one plays) and pick one, like Rain or Lo-fi. It plays while a timer runs and goes quiet on breaks. {@widget.focusSound}
 
-Also asked as: music; sound; background noise; white noise; rain sounds; lo-fi; ambient; binaural; focus music; play sounds; turn on sound; change sound; turn off sound; binaural beats; change the sound to ocean; ambient sound while working; pick a focus sound
+Also asked as: music; sound; background noise; white noise; rain sounds; lo-fi; ambient; binaural; focus music; play sounds; turn on sound; change sound; turn off sound; binaural beats; change the sound to ocean; ambient sound while working; pick a focus sound; piano music; guitar music; jazz; cafe sounds; coffee shop music; study music
 
 ## How to clear your recent timers
 

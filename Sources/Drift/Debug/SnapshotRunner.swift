@@ -184,6 +184,9 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "12-dark-collapsed", timers: [writing, laundry], primary: writing.id, dark: true),
             Scenario(name: "13-unnamed-collapsed", timers: [unnamed], primary: unnamed.id),
             Scenario(name: "14-dial", timers: [writing], primary: writing.id, dial: 1_920),
+            // Dark twins of the shots in the website's Help demo (docs/shots/help-*-dark.jpg).
+            Scenario(name: "14d-dial-dark", timers: [writing], primary: writing.id, dial: 1_920, dark: true),
+            Scenario(name: "31d-plan-expanded-dark", timers: [writing], primary: writing.id, expanded: true, blocks: plan(), dark: true),
             Scenario(name: "15-dial-dark-hours", timers: [laundry], primary: laundry.id, dial: 5_400, dark: true),
             Scenario(name: "30-plan-idle-next", timers: [], blocks: plan()),
             Scenario(name: "31-plan-expanded", timers: [writing], primary: writing.id, expanded: true, blocks: plan()),
@@ -454,6 +457,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         for (name, question, dark) in [
             ("45-help-start", "", false),
             ("46-help-howto", "how do i hide the widget", false),
+            ("46d-help-howto-dark", "how do i hide the widget", true),
             ("47-help-fix", "voice isn't hearing me", false),
             ("48-help-none", "write me a poem", false),
             ("49-help-dark", "can pomodoro breaks be stretches", true),
