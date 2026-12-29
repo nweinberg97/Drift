@@ -205,6 +205,11 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80d-break-breathe-dark", timers: [breatheBreak], primary: breatheBreak.id, dark: true),
             Scenario(name: "80e-break-snack", timers: [snackBreak], primary: snackBreak.id),
             Scenario(name: "80f-break-reach-dark", timers: [reachBreak], primary: reachBreak.id, dark: true),
+            // Every kind in dark, for the App Store art.
+            Scenario(name: "80i-break-move-dark", timers: [moveBreak], primary: moveBreak.id, dark: true),
+            Scenario(name: "80j-break-workout-dark", timers: [workoutBreak], primary: workoutBreak.id, dark: true),
+            Scenario(name: "80k-break-walk-dark", timers: [walkBreak], primary: walkBreak.id, dark: true),
+            Scenario(name: "80l-break-snack-dark", timers: [snackBreak], primary: snackBreak.id, dark: true),
             Scenario(name: "80g-break-old-name", timers: [oldNameBreak], primary: oldNameBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
@@ -304,7 +309,10 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             await render(view, name: s.name, dark: s.dark)
             // The menu bar's break panel, for the same break.
             let panels = ["80-break-move": "88-menu-break-move", "80b-break-workout": "88b-menu-break-workout",
-                          "81-break-hydrate-dark": "88c-menu-break-hydrate-dark"]
+                          "81-break-hydrate-dark": "88c-menu-break-hydrate-dark",
+                          "80d-break-breathe-dark": "88d-menu-break-breathe-dark", "80i-break-move-dark": "88e-menu-break-move-dark",
+                          "80j-break-workout-dark": "88f-menu-break-workout-dark", "80k-break-walk-dark": "88g-menu-break-walk-dark",
+                          "80l-break-snack-dark": "88h-menu-break-snack-dark"]
             if let panelName = panels[s.name] {
                 let panel = BreakMenuPanel(store: store, settings: settings, width: 300)
                     .background(Color(nsColor: .windowBackgroundColor))

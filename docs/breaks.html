@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Temro · Guided breaks</title>
 <meta name="claude:search" content="A preview of Temro's guided breaks: each break plays a sequence of named exercises with a small animated figure to follow, a spoken-style cue, reps and a timer. Pick a kind of break, watch the figure move, swap exercises, and see what's coming next. Looks like a dark Mac widget card on a warm desktop.">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('temro-theme') === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+addEventListener('message', e => { if (e.data && e.data.type === 'temro-theme') document.documentElement.dataset.theme = e.data.theme === 'light' ? 'light' : 'dark'; });</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efebe6,#141210);--ink:light-dark(#1d1a17,#f3eee7);--muted:light-dark(#6b645c,#a59b91);--line:light-dark(rgba(29,26,23,.12),rgba(243,238,231,.1));--ember:light-dark(#b0522a,#f2a36e);--move:#f2a36e;--walk:#8ccb98;--hydrate:#8ec3ea;--snack:#f2848f;--breathe:#b7a9ec}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -44,7 +46,7 @@ body.stagem .rep,body.stagem .next{display:none}
 body.stagem .body{grid-template-columns:118px minmax(0,1fr)}
 body.stagem .fig{width:118px;height:140px}
 body.stagem .fig svg{width:110px;height:134px}
-.card .safe{font-size:11.5px;line-height:1.4;color:#a59b91;margin-top:9px;text-align:center}.card .safe:empty{display:none}
+.card .safe{font-size:11.5px;line-height:1.4;color:var(--c-muted);margin-top:9px;text-align:center}.card .safe:empty{display:none}
 body.section header{display:none}
 body.section .page{padding:0;max-width:none}
 body.section .stage{margin-top:0}
@@ -63,31 +65,35 @@ body.section .desk{min-height:520px;align-content:center}
   <div class="desk" id="desk">
     <div class="kinds" id="kinds" role="group" aria-label="Kind of break"></div>
 <style>
-.card{width:372px;max-width:100%;background:rgba(36,33,30,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 26px 60px -18px rgba(0,0,0,.75);color:#f3eee7;padding:14px 16px 14px;font-size:14px;--k:var(--move)}
+/* The card is the app's widget: dark by default, light on the landing page's light version. */
+:root{--c-bg:rgba(36,33,30,.94);--c-ink:#f3eee7;--c-muted:#a59b91;--c-w:255,255,255;--c-shadow:.75}
+:root[data-theme=light]{--c-bg:rgba(252,250,247,.97);--c-ink:#1d1a17;--c-muted:#6b645c;--c-w:29,26,23;--c-shadow:.16}
+.card{width:372px;max-width:100%;background:var(--c-bg);backdrop-filter:blur(18px);border:1px solid rgba(var(--c-w),.08);border-radius:14px;box-shadow:0 26px 60px -18px rgba(0,0,0,var(--c-shadow));color:var(--c-ink);padding:14px 16px 14px;font-size:14px;--k:var(--move)}
 .top{display:flex;align-items:center;gap:8px;color:var(--k)}
 .top .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 18%,transparent)}
 .top .ic svg{width:12px;height:12px}
 .top b{font-size:11.5px;letter-spacing:.05em;font-weight:700}
-.top .area{font-size:11.5px;color:#a59b91;font-weight:500;margin-left:2px}
-.top .tm{margin-left:auto;font:500 24px/1 -apple-system,"SF Pro Rounded",system-ui;color:#f3eee7;font-variant-numeric:tabular-nums}
+.top .area{font-size:11.5px;color:var(--c-muted);font-weight:500;margin-left:2px}
+.top .tm{margin-left:auto;font:500 24px/1 -apple-system,"SF Pro Rounded",system-ui;color:var(--c-ink);font-variant-numeric:tabular-nums}
 .body{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;margin-top:12px;align-items:center}
-.fig{width:104px;height:124px;border-radius:12px;background:color-mix(in srgb,var(--k) 9%,rgba(255,255,255,.03));display:grid;place-items:center;position:relative;overflow:hidden}
+.fig{width:104px;height:124px;border-radius:12px;background:color-mix(in srgb,var(--k) 9%,rgba(var(--c-w),.03));display:grid;place-items:center;position:relative;overflow:hidden}
 .fig svg{width:96px;height:118px}
 .ex{font:650 18px/1.2 -apple-system,"SF Pro Display",system-ui;letter-spacing:-.01em}
-.why{color:#a59b91;font-size:13px;margin-top:2px}
+.why{color:var(--c-muted);font-size:13px;margin-top:2px}
 .cue{margin-top:10px;font:600 20px/1.2 -apple-system,"SF Pro Display",system-ui;color:var(--k);min-height:1.2em}
-.rep{font-size:12.5px;color:#a59b91;margin-top:2px;font-variant-numeric:tabular-nums}
+:root[data-theme=light] .cue,:root[data-theme=light] .top{color:color-mix(in srgb,var(--k) 62%,#1d1a17)}
+.rep{font-size:12.5px;color:var(--c-muted);margin-top:2px;font-variant-numeric:tabular-nums}
 .segs{display:flex;gap:3px;margin-top:12px}
-.segs i{flex:var(--f) 1 0;height:3px;border-radius:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.segs i{flex:var(--f) 1 0;height:3px;border-radius:2px;background:rgba(var(--c-w),.1);position:relative;overflow:hidden}
 .segs i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--k)}
-.next{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;color:#a59b91}
-.next b{color:#f3eee7;font-weight:600}
+.next{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;color:var(--c-muted)}
+.next b{color:var(--c-ink);font-weight:600}
 .adj{display:flex;gap:2px;margin:8px -8px 0}
-.adj button{border:0;background:none;color:#a59b91;font:500 12.5px inherit;font-family:inherit;padding:4px 8px;border-radius:6px;cursor:pointer}
-.adj button:hover{background:rgba(255,255,255,.08);color:#f3eee7}
+.adj button{border:0;background:none;color:var(--c-muted);font:500 12.5px inherit;font-family:inherit;padding:4px 8px;border-radius:6px;cursor:pointer}
+.adj button:hover{background:rgba(var(--c-w),.08);color:var(--c-ink)}
 .btns{display:flex;gap:6px;margin-top:8px}
-.btns button{border:0;border-radius:8px;height:32px;padding:0 13px;font-weight:600;font-size:13.5px;background:rgba(255,255,255,.08);color:#f3eee7;cursor:pointer}
-.btns button:hover{background:rgba(255,255,255,.14)}
+.btns button{border:0;border-radius:8px;height:32px;padding:0 13px;font-weight:600;font-size:13.5px;background:rgba(var(--c-w),.08);color:var(--c-ink);cursor:pointer}
+.btns button:hover{background:rgba(var(--c-w),.14)}
 .btns .done{flex:1;background:var(--k);color:#1b1714}
 .btns .done:hover{filter:brightness(1.06);background:var(--k)}
 .back{display:flex;align-items:center;gap:10px;padding:6px 2px}
@@ -121,6 +127,9 @@ body.section .desk{min-height:520px;align-content:center}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 /* Inside the Temro sandbox's timer: just the card. */
 :root:has(body.embed){color-scheme:dark}
+/* On the landing page in its light version, the embedded breaks are light too. */
+:root[data-theme=light]:has(body.embed),:root[data-theme=light]:has(body.section),:root[data-theme=light]:has(body.stagem){color-scheme:light}
+:root[data-theme=light] body.embed{background:rgb(252,250,247)}
 body.embed{background:rgb(42,38,35)}
 body.embed header,body.embed .side,body.embed .kinds,body.embed .speed{display:none}
 body.embed .page{padding:0}
