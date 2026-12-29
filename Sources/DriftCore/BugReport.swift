@@ -63,8 +63,8 @@ public struct BugReport: Equatable, Sendable {
         }
     }
 
-    /// Where reports go. Not set yet: the draft opens with an empty To line.
-    public static let recipient: String? = nil
+    /// Where reports go, filled into the draft's To line. You still press Send.
+    public static let recipient: String? = "team@forthventures.ca"
     public static let recipientPlaceholder = "[email will be added shortly]"
 
     public var area: Area?

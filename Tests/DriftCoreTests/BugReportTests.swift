@@ -45,8 +45,9 @@ final class BugReportTests: XCTestCase {
         XCTAssertFalse(url.absoluteString.contains("+ more"), "plus signs are encoded")
     }
 
-    func testRecipientIsAPlaceholderForNow() {
-        XCTAssertNil(BugReport.recipient)
-        XCTAssertEqual(BugReport.recipientPlaceholder, "[email will be added shortly]")
+    func testReportsGoToTheTeam() throws {
+        XCTAssertEqual(BugReport.recipient, "team@forthventures.ca")
+        let url = try XCTUnwrap(BugReport().mailto(version: "1.0", system: "macOS 15"))
+        XCTAssertTrue(url.absoluteString.hasPrefix("mailto:team@forthventures.ca"), url.absoluteString)
     }
 }
