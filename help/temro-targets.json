@@ -154,9 +154,9 @@
  },
  "widget.bookmark": {
   "place": "widgetOpen",
-  "say": "The bookmark",
+  "say": "Save, next to Edit",
   "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
-  "shows": "The bookmark fills in. The session is saved, ready to start again from the launcher or planner."
+  "shows": "It changes to Saved. The session is in Saved Sessions, ready to start again from the menu or the launcher."
  },
  "widget.next": {
   "place": "widgetOpen",

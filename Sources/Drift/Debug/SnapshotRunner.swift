@@ -248,6 +248,7 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             Scenario(name: "80m-break-electrolyte", timers: [electrolyteBreak], primary: electrolyteBreak.id),
             Scenario(name: "82-break-in-session", timers: [withBreaks], primary: withBreaks.id),
             Scenario(name: "86-session-editing", timers: [morning], primary: morning.id, expanded: true, editingSession: true),
+            Scenario(name: "17b-session-saved", timers: [morning], primary: morning.id, expanded: true, saved: [morningSaved]),
             Scenario(name: "86b-session-save-changes", timers: [morning], primary: morning.id, expanded: true, saved: [morningSaved],
                      configure: { $0.askSave = morning.id }),
             Scenario(name: "92-saved-editor", timers: [], saved: [routineSaved, deepSaved],

@@ -557,17 +557,49 @@ struct SessionList: View {
                     .foregroundStyle(Theme.tertiaryText)
                 Spacer(minLength: 6)
                 if !editing, let name = timer.name, !name.isEmpty {
-                    let saved = settings.isSaved(session: name)
-                    Button {
-                        if saved { ui.deleteSaved(name, settings: settings) } else { store.save(session: name, steps: steps) }
-                    } label: {
-                        Image(systemName: saved ? "bookmark.fill" : "bookmark")
-                            .foregroundStyle(saved ? Theme.accent : Theme.secondaryText)
+                    if settings.isSaved(session: name) {
+                        // Saved: say so, and keep its options one click away.
+                        Menu {
+                            Button("Edit Saved Session…") {
+                                if let session = settings.savedSessions.first(where: { $0.id == name.lowercased() }) {
+                                    ui.editSaved(session)
+                                    takeKeyboard()
+                                }
+                            }
+                            Divider()
+                            Button("Remove from Saved Sessions") { ui.deleteSaved(name, settings: settings) }
+                        } label: {
+                            HStack(spacing: 3) {
+                                Image(systemName: "checkmark").font(.system(size: 8.5, weight: .bold))
+                                Text("Saved")
+                            }
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(Theme.accent)
+                            .padding(.horizontal, 8)
+                            .frame(height: 24)
+                            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.accent.opacity(0.13)))
+                        }
+                        .menuStyle(.button)
+                        .buttonStyle(.plain)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
+                        .help("In Saved Sessions, to start again from the menu or the launcher. Click to edit or remove it.")
+                        .accessibilityLabel("Saved. Edit or remove")
+                        .guideAnchor("widget.bookmark")
+                    } else {
+                        Button {
+                            store.save(session: name, steps: steps)
+                        } label: {
+                            HStack(spacing: 3) {
+                                Image(systemName: "bookmark").font(.system(size: 9.5, weight: .semibold))
+                                Text("Save")
+                            }
+                        }
+                        .buttonStyle(PillButtonStyle())
+                        .help("Save this session to start it again in one click, or make it a routine")
+                        .accessibilityLabel("Save this session")
+                        .guideAnchor("widget.bookmark")
                     }
-                    .buttonStyle(PillButtonStyle(prominent: false))
-                    .help(saved ? "Saved: start it again from Saved Sessions in the menu or the launcher. Click to remove it." : "Save this session to run it again, or to make it a routine")
-                    .accessibilityLabel(saved ? "Saved. Remove from Saved Sessions" : "Save this session")
-                    .guideAnchor("widget.bookmark")
                 }
                 Button(editing ? "Done" : "Edit") {
                     if editing {

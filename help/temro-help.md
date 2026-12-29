@@ -24,7 +24,7 @@ A session is one timer made of blocks that run back to back: each block starts w
 
 ## Feature: Saved sessions
 
-A saved session is one you chose to keep, so you can run it again in one click or use it for a routine. Save a session with the bookmark button in the widget while it runs, with Save session on the Session complete card when it ends, or with Save session in the planner. Saved sessions show in the menu under Saved Sessions and in the planner under Use a saved session. Each one in the menu has Start Now, Edit… and Delete. Edit… opens it in the widget, where you can rename it and change its blocks. If you change a saved session's blocks while it runs, Temro asks whether to save the changes for next time or use them just this once. Sessions you just run go to Recent instead, which you can clear.
+A saved session is one you chose to keep, so you can run it again in one click or use it for a routine. Save a session with the Save button next to Edit in the open widget while it runs, with Save session on the Session complete card when it ends, or with Save session in the planner. Saved sessions show in the menu under Saved Sessions and in the planner under Use a saved session. Each one in the menu has Start Now, Edit… and Delete. Edit… opens it in the widget, where you can rename it and change its blocks. If you change a saved session's blocks while it runs, Temro asks whether to save the changes for next time or use them just this once. Sessions you just run go to Recent instead, which you can clear.
 
 ## Feature: Later today and routines
 
@@ -198,7 +198,7 @@ Also asked as: edit a session; change blocks; reorder blocks; add a block; remov
 ## How to save a session
 
 1. While the session runs, open the widget with its **arrow**. {@widget.arrow}
-2. Click the **bookmark** next to Edit. It fills in when saved. {@widget.bookmark}
+2. Click **Save** next to Edit. It changes to Saved. {@widget.bookmark}
 3. Or, when the session ends, click **Save session** on the Session complete card. {@card.saveSession}
 4. Or, in the planner, click **Save session**. {@planner.saveSession}
 
