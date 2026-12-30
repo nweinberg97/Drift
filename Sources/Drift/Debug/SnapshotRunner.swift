@@ -744,6 +744,21 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
         await render(home, name: "86b-breaks-home-dark", dark: true)
     }
 
+    /// The embers on the store backdrop: the same 70 every time, scattered low on a 1440x900 canvas.
+    private static let storeEmbers: [(x: Double, y: Double, r: Double, a: Double)] = {
+        var seed: UInt64 = 0x7E3A_51C9
+        func rnd() -> Double {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(seed >> 11) / Double(UInt64(1) << 53)
+        }
+        return (0..<70).map { _ in
+            let x = rnd() * 1_440
+            let y = 900 * (0.35 + 0.65 * pow(rnd(), 0.6))
+            let r = 1.0 + rnd() * 2.2
+            return (x: x, y: y, r: r, a: 0.2 + 0.6 * rnd() * (y / 900))
+        }
+    }()
+
     private func renderShot<Content: View>(name: String, headline: String, sub: String, layout: ShotLayout,
                                            @ViewBuilder content: () -> Content) async {
         let cream = Color(red: 0.96, green: 0.93, blue: 0.90)
@@ -753,23 +768,16 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
             RadialGradient(colors: [Color(red: 1.0, green: 0.55, blue: 0.25).opacity(0.5),
                                     Color(red: 0.80, green: 0.28, blue: 0.10).opacity(0.16), .clear],
                            center: UnitPoint(x: 0.5, y: 1.15), startRadius: 20, endRadius: 820)
-            Canvas { ctx, size in
-                var seed: UInt64 = 0x7E3A_51C9
-                func rnd() -> Double {
-                    seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-                    return Double(seed >> 11) / Double(UInt64(1) << 53)
-                }
-                for _ in 0..<70 {
-                    let x = rnd() * size.width
-                    let y = size.height * (0.35 + 0.65 * pow(rnd(), 0.6))
-                    let r = 1.0 + rnd() * 2.2
-                    let a = 0.2 + 0.6 * rnd() * (y / size.height)
-                    let rect = CGRect(x: x - r * 4, y: y - r * 4, width: r * 8, height: r * 8)
-                    let glow = Gradient(colors: [Color(red: 1, green: 0.9, blue: 0.75).opacity(a),
-                                                 Color(red: 1, green: 0.55, blue: 0.2).opacity(a * 0.6), .clear])
-                    ctx.fill(Path(ellipseIn: rect), with: .radialGradient(glow, center: CGPoint(x: x, y: y),
-                                                                         startRadius: 0, endRadius: r * 4))
-                }
+            // Plain shapes, not Canvas: Canvas crashed the snapshot run on CI's Macs (Metal).
+            ForEach(Self.storeEmbers.indices, id: \.self) { i in
+                let e = Self.storeEmbers[i]
+                Circle()
+                    .fill(RadialGradient(colors: [Color(red: 1, green: 0.9, blue: 0.75).opacity(e.a),
+                                                  Color(red: 1, green: 0.55, blue: 0.2).opacity(e.a * 0.6), .clear],
+                                         center: .center, startRadius: 0, endRadius: e.r * 4))
+                    .frame(width: e.r * 8, height: e.r * 8)
+                    .position(x: e.x, y: e.y)
+            }
             }
             switch layout {
             case .stacked:
