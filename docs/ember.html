@@ -1406,68 +1406,77 @@
 </script>
 <script>
 /* A fireplace, off until you turn it on (browsers don't let a page play sound before a click).
-   A low fire bed and a faint hiss, then crackles that come in uneven clusters of tiny snaps, with
-   an occasional bigger pop. Everything is random in timing, pitch, loudness and side, so it never ticks.
+   Built from what a real fire is made of: a low bed, the flame's soft roar that swells and falls,
+   and the wood itself: quick crackles, runs of tiny sizzling clicks as sap boils, sharp snaps and
+   the odd deep pop. A short room echo puts it in front of you instead of inside your head.
    It steps aside when a focus sound is playing. */
-{ const b = document.getElementById('nav-fire'); let ctx, master, timer = 0, on = false, nextAt = 0;
+{ const b = document.getElementById('nav-fire'); let ctx, dry, wet, timer = 0, flick = 0, on = false, nextAt = 0, roarG;
   const R = Math.random;
-  function noise(sec, colour) {
-    const len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let l = 0, b0 = 0, b1 = 0, b2 = 0;
+  function noise(sec, colour, ch = 2) {
+    const len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(ch, len, ctx.sampleRate);
+    for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); let l = 0, b0 = 0, b1 = 0, b2 = 0;
       for (let i = 0; i < len; i++) { const w = R() * 2 - 1;
         if (colour === 'brown') { l = (l + .02 * w) / 1.02; d[i] = l * 3.4; }
-        else { b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; d[i] = (b0 + b1 + b2 + w * .05) * 1.5; } } }
+        else if (colour === 'pink') { b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; d[i] = (b0 + b1 + b2 + w * .05) * 1.5; }
+        else d[i] = w; } }
     return buf;
   }
-  function loop(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
+  const filt = (type, f, q = .7) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
+  const amp = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
-    master.connect(comp).connect(ctx.destination);
-    // the fire bed: a low rumble that breathes a little
-    const bed = loop(noise(6, 'brown')), lp = ctx.createBiquadFilter(), bg = ctx.createGain();
-    lp.type = 'lowpass'; lp.frequency.value = 240; bg.gain.value = .22; bed.connect(lp).connect(bg).connect(master);
-    const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = .11; og.gain.value = .07; o.connect(og).connect(bg.gain); o.start();
-    // a faint hiss of burning wood
-    const hiss = loop(noise(5, 'pink')), bp = ctx.createBiquadFilter(), hg = ctx.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = .6; hg.gain.value = .045; hiss.connect(bp).connect(hg).connect(master);
-    const o2 = ctx.createOscillator(), o2g = ctx.createGain(); o2.frequency.value = .37; o2g.gain.value = .02; o2.connect(o2g).connect(hg.gain); o2.start();
+    const master = amp(0), comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .002;
+    master.connect(comp).connect(ctx.destination); window.__fireMaster = master;
+    // a small room: a short, soft, decaying echo
+    const ir = ctx.createBuffer(2, Math.floor(ctx.sampleRate * .7), ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / d.length, 4) * .5; }
+    const room = ctx.createConvolver(); room.buffer = ir;
+    dry = amp(1); wet = amp(.22); dry.connect(master); wet.connect(room).connect(filt('lowpass', 5000)).connect(master);
+    // the bed and the flame's roar
+    const loop = buf => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; };
+    loop(noise(6, 'brown')).connect(filt('lowpass', 180)).connect(amp(.16)).connect(dry);
+    roarG = amp(.05); loop(noise(5, 'pink')).connect(filt('bandpass', 520, .45)).connect(filt('lowpass', 1600)).connect(roarG).connect(dry);
   }
-  // One snap: a burst of noise a few milliseconds long, rung through a narrow band so it sounds like wood, not a tap.
-  function snap(when, loud, big) {
-    const dur = big ? .02 + R() * .03 : .0015 + R() * .006, n = Math.max(8, Math.floor(ctx.sampleRate * dur));
-    const bf = ctx.createBuffer(1, n, ctx.sampleRate), d = bf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.exp(-i / n * (big ? 5 : 7));
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), g = ctx.createGain(), pan = ctx.createStereoPanner();
-    f.type = 'bandpass'; f.frequency.value = big ? 700 + R() * 900 : 1400 + R() * 4200; f.Q.value = big ? .9 : .8 + R() * 1.6;
-    hp.type = 'highpass'; hp.frequency.value = big ? 180 : 700;
-    g.gain.value = loud; pan.pan.value = (R() * 2 - 1) * .7;
-    s.buffer = bf; s.connect(f).connect(hp).connect(g).connect(pan).connect(master); s.start(when);
-    if (big) { // the body of a pop: a short low thump under it
-      const t2 = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), tg = ctx.createGain(); t2.buffer = bf;
-      lp.type = 'lowpass'; lp.frequency.value = 220; tg.gain.value = loud * .9; t2.connect(lp).connect(tg).connect(pan); t2.start(when);
-    }
+  // A click is a burst of noise a fraction of a millisecond to a few long. High-passed, not rung
+  // through a narrow band, so it's a crack and not a tap.
+  function click(when, loud, ms, hp, pan, ring) {
+    const n = Math.max(6, Math.floor(ctx.sampleRate * ms / 1000)), bf = ctx.createBuffer(1, n, ctx.sampleRate), d = bf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const s = ctx.createBufferSource(), p = ctx.createStereoPanner(), g = amp(loud); p.pan.value = pan; s.buffer = bf;
+    s.connect(filt('highpass', hp)).connect(filt('lowpass', 9500)).connect(g).connect(p);
+    if (ring) { const r = filt('bandpass', ring, 2.5), rg = amp(loud * .5); s.connect(r).connect(rg).connect(p); }
+    p.connect(dry); p.connect(wet); s.start(when);
   }
-  // Plan the next half-second of crackle ahead of time, on the audio clock, so timing is exact and uneven.
+  function knock(when, loud, pan) {   // the deep pop of a log shifting
+    const n = Math.floor(ctx.sampleRate * (.02 + R() * .03)), bf = ctx.createBuffer(1, n, ctx.sampleRate), d = bf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.exp(-i / n * 5);
+    const s = ctx.createBufferSource(), p = ctx.createStereoPanner(); p.pan.value = pan; s.buffer = bf;
+    s.connect(filt('bandpass', 260 + R() * 260, 1.4)).connect(amp(loud)).connect(p); p.connect(dry); p.connect(wet); s.start(when);
+    click(when, loud * .7, 1.5, 900, pan, 2200 + R() * 1200);
+  }
   function plan() {
-    const horizon = ctx.currentTime + .5;
+    const horizon = ctx.currentTime + .6;
     if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + .05;
     while (nextAt < horizon) {
-      const big = R() < .045;
-      if (big) snap(nextAt, .9 + R() * .7, true);
-      else { // a cluster: one to nine snaps a few milliseconds apart, mostly quiet, now and then sharp
-        const k = 1 + Math.floor(Math.pow(R(), 1.8) * 9); let t = nextAt;
-        for (let j = 0; j < k; j++) { snap(t, .25 + Math.pow(R(), 2.5) * 1.4, false); t += .004 + Math.pow(R(), 2) * .045; }
-      }
-      nextAt += -Math.log(1 - R()) * (R() < .12 ? .8 : .13);   // mostly busy, with the odd lull
+      const pan = (R() * 2 - 1) * .6, r = R();
+      if (r < .62) {          // a crackle: a few clicks tumbling over each other
+        const k = 2 + Math.floor(R() * R() * 11); let t = nextAt;
+        for (let j = 0; j < k; j++) { click(t, .25 + R() * R() * .9, .5 + R() * 2, 900 + R() * 2200, pan + (R() - .5) * .15); t += .003 + R() * R() * .03; }
+      } else if (r < .84) {   // sap sizzling: a long run of tiny clicks
+        const k = 10 + Math.floor(R() * 30), len = .3 + R() * .9;
+        for (let j = 0; j < k; j++) click(nextAt + R() * len, .07 + R() * .16, .3 + R() * .7, 2400 + R() * 2600, pan + (R() - .5) * .2);
+      } else if (r < .97) {   // a sharp snap
+        click(nextAt, .75 + R() * .35, 1 + R() * 2.5, 650, pan, 1700 + R() * 1800);
+      } else knock(nextAt, .9 + R() * .3, pan);
+      nextAt += -Math.log(1 - R()) * (R() < .1 ? .7 : .1);   // busy, with the odd lull
     }
   }
   function set(v) {
     on = v; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Stop the fire sound' : "Play the fire's crackle");
-    if (v) { if (!ctx) build(); ctx.resume(); if (!timer) { plan(); timer = setInterval(plan, 200); } }
-    if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(v ? .5 : 0, ctx.currentTime, v ? .8 : .25); }
-    if (!v && timer) { clearInterval(timer); timer = 0; }
+    if (v) { if (!ctx) build(); ctx.resume(); if (!timer) { plan(); timer = setInterval(plan, 200);
+      flick = setInterval(() => roarG.gain.setTargetAtTime(.025 + R() * .09, ctx.currentTime, .25), 350); } }
+    if (ctx) { const m = window.__fireMaster; m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(v ? .55 : 0, ctx.currentTime, v ? .8 : .25); }
+    if (!v && timer) { clearInterval(timer); clearInterval(flick); timer = flick = 0; }
   }
   b.addEventListener('click', () => set(!on));
   addEventListener('temro-sound', () => { if (on && window.temroSound && window.temroSound.playing) set(false); });
