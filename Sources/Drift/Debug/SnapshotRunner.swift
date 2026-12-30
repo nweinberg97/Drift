@@ -748,10 +748,29 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                                            @ViewBuilder content: () -> Content) async {
         let cream = Color(red: 0.96, green: 0.93, blue: 0.90)
         let canvas = ZStack(alignment: .topLeading) {
-            LinearGradient(colors: [Color(red: 0.10, green: 0.09, blue: 0.085), Color(red: 0.16, green: 0.12, blue: 0.10)],
-                           startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [Color(red: 0.95, green: 0.55, blue: 0.30).opacity(0.38), .clear],
-                           center: .bottomTrailing, startRadius: 40, endRadius: 900)
+            // The site's hearth: near-black, a glow rising from the base, a few embers.
+            Color(red: 0.047, green: 0.039, blue: 0.031)
+            RadialGradient(colors: [Color(red: 1.0, green: 0.55, blue: 0.25).opacity(0.5),
+                                    Color(red: 0.80, green: 0.28, blue: 0.10).opacity(0.16), .clear],
+                           center: UnitPoint(x: 0.5, y: 1.15), startRadius: 20, endRadius: 820)
+            Canvas { ctx, size in
+                var seed: UInt64 = 0x7E3A_51C9
+                func rnd() -> Double {
+                    seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+                    return Double(seed >> 11) / Double(UInt64(1) << 53)
+                }
+                for _ in 0..<70 {
+                    let x = rnd() * size.width
+                    let y = size.height * (0.35 + 0.65 * pow(rnd(), 0.6))
+                    let r = 1.0 + rnd() * 2.2
+                    let a = 0.2 + 0.6 * rnd() * (y / size.height)
+                    let rect = CGRect(x: x - r * 4, y: y - r * 4, width: r * 8, height: r * 8)
+                    let glow = Gradient(colors: [Color(red: 1, green: 0.9, blue: 0.75).opacity(a),
+                                                 Color(red: 1, green: 0.55, blue: 0.2).opacity(a * 0.6), .clear])
+                    ctx.fill(Path(ellipseIn: rect), with: .radialGradient(glow, center: CGPoint(x: x, y: y),
+                                                                         startRadius: 0, endRadius: r * 4))
+                }
+            }
             switch layout {
             case .stacked:
                 VStack(spacing: 14) {

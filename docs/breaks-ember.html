@@ -398,7 +398,25 @@ function figureSVG(p, col) {
       ${limb(p.hipr, p.kr, p.fr, 8, 1)}${limb(p.sr, p.er, p.hr, 6.5, 1)}
     </g><circle cx="${p.head[0]}" cy="${p.head[1]}" r="9.5" fill="${col}"/></svg>`;
 }
-/* Breathing: the circle follows each pattern's own tempo. */
+/* Breathing, in embers: a cloud of embers that gathers and glows as you breathe in,
+   and loosens and dims as you breathe out. The same seeds every frame, so it's calm. */
+const EMB = Array.from({ length: 84 }, (_, i) => { const a = i * 2.39996, d = Math.sqrt((i + .5) / 84);
+  return { a, d, sz: .9 + ((i * 37) % 17) / 10, ph: (i * 1.7) % 6.28, sp: .4 + ((i * 13) % 7) / 10 }; });
+function emberCloud(cx, cy, r, s, t) {
+  const hot = .35 + .65 * s;
+  let out = `<defs><radialGradient id="eg"><stop offset="0" stop-color="#fff3e0"/><stop offset=".3" stop-color="#ffb066"/><stop offset=".65" stop-color="#e8622a" stop-opacity=".55"/><stop offset="1" stop-color="#a0300c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="eh"><stop offset="0" stop-color="#ff9a50" stop-opacity="${.45 * hot}"/><stop offset="1" stop-color="#ff9a50" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r * 1.35}" fill="url(#eh)"/>`;
+  for (const e of EMB) {
+    const a = e.a + t * .12 * e.sp * (1.2 - s), wob = 1 + .06 * Math.sin(t * 1.3 + e.ph);
+    const d = e.d * r * wob, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+    const fl = .65 + .35 * Math.sin(t * (3 + e.sp * 4) + e.ph);
+    const rr = e.sz * (1.6 + 1.6 * s) * (1.15 - .4 * e.d);
+    out += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}" fill="url(#eg)" opacity="${(fl * (.45 + .55 * hot) * (1 - .35 * e.d)).toFixed(3)}"/>`;
+  }
+  return out;
+}
+/* Breathing: the cloud follows each pattern's own tempo. */
 function breathFig(c, ci, prev, col, t) {
   const f = Math.min(1, ci / c.secs), k = c.pose;
   let s = 0, side = '', hum = false;
@@ -415,10 +433,10 @@ function breathFig(c, ci, prev, col, t) {
   const nose = (k === 'inL' || k === 'inR' || k === 'outL' || k === 'outR' || k === 'holdN')
     ? `<g transform="translate(50 116)"><path d="M-14 0 q14 -14 28 0" fill="none" stroke="${col}" stroke-width="2.5" stroke-opacity=".5"/><circle cx="-7" cy="2" r="4" fill="${col}" fill-opacity="${side === 'L' ? 1 : .2}"/><circle cx="7" cy="2" r="4" fill="${col}" fill-opacity="${side === 'R' ? 1 : .2}"/></g>`
     : '';
-  return `<svg viewBox="0 0 100 130" aria-hidden="true">${waves}<circle cx="50" cy="56" r="44" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2"/><circle cx="50" cy="56" r="${r}" fill="${col}" fill-opacity=".85"/>${nose}</svg>`;
+  return `<svg viewBox="0 0 100 130" aria-hidden="true">${waves}<circle cx="50" cy="56" r="44" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width="1.5"/>${emberCloud(50, 56, r, s, t)}${nose}</svg>`;
 }
 function breathSVG(scale, col) {
-  return `<svg viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="65" r="44" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2"/><circle cx="50" cy="65" r="${14 + 30 * scale}" fill="${col}" fill-opacity=".85"/></svg>`;
+  return `<svg viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="65" r="44" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width="1.5"/>${emberCloud(50, 65, 14 + 30 * scale, scale, performance.now() / 1000)}</svg>`;
 }
 
 /* Visuals for breaks that aren't a standing figure. ctx: { c, ci, i, cues, col, t } */
