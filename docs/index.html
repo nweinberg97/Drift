@@ -11,11 +11,10 @@
 <meta property="og:description" content="A quiet focus timer for your Mac. Press ⌥ Space, write the task and the time, keep working.">
 <meta property="og:image" content="icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
-<script>try { if (localStorage.getItem('temro-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
 <link rel="apple-touch-icon" href="icon.png">
 <style>
   :root {
-    --night: #171513;
+    --night: #0c0a08;
     --hearth-bg: #0c0a08;
     --coal: #201D1B;
     --ash: #2B2825;
@@ -114,9 +113,19 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; font: 600 17px var(--display); text-decoration: none; letter-spacing: -0.01em; }
   .brand img { width: 28px; height: 28px; }
-  nav ul { display: flex; gap: 28px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 15px; color: var(--muted); }
-  nav ul a { text-decoration: none; }
-  nav ul a:hover { color: var(--cream); }
+  nav .nav-get { margin-left: auto; text-decoration: none; font-size: 15px; }
+  .nav-menu { all: unset; box-sizing: border-box; cursor: pointer; width: 40px; height: 40px; margin-left: 10px; border-radius: 50%; display: grid; place-content: center; gap: 5px; }
+  .nav-menu span { display: block; width: 18px; height: 1.6px; border-radius: 2px; background: var(--cream); transition: transform .25s; }
+  .nav-menu:hover { background: rgba(var(--ink-w), .07); }
+  .nav-menu:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  .nav-menu[aria-expanded=true] span:first-child { transform: translateY(3.3px) rotate(45deg); }
+  .nav-menu[aria-expanded=true] span:last-child { transform: translateY(-3.3px) rotate(-45deg); }
+  nav ul { position: absolute; top: 70px; right: 24px; list-style: none; margin: 0; padding: 8px; min-width: 200px; border-radius: 14px; font-size: 15px;
+    background: rgba(24,21,18,.9); backdrop-filter: blur(18px); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  nav ul.open { opacity: 1; transform: none; pointer-events: auto; }
+  nav ul a { display: block; padding: 10px 14px; border-radius: 9px; text-decoration: none; color: var(--muted); }
+  nav ul a:hover { color: var(--cream); background: rgba(var(--ink-w), .06); }
   .theme-btn { all: unset; box-sizing: border-box; cursor: pointer; width: 32px; height: 32px; margin-left: 18px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--faint); transition: color .2s, background .2s; }
   .theme-btn:hover { color: var(--cream); background: rgba(var(--ink-w), 0.06); }
   .theme-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
@@ -130,24 +139,23 @@
   /* ---------- Hero ---------- */
   .hero {
     position: relative;
-    min-height: 100vh;
+    min-height: 86vh;
     display: grid; place-items: center;
-    padding: 96px 24px 64px;
+    padding: 112px 24px 72px;
     text-align: center;
     isolation: isolate;
   }
-  .hero { background: var(--hearth-bg); }
-  /* The dark hearth band eases into the page below it. */
-  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; z-index: -1; pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--night)); }
+
   .hero-in { width: min(980px, 100%); position: relative; }
   .hero h1 { font: 680 clamp(48px, 7.4vw, 96px)/1.02 var(--display); letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
   /* The hearth: warm light low on the horizon, breathing slowly, embers rising. */
   canvas.hearth, .cl-env { z-index: -1; pointer-events: none; }
   canvas.hearth { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hearth-glow { position: absolute; z-index: -2; pointer-events: none; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: 0;
-    background: radial-gradient(90% 72% at 50% var(--low), rgba(246,170,116,.8), rgba(222,138,88,.46) 16%, rgba(201,119,74,.22) 36%, rgba(201,119,74,.09) 56%, rgba(201,119,74,.03) 72%, transparent 88%);
-    animation: hearth 4s cubic-bezier(.37,0,.63,1) infinite alternate; opacity: .8; }
+  /* The glow runs on past its section and fades out, so there's never an edge. */
+  .hearth-glow { position: absolute; z-index: -2; pointer-events: none; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: -20vh;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20vh), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20vh), transparent);
+    background: radial-gradient(90% 72% at 50% var(--low), rgba(255,150,70,.85), rgba(240,104,40,.5) 15%, rgba(206,72,24,.24) 34%, rgba(160,52,18,.1) 54%, rgba(120,40,14,.04) 72%, transparent 88%);
+    animation: hearth 4s cubic-bezier(.37,0,.63,1) infinite alternate; opacity: .68; }
   @keyframes hearth { to { opacity: 1; } }
   :root[data-theme=light] .hearth-glow { background: radial-gradient(70% 60% at 50% var(--low), rgba(196,98,47,.34), rgba(196,98,47,.12) 40%, transparent 78%); }
   .sw-controls .stp { display: inline-flex; align-items: center; gap: 9px; padding: 0 7px; border-radius: 6px; background: rgba(var(--ink-c), .07); }
@@ -181,7 +189,23 @@
 
   /* ---------- Demo ---------- */
   .demo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; margin-top: 56px; align-items: start; }
-  .scene-cover { position: absolute; inset: 0; background: var(--cover); opacity: 0; pointer-events: none; z-index: 5; }
+  .ww { position: absolute; inset: 0; overflow: hidden; user-select: none;
+    background: radial-gradient(70% 55% at 78% 105%, rgba(247,150,90,.45), rgba(220,100,50,.18) 38%, transparent 70%), var(--desk); }
+  .ww-bar { position: absolute; inset: 0 0 auto 0; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+    font-size: 12.5px; color: rgba(var(--ink-c), .8); background: var(--menubar); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(var(--ink-w), .05); }
+  .ww-bar .l, .ww-bar .r { display: flex; gap: 16px; align-items: center; } .ww-bar b { color: var(--cream); font-weight: 600; }
+  .ww-mb { display: flex; color: var(--cream); }
+  .ww-win { position: absolute; left: 6%; top: 13%; width: 56%; height: 76%; background: var(--window); border-radius: 12px; border: 1px solid rgba(var(--ink-w), .07);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); overflow: hidden; }
+  .ww-win .bar { height: 30px; display: flex; gap: 7px; align-items: center; padding: 0 12px; border-bottom: 1px solid rgba(var(--ink-w), .05); }
+  .ww-win .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--ink-w), .13); }
+  .ww-win .doc { padding: 24px 32px; display: grid; gap: 12px; } .ww-win .doc i { display: block; height: 8px; border-radius: 4px; background: rgba(var(--ink-c), .1); }
+  .ww-win .doc i.h { height: 14px; width: 55%; background: rgba(var(--ink-c), .2); margin-bottom: 8px; }
+  .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+  .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
+  .ww-shot.mid { top: 14%; left: 50%; transform: translate(-50%, -6px); }
+  .ww-shot.on { opacity: 1; transform: none; } .ww-shot.mid.on { transform: translateX(-50%); }
+  @media (prefers-reduced-motion: reduce) { .ww-shot { transition: none; } }
   .stage-wrap {
     position: relative; width: 100%; aspect-ratio: 800 / 500;
     border-radius: 18px; overflow: hidden;
@@ -847,12 +871,12 @@
   .bk-note code { font: 13px var(--mono); color: var(--muted); background: var(--ash); padding: 1px 6px; border-radius: 5px; }
 
   /* pricing */
-  .price-card { margin-top: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 48px; border-radius: 24px; border: 1px solid rgba(242,163,110,.25);
+  .price-card { margin: 0 auto; max-width: 760px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 36px; align-items: center; padding: 32px 36px; border-radius: 22px; border: 1px solid rgba(242,163,110,.25);
     background: radial-gradient(60% 80% at 100% 0%, rgba(242,163,110,.14), transparent 70%), var(--coal); }
   .price-card .tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--on-ember); background: var(--ember); border-radius: 999px; padding: 4px 11px; margin-bottom: 18px; }
-  .price-card h2 { margin: 0; }
+  .price-card h2 { margin: 0; font-size: clamp(28px, 3.2vw, 36px) !important; }
   .pc-price { display: flex; align-items: baseline; gap: 12px; }
-  .pc-price b { font: 700 64px/1 var(--display); letter-spacing: -.03em; }
+  .pc-price b { font: 700 48px/1 var(--display); letter-spacing: -.03em; }
   .pc-price span { color: var(--muted); }
   .pc-after { margin: 14px 0 0; color: var(--cream); }
   .pc-after b { font-variant-numeric: tabular-nums; }
@@ -870,7 +894,7 @@
     button.phrase { flex-direction: column; gap: 2px; }
     button.phrase span { text-align: left; max-width: none; }
   }
-  @media (max-width: 600px) { .nav-get { display: none; } .bk-stage { padding: 32px 14px 18px; } }
+  @media (max-width: 600px) { .bk-stage { padding: 32px 14px 18px; } }
 
   /* try, v3.1 */
   .try3 { text-align: left; }
@@ -946,7 +970,7 @@
   .final .final-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   /* Waitlist in the hero */
-  .hero-wl-box { width: min(480px, 100%); margin: 56px auto 0; }
+  .hero-wl-box { width: min(480px, 100%); margin: 44px auto 0; }
   .hero-wl-box h3 { margin: 0; font: 650 22px/1.2 var(--display); letter-spacing: -.01em; color: var(--cream); }
   .hero-wl-box .hw-sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
   .hero-wl-box .wl { margin-top: 18px; text-align: left; }
@@ -959,7 +983,7 @@
   main > section.install { padding-top: 40px !important; position: relative; }
   main > section.install::before { content: ""; position: absolute; inset: -80px -30vw 0; background: radial-gradient(42% 46% at 50% 30%, rgba(242,163,110,.14), transparent 70%); pointer-events: none; z-index: -1; }
   main > section#pricing { padding-top: 8px !important; }
-  #pricing { padding-top: 120px; }
+  #pricing { padding-top: 120px; position: relative; z-index: 1; }
   #pricing .price-card { text-align: left; animation: pcbob 5.2s cubic-bezier(.37,0,.63,1) infinite; will-change: transform; }
   @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 30px 60px -40px rgba(242,163,110,.25); } 50% { transform: translateY(-6px); box-shadow: 0 42px 80px -40px rgba(242,163,110,.4); } }
   @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
@@ -989,9 +1013,9 @@
   /* The ending is its own scene: a full-height hearth band, edge to edge. */
   #install { padding-top: 0; margin-top: 152px; position: relative; }
   #install::before { content: ""; position: absolute; z-index: -3; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; bottom: 0;
-    background: linear-gradient(to bottom, var(--night), var(--hearth-bg) 160px); }
+    background: none; }
   :root[data-theme=light] #install::before { background: linear-gradient(to bottom, var(--night), color-mix(in srgb, var(--night) 92%, #c8a48a)); }
-  .closing { min-height: 100vh; justify-content: center; padding: 120px 0 140px !important; }
+  .closing { min-height: 92vh; justify-content: flex-end; padding: 160px 0 22vh !important; }
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
@@ -1177,53 +1201,31 @@
 </ul><button type="button" id="sbx-hide">Things to try</button></aside>
 <nav>
   <a class="brand" href="#top"><img src="icon.png" alt="">Temro</a>
-  <ul>
+  <a class="nav-get" href="#waitlist">Join the waitlist</a>
+  <button type="button" class="nav-menu" id="nav-menu" aria-expanded="false" aria-controls="nav-list" aria-label="Menu"><span></span><span></span></button>
+  <ul id="nav-list">
     <li><a href="#features">How it works</a></li>
     <li><a href="#try">Try it</a></li>
     <li><a href="#breaks">Breaks</a></li>
     <li><a href="#sounds">Sounds</a></li>
     <li><a href="#help">Help</a></li>
     <li><a href="#pricing">Pricing</a></li>
-    <li><a class="nav-get" href="#waitlist">Join the waitlist</a></li>
   </ul>
-  <button type="button" class="theme-btn" id="theme-btn" aria-label="Use light appearance" title="Light">
-    <svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg>
-    <svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 12.6A6.6 6.6 0 0 1 7.4 3.8a6.6 6.6 0 1 0 8.8 8.8z"/></svg>
-  </button>
 </nav>
-<script>
-/* Dark is the default. The switch flips to the light version and remembers
-   it; the page, the app pictures and the break demos all follow. */
-(() => {
-  const root = document.documentElement, btn = document.getElementById('theme-btn');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  const current = () => root.dataset.theme === 'light' ? 'light' : 'dark';
-  function show(t) {
-    btn.setAttribute('aria-label', t === 'light' ? 'Use dark appearance' : 'Use light appearance');
-    btn.title = t === 'light' ? 'Dark' : 'Light';
-    if (meta) meta.content = t === 'light' ? '#F4F0EA' : '#171513';
-  }
-  function apply(t) {
-    if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
-    show(t);
-    try { localStorage.setItem('temro-theme', t); } catch (e) {}
-    document.querySelectorAll('iframe').forEach(f => { try { f.contentWindow.postMessage({ type: 'temro-theme', theme: t }, '*'); } catch (e) {} });
-    window.dispatchEvent(new CustomEvent('temro-theme', { detail: t }));
-  }
-  show(current());
-  btn.addEventListener('click', () => {
-    const next = current() === 'light' ? 'dark' : 'light';
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(() => apply(next)); else apply(next);
-  });
-})();
-</script>
 
+<script>
+{ const b = document.getElementById('nav-menu'), l = document.getElementById('nav-list');
+  const set = o => { b.setAttribute('aria-expanded', o); l.classList.toggle('open', o); };
+  b.addEventListener('click', e => { e.stopPropagation(); set(!l.classList.contains('open')); });
+  l.addEventListener('click', () => set(false));
+  document.addEventListener('click', e => { if (!l.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
+</script>
 <header class="hero" id="top">
   <canvas class="hearth" id="hero-hearth" aria-hidden="true"></canvas>
   <div class="hero-in">
     <h1>Work in calm,<br>timed blocks.</h1>
-    <p class="lede">One thing at a time, the clock kept for you, and a real break before you burn out.</p>
+    <p class="lede">One thing at a time. Temro keeps track of the time and eases you into a short break between blocks.</p>
     <div class="actions">
       <a class="btn btn-ember" href="#waitlist">Join the waitlist</a>
       <a class="btn btn-ghost" href="#features">See how it works</a>
@@ -1240,123 +1242,21 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" style="position: relative; z-index: 1;">
 
 
 
 
   <section id="features">
     <h2>Watch it work.</h2>
-    <p class="sub">Temro lives in the corner of your screen and stays out of the way. It plays through on its own. Click a feature to watch it, then try it yourself.</p>
+    <p class="sub">Temro lives in the corner of your screen and stays out of the way. It runs on its own. Click a feature to watch it, then try it yourself.</p>
 
     <div class="demo">
       <div class="stage-wrap" id="stage-wrap">
-        <div class="scene-cover" id="scene-cover" aria-hidden="true"></div>
-        <div class="screen" id="screen" aria-hidden="true">
-          <div class="s-menubar">
-            <div class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Insert</span><span>Format</span><span>View</span></div>
-            <div class="r">
-              <span class="s-mb" id="s-mb">
-                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".4"/><path id="s-wedge" fill="currentColor" d="M8 8 L8 2 A6 6 0 1 1 2.6 10.6 Z"/></svg>
-                <span class="s-mb-time" id="s-mb-time">19:58</span>
-              </span>
-              <span id="s-clock">Fri 9:41 AM</span>
-            </div>
-          </div>
-
-          <div class="s-window">
-            <div class="bar"><i></i><i></i><i></i></div>
-            <div class="doc">
-              <i class="h"></i>
-              <i style="width:92%"></i><i style="width:86%"></i><i style="width:95%"></i><i style="width:60%"></i>
-              <i style="width:0;height:6px;background:none"></i>
-              <i style="width:90%"></i><i style="width:82%"></i><i style="width:74%"></i>
-              <i class="c"></i>
-            </div>
-          </div>
-
-          <div class="s-widget hidden" id="sw" data-run="1">
-            <div class="sw-card" id="sw-card"></div>
-            <div class="sw-prompt"><div><div class="in">
-              <div class="pt"><svg viewBox="0 0 12 12"><rect x="1.5" y="2.3" width="9" height="8.2" rx="1.6"/><path d="M1.5 5h9M4 1v2.4M8 1v2.4"/></svg><span><span id="pr-name">Deep work</span> starts now</span></div>
-              <div class="ps" id="pr-sub">9:00–10:30 AM · starts by itself in 0:58</div>
-              <div class="pb"><span class="pri" id="pr-start">Start</span><span>In 5 min</span><span>Skip today</span></div>
-            </div></div></div>
-            <div class="sw-idle">
-              <div class="top"><span class="sw-dot"></span><span class="q">What are you working on?</span><kbd>⌥ Space</kbd></div>
-              <div class="go" id="sw-go"><span>5m</span><span>15m</span><span class="st">25m</span><span>45m</span><span>1h</span><span class="more" title="Any length"><svg viewBox="0 0 12 12" width="11" height="11"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 6V2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
-              <div class="go kinds"><span>Pomodoro</span><span>Session</span><span>Routine</span></div>
-            </div>
-            <div class="sw-row">
-              <span class="sw-dot"></span>
-              <span class="sw-name" id="sw-name"></span>
-              <span class="sw-time num" id="sw-time">45:00</span>
-              <span class="sw-chip" id="sw-chip">
-                <svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-              </span>
-              <span class="sw-btn"><svg viewBox="0 0 10 10"><path d="M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z"/></svg></span>
-            </div>
-            <div class="sw-seg" id="sw-seg"></div>
-            <div class="sw-next" id="sw-next"><svg viewBox="0 0 12 12"><rect x="1.5" y="2.3" width="9" height="8.2" rx="1.6"/><path d="M1.5 5h9M4 1v2.4M8 1v2.4"/></svg>Next <b id="nx-name">Deep work</b> <span id="nx-time">at 9:00 AM</span></div>
-            <div class="sw-exp"><div>
-              <div class="sw-progress"><i id="sw-prog"></i></div>
-              <div class="sw-sess" id="sw-sess"></div>
-              <div class="sw-controls" id="sw-ctrls"><span class="stp"><span id="c-minus">−</span><span class="stp-v">5 min ⌄</span><span id="c-plus">+</span></span><span class="acc">Adjust time…</span><span class="sp"></span></div>
-              <div class="sw-tray" id="sw-tray"></div>
-              <div class="sw-today" id="sw-today"></div>
-              <div class="sw-foot"><span class="add" id="c-add">+ New timer</span><span class="cal" title="Plan"><svg viewBox="0 0 12 12"><rect x="1.5" y="2.3" width="9" height="8.2" rx="1.6"/><path d="M1.5 5h9M4 1v2.4M8 1v2.4"/></svg></span><span class="sp"></span><span class="snd"><svg viewBox="0 0 12 12"><path d="M2 8V6.5a4 4 0 0 1 8 0V8"/><rect x="1.5" y="7" width="2.2" height="3.3" rx=".8"/><rect x="8.3" y="7" width="2.2" height="3.3" rx=".8"/></svg>Off</span><span class="hide">Hide <kbd>⌥T</kbd></span></div>
-            </div></div>
-            <div class="sw-dialbox"><div><div class="in">
-              <div class="hd"><b id="dl-name">Draft proposal</b><span>drag, scroll or arrows</span></div>
-              <div class="sw-ring" id="sw-ring"><svg viewBox="0 0 200 200" id="dl-svg"></svg><div class="v"><b id="dl-val">20:00</b><span>Turn to adjust</span></div></div>
-              <div class="sw-presets" id="dl-presets"><span>5m</span><span>10m</span><span>15m</span><span>20m</span><span>25m</span><span>30m</span><span>45m</span><span>1h</span><span>2h</span></div>
-            </div></div></div>
-            <div class="sw-blockbox"><div><div class="in">
-              <div class="lbx" id="be-lb">EDIT ROUTINE</div>
-              <div class="nm" id="be-nm">Deep work</div>
-              <div class="rg"><b><span class="tm" id="be-s">9:00</span>–<span class="tm" id="be-e">10:30 AM</span></b><span id="be-len">1h 30m</span></div>
-              <div class="sw-tl" id="be-tl"></div>
-              <div class="er"><em>Start</em><span>−5</span><span>−1</span><span>+1</span><span>+5</span></div>
-              <div class="er" id="be-rep"></div>
-              <div class="er" id="be-days"></div>
-              <div class="hint" id="be-hint">Drag either end to resize and the middle to move it. Steps of 1, 5 or 10 minutes; click a time to type it.</div>
-              <div class="ft" id="be-ft"></div>
-            </div></div></div>
-          </div>
-          <div class="waves" id="waves"><i></i><i></i><i></i><i></i><i></i><span>Rain</span></div>
-
-          <div class="s-composer" id="sc">
-            <div class="sc-in">
-              <span class="ed"></span>
-              <span class="sc-tx"><span class="sc-text" id="sc-text" data-ph="What are you working on?"></span><span class="sc-caret"></span><span class="ghost sc-ghost" id="sc-ghost"></span></span>
-              <span class="sc-mic"><svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2.5"/></svg></span>
-              <span class="sc-x"><svg viewBox="0 0 10 10"><path d="M1.5 2.6L2.6 1.5 5 3.9l2.4-2.4 1.1 1.1L6.1 5l2.4 2.4-1.1 1.1L5 6.1 2.6 8.5 1.5 7.4 3.9 5z"/></svg></span>
-            </div>
-            <div class="sc-pre" id="sc-pre"></div>
-            <div class="sc-steps" id="sc-steps" hidden></div>
-            <div class="sc-when" id="sc-when" hidden></div>
-            <div class="sc-chips" id="sc-chips"><span>5m</span><span>10m</span><span>15m</span><span>25m</span><span>45m</span><span>1h</span><span>Pomodoro</span><em>esc or click outside to close</em></div>
-          </div>
-
-          <div class="s-menu" id="s-menu">
-            <div><span class="chk"></span><span id="m-name">Code review</span><b>19:50</b></div>
-            <div class="sep"></div>
-            <div><span class="chk"></span>New Timer…<b class="k">⌥Space</b></div>
-            <div class="mchips"><span>5m</span><span>10m</span><span>15m</span><span>25m</span><span>45m</span><span>1h</span></div>
-            <div class="mgrid"><span id="m-plan">Plan work session</span><span>New routine</span><span>Pomodoro</span><span>Voice</span></div>
-            <div class="ind" id="m-more">Saved Sessions<b class="k">›</b></div>
-            <div class="sep"></div>
-            <div id="m-focus"><span class="chk"></span>Focus Sound: <span id="m-fs">Off</span><b class="k">›</b></div>
-            <div class="sep"></div>
-            <div><span class="chk"></span>Hide Widget<b class="k">⌥T</b></div>
-            <div><span class="chk"></span>Settings…<b class="k">⌘,</b></div>
-          </div>
-          <div class="s-menu s-sub" id="s-sub"></div>
-          <div class="s-menu s-ctx" id="s-ctx"></div>
-
-          <div class="s-note" id="s-note"><img src="icon.png" alt=""><div><b id="note-t">Time’s up: Reply to emails</b><span id="note-b">25 minutes complete.</span></div></div>
-          <div class="s-keys" id="s-keys"></div>
-          <div class="s-cursor" id="cursor"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M2 2v19l5-4.5 3.5 7.5 3-1.4-3.4-7.3H17z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+        <div class="ww" id="ww" aria-hidden="true">
+          <div class="ww-bar"><span class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></span><span class="r"><span class="ww-mb"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg></span><span>Fri 9:41 AM</span></span></div>
+          <div class="ww-win"><div class="bar"><i></i><i></i><i></i></div><div class="doc"><i class="h"></i><i style="width:92%"></i><i style="width:86%"></i><i style="width:95%"></i><i style="width:60%"></i><i style="width:0;background:none"></i><i style="width:90%"></i><i style="width:82%"></i><i style="width:74%"></i></div></div>
+          <img class="ww-shot" alt=""><img class="ww-shot" alt="">
         </div>
       </div>
 
@@ -1740,8 +1640,8 @@
       const $ = id => document.getElementById(id);
       // The app pictures match the page: dark shots on the dark page, light on light.
       // Pictures of the real app (rendered from it), dark or light to match the page.
-      const BASE = { help: 'help-answer.jpg', dial: 'help-dial.jpg', open: 'app-open.png', idle: 'app-idle.png', session: 'app-session.png', launcher: 'app-launcher.png' };
-      const IMG = k => 'shots/' + (document.documentElement.dataset.theme === 'light' ? BASE[k] : BASE[k].replace('.', '-dark.'));
+      const BASE = { help: 'help-answer.webp', dial: 'help-dial.webp', open: 'app-open.png', idle: 'app-idle.png', session: 'app-session.png', launcher: 'app-launcher.png' };
+      const IMG = k => 'shots/' + BASE[k].replace('.', '-dark.');
       const ALT = { help: 'Temro Help, showing the answer Hide the widget', open: 'The open Temro widget', dial: 'The Temro dial',
                     idle: 'The Temro widget with nothing running', session: 'A session running in the widget', launcher: 'The launcher with a session typed in' };
       const FLOWS = {
@@ -1778,7 +1678,7 @@
           { img: 'help', box: [8.6, 51.8, 28.6, 5.3], intro: true, instr: 'Click Show me on screen.', see: 'Temro shows each way, one at a time.' });
       }
       // Pictures load before they're needed, so a ring never lands on a half-loaded one.
-      Object.keys(BASE).forEach(k => ['', '-dark'].forEach(v => { const im = new Image(); im.src = 'shots/' + (v ? BASE[k].replace('.', v + '.') : BASE[k]); }));
+      Object.keys(BASE).forEach(k => { const im = new Image(); im.src = IMG(k); });
       let flow = 'start', i = 0, run = 0, started = false;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wait = (ms, r) => new Promise(ok => setTimeout(() => ok(r === run), ms));
@@ -2072,24 +1972,35 @@
     const spawn = any => ({ x: w / 2 + (Math.random() - .5) * w * (Math.random() < .6 ? .4 : .95), y: any ? h * (.08 + Math.random() * .92) : h + 8,
       r: .8 + Math.random() * 1.9, v: (16 + Math.random() * 26) * rise, sw: Math.random() * 6.3, life: any ? Math.random() * 6 : 0, max: 11 + Math.random() * 13 });
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+    // One ember, drawn once: white-hot centre, orange body, a deep red halo.
+    const SPRITE = document.createElement('canvas'); SPRITE.width = SPRITE.height = 64;
+    { const g = SPRITE.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(255,236,200,1)'); rg.addColorStop(.12, 'rgba(255,178,92,1)'); rg.addColorStop(.26, 'rgba(250,112,40,.75)');
+      rg.addColorStop(.5, 'rgba(210,64,20,.22)'); rg.addColorStop(1, 'rgba(160,40,10,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); }
     function draw(t) {
       const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
       cx.clearRect(0, 0, w, h);
       if (!P.length) for (let n = 0; n < (opts.count || 90); n++) P.push(spawn(true));
+      // Each ember: a hot core in a soft orange halo, flickering as it cools.
+      cx.globalCompositeOperation = 'lighter';
       P.forEach((p, n) => {
         p.life += dt; p.y -= p.v * dt; p.sw += dt * .8; p.x += Math.sin(p.sw) * 9 * dt;
-        if (p.life > p.max || p.y < -10) P[n] = spawn(false);
-        cx.globalAlpha = Math.max(0, Math.sin(Math.PI * Math.min(1, p.life / p.max)) * .8);
-        cx.fillStyle = rgba(p.r > 2 ? col.b : col.a, 1);
-        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+        if (p.life > p.max || p.y < -10) { P[n] = spawn(false); return; }
+        const k = p.life / p.max, fl = .72 + .28 * Math.sin(t / 1000 * (5 + p.r * 2) + p.sw * 3);
+        cx.globalAlpha = Math.max(0, Math.sin(Math.PI * Math.min(1, k)) * fl);
+        const d = p.r * 7 * (1 - .35 * k);
+        cx.drawImage(SPRITE, p.x - d / 2, p.y - d / 2, d, d);
       });
+      cx.globalCompositeOperation = 'source-over';
       cx.globalAlpha = 1;
       if (on && !still) requestAnimationFrame(draw);
     }
     // The glow is its own layer: a fixed gradient that only fades brighter and
     // softer on the breath, so no bands ever move across the page.
     const glow = document.createElement('div');
-    glow.className = 'hearth-glow'; glow.style.setProperty('--low', ((opts.low ?? 1.08) * 100) + '%');
+    glow.className = 'hearth-glow';
+    const place = () => glow.style.setProperty('--low', Math.round((opts.low ?? 1.08) * cv.getBoundingClientRect().height) + 'px');
+    place(); addEventListener('resize', place);
     cv.after(glow);
     read(); window.addEventListener('temro-theme', () => { read(); if (still) draw(1000); });
     new IntersectionObserver(es => {
@@ -2098,8 +2009,8 @@
     }).observe(cv);
     addEventListener('resize', () => { size(); if (still) draw(1000); });
   };
-  window.temroHearth($('hero-hearth'), { low: 0.94, rise: 1.25, count: 110 });
-  window.temroHearth($('cl-embers'), { low: 1.0, rise: 1.7, count: 170 });
+  window.temroHearth($('hero-hearth'), { low: 1.04, rise: 1.25, count: 110 });
+  window.temroHearth($('cl-embers'), { low: 1.04, rise: 1.7, count: 170 });
 
   /* ---------------- What the launcher understands (shared by the demo and Try it) ---------------- */
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2375,636 +2286,56 @@
   // "Deleted “Deep work” · Undo", for a few seconds after deleting.
   const undoHTML = (name, tag) => `<div class="cd undo" role="status"><span>Deleted <b>“${esc(name)}”</b></span><div class="bt"><${tag} data-a="restore"${tag === 'button' ? ' type="button"' : ''}>Undo</${tag}></div></div>`;
 
-  /* ---------------- Stage scaling ---------------- */
-  const wrap = $('stage-wrap'), screen = $('screen');
-  let scale = 1;
-  const fit = () => { scale = wrap.clientWidth / 800; screen.style.transform = `scale(${scale})`; };
-  new ResizeObserver(fit).observe(wrap); fit();
-
-  /* ---------------- Demo engine ---------------- */
-  const sw = $('sw'), swName = $('sw-name'), swTime = $('sw-time'), swChip = $('sw-chip'), swTray = $('sw-tray'), swProg = $('sw-prog');
-  const swCard = $('sw-card'), swSeg = $('sw-seg'), swSess = $('sw-sess'), swCtrls = $('sw-ctrls'), CTRL_DEFAULT = swCtrls.innerHTML;
-  const sc = $('sc'), scText = $('sc-text'), scPre = $('sc-pre'), scGhost = $('sc-ghost'), scSteps = $('sc-steps'), scWhen = $('sc-when'), scChips = $('sc-chips');
-  const keys = $('s-keys'), cursor = $('cursor'), menu = $('s-menu'), sub = $('s-sub'), ctxm = $('s-ctx'), mb = $('s-mb'), mbTime = $('s-mb-time'), note = $('s-note'), waves = $('waves');
-  const CANCEL = Symbol('cancel');
-  let run = 0;
-  // The demo's own clock (minutes since midnight, weekday), shown in its menu bar.
-  let stage = { now: 581, dow: 5 };
-  function setClock(dow, now) { stage = { now, dow }; $('s-clock').textContent = `${DAYN[dow]} ${fmtT(now)}`; }
-
-  // Widget model, counts down in real seconds (or faster when asked).
-  const W = { remaining: 2700, total: 2700, speed: 1, timer: 0 };
-  function setTime(sec, bump) {
-    W.remaining = sec;
-    swTime.textContent = clockText(sec);
-    mbTime.textContent = clockText(sec);
-    swProg.style.width = (100 * (1 - sec / W.total)).toFixed(1) + '%';
-    const n = $('ss-now'); if (n) n.textContent = clockText(sec);
-    const seg = swSeg.querySelector('i.now'); if (seg) seg.style.setProperty('--p', (100 * (1 - sec / W.total)).toFixed(1) + '%');
-    if (bump) { swTime.classList.remove('bump'); void swTime.offsetWidth; swTime.classList.add('bump'); }
-  }
-  function startClock(total, remaining = total, speed = 1) {
-    clearInterval(W.timer);
-    W.total = total; W.speed = speed; setTime(remaining);
-    W.timer = setInterval(() => {
-      const next = Math.max(0, W.remaining - Math.max(1, speed / 10));
-      setTime(next);
-      if (next <= 0) clearInterval(W.timer);
-    }, speed > 1 ? 100 : 1000);
-  }
-  const stopClock = () => clearInterval(W.timer);
-
-  function guard(id) { if (id !== run) throw CANCEL; }
-  const wait = (ms, id) => new Promise((res, rej) => setTimeout(() => (id !== run ? rej(CANCEL) : res()), reduce ? Math.min(ms, 60) : ms));
-
-  async function typeInto(el, text, id, speed = 70) {
-    for (const ch of text) { el.textContent += ch; await wait(speed + Math.random() * 40, id); }
-  }
-  async function pressKeys(list, id, hold = 700) {
-    keys.innerHTML = list.map(k => `<kbd>${k}</kbd>`).join('');
-    await wait(260, id);
-    keys.querySelectorAll('kbd').forEach(k => k.classList.add('down'));
-    await wait(hold, id);
-    keys.innerHTML = '';
-  }
-  function cursorTo(el, id, dx = 0, dy = 0) {
-    const s = screen.getBoundingClientRect(), r = el.getBoundingClientRect();
-    cursor.style.opacity = 1;
-    cursor.style.left = ((r.left - s.left) / scale + r.width / scale / 2 + dx) + 'px';
-    cursor.style.top = ((r.top - s.top) / scale + r.height / scale / 2 + dy) + 'px';
-    return wait(800, id);
-  }
-  async function click(el, id) {
-    el.classList.add('hot'); cursor.classList.add('click');
-    await wait(160, id);
-    cursor.classList.remove('click');
-    await wait(160, id);
-    el.classList.remove('hot');
-  }
-  function chip(mode) {
-    swChip.innerHTML = typeof mode === 'number'
-      ? `+${mode}`
-      : `<svg width="9" height="9" viewBox="0 0 10 10"><path d="${mode === 'up' ? 'M1.5 6.5L5 3l3.5 3.5' : 'M1.5 3.5L5 7l3.5-3.5'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  }
-
-  function renderSc(text) {
-    const m = model(text);
-    scText.innerHTML = markedText(text, m);
-    scGhost.innerHTML = ghostHTML(text, m);
-    scPre.innerHTML = preHTML(m, stage);
-    sc.classList.toggle('long', text.length > 40);
-    scSteps.hidden = m.kind !== 'session';
-    if (m.kind === 'session') scSteps.innerHTML = stepsHTML(m.ss, stage);
-    const info = whenInfo(m);
-    scWhen.hidden = !info || sc.classList.contains('listening');
-    if (info) scWhen.innerHTML = whenHTML(info, stage, 'span');
-    scChips.hidden = !(m.kind === 'empty' || m.ghost);
-    return m;
-  }
-  async function typeSc(text, id, from = '', speed = 70) {
-    let t = from;
-    for (const ch of text) { t += ch; renderSc(t); await wait(speed + Math.random() * 40, id); }
-    return t;
-  }
-  async function openSc(id) {
-    await pressKeys(['⌥', 'Space'], id, 380);
-    sc.classList.add('on'); renderSc('');
-    await wait(450, id);
-  }
-  async function launch(text, id) {
-    await openSc(id);
-    await typeSc(text, id);
-    await wait(800, id);
-    await pressKeys(['return'], id, 300);
-    sc.classList.remove('on');
-  }
-  function setName(name) {
-    swName.classList.remove('editing', 'add');
-    if (name) swName.textContent = name;
-    else { swName.textContent = 'Add task'; swName.classList.add('add'); }
-  }
-  const showCard = html => { swCard.innerHTML = html; };
-  function setNext(name, when) { $('nx-name').textContent = name; $('nx-time').textContent = when; sw.classList.add('has-next'); }
-
-  /* The dial, drawn into the widget */
-  const dlSvg = $('dl-svg'), dlVal = $('dl-val'), ring = $('sw-ring');
-  function drawDial(v) {
-    const m = (v % 3600) / 3600, a = m * 2 * Math.PI - Math.PI / 2, R = 76, c = 100;
-    let t = '';
-    for (let i = 0; i < 60; i++) {
-      const big = i % 5 === 0, g = i / 60 * 2 * Math.PI - Math.PI / 2, r1 = big ? 90 : 93;
-      t += `<line x1="${c + r1 * Math.cos(g)}" y1="${c + r1 * Math.sin(g)}" x2="${c + 97 * Math.cos(g)}" y2="${c + 97 * Math.sin(g)}" style="stroke:rgba(var(--ink-c),${big ? 0.45 : 0.2})" stroke-width="${big ? 1.8 : 1}"/>`;
+  /* ---------------- Watch it work: pictures of the real app, one at a time ---------------- */
+  {
+    // Each feature: one or two pictures, in the corner (the widget) or in the
+    // middle (the launcher, which opens where you are).
+    const WW = [
+      [['ww-type', 'mid', 'The launcher, with Draft proposal 45m typed'], ['ww-run', 'corner', 'The widget counting down Draft proposal']],
+      [['ww-say', 'mid', 'The launcher with spoken words: Code review for an hour and a half']],
+      [['ww-session-type', 'mid', 'The launcher with a three-block session typed'], ['ww-session', 'corner', 'The widget running a session of three blocks']],
+      [['ww-handoff', 'corner', 'The widget handing off to the next block']],
+      [['ww-plan', 'corner', 'Planning a work session on the timeline']],
+      [['ww-routine', 'mid', 'The launcher with Deep work 9 to 10:30 weekdays'], ['ww-scheduled', 'corner', 'The routine added to Today']],
+      [['ww-dial', 'corner', 'The dial, turned to 32 minutes']],
+      [['ww-pomo', 'corner', 'A Pomodoro in focus'], ['ww-break', 'corner', 'A break with a short move to do']],
+      [['ww-done', 'corner', "Time's up, with a big Done button"]],
+    ];
+    const TRY = ['Reply to emails 25m', 'voice', 'Inbox 10m, plan the day 10m, review calendar 5m', 'Code review 30m, then reply to emails 15m',
+                 'Client call at 2pm for 30m', 'Deep work 9-10:30 weekdays', '25m', 'pomodoro', 'Tea 10s'];
+    const FRAME = 3400, items = [...document.querySelectorAll('#features-list button')], shots = [...document.querySelectorAll('#ww .ww-shot')];
+    WW.flat().forEach(([f]) => { const im = new Image(); im.src = `shots/${f}.png`; });
+    let cur = 0, run = 0, top = 0, onScreen = false, prog = 0;
+    function show([f, where, alt]) {
+      const next = shots[top ^= 1], prev = shots[top ^ 1];
+      // Shown at the app's real size on this little screen (pictures are 4x), shrunk only to fit.
+      const go = () => {
+        const st = $('stage-wrap'), k = Math.min(1, st.clientHeight * (where === 'mid' ? .8 : .88) / (next.naturalHeight / 4), st.clientWidth * .94 / (next.naturalWidth / 4));
+        next.style.width = (next.naturalWidth / 4 * k) + 'px';
+        next.className = 'ww-shot ' + where + ' on'; next.alt = alt; prev.classList.remove('on');
+      };
+      if (next.getAttribute('src') === `shots/${f}.png` && next.complete) go();
+      else { next.onload = go; next.src = `shots/${f}.png`; }
     }
-    const arc = m > 0 ? `<path d="M ${c} ${c - R} A ${R} ${R} 0 ${m > 0.5 ? 1 : 0} 1 ${c + R * Math.cos(a)} ${c + R * Math.sin(a)}" fill="none" style="stroke:var(--ember)" stroke-width="10" stroke-linecap="round"/>` : '';
-    dlSvg.innerHTML = `${t}<circle cx="${c}" cy="${c}" r="${R}" fill="none" style="stroke:rgba(var(--ink-w),0.1)" stroke-width="10"/>${arc}<circle cx="${c + R * Math.cos(a)}" cy="${c + R * Math.sin(a)}" r="11" style="fill:var(--knob);stroke:var(--ember)" stroke-width="3"/>`;
-    dlVal.textContent = clockText(v);
-    const label = v % 3600 === 0 ? `${v / 3600}h` : v < 3600 ? `${v / 60}m` : '';
-    document.querySelectorAll('#dl-presets span').forEach(s => s.classList.toggle('on', s.textContent === label));
-    return a;
+    async function play(i, auto = true) {
+      const id = ++run; cur = i;
+      items.forEach((b, j) => { b.classList.toggle('active', j === i); b.querySelector('i').style.setProperty('--p', '0%'); });
+      const ft = $('feat-try'); if (ft) { ft.dataset.say = TRY[i]; ft.firstChild.textContent = TRY[i] === 'voice' ? 'Try saying it yourself ' : 'Try it yourself '; }
+      const cap = $('feat-cap'); if (cap) cap.innerHTML = items[i].querySelector('span').innerHTML;
+      const frames = WW[i], total = frames.length * FRAME, t0 = performance.now(), bar = items[i].querySelector('i');
+      cancelAnimationFrame(prog);
+      const tick = () => { bar.style.setProperty('--p', Math.min(100, (performance.now() - t0) / total * 100) + '%'); if (id === run) prog = requestAnimationFrame(tick); };
+      tick();
+      for (const fr of frames) { if (id !== run) return; show(fr); await new Promise(r => setTimeout(r, FRAME)); }
+      if (id === run && auto && onScreen && !reduce) play((i + 1) % items.length);
+    }
+    items.forEach((b, i) => b.addEventListener('click', () => play(i)));
+    new IntersectionObserver(([e]) => {
+      const was = onScreen; onScreen = e.isIntersecting;
+      if (onScreen && !was) play(cur); else if (!onScreen) run++;
+    }, { threshold: 0.25 }).observe($('stage-wrap'));
+    show(WW[0][0]);
   }
-
-  // Today's plan in the demo widget: [start minute, duration s, name, tag, repeats, editedToday]
-  const swToday = $('sw-today');
-  function renderToday(rows) {
-    if (!rows) { swToday.innerHTML = ''; return; }
-    swToday.innerHTML = `<div class="th">TODAY<span>+ Plan</span></div>` + rows.map(([s0, d, n, tag, rep, ed]) =>
-      `<div class="r"><span class="t">${fmtR(s0, d)}</span><b>${n}</b>${ed ? '<em>today</em>' : rep ? '<em>↻</em>' : ''}${tag ? `<em class="${tag.toLowerCase()}">${tag}</em>` : ''}<span class="x" aria-hidden="true">×</span></div>`).join('');
-  }
-  // The editor's timeline: 4 hours, snapping to 5 minutes.
-  const TL = { W: 308, span: 240, win: 465 };
-  const tlX = m => (m - TL.win) / TL.span * TL.W;
-  function drawTimeline(startMin, dur = 90, win = 465) {
-    TL.win = win;
-    let h = '';
-    for (let q = Math.ceil(win / 15) * 15; q <= win + TL.span; q += 15) if (q % 60) h += `<div class="qh" style="left:${tlX(q)}px"></div>`;
-    for (let hr = Math.ceil(win / 60); hr * 60 <= win + TL.span; hr++) h += `<div class="h" style="left:${tlX(hr * 60)}px"><span>${fmtT(hr * 60).replace(':00', '').replace(' ', '')}</span></div>`;
-    h += `<div class="b" id="be-b" style="left:${tlX(startMin)}px;width:${dur / TL.span * TL.W}px">Deep work</div>`;
-    $('be-tl').innerHTML = h;
-  }
-  // The editor for something planned: header, times you can click and type, Repeat and days, buttons.
-  function openEditor({ label, name, start, dur, days, buttons }) {
-    $('be-lb').textContent = label; $('be-nm').textContent = name;
-    setEditorTime(start, dur);
-    drawTimeline(start, dur);
-    const set = new Set(days || []), k = [...set].sort().join('');
-    $('be-rep').innerHTML = `<em>Repeat</em><span class="${days ? '' : 'on'}">Today</span><span class="${k === '12345' ? 'on' : ''}">Weekdays</span><span class="${k === '0123456' ? 'on' : ''}">Every day</span>`;
-    $('be-days').innerHTML = '<em></em>' + [1, 2, 3, 4, 5, 6, 0].map(d => `<span class="sq ${set.has(d) ? 'on' : ''}">${DAYN[d][0]}</span>`).join('');
-    $('be-hint').textContent = 'Drag either end to resize and the middle to move it. Steps of 1, 5 or 10 minutes; click a time to type it.';
-    $('be-ft').innerHTML = buttons;
-  }
-  function setEditorTime(start, dur) {
-    const e = start + dur, same = (start < 720) === (e < 720);
-    $('be-s').textContent = fmtT(start, !same); $('be-e').textContent = fmtT(e); $('be-len').textContent = compact(dur * 60);
-    const b = $('be-b'); if (b) b.style.left = tlX(start) + 'px';
-  }
-
-  // A session in the demo widget: its time blocks, the one it's on, when it started.
-  let SS = null;
-  const MORNING = [{ name: 'Inbox', secs: 600 }, { name: 'Plan the day', secs: 600 }, { name: 'Review calendar', secs: 300 }];
-  function renderSession() {
-    if (!SS) { swSeg.innerHTML = ''; swSess.innerHTML = ''; swCtrls.innerHTML = CTRL_DEFAULT; return; }
-    swSeg.innerHTML = SS.steps.map((x, i) => `<i style="--f:${x.secs}" class="${i < SS.idx ? 'done' : i === SS.idx ? 'now' : ''}"></i>`).join('');
-    let at = SS.start; const end = SS.start + SS.steps.reduce((a, x) => a + x.secs, 0) / 60;
-    swSess.innerHTML = `<div class="sh"><b>${esc(SS.title)}</b>· time block ${SS.idx + 1} of ${SS.steps.length} · ends ${fmtT(end)}</div>` + SS.steps.map((x, i) => {
-      const t = fmtT(at, false); at += x.secs / 60;
-      return `<div class="r ${i < SS.idx ? 'done' : i === SS.idx ? 'now' : ''}"><span class="ck">${i < SS.idx ? '✓' : ''}</span><span class="t">${t}</span><b>${esc(x.name)}</b><span class="l"${i === SS.idx ? ' id="ss-now"' : ''}>${i === SS.idx ? clockText(W.remaining) : compact(x.secs)}</span></div>`;
-    }).join('');
-    swCtrls.innerHTML = `<span class="acc">${SS.idx < SS.steps.length - 1 ? `Next: ${esc(SS.steps[SS.idx + 1].name)}` : 'Finish'}</span><span>Adjust time…</span><span class="sp"></span>`;
-  }
-  function startSession(title, steps, idx, remaining, start) {
-    showWidget(steps[idx].name, steps[idx].secs, remaining);
-    SS = { title, steps, idx, start }; renderSession(); setTime(remaining);
-  }
-
-  function reset() {
-    stopClock();
-    sw.classList.add('hidden'); sw.classList.remove('open', 'done', 'dialing', 'prompting', 'editing', 'has-next', 'pulse', 'idle', 'tup', 'shake');
-    renderToday(null); showCard(''); SS = null; renderSession();
-    sw.dataset.run = '1';
-    swName.textContent = ''; swName.classList.remove('add', 'editing'); chip('down'); swTray.innerHTML = '';
-    sc.classList.remove('on', 'listening', 'long'); scText.textContent = ''; scGhost.textContent = ''; scSteps.hidden = scWhen.hidden = true; scChips.hidden = false;
-    menu.classList.remove('on'); sub.classList.remove('on'); ctxm.classList.remove('on'); mb.classList.remove('open'); mbTime.classList.remove('on');
-    menu.querySelectorAll('.hot').forEach(e => e.classList.remove('hot')); $('m-fs').textContent = 'Off';
-    note.classList.remove('on'); waves.classList.remove('on');
-    keys.innerHTML = '';
-    cursor.style.opacity = 0; cursor.style.left = '600px'; cursor.style.top = '380px';
-    setClock(5, 581);
-    setTime(2700);
-  }
-  function showIdle() {
-    stopClock(); SS = null; renderSession();
-    sw.classList.remove('hidden', 'open', 'tup', 'shake', 'has-next'); sw.classList.add('idle'); sw.dataset.run = '0';
-  }
-  function showWidget(name, total, remaining = total) {
-    SS = null; renderSession();
-    sw.classList.remove('idle', 'tup', 'shake'); sw.dataset.run = '1';
-    setName(name); startClock(total, remaining);
-    sw.classList.remove('hidden');
-  }
-  function openSub(row, html) {
-    const s = screen.getBoundingClientRect(), r = row.getBoundingClientRect();
-    sub.innerHTML = html; sub.style.top = ((r.top - s.top) / scale - 5) + 'px'; sub.classList.add('on');
-  }
-  async function pressCard(a, id) {
-    const b = swCard.querySelector(`[data-a="${a}"]`);
-    await cursorTo(b, id, 2, 4); await click(b, id);
-  }
-  // Tap Start now / Later today / Routine, a time or a day in the launcher; returns the rewritten text.
-  async function tapWhen(t, k, v, id) {
-    const el = scWhen.querySelector(`[data-k="${k}"][data-v="${v}"]`);
-    await cursorTo(el, id, 2, 4); await click(el, id);
-    t = whenAction(t, stage, k, String(v)); renderSc(t);
-    return t;
-  }
-  // A right-click menu where the cursor is.
-  function openCtx(html) {
-    ctxm.innerHTML = html;
-    ctxm.style.left = (parseFloat(cursor.style.left) + 4) + 'px'; ctxm.style.top = (parseFloat(cursor.style.top) + 4) + 'px';
-    ctxm.classList.add('on');
-  }
-
-  const scenes = [
-    // Write the task, then the time
-    async id => {
-      showIdle();
-      await wait(700, id);
-      await openSc(id);
-      let t = await typeSc('Reply to emails', id);
-      await wait(1500, id);
-      t = await typeSc(' 25m', id, t);
-      await wait(1100, id);
-      await pressKeys(['return'], id, 300);
-      sc.classList.remove('on');
-      await wait(120, id);
-      showWidget('Reply to emails', 1500);
-      await wait(2200, id);
-    },
-    // Nothing running? One tap
-    async id => {
-      showIdle();
-      await wait(1000, id);
-      const ten = [...$('sw-go').children].find(e => e.textContent === '10m');
-      await cursorTo(ten, id, 2, 4);
-      await click(ten, id);
-      showWidget('', 600);
-      await wait(900, id);
-      await cursorTo(swName, id, 4, 6);
-      await click(swName, id);
-      swName.classList.remove('add'); swName.classList.add('editing'); swName.textContent = '';
-      await wait(300, id);
-      await typeInto(swName, 'Prep for standup', id, 60);
-      await wait(400, id);
-      await pressKeys(['return'], id, 300);
-      setName('Prep for standup'); cursor.style.opacity = 0;
-      await wait(1800, id);
-    },
-    // Voice: ⌥ Space twice, then talk
-    async id => {
-      setClock(4, 451); showIdle();
-      await wait(600, id);
-      await pressKeys(['⌥', 'Space'], id, 260);
-      await pressKeys(['⌥', 'Space'], id, 260);
-      sc.classList.add('on', 'listening'); renderSc(''); scChips.hidden = true; scPre.innerHTML = '<span class="h" style="margin-left:0">Listening…</span>';
-      await wait(600, id);
-      let t = '';
-      for (const w of 'Morning startup, ten minutes of inbox, then ten minutes to plan the day, starting at 8'.split(' ')) { t += (t ? ' ' : '') + w; renderSc(t); scChips.hidden = scWhen.hidden = true; await wait(210, id); }
-      await wait(1400, id);
-      sc.classList.remove('on', 'listening');
-      showCard(schedCardHTML(model(t), stage, 'span'));
-      await wait(3600, id);
-    },
-    // Turn the dial
-    async id => {
-      showWidget('Draft proposal', 2700, 1196);
-      await wait(600, id);
-      await cursorTo(swTime, id, 6, 4);
-      await click(swTime, id);
-      stopClock();
-      let v = 1200; setTime(v); drawDial(v);
-      sw.classList.add('dialing');
-      await wait(700, id);
-      const s = screen.getBoundingClientRect();
-      const r = ring.getBoundingClientRect();
-      const cx = (r.left - s.left) / scale + r.width / scale / 2, cy = (r.top - s.top) / scale + r.height / scale / 2;
-      cursor.style.transition = 'left .1s linear, top .1s linear, opacity .3s';
-      for (let k = 0; k < 12; k++) {
-        v += 60; const a = drawDial(v); setTime(v);
-        cursor.style.left = (cx + Math.cos(a) * 57 + 3) + 'px'; cursor.style.top = (cy + Math.sin(a) * 57 + 5) + 'px';
-        await wait(130, id);
-      }
-      cursor.style.transition = '';
-      await wait(700, id);
-      const thirty = [...document.querySelectorAll('#dl-presets span')].find(e => e.textContent === '30m');
-      await cursorTo(thirty, id, 2, 4);
-      await click(thirty, id);
-      v = 1800; drawDial(v); setTime(v, true);
-      await wait(500, id);
-      sw.classList.remove('dialing'); cursor.style.opacity = 0;
-      startClock(2700, 1800);
-      await wait(1400, id);
-    },
-    // Line up a session
-    async id => {
-      setClock(5, 531); showIdle();
-      await wait(600, id);
-      await openSc(id);
-      await typeSc('Morning startup: inbox 10m, plan the day 10m, review calendar 5m', id, '', 38);
-      await wait(2400, id);
-      await pressKeys(['return'], id, 300);
-      sc.classList.remove('on');
-      await wait(120, id);
-      startSession('Morning startup', MORNING, 0, 600, 531);
-      await wait(1500, id);
-      await cursorTo(swChip, id, 3, 4);
-      await click(swChip, id);
-      sw.classList.add('open'); chip('up'); cursor.style.opacity = 0;
-      await wait(2800, id);
-    },
-    // Plan it for later today: Start now · Later today · Routine
-    async id => {
-      setClock(5, 821); showIdle();
-      await wait(500, id);
-      await openSc(id);
-      let t = await typeSc('Code review 30m, then reply to emails 15m', id, '', 45);
-      await wait(1100, id);
-      t = await tapWhen(t, 'mode', 'today', id);
-      await wait(1300, id);
-      t = await tapWhen(t, 'at', 870, id);
-      cursor.style.opacity = 0;
-      await wait(1900, id);
-      await pressKeys(['return'], id, 300);
-      sc.classList.remove('on');
-      showCard(schedCardHTML(model(t), stage, 'span'));
-      await wait(2800, id);
-      await pressCard('ok', id);
-      showCard(''); setNext('Code review, Reply to emails', 'at 2:30 PM'); cursor.style.opacity = 0;
-      await wait(1600, id);
-    },
-    // From one block to the next
-    async id => {
-      setClock(5, 540);
-      startSession('Morning startup', MORNING, 0, 4, 531);
-      await wait(4200, id);
-      stopClock(); setClock(5, 541);
-      SS.idx = 1; setName('Plan the day'); W.total = 600; renderSession(); setTime(600); sw.dataset.run = '0';
-      for (let s = 10; s >= 7; s--) {
-        showCard(`<div class="cd" role="status"><div class="pt"><i>✓</i>Inbox done</div><div class="sb">Next: <b>Plan the day</b>, 10m · starts in ${s}s</div><div class="bt"><span class="pri" data-a="go">Start now</span><span>Pause</span></div></div>`);
-        await wait(750, id);
-      }
-      await pressCard('go', id);
-      showCard(''); cursor.style.opacity = 0; sw.dataset.run = '1';
-      startClock(600, 600); renderSession();
-      await wait(1200, id);
-      sw.classList.add('open'); chip('up');
-      await wait(2600, id);
-    },
-    // Routines, and planning later today, picked from your words
-    async id => {
-      setClock(4, 701); showIdle();
-      await wait(500, id);
-      await openSc(id);
-      let t = await typeSc('Deep work 9-10:30 weekdays', id);
-      await wait(1900, id);
-      await pressKeys(['return'], id, 300);
-      sc.classList.remove('on');
-      showCard(schedCardHTML(model(t), stage, 'span'));
-      await wait(2600, id);
-      await pressCard('ok', id);
-      showCard(''); setNext('Deep work', 'tomorrow at 9:00 AM'); cursor.style.opacity = 0;
-      await wait(800, id);
-      await openSc(id);
-      t = await typeSc('Client call at 2pm for 30m', id);
-      await wait(1700, id);
-      await pressKeys(['return'], id, 300);
-      sc.classList.remove('on');
-      setNext('Client call', 'at 2:00 PM');
-      showCard(schedCardHTML(model(t), stage, 'span'));
-      await wait(2800, id);
-    },
-    // Starts on time
-    async id => {
-      setClock(5, 539);
-      showWidget('Reply to emails', 1500, 1100);
-      setNext('Deep work', 'at 9:00 AM');
-      await wait(1800, id);
-      sw.classList.remove('has-next'); setClock(5, 540);
-      $('pr-name').textContent = 'Deep work';
-      sw.classList.add('prompting');
-      $('note-t').textContent = 'Deep work starts now'; $('note-b').textContent = '9:00–10:30 AM. Starts by itself in a minute.'; note.classList.add('on');
-      for (let s = 58; s > 54; s--) { $('pr-sub').textContent = `9:00–10:30 AM · starts by itself in 0:${s}`; await wait(500, id); }
-      const st = $('pr-start');
-      await cursorTo(st, id, 2, 4);
-      await click(st, id);
-      note.classList.remove('on'); sw.classList.remove('prompting'); cursor.style.opacity = 0;
-      showWidget('Deep work', 5400, 5397);
-      await wait(900, id);
-      sw.classList.add('open'); chip('up');
-      renderToday([[540, 5400, 'Deep work', 'Now', true], [840, 1800, 'Client call', 'Next', false]]);
-      await wait(2200, id);
-    },
-    // Move it to the minute: 5-minute snaps, or click a time and type it
-    async id => {
-      setClock(5, 500);
-      showWidget('Reply to emails', 1500, 1500);
-      sw.classList.add('open'); chip('up');
-      renderToday([[540, 5400, 'Deep work', 'Next', true], [840, 1800, 'Client call', '', false]]);
-      await wait(800, id);
-      const row = swToday.querySelector('.r');
-      await cursorTo(row, id, 30, 4);
-      await click(row, id);
-      sw.classList.remove('open'); sw.classList.add('editing');
-      let st = 540;
-      openEditor({ label: 'EDIT ROUTINE', name: 'Deep work', start: st, dur: 90, days: [1, 2, 3, 4, 5], buttons: '<span class="del">Delete routine</span><span>Cancel</span><span class="pri">Save</span>' });
-      await wait(900, id);
-      const blk = $('be-b');
-      await cursorTo(blk, id, -20, 4);
-      cursor.style.transition = 'left .12s linear, top .12s linear, opacity .3s';
-      for (let k = 0; k < 4; k++) {
-        st += 5; setEditorTime(st, 90);
-        cursor.style.left = (parseFloat(cursor.style.left) + 5 / TL.span * TL.W) + 'px';
-        await wait(280, id);
-      }
-      cursor.style.transition = '';
-      await wait(500, id);
-      const s0 = $('be-s');
-      await cursorTo(s0, id, 2, 4);
-      await click(s0, id);
-      s0.classList.add('typing'); s0.textContent = '';
-      await typeInto(s0, '9:35', id, 130);
-      await wait(300, id);
-      await pressKeys(['return'], id, 300);
-      s0.classList.remove('typing'); st = 575; setEditorTime(st, 90);
-      $('be-hint').textContent = 'Save this change for today only, or for all weekdays.';
-      $('be-ft').innerHTML = '<span class="del">Delete routine</span><span>Cancel</span><span id="be-today">Just today</span><span class="pri">All weekdays</span>';
-      await wait(1300, id);
-      const jt = $('be-today');
-      await cursorTo(jt, id, 2, 4);
-      await click(jt, id);
-      sw.classList.remove('editing'); sw.classList.add('open'); cursor.style.opacity = 0;
-      renderToday([[575, 5400, 'Deep work', 'Next', true, true], [840, 1800, 'Client call', '', false]]);
-      await wait(2400, id);
-    },
-    // Delete, with Undo: hover ×, or right-click
-    async id => {
-      setClock(5, 500);
-      showWidget('Reply to emails', 1500, 1320);
-      sw.classList.add('open'); chip('up');
-      const rows = [[540, 5400, 'Deep work', 'Next', true], [840, 1800, 'Client call', '', false], [960, 1800, 'Weekly planning', '', true]];
-      renderToday(rows);
-      await wait(700, id);
-      let r = swToday.querySelectorAll('.r')[1];
-      await cursorTo(r, id, 10, 4);
-      r.classList.add('hot');
-      await wait(500, id);
-      const x = r.querySelector('.x');
-      await cursorTo(x, id, 2, 4);
-      x.classList.add('hot'); await click(x, id);
-      r.classList.add('gone');
-      await wait(300, id);
-      renderToday([rows[0], rows[2]]);
-      showCard(undoHTML('Client call', 'span'));
-      await wait(1700, id);
-      await pressCard('restore', id);
-      showCard(''); renderToday(rows);
-      await wait(900, id);
-      r = swToday.querySelectorAll('.r')[2];
-      await cursorTo(r, id, 10, 4);
-      r.classList.add('hot');
-      cursor.classList.add('click'); await wait(160, id); cursor.classList.remove('click');
-      openCtx('<div>Edit…</div><div>Skip Today</div><div class="del" id="ctx-del">Delete Routine</div>');
-      await wait(1000, id);
-      const del = $('ctx-del');
-      await cursorTo(del, id, -10, 2);
-      del.classList.add('hot');
-      await wait(300, id);
-      await click(del, id);
-      ctxm.classList.remove('on'); r.classList.add('gone');
-      await wait(300, id);
-      renderToday(rows.slice(0, 2)); showCard(undoHTML('Weekly planning', 'span')); cursor.style.opacity = 0;
-      await wait(2600, id);
-    },
-    // Several timers
-    async id => {
-      showWidget('Draft proposal', 2700, 1620); chip(2);
-      await wait(800, id);
-      await cursorTo(swChip, id, 3, 4);
-      await click(swChip, id);
-      swTray.innerHTML = '<div><span class="sw-dot run"></span>Prep for standup<b>3:12</b></div><div><span class="sw-dot run"></span><em>+ Add task</em><b>41:02</b></div>';
-      sw.classList.add('open'); chip('up');
-      await wait(1100, id);
-      const add = $('c-add');
-      await cursorTo(add, id, 4, 4);
-      await click(add, id);
-      cursor.style.opacity = 0;
-      sc.classList.add('on'); renderSc('');
-      await wait(350, id);
-      await typeSc('Code review 30m', id);
-      await wait(600, id);
-      sc.classList.remove('on');
-      swTray.insertAdjacentHTML('beforeend', '<div><span class="sw-dot run"></span>Code review<b>30:00</b></div>');
-      await wait(1800, id);
-    },
-    // Hide
-    async id => {
-      showWidget('Draft proposal', 2700, 1198);
-      await wait(1100, id);
-      await pressKeys(['⌥', 'T'], id, 380);
-      sw.classList.add('hidden'); mbTime.classList.add('on');
-      await wait(1900, id);
-      await pressKeys(['⌥', 'T'], id, 380);
-      sw.classList.remove('hidden'); mbTime.classList.remove('on');
-      await wait(1500, id);
-    },
-    // Pomodoro
-    async id => {
-      showIdle();
-      await wait(400, id);
-      await launch('pomodoro', id);
-      showWidget('Focus', 1500);
-      await wait(900, id);
-      startClock(1500, W.remaining, 4200);
-      await wait(1300, id);
-      stopClock(); setTime(0); sw.classList.add('done');
-      $('note-t').textContent = 'Focus 1 of 4 done'; $('note-b').textContent = 'Break for 5 minutes. It’s started; step away.';
-      note.classList.add('on');
-      await wait(1500, id);
-      sw.classList.remove('done'); swName.textContent = 'Break'; startClock(300, 300);
-      await wait(1600, id);
-      note.classList.remove('on');
-      await wait(500, id);
-    },
-    // Time's up
-    async id => {
-      showWidget('Reply to emails', 1500, 4);
-      await wait(4200, id);
-      stopClock(); sw.classList.add('tup'); if (!reduce) sw.classList.add('shake');
-      showCard(`<div class="cd plain" role="alert"><div class="lb">${OK}Time’s up<span class="at">${fmtT(stage.now)}</span></div><div class="nm">Reply to emails</div><div class="sb">25 minutes complete</div><div class="bt"><span class="pri big" data-a="done">Done</span><span>+5m</span><span>Restart</span></div></div>`);
-      $('note-t').textContent = 'Time’s up: Reply to emails'; $('note-b').textContent = '25 minutes complete.'; note.classList.add('on');
-      await wait(2800, id);
-      const done = swCard.querySelector('[data-a="done"]');
-      await cursorTo(done, id, 2, 4);
-      sw.classList.remove('shake');
-      await wait(500, id);
-      await click(done, id);
-      note.classList.remove('on'); showCard(''); showIdle(); cursor.style.opacity = 0;
-      await wait(1800, id);
-    },
-    // The menu bar menu, and focus sound
-    async id => {
-      showWidget('Code review', 1800, 1190);
-      $('m-name').textContent = 'Code review';
-      await wait(600, id);
-      await cursorTo(mb, id, 2, 4);
-      mb.classList.add('open'); menu.classList.add('on');
-      await wait(700, id);
-      const planBtn = $('m-plan');
-      await cursorTo(planBtn, id, 0, 0);
-      planBtn.classList.add('hot');
-      await wait(900, id);
-      planBtn.classList.remove('hot');
-      const more = $('m-more');
-      await cursorTo(more, id, -40, 2);
-      more.classList.add('hot');
-      openSub(more, '<div><span class="chk"></span>Morning startup<b class="k">25m</b></div><div><span class="chk"></span>Writing sprint<b class="k">1h</b></div><div><span class="chk"></span>Deep work<b class="k">1h 30m</b></div>');
-      await wait(1600, id);
-      more.classList.remove('hot'); sub.classList.remove('on');
-      const focus = $('m-focus');
-      await cursorTo(focus, id, -40, 2);
-      focus.classList.add('hot');
-      openSub(focus, '<div id="sub-play"><span class="chk"></span>Play While Timers Run</div><div class="sep"></div><div><span class="chk">✓</span>Rain</div><div><span class="chk"></span>Lo-fi</div><div><span class="chk"></span>Hush</div>');
-      await wait(600, id);
-      const play = $('sub-play');
-      await cursorTo(play, id, -40, 2);
-      await click(play, id);
-      play.querySelector('.chk').textContent = '✓';
-      await wait(450, id);
-      sub.classList.remove('on'); focus.classList.remove('hot'); $('m-fs').textContent = 'Rain';
-      menu.classList.remove('on'); mb.classList.remove('open');
-      cursor.style.opacity = 0;
-      waves.classList.add('on');
-      await wait(2600, id);
-    },
-  ];
-
-  const items = [...document.querySelectorAll('#features-list button')];
-  // Roughly how long each scene runs, for its progress bar.
-  const EST = [9000, 8500, 10700, 7800, 14000, 16500, 12100, 19600, 8000, 12600, 13000, 8200, 5800, 9300, 10400, 10400];
-  let current = 0, progressAnim;
-  async function play(i, auto = true) {
-    const id = ++run;
-    current = i;
-    const sc = +items[i].dataset.scene;
-    items.forEach((b, j) => b.classList.toggle('active', j === i));
-    { const ft = document.getElementById('feat-try'), TRY = { 0: 'Reply to emails 25m', 2: 'voice', 4: 'Inbox 10m, plan the day 10m, review calendar 5m', 6: 'Code review 30m, then reply to emails 15m', 9: 'Client call at 2pm for 30m', 7: 'Deep work 9-10:30 weekdays', 3: '25m', 13: 'pomodoro', 14: 'Tea 10s' };
-      if (ft) { ft.dataset.say = TRY[sc] || ''; ft.firstChild.textContent = TRY[sc] === 'voice' ? 'Try saying it yourself ' : 'Try it yourself '; } }
-    const cap = document.getElementById('feat-cap'); if (cap) cap.innerHTML = items[i].querySelector('span').innerHTML;
-    reset();
-    if (!reduce) { const cv = document.getElementById('scene-cover'); if (cv) cv.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }); }
-    const bar = items[i].querySelector('i');
-    items.forEach(b => b.querySelector('i').style.setProperty('--p', '0%'));
-    const started = performance.now();
-    cancelAnimationFrame(progressAnim);
-    const est = EST[sc];
-    const step = () => {
-      bar.style.setProperty('--p', Math.min(100, (performance.now() - started) / est * 100) + '%');
-      if (id === run) progressAnim = requestAnimationFrame(step);
-    };
-    step();
-    try {
-      await scenes[sc](id);
-      guard(id);
-      if (auto && !reduce) play((i + 1) % items.length);
-    } catch (e) { if (e !== CANCEL) console.error(e); }
-  }
-  items.forEach((b, i) => b.addEventListener('click', () => play(i)));
-
-  // Only run while the demo is on screen.
-  let started = false;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !started) { started = true; play(current); }
-    else if (!e.isIntersecting && started) { started = false; run++; stopClock(); }
-  }, { threshold: 0.25 }).observe(wrap);
-  if (reduce) { reset(); }
 
   /* ---------------- Try it: a real floating widget ---------------- */
   const fl = $('float'), fRow = $('f-row'), fCard = $('f-card'), fSeg = $('f-seg');
