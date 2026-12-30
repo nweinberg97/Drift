@@ -778,7 +778,6 @@ final class SnapshotRunner: NSObject, NSApplicationDelegate {
                     .frame(width: e.r * 8, height: e.r * 8)
                     .position(x: e.x, y: e.y)
             }
-            }
             switch layout {
             case .stacked:
                 VStack(spacing: 14) {
