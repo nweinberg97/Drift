@@ -401,40 +401,29 @@ function figureSVG(p, col) {
 /* Breathing, in embers: a cloud of embers that gathers and glows as you breathe in,
    and loosens and dims as you breathe out. The same seeds every frame, so it's calm. */
 const hash = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-// A breathing ember: one glowing coal. Breathing in, its fire spreads outward as a burning ring;
-// breathing out, the ring draws back into the coal. Uneven edges and flicker keep it alive.
+// The breathing circle, as a live ember: it swells and brightens as you breathe in and settles as
+// you breathe out, with darker char across it, an uneven glowing edge and a few sparks on the in-breath.
+const CHAR = [[.35, .2, .22], [-.4, .3, .18], [.05, -.45, .2], [-.25, -.15, .14], [.5, -.3, .12], [-.05, .55, .16], [.2, .45, .1]];
 function emberCloud(cx, cy, r, s, t) {
-  const n = (a, k) => Math.sin(a * 3 + t * .9 + k) * .5 + Math.sin(a * 5 - t * 1.3 + k * 2) * .3 + Math.sin(a * 7 + t * 2.1) * .2;
-  const rc = 7 + 2.5 * s, R = rc + (40 - rc) * s;
+  const n = a => Math.sin(a * 3 + t * .8) * .5 + Math.sin(a * 5 - t * 1.1) * .3 + Math.sin(a * 8 + t * 1.9) * .2;
+  let edge = '';
+  for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832, rr = r * (1 + .035 * n(a)); edge += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(2) + ' ' + (cy + Math.sin(a) * rr).toFixed(2); }
+  const glow = .82 + .18 * Math.sin(t * 2.2) * Math.sin(t * 1.3);
   let out = `<defs>
-    <radialGradient id="ec"><stop offset="0" stop-color="#fff0d2"/><stop offset=".3" stop-color="#ffb366"/><stop offset=".7" stop-color="#e2602a"/><stop offset="1" stop-color="#8f2d0c"/></radialGradient>
+    <radialGradient id="ed"><stop offset="0" stop-color="#fff2d8"/><stop offset=".28" stop-color="#ffbf78"/><stop offset=".62" stop-color="#ef7432"/><stop offset=".9" stop-color="#b23c12"/><stop offset="1" stop-color="#7a240a"/></radialGradient>
+    <radialGradient id="eh"><stop offset="0" stop-color="#ff8a40" stop-opacity="${(.3 + .25 * s).toFixed(3)}"/><stop offset="1" stop-color="#ff8a40" stop-opacity="0"/></radialGradient>
     <radialGradient id="eg"><stop offset="0" stop-color="#fff0d8"/><stop offset=".35" stop-color="#ffa055"/><stop offset="1" stop-color="#c84a18" stop-opacity="0"/></radialGradient>
-    <filter id="eb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
-    <radialGradient id="eh"><stop offset="0" stop-color="#ff8a40" stop-opacity="${(.22 + .22 * s).toFixed(3)}"/><stop offset="1" stop-color="#ff8a40" stop-opacity="0"/></radialGradient>
-    <radialGradient id="ew"><stop offset="0" stop-color="#b5481a" stop-opacity="0"/><stop offset=".8" stop-color="#b5481a" stop-opacity="${(.03 + .05 * s).toFixed(3)}"/><stop offset="1" stop-color="#ff9a50" stop-opacity="${(.12 + .18 * s).toFixed(3)}"/></radialGradient></defs>
-    <circle cx="${cx}" cy="${cy}" r="${(R + 14).toFixed(2)}" fill="url(#eh)"/>`;
-  if (s > .03) {
-    // the warm, charred inside of the ring, then its uneven burning edge
-    out += `<circle cx="${cx}" cy="${cy}" r="${R.toFixed(2)}" fill="url(#ew)"/>`;
-    let d = '';
-    for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, rr = R * (1 + .045 * n(a, 1)), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2); }
-    // a soft blurred glow under a broken, uneven line of fire, like the edge of burning paper
-    const L = 2 * Math.PI * R, dash = [.16, .03, .07, .02, .22, .05, .11, .025, .14, .04].map(f => (f * L / 1.1).toFixed(2)).join(' ');
-    out += `<path d="${d}Z" fill="none" stroke="#ff7a30" stroke-width="${(5 + 4 * s).toFixed(2)}" stroke-opacity="${(.22 + .3 * s).toFixed(3)}" filter="url(#eb)"/>`;
-    out += `<path d="${d}Z" fill="none" stroke="#ffb070" stroke-width="${(1.2 + 1.1 * s).toFixed(2)}" stroke-opacity="${(.55 + .4 * s).toFixed(3)}" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${(t * 3).toFixed(2)}"/>`;
-    for (let i = 0; i < 48; i++) {   // hot points along the edge, flickering
-      const a = i / 48 * 6.2832 + Math.sin(i * 12.9) * .05, rr = R * (1 + .045 * n(a, 1)), fl = .5 + .5 * Math.sin(t * (3 + (i % 5)) + i * 1.7);
-      out += `<circle cx="${(cx + Math.cos(a) * rr).toFixed(2)}" cy="${(cy + Math.sin(a) * rr).toFixed(2)}" r="${(.6 + (1.2 + (i % 3)) * fl * s).toFixed(2)}" fill="url(#eg)" opacity="${(fl * s * (.5 + .5 * ((i * 7) % 3) / 2)).toFixed(3)}"/>`;
-    }
-    for (let k = 0; k < 6; k++) {   // a few sparks lifting off the top of the fire
-      const ph = (t * .45 + k / 6) % 1, sx = cx + (Math.sin(k * 7.3) * .8) * R, sy = cy - R * (.55 + .15 * Math.cos(k)) - ph * 26;
-      out += `<circle cx="${(sx + Math.sin(ph * 6 + k) * 2).toFixed(2)}" cy="${sy.toFixed(2)}" r="${(1.1 * (1 - ph * .6)).toFixed(2)}" fill="url(#eg)" opacity="${((1 - ph) * s * .9).toFixed(3)}"/>`;
-    }
+    <filter id="ebl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${(1 + r * .06).toFixed(2)}"/></filter>
+    <clipPath id="ecl"><path d="${edge}Z"/></clipPath></defs>
+    <circle cx="${cx}" cy="${cy}" r="${(r * 1.6 + 6).toFixed(2)}" fill="url(#eh)"/>
+    <path d="${edge}Z" fill="url(#ed)" opacity="${glow.toFixed(3)}"/>
+    <g clip-path="url(#ecl)" filter="url(#ebl)">`;
+  CHAR.forEach(([x, y, k], i) => { out += `<ellipse cx="${(cx + x * r).toFixed(2)}" cy="${(cy + y * r).toFixed(2)}" rx="${(k * r * 1.3).toFixed(2)}" ry="${(k * r).toFixed(2)}" fill="#5a1a06" opacity="${(.22 + .12 * Math.sin(t * 1.4 + i * 2)).toFixed(3)}"/>`; });
+  out += `</g><path d="${edge}Z" fill="none" stroke="#ffb46e" stroke-width="1.2" stroke-opacity="${(.35 + .3 * s).toFixed(3)}"/>`;
+  for (let k = 0; k < 7; k++) {   // sparks lifting off the top, more as you breathe in
+    const ph = (t * .5 + k / 7) % 1, sx = cx + Math.sin(k * 5.1) * r * .7 + Math.sin(ph * 7 + k) * 2, sy = cy - r * .8 - ph * 30;
+    out += `<circle cx="${sx.toFixed(2)}" cy="${sy.toFixed(2)}" r="${(1.2 * (1 - ph * .6)).toFixed(2)}" fill="url(#eg)" opacity="${((1 - ph) * (.2 + .8 * s)).toFixed(3)}"/>`;
   }
-  // the coal itself: an uneven lump, brightest at its heart
-  let c = '';
-  for (let i = 0; i <= 14; i++) { const a = i / 14 * 6.2832, rr = rc * (1 + .14 * n(a, 4)); c += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(2) + ' ' + (cy + Math.sin(a) * rr).toFixed(2); }
-  out += `<path d="${c}Z" fill="url(#ec)" stroke="#6e2208" stroke-opacity=".5" stroke-width=".8" stroke-linejoin="round" opacity="${(.85 + .15 * Math.sin(t * 2.3)).toFixed(3)}"/>`;
   return out;
 }
 /* Breathing: the cloud follows each pattern's own tempo. */

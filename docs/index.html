@@ -398,8 +398,8 @@
   /* Try it here: a whole little Mac */
   .try-screen { position: relative; margin: 44px auto 0; width: min(1100px, 100%); aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
     box-shadow: 0 50px 120px -40px rgba(0,0,0,.9), 0 0 0 10px rgba(255,255,255,.025); }
-  .try-screen .w2-zoom { position: absolute; left: 0; top: 0; }
-  .try-screen .w2-zoom .w2 { top: 40px; right: 18px; left: auto; transform: none; }
+  .try-screen .w2-zoom { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .try-screen .w2-zoom .w2 { top: 40px; right: 18px; left: auto; transform: none; cursor: grab; }
   .try-screen .w2-zoom .w2.away { transform: translateY(-6px) scale(.98); }
   .try-screen .l2 { top: 110px; }
   .try-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 24px; }
@@ -413,13 +413,13 @@
   .feat::before { content: ""; position: absolute; z-index: -1; inset: 8% -12%; pointer-events: none; background: radial-gradient(42% 48% at 70% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
   .feat.flip::before { background: radial-gradient(42% 48% at 30% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
   .feats { margin-top: 24px; }
-  .feat { position: relative; isolation: isolate; min-height: 86vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding: 40px 0; }
+  .feat { position: relative; isolation: isolate; min-height: 64vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding: 40px 0; }
   .feat.flip .feat-copy { order: 2; }
   .feat-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; height: 100%; pointer-events: none; }
   .feat-copy h3 { margin: 0 0 14px; font: 650 clamp(32px, 4vw, 52px)/1.05 var(--display); letter-spacing: -.03em; }
   .feat-copy p { margin: 0; color: var(--muted); font-size: 19px; max-width: 24em; }
-  .w2-mini { position: relative; height: 560px; overflow: hidden; user-select: none; -webkit-user-select: none; }
-  .w2-zoom { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .w2-mini { position: relative; height: 500px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .w2-zoom { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; }
   .w2-zoom .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
   .w2-zoom .w2 .card, .w2-zoom .w2 .up { box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06); }
   .w2-zoom .w2.away { transform: translate(-50%, -6px) scale(.98); }
@@ -1611,8 +1611,8 @@
   </section>
 
   <section id="breaks">
-    <h2>Breaks that tell you what to do.</h2>
-    <p class="sub">Add a break between your blocks and Temro gives you something specific to do, with a small figure that moves in time with the clock. Pick a kind, then tap swap to see another.</p>
+    <h2>Breaks that are good for you.</h2>
+    <p class="sub">Add a break between your blocks and Temro gives you one that helps you come back clearer: a stretch, some water, a slow breath. Pick one, then tap swap to see another.</p>
     <div class="bk">
       <div class="bk-kinds" role="group" aria-label="Kind of break"><button type="button" class="t-move on" data-kind="move"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg></span><b>Move</b><span>Stretches for your desk</span></button><button type="button" class="t-workout" data-kind="workout"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg></span><b>Workout</b><span>Wall push-ups, chair squats</span></button><button type="button" class="t-walk" data-kind="walk"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="2" r="1.2" fill="currentColor" stroke="none"/><path d="M4 5.5l2-1.5 2 1.5M6 4v3.5l-2 3M6 7.5l2 3"/></svg></span><b>Walk</b><span>Around the block, or just outside</span></button><button type="button" class="t-hydrate" data-kind="hydrate"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 1.2C4.2 3.6 3 5.2 3 7a3 3 0 0 0 6 0c0-1.8-1.2-3.4-3-5.8z"/></svg></span><b>Hydrate</b><span>Water, tea, electrolytes</span></button><button type="button" class="t-snack" data-kind="snack"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v3.2a1 1 0 0 0 2 0V1.5M4.5 1.5V10.5M8.5 10.5V1.5c-1.2.6-1.8 2-1.8 3.6 0 1 .6 1.6 1.8 1.6"/></svg></span><b>Snack</b><span>An apple, a banana, some nuts</span></button><button type="button" class="t-breathe" data-kind="breathe"><span class="bk-ic"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h6a1.5 1.5 0 1 0-1.5-1.5M1.5 7.5h8a1.5 1.5 0 1 1-1.5 1.5"/></svg></span><b>Breathe</b><span>Deep breaths, box breathing</span></button></div>
       <div class="bk-stage t-move">
@@ -2432,7 +2432,7 @@
     const park = () => ({ x: SCR.clientWidth * .78, y: SCR.clientHeight * .82 });
     const chk = tok => { if (tok !== run) throw new Stop(); };
     const wait = (tok, ms) => new Promise((ok, no) => setTimeout(() => tok === run ? ok() : no(new Stop()), ms));
-    const pos = el => { scale = parseFloat(SCR.style.zoom) || 1; const s = SCR.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - s.left + r.width / 2) / scale, y: (r.top - s.top + r.height / 2) / scale }; };
+    const pos = el => { scale = parseFloat(SCR.dataset.k) || 1; const s = SCR.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - s.left + r.width / 2) / scale, y: (r.top - s.top + r.height / 2) / scale }; };
     let px = 640, py = 380;
     async function point(tok, target, ms = 700) {
       const el = typeof target === 'string' ? (WG.querySelector(target) || SCR.querySelector(target)) : target;
@@ -2461,7 +2461,7 @@
       else if (m.kind === 'pomo') pv = `<span class="mini"><i></i>Pomodoro <span>25m focus, 5m break</span></span>`;
       const tab = m.kind === 'sched' ? (/weekday|every|daily|mon|tue|wed|thu|fri/i.test(L.text) ? 2 : 1) : 0;
       LA.innerHTML = `<div class="in"><span class="dot"></span><span class="tx">${txt}${caret && !L.mic ? '<span class="caret"></span>' : ''}</span>
-        <span class="ic">${L.mic ? `<span class="wave" data-id="l2-wave">${'<i style="height:4px"></i>'.repeat(14)}</span>` : ''}<span class="lmic ${L.mic ? 'on' : ''}">${IC.mic}</span>${IC.x}</span></div>
+        <span class="ic">${L.mic ? `<span class="wave" data-id="l2-wave">${'<i style="height:4px"></i>'.repeat(14)}</span>` : ''}<span class="lmic ${L.mic ? 'on' : ''}">${IC.mic}</span><span class="lx" style="cursor:pointer">${IC.x}</span></span></div>
         <div class="pv">${pv || '<span style="color:#6F675F;font-size:13px">Type a task and a time, like “Reply to emails 25m”</span>'}${pv ? '<span class="ret">Return to start <kbd>↩</kbd></span>' : ''}</div>
         <div class="seg"><span class="${tab === 0 ? 'on' : ''}">Start now</span><span class="${tab === 1 ? 'on' : ''}">Later today</span><span class="${tab === 2 ? 'on' : ''}">Routine</span></div>
         <div class="lf"><span>Show less</span><span>esc or click outside to close · drag the edge to move</span></div>`;
@@ -2530,7 +2530,7 @@
       else if (a === 'pomo') startPomo();
       else if (a === 'session') { lOpen(); L.text = 'Inbox 10m, plan the day 10m, review calendar 5m'; lRender(); }
       else if (a === 'routine') { lOpen(); L.text = 'Deep work 9-10:30 weekdays'; lRender(); }
-      else if (a === 'new') lOpen();
+      else if (a === 'new') { lOpen(); KB.value = ''; KB.focus({ preventScroll: true }); }
       else if (a === 'plan') { S.plan = { title: 'Work session', start: 660, len: 45, split: false }; render('plan'); }
       else if (a === 'pstart') { S.plan.start = Math.max(645, Math.min(765 - S.plan.len, S.plan.start + +b.dataset.v)); render(); }
       else if (a === 'plen') { S.plan.len = Math.max(10, Math.min(120, +b.dataset.v)); S.plan.start = Math.min(S.plan.start, 765 - S.plan.len); if (S.plan.split) splitPlan(S.plan.blocks.length); render(); }
@@ -2587,21 +2587,21 @@
         lClose(); S.timers.push(T('Prep for standup', 600)); render('open'); await wait(k, 1500);
         const last = S.timers[2]; await click(k, `[data-a="pause"][data-id="${last.id}"]`); last.run = false; render(); await wait(k, 2500); } },
       { t: 'Type it in the launcher', d: 'Press ⌥ Space anywhere. Write what you\'re doing and for how long.', try: 'Reply to emails 25m', async run(k) {
-        render('idle'); WG.classList.add('away'); await wait(k, 500); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 500);
-        await type(k, 'Reply to emails 25m'); await wait(k, 900); await keys(k, ['↩'], 500); lClose(); WG.classList.remove('away');
+        render('idle'); await wait(k, 500); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 500);
+        await type(k, 'Reply to emails 25m'); await wait(k, 900); await keys(k, ['↩'], 500); lClose(); 
         S.timers = [T('Reply to emails', 1500)]; render('pill'); await wait(k, 3200); } },
       { t: 'Or just say it', d: 'Press ⌥ Space twice and just say it. It\'s understood on your Mac.', try: 'voice', async run(k) {
-        render('idle'); WG.classList.add('away'); await wait(k, 500); await keys(k, ['⌥', 'Space', '⌥', 'Space']); lOpen(true); await wait(k, 900);
-        await say(k, 'Code review for an hour and a half'); await wait(k, 1100); lClose(); WG.classList.remove('away');
+        render('idle'); await wait(k, 500); await keys(k, ['⌥', 'Space', '⌥', 'Space']); lOpen(true); await wait(k, 900);
+        await say(k, 'Code review for an hour and a half'); await wait(k, 1100); lClose(); 
         S.timers = [T('Code review', 5400)]; render('pill'); await wait(k, 3000); } },
       { t: 'Pomodoro', d: 'Twenty-five minutes of focus, then a short break with something to do.', try: 'pomodoro', async run(k) {
         render('idle'); await wait(k, 800); await click(k, '[data-a="pomo"]'); startPomo(); await wait(k, 1800);
         ff(true); S.speed = 600; await wait(k, 2600); S.speed = 1; ff(false);
         S.pomo.brk = true; S.timers = [T('Break', 300, { kind: 'Pomodoro' })]; render('pomo'); await wait(k, 4200); } },
       { t: 'Line up a session', d: 'A few blocks in one line. Each begins as the last ends, with a moment between.', try: 'Inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
-        render('idle'); WG.classList.add('away'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
+        render('idle'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
         await type(k, 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', 24); await wait(k, 800); await keys(k, ['↩'], 500);
-        lClose(); WG.classList.remove('away'); startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 1800);
+        lClose(); startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 1800);
         ff(true); S.speed = 400; while (prim().left > 0) await wait(k, 100); S.speed = 1; ff(false);
         S.card = { left: 5 }; render('handoff');
         for (let s = 5; s > 0; s--) { const e = $w('w2-in'); if (e) e.textContent = s; await wait(k, 800); }
@@ -2616,8 +2616,8 @@
         await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1400);
         await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3600); } },
       { t: 'Routines for your week', d: 'Write it once: “Deep work 9–10:30 weekdays”. Temro asks when it\'s time.', try: 'Deep work 9-10:30 weekdays', async run(k) {
-        render('idle'); WG.classList.add('away'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
-        await type(k, 'Deep work 9-10:30 weekdays', 18); await wait(k, 1100); await keys(k, ['↩'], 500); lClose(); WG.classList.remove('away');
+        render('idle'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
+        await type(k, 'Deep work 9-10:30 weekdays', 18); await wait(k, 1100); await keys(k, ['↩'], 500); lClose(); 
         S.card = routineCard('Deep work'); render('card'); await wait(k, 3600); } },
       { t: 'Save a session, run it again', d: 'Keep a session you like. Next time it\'s one click from the menu bar.', try: 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
         S.card = { k: 'SESSION COMPLETE', icon: IC.check.replace('<svg', '<svg style="width:12px;height:12px"'), title: 'Morning startup', when: '3 blocks · 25m', note: 'Save it to run again in one click.', btns: [['Save session', 'x'], ['Done', 'cardok']], under: false };
@@ -2638,8 +2638,9 @@
     /* ---------- one card, one feature, looping while it's on screen ---------- */
     let resume = true;
     async function play() {
-      const tok = ++run; auto = true; S = fresh(); S.timers = []; ff(false); lClose(); menuOff(); WG.classList.remove('away');
+      const tok = ++run; auto = true; S = fresh(); S.timers = []; ff(false); lClose(); menuOff(); 
       YO.classList.remove('on'); PT.style.opacity = '1';
+      render('idle');
       const pk = park(); PT.style.transitionDuration = '0ms'; PT.style.transform = `translate(${pk.x}px, ${pk.y}px)`;
       try { await SCENES[idx].run(tok); await wait(tok, 1800); if (onScreen) play(); }
       catch (e) { if (!(e instanceof Stop)) { console.error(e); auto = false; } }
@@ -2649,7 +2650,20 @@
     if (idx < 0) {   // the Try screen: nothing plays by itself, everything is yours
       auto = false; resume = false;
       new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
-      LA.addEventListener('click', e => { if (e.target.closest('.lmic')) voice(); });
+      LA.addEventListener('click', e => { if (e.target.closest('.lmic')) voice(); else if (e.target.closest('.lx')) { lClose(); KB.blur(); } });
+      // click anywhere else on the screen to close the launcher, or press Esc
+      SCR.addEventListener('pointerdown', e => { if (LA.classList.contains('on') && !LA.contains(e.target)) { lClose(); KB.blur(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && LA.classList.contains('on')) { lClose(); KB.blur(); } });
+      // drag the widget anywhere on the screen, like on a Mac
+      WG.addEventListener('pointerdown', e => {
+        if (e.target.closest('button, [data-a], input, .dial')) return;
+        const k = parseFloat(SCR.dataset.k) || 1, r0 = WG.getBoundingClientRect(), s0 = SCR.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+        const l0 = (r0.left - s0.left) / k, t0 = (r0.top - s0.top) / k; let moved = false;
+        const mv = ev => { const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k; if (!moved && Math.hypot(dx, dy) < 3) return; moved = true;
+          WG.style.right = 'auto'; WG.style.left = Math.max(4, Math.min(760 - WG.offsetWidth - 4, l0 + dx)) + 'px'; WG.style.top = Math.max(30, Math.min(475 - 40, t0 + dy)) + 'px'; };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up);
+      });
       return { open: () => { lOpen(); KB.value = ''; KB.focus({ preventScroll: true }); }, voice, async run(text) {
         lOpen(); for (const ch of text) { L.text += ch; lRender(); await new Promise(r => setTimeout(r, 28)); } await new Promise(r => setTimeout(r, 500)); submit(); } };
     }
@@ -2691,7 +2705,7 @@
       if (window.temroHearth) window.temroHearth(cv, { low: 1.12, rise: 1.2, count: 55, glow: false });
     });
     const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth, h = m.clientHeight;
-      const k = Math.min(1.4, w / 440, h / (+z.dataset.need + 40)); z.style.zoom = k.toFixed(3); z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
+      const k = Math.min(1.4, w / 440, h / (+z.dataset.need + 40)); z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
   }
 
@@ -3229,7 +3243,7 @@
 <script>
 /* Try it here: a whole Mac screen with the real widget on it. */
 { const desk = document.getElementById('try-desk'), box = document.getElementById('try-screen');
-  const fit = () => { const k = box.clientWidth / 760; desk.style.zoom = k.toFixed(4); desk.style.width = '760px'; desk.style.height = '475px'; };
+  const fit = () => { const k = box.clientWidth / 760; desk.dataset.k = k; desk.style.transform = `scale(${k})`; desk.style.width = '760px'; desk.style.height = '475px'; };
   fit(); addEventListener('resize', fit);
   const demo = window.__makeDemo(desk, -1);
   document.getElementById('try-talk').addEventListener('click', () => demo.voice());
