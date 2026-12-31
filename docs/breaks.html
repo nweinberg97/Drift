@@ -8,7 +8,7 @@
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('temro-theme') === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
 addEventListener('message', e => { if (e.data && e.data.type === 'temro-theme') document.documentElement.dataset.theme = e.data.theme === 'light' ? 'light' : 'dark'; });</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#efebe6,#141210);--ink:light-dark(#1d1a17,#f3eee7);--muted:light-dark(#6b645c,#a59b91);--line:light-dark(rgba(29,26,23,.12),rgba(243,238,231,.1));--ember:light-dark(#b0522a,#f2a36e);--move:#f2a36e;--walk:#8ccb98;--hydrate:#8ec3ea;--snack:#f2848f;--breathe:#b7a9ec}
+:root{color-scheme:light dark;--bg:light-dark(#efebe6,#141210);--ink:light-dark(#1d1a17,#f3eee7);--muted:light-dark(#6b645c,#a59b91);--line:light-dark(rgba(29,26,23,.12),rgba(243,238,231,.1));--ember:light-dark(#b0522a,#f2a36e);--move:#f2a36e;--walk:#e9b56e;--hydrate:#f4d2aa;--snack:#c96a44;--breathe:#f7be96}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
@@ -101,7 +101,23 @@ body.section .desk{min-height:520px;align-content:center}
 .back .tm{margin-left:auto;font:500 24px/1 -apple-system,system-ui;font-variant-numeric:tabular-nums}
 .again{border:0;background:none;color:var(--move);font-weight:600;cursor:pointer;padding:6px 0 0}
 </style>
-    <div class="card" id="card" aria-live="polite"></div>
+    <style>
+/* Ember system: every picture is drawn in the same ramp, from coal to white heat. */
+.fig{background:radial-gradient(120% 70% at 50% 115%,rgba(240,110,45,.22),transparent 70%),#181513!important}
+.fig svg{position:relative;z-index:1;filter:url(#ember-tone) drop-shadow(0 0 5px rgba(255,130,60,.35))}
+.fig::before{content:"";position:absolute;left:-15%;right:-15%;bottom:-38%;height:70%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,140,60,.45),rgba(210,70,25,.12) 60%,transparent);animation:coal 8s ease-in-out infinite alternate;pointer-events:none}
+.fig::after{content:"";position:absolute;left:50%;bottom:6px;width:3px;height:3px;border-radius:50%;background:#ffd2a0;pointer-events:none;z-index:2;
+  box-shadow:-30px 0 4px 1px rgba(255,150,70,.7),18px -6px 3px 0 rgba(255,170,90,.6),36px 2px 4px 1px rgba(255,120,50,.55),-12px -10px 3px 0 rgba(255,190,120,.5);
+  animation:rise 7s linear infinite;opacity:0}
+@keyframes coal{from{opacity:.55;transform:scaleX(.96)}to{opacity:1;transform:scaleX(1.04)}}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0)}15%{opacity:.9}100%{opacity:0;transform:translate(-50%,-90px)}}
+@media (prefers-reduced-motion:reduce){.fig::after{display:none}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ember-tone" color-interpolation-filters="sRGB">
+  <feColorMatrix type="matrix" values=".33 .5 .17 0 0  .33 .5 .17 0 0  .33 .5 .17 0 0  0 0 0 1 0"/>
+  <feComponentTransfer><feFuncR type="table" tableValues=".16 .62 .96 1"/><feFuncG type="table" tableValues=".08 .22 .62 .94"/><feFuncB type="table" tableValues=".05 .08 .36 .84"/></feComponentTransfer>
+</filter></svg>
+<div class="card" id="card" aria-live="polite"></div>
     <div class="speed" role="group" aria-label="Demo speed">Demo speed <button data-s="1" class="on">1×</button><button data-s="4">4×</button><button data-s="12">12×</button></div>
   </div>
 
@@ -160,7 +176,7 @@ body.embed .card{width:100%;box-shadow:none;border:0;background:transparent;padd
 <script>
 {
 const $ = id => document.getElementById(id);
-const COL = { move:'#f2a36e', workout:'#aab6c6', walk:'#8ccb98', hydrate:'#8ec3ea', snack:'#f2848f', breathe:'#b7a9ec' };
+const COL = { move:'#f2a36e', workout:'#ee7a45', walk:'#e9b56e', hydrate:'#f4d2aa', snack:'#c96a44', breathe:'#f7be96' };
 const ICON = {
   move:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="1.8" r="1.2" fill="currentColor" stroke="none"/><path d="M6 4l-1.5 3 2 1.2-.5 3M6 4l1.6 1.6 1.4.4M4.5 7l-1.5 3.5"/></svg>',
   workout:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 6h5M2 4v4M10 4v4M3.5 3.2v5.6M8.5 3.2v5.6"/></svg>',
@@ -382,7 +398,33 @@ function figureSVG(p, col) {
       ${limb(p.hipr, p.kr, p.fr, 8, 1)}${limb(p.sr, p.er, p.hr, 6.5, 1)}
     </g><circle cx="${p.head[0]}" cy="${p.head[1]}" r="9.5" fill="${col}"/></svg>`;
 }
-/* Breathing: the circle follows each pattern's own tempo. */
+/* Breathing, in embers: a cloud of embers that gathers and glows as you breathe in,
+   and loosens and dims as you breathe out. The same seeds every frame, so it's calm. */
+const hash = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+// Each ember: its own direction and distance, scattered (no pattern), and its own moment to leave the core.
+const EMB = Array.from({ length: 64 }, (_, i) => ({ a: hash(i * 3 + 1) * 6.2832, d: .35 + .65 * Math.sqrt(hash(i * 3 + 2)),
+  delay: hash(i * 3 + 3) * .45, sz: .8 + hash(i * 7 + 5) * 1.3, ph: hash(i * 11 + 7) * 6.28, sp: 2 + hash(i * 13 + 9) * 4 }));
+function emberCloud(cx, cy, r, s, t) {
+  // s: 0 = breathed out (all gathered in the core), 1 = breathed in (sparked out to a full circle).
+  const R = 44 * (.35 + .65 * Math.min(1, (r - 14) / 30 + .0001)), core = 7 + 4 * s;
+  let out = `<defs><radialGradient id="eg"><stop offset="0" stop-color="#fff1dc"/><stop offset=".35" stop-color="#ffa45a"/><stop offset="1" stop-color="#d2501e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ec"><stop offset="0" stop-color="#ffcf9a"/><stop offset=".25" stop-color="#f07a3a"/><stop offset=".6" stop-color="#b23e14" stop-opacity=".7"/><stop offset="1" stop-color="#6e2208" stop-opacity="0"/></radialGradient>
+    <radialGradient id="eh"><stop offset="0" stop-color="#ff8a40" stop-opacity="${(.18 + .3 * s).toFixed(3)}"/><stop offset="1" stop-color="#ff8a40" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${(R * 1.25).toFixed(2)}" fill="url(#eh)"/>`;
+  for (const [i, e] of EMB.entries()) {
+    const u = Math.max(0, Math.min(1, (s - e.delay) / (1 - e.delay))), k = 1 - Math.pow(1 - u, 2.2);  // eases out as it flies
+    const dist = core * .4 + (e.d * R - core * .4) * k, a = e.a + .05 * Math.sin(t * .7 + e.ph);
+    const x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
+    const fl = .7 + .3 * Math.sin(t * e.sp + e.ph);
+    const op = k * fl * (1 - .25 * e.d);
+    if (op < .02) continue;
+    out += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(e.sz * (1.1 + .6 * (1 - k))).toFixed(2)}" fill="url(#eg)" opacity="${op.toFixed(3)}"/>`;
+  }
+  const pulse = 1 + .05 * Math.sin(t * 2.1);
+  out += `<circle cx="${cx}" cy="${cy}" r="${(core * 2.2 * pulse).toFixed(2)}" fill="url(#ec)"/>`;
+  return out;
+}
+/* Breathing: the cloud follows each pattern's own tempo. */
 function breathFig(c, ci, prev, col, t) {
   const f = Math.min(1, ci / c.secs), k = c.pose;
   let s = 0, side = '', hum = false;
@@ -399,10 +441,10 @@ function breathFig(c, ci, prev, col, t) {
   const nose = (k === 'inL' || k === 'inR' || k === 'outL' || k === 'outR' || k === 'holdN')
     ? `<g transform="translate(50 116)"><path d="M-14 0 q14 -14 28 0" fill="none" stroke="${col}" stroke-width="2.5" stroke-opacity=".5"/><circle cx="-7" cy="2" r="4" fill="${col}" fill-opacity="${side === 'L' ? 1 : .2}"/><circle cx="7" cy="2" r="4" fill="${col}" fill-opacity="${side === 'R' ? 1 : .2}"/></g>`
     : '';
-  return `<svg viewBox="0 0 100 130" aria-hidden="true">${waves}<circle cx="50" cy="56" r="44" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2"/><circle cx="50" cy="56" r="${r}" fill="${col}" fill-opacity=".85"/>${nose}</svg>`;
+  return `<svg viewBox="0 0 100 130" aria-hidden="true">${waves}${emberCloud(50, 56, r, s, t)}${nose}</svg>`;
 }
 function breathSVG(scale, col) {
-  return `<svg viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="65" r="44" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2"/><circle cx="50" cy="65" r="${14 + 30 * scale}" fill="${col}" fill-opacity=".85"/></svg>`;
+  return `<svg viewBox="0 0 100 130" aria-hidden="true">${emberCloud(50, 65, 14 + 30 * scale, scale, performance.now() / 1000)}</svg>`;
 }
 
 /* Visuals for breaks that aren't a standing figure. ctx: { c, ci, i, cues, col, t } */
