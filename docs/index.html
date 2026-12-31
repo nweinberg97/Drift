@@ -395,31 +395,38 @@
   .w2 .pe-blk { display: grid; grid-template-columns: 12px 36px 1fr 24px 34px 24px; gap: 6px; align-items: center; padding: 3px 15px; font-size: 12.5px; }
   .w2 .pe-blk .hdl, .w2 .pe-blk .at { color: #8F877F; font-size: 11.5px; } .w2 .pe-blk .nm2 { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.07); } .w2 .pe-blk b { text-align: center; font-weight: 500; }
   .w2 .pe-f { display: flex; align-items: center; gap: 6px; padding: 12px 15px 13px; font-size: 12.5px; } .w2 .pe-f .del { color: #E5534B; margin-right: 4px; }
-  /* Watch it work: one feature at a time, side to side, over the embers */
-  .ww-band { position: relative; margin-top: 36px; isolation: isolate; }
-  .ww-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: -60px; bottom: -40px; height: calc(100% + 100px); pointer-events: none; }
-  .ww-rail { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px calc((100% - min(1000px, 100%)) / 2) 12px; outline: none; }
-  .ww-rail::-webkit-scrollbar { display: none; }
-  .ww-slide { flex: 0 0 min(1000px, 100%); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 36px; align-items: center; opacity: .35; transition: opacity .5s; }
-  .ww-slide.cur { opacity: 1; }
-  .ww-copy h3 { margin: 6px 0 10px; font: 650 clamp(26px, 3vw, 36px)/1.1 var(--display); letter-spacing: -.02em; }
-  .ww-copy p { margin: 0; color: var(--muted); font-size: 17px; max-width: 24em; }
-  .ww-copy .ww-k { color: var(--ember); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .w2-mini { position: relative; height: 600px; overflow: hidden; border-radius: 22px; border: 1px solid rgba(242,163,110,.14); user-select: none; -webkit-user-select: none;
-    background: radial-gradient(80% 55% at 50% 120%, rgba(240,110,45,.24), rgba(200,70,25,.06) 55%, transparent 75%), rgba(12,10,8,.55); backdrop-filter: blur(2px); }
+  /* Try it here: a whole little Mac */
+  .try-screen { position: relative; margin: 44px auto 0; width: min(1100px, 100%); aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 50px 120px -40px rgba(0,0,0,.9), 0 0 0 10px rgba(255,255,255,.025); }
+  .try-screen .w2-zoom { position: absolute; left: 0; top: 0; }
+  .try-screen .w2-zoom .w2 { top: 40px; right: 18px; left: auto; transform: none; }
+  .try-screen .w2-zoom .w2.away { transform: translateY(-6px) scale(.98); }
+  .try-screen .l2 { top: 110px; }
+  .try-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 24px; }
+  .try-talk { all: unset; cursor: pointer; display: inline-flex; gap: 9px; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ember); color: #1b1714; font-weight: 650; margin-right: 10px; }
+  .try-talk:focus-visible, .vs2:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+  .try-bar .vl { color: var(--faint); font-size: 14px; }
+  .vs2 { all: unset; cursor: pointer; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--cream); font-size: 14.5px; display: inline-flex; align-items: center; }
+  .vs2:hover { background: rgba(var(--ink-w), .06); }
+  .float { display: none !important; }
+  /* Watch it work: one feature per screen, over its own embers */
+  .feat::before { content: ""; position: absolute; z-index: -1; inset: 8% -12%; pointer-events: none; background: radial-gradient(42% 48% at 70% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
+  .feat.flip::before { background: radial-gradient(42% 48% at 30% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
+  .feats { margin-top: 24px; }
+  .feat { position: relative; isolation: isolate; min-height: 86vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding: 40px 0; }
+  .feat.flip .feat-copy { order: 2; }
+  .feat-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; height: 100%; pointer-events: none; }
+  .feat-copy h3 { margin: 0 0 14px; font: 650 clamp(32px, 4vw, 52px)/1.05 var(--display); letter-spacing: -.03em; }
+  .feat-copy p { margin: 0; color: var(--muted); font-size: 19px; max-width: 24em; }
+  .w2-mini { position: relative; height: 560px; overflow: hidden; user-select: none; -webkit-user-select: none; }
   .w2-zoom { position: absolute; left: 0; top: 0; overflow: hidden; }
   .w2-zoom .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
+  .w2-zoom .w2 .card, .w2-zoom .w2 .up { box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06); }
   .w2-zoom .w2.away { transform: translate(-50%, -6px) scale(.98); }
-  .w2-mini.has-bar .w2 { top: 46px; }
   .w2-zoom .ww-bar { position: absolute; z-index: 3; }
   .w2-zoom .l2 { top: 34px; transform: translateX(-50%) scale(.7); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.72); }
   .w2-zoom .w2-keys { bottom: 18px; } .w2-zoom .w2-ff { bottom: 12px; left: 12px; } .w2-zoom .w2-yours { bottom: 12px; right: 12px; }
-  .ww-nav { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 22px; }
-  .ww-arrow { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; line-height: 1; color: var(--cream); background: rgba(var(--ink-w), .07); border: 1px solid var(--line); }
-  .ww-arrow:hover { background: rgba(var(--ink-w), .12); } .ww-arrow:focus-visible, .ww-dots button:focus-visible, .ww-rail:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
-  .ww-dots { display: flex; gap: 8px; } .ww-dots button { all: unset; cursor: pointer; width: 7px; height: 7px; border-radius: 4px; background: rgba(var(--ink-w), .22); transition: width .3s, background .3s; }
-  .ww-dots button.on { width: 22px; background: var(--ember); box-shadow: 0 0 10px rgba(255,140,60,.6); }
-  @media (max-width: 860px) { .ww-slide { grid-template-columns: 1fr; gap: 18px; } .w2-mini { height: 480px; } .ww-rail { gap: 16px; } .ww-slide { flex-basis: 88%; } }
+  @media (max-width: 860px) { .feat { grid-template-columns: 1fr; gap: 10px; min-height: 0; padding: 56px 0; } .feat.flip .feat-copy { order: 0; } .w2-mini { height: 460px; } }
 
   .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
@@ -1250,6 +1257,7 @@
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .wl-end { text-align: center; padding: 120px 0 140px !important; } .wl-end .wl { width: min(480px, 100%); margin: 30px auto 0; } .wl-end .sub { margin-left: auto; margin-right: auto; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
   .cl-wl .wl { margin-top: 24px; }
@@ -1442,7 +1450,6 @@
     <li><a href="#try">Try it</a></li>
     <li><a href="#breaks">Breaks</a></li>
     <li><a href="#sounds">Sounds</a></li>
-    <li><a href="#help">Help</a></li>
     <li><a href="#pricing">Pricing</a></li>
   </ul>
 </nav>
@@ -1529,17 +1536,7 @@
     <h1>Work in calm,<br>timed blocks.</h1>
     <p class="lede">Give one thing your full attention. Temro keeps the time, and tells you when to rest.</p>
     <div class="actions">
-      <a class="btn btn-ember" href="#waitlist">Join the waitlist</a>
-      <a class="btn btn-ghost" href="#features">See how it works</a>
-    </div>
-    <div class="hero-wl-box" id="waitlist">
-      <h3>Be first when it launches.</h3>
-      <p class="hw-sub">Coming to the Mac App Store. Join now for the launch price: $4.99, yours for life.</p>
-      <form class="wl" id="wl-form" novalidate>
-        <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
-        <button type="submit" class="wl-btn">Join the waitlist</button>
-      </form>
-      <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
+      <a class="btn btn-ember" href="#features">See how it works</a>
     </div>
   </div>
 </header>
@@ -1552,18 +1549,34 @@
 
   <section id="features">
     <h2>Watch it work.</h2>
-    <p class="sub">Everything Temro does, one at a time. Each plays on its own; click into it to try it.</p>
-
-    <div class="ww-band">
-      <canvas class="ww-embers" id="ww-embers" aria-hidden="true"></canvas>
-      <div class="ww-rail" id="ww-grid" tabindex="0" aria-label="Features, one at a time"></div>
-      <div class="ww-nav"><button type="button" class="ww-arrow" id="ww-prev" aria-label="Previous feature">‹</button><span class="ww-dots" id="ww-dots"></span><button type="button" class="ww-arrow" id="ww-next" aria-label="Next feature">›</button></div>
-    </div>
+    <p class="sub">The few things that make a calmer day. Each one plays on its own; click into it to try it.</p>
+    <div class="feats" id="ww-grid"></div>
   </section>
 
   <section id="try" class="try3">
     <h2>Try it here.</h2>
-    <p class="sub">Say it or type it the way you would on your Mac, or tap an example. Everything happens on the screen below, just as it would on yours.</p>
+    <p class="sub">This is your Mac with Temro on it. Click the widget, or press ⌥ Space, and write what you're doing. Or press talk and say it.</p>
+    <div class="try-screen" id="try-screen">
+      <div class="w2-zoom" id="try-desk">
+        <div class="w2-desk" aria-hidden="true">
+          <div class="ww-bar"><span class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></span><span class="r"><span class="ww-mb"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="w2-mbt" data-id="w2-mbt"></span></span><span>Fri 9:41 AM</span></span></div>
+          <div class="ww-win"><div class="bar"><i></i><i></i><i></i></div><div class="doc"><i class="h"></i><i style="width:92%"></i><i style="width:86%"></i><i style="width:95%"></i><i style="width:60%"></i><i style="width:0;background:none"></i><i style="width:90%"></i><i style="width:82%"></i><i style="width:74%"></i></div></div>
+        </div>
+        <div class="w2" data-id="w2"></div><div class="l2" data-id="l2"></div>
+        <svg class="w2-ptr" data-id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true" style="display:none"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z"/></svg>
+        <div class="w2-keys" data-id="w2-keys"></div><div class="w2-ff" data-id="w2-ff"></div><div class="w2-yours" data-id="w2-yours" style="display:none"><button type="button" data-id="w2-replay"></button></div>
+      </div>
+    </div>
+    <div class="try-bar">
+      <button type="button" class="try-talk" id="try-talk"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 8a5 5 0 0 0 10 0M8 13v2"/></svg>Press to talk</button>
+      <span class="vl">Or tap one</span>
+      <button type="button" class="vs2" data-run="Reply to emails 25m">One timer</button>
+      <button type="button" class="vs2" data-run="Inbox 10m, plan the day 10m, review calendar 5m">A session</button>
+      <button type="button" class="vs2" data-run="pomodoro">Pomodoro</button>
+      <button type="button" class="vs2" data-run="Deep work 9-10:30 weekdays">A routine</button>
+      <button type="button" class="vs2" data-run="Tea 5s">Time's up</button>
+    </div>
+    <div hidden>
     <div class="try-stage" id="try-stage">
       <div class="try-menubar"><b>Pages</b><span>File</span><span>Edit</span><span>View</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span id="try-mbt"></span></span><span>9:41 AM</span></div>
       <div class="voice" id="voice">
@@ -1594,6 +1607,7 @@
       <p class="v-msg" id="v-msg" aria-live="polite" hidden></p>
     </div>
     <p class="try-note">Rather type? Click the box and write it the way you'd say it. Once a timer is running, click Edit in the corner to rename, reorder or add blocks.</p>
+    </div>
   </section>
 
   <section id="breaks">
@@ -1809,304 +1823,6 @@
   })();
   </script>
 
-  <section id="help">
-    <h2>Stuck? It shows you.</h2>
-    <p class="sub">Ask Help in your own words. It answers on your Mac, then shows you on screen, every way to do it: a pointer clicks the right control, and then it's your turn. Pick one and try it here, keys included.</p>
-    <style>
-      .hd { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; margin-top: 48px; align-items: start; }
-      @media (max-width: 860px) { .hd { grid-template-columns: minmax(0, 1fr); } }
-      .hd-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-      .hd-pick button { font: 600 14px var(--sans); border: 1px solid var(--line); background: var(--coal); color: var(--cream); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
-      .hd-pick button[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--on-ember); }
-      .hd button:focus-visible, .hd-pick button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-      /* Same desk and menu bar as the "Watch it work" demo, so the page keeps one palette. */
-      .hd-desk { --hd-desk: var(--desk); --hd-bar: var(--menubar); --hd-bar-ink: var(--cream); border: 1px solid var(--line); }
-      .hd-desk { position: relative; border-radius: 16px; overflow: hidden; background: var(--hd-desk); min-height: 420px; padding: 46px 20px 22px; display: flex; justify-content: center; align-items: flex-start; }
-      .hd-bar { position: absolute; inset: 0 0 auto 0; height: 28px; background: var(--hd-bar); display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 14px; font: 12.5px var(--sans); color: var(--hd-bar-ink); }
-      .hd-icon { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 5px; cursor: pointer; }
-      .hd-icon .t { opacity: 0; transition: opacity .3s; }
-      .hd-bar.time .hd-icon .t { opacity: 1; }
-      .hd-icon.ringed { outline: 3px solid var(--ember-deep); }
-      .hd-bar.open .hd-icon { background: rgba(var(--ink-w), .16); }
-      .hd-menu { position: absolute; top: 31px; right: 74px; z-index: 4; width: 228px; padding: 5px; border-radius: 10px; font: 13px/1 var(--sans); color: var(--cream);
-        background: var(--glass, rgba(40,36,33,.92)); backdrop-filter: blur(20px); border: 1px solid rgba(var(--ink-w), .12); box-shadow: 0 16px 40px rgba(0,0,0,calc(.45 * var(--shade, 1)));
-        opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .18s, transform .18s; }
-      .hd-menu .mi[hidden] { display: none; }
-      .hd-menu.on { opacity: 1; transform: none; pointer-events: auto; }
-      .hd-menu .mi { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 5px; cursor: default; }
-      .hd-menu .mi[data-mi] { cursor: pointer; }
-      .hd-menu .mi[data-mi]:hover { background: rgba(var(--ink-w), .08); }
-      .hd-menu .mi kbd { font: inherit; color: var(--muted); }
-      .hd-menu .mi.dim { color: var(--muted); }
-      .hd-menu .q { display: flex; gap: 4px; padding: 3px 9px 6px; }
-      .hd-menu .q span { flex: 1; text-align: center; padding: 5px 0; border-radius: 5px; background: rgba(var(--ink-w), .07); font-size: 12px; }
-      .hd-menu hr { border: 0; border-top: 1px solid rgba(var(--ink-w), .1); margin: 4px 6px; }
-      .hd-menu .mi.ringed { outline: 3px solid var(--ember-deep); outline-offset: -1px; animation: hdpulse 1.6s ease-in-out infinite; }
-      .hd-shot { position: relative; width: min(100%, 440px); transition: opacity .35s, transform .35s; }
-      .hd-shot.gone { opacity: 0; transform: scale(.96); }
-      .hd-shot img { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, calc(.4 * var(--shade))); }
-      .hd-ring { position: absolute; border: 3px solid var(--ember-deep); border-radius: 12px; background: rgba(201,119,74,.08); cursor: pointer; display: none; animation: hdpulse 1.6s ease-in-out infinite; }
-      @keyframes hdpulse { 50% { box-shadow: 0 0 16px 6px rgba(242,163,110,.35); } }
-      .hd-ptr { position: absolute; left: 0; top: 0; pointer-events: none; transition: transform .75s cubic-bezier(.33,0,.2,1); display: none; z-index: 5; will-change: transform; }
-      .hd-rip { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border: 3px solid var(--ember-deep); border-radius: 50%; opacity: 0; }
-      .hd-rip.go { animation: hdrip .55s ease-out; }
-      @keyframes hdrip { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
-      .hd-card { background: var(--coal); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-      .hd-top { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
-      .hd-top { justify-content: space-between; }
-      .hd-top b { color: var(--muted); font-weight: 500; order: 2; }
-      .hd-top span { color: var(--cream); font-weight: 600; }
-      .hd-phase { display: none; }
-      .hd-keys { display: flex; gap: 6px; margin: 6px 0; }
-      .hd-keys span { min-width: 40px; height: 38px; padding: 0 10px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; font-size: 18px; transition: all .12s; }
-      .hd-keys.press span { background: var(--ember-wash); border-color: var(--ember); color: var(--ember); transform: scale(.92); }
-      .hd-instr { font: 600 19px/1.4 var(--display); letter-spacing: -.01em; margin: 14px 0 6px; color: var(--cream); }
-      .hd-see { font-size: 15px; color: var(--muted); margin: 0; }
-      .hd-try { font-size: 14px; color: var(--faint); margin: 14px 0 0; min-height: 1.5em; }
-      .hd-row { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
-      .hd-row button { font: 500 15px var(--sans); min-height: 44px; border-radius: 10px; padding: 0 16px; cursor: pointer; border: 0; }
-      .hd-back { background: var(--ash); color: var(--cream); }
-      .hd-back:disabled { opacity: .4; cursor: default; }
-      .hd-again { background: none; color: var(--muted); }
-      .hd-next { margin-left: auto; background: var(--ember); color: var(--on-ember); font-weight: 650 !important; }
-      .hd-points { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 16px; }
-      .hd-points b { display: block; color: var(--cream); font-size: 16px; }
-      .hd-points span { color: var(--muted); font-size: 15px; }
-      @media (prefers-reduced-motion: reduce) { .hd-ring, .hd-rip.go { animation: none; } .hd-ptr, .hd-shot { transition: none; } }
-    </style>
-    <div class="hd-pick" role="group" aria-label="Pick a walkthrough">
-      <button type="button" data-flow="start" aria-pressed="true">Start a timer</button>
-      <button type="button" data-flow="hide" aria-pressed="false">Hide the widget</button>
-      <button type="button" data-flow="time" aria-pressed="false">Change the time</button>
-      <button type="button" data-flow="save" aria-pressed="false">Save a session</button>
-    </div>
-    <div class="hd">
-      <div class="hd-desk" id="hd-desk">
-        <div class="hd-bar" id="hd-bar"><span>Wi‑Fi</span><span class="hd-icon" id="hd-icon" role="button" aria-label="The Temro icon in the menu bar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="t">23:43</span></span><span>Mon 1:15 PM</span></div>
-        <div class="hd-menu" id="hd-menu" role="menu" aria-label="The Temro menu">
-          <div class="mi" data-mi="show" id="hd-mi-show" hidden>Show Timer Widget <kbd>⌥T</kbd></div>
-          <div class="mi dim">No timers running</div><hr>
-          <div class="mi" data-mi="new">New Timer…</div>
-          <div class="q" data-mi="new"><span>5m</span><span>15m</span><span>25m</span><span>45m</span><span>1h</span></div>
-          <div class="mi" data-mi="saved">Saved Sessions <kbd>›</kbd></div>
-          <div class="mi" data-mi="breaks">Breaks…</div><hr>
-          <div class="mi" data-mi="sound">Focus Sound: Rain <kbd>›</kbd></div><hr>
-          <div class="mi" data-mi="help">Help…</div>
-          <div class="mi" data-mi="settings">Settings…</div>
-          <div class="mi" data-mi="quit">Quit Temro</div>
-        </div>
-        <div class="hd-shot" id="hd-shot"><img id="hd-img" alt=""><div class="hd-ring" id="hd-ring" role="button" aria-label="The circled control"></div></div>
-        <div class="hd-ptr" id="hd-ptr"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 17 L21 17 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="hd-rip" id="hd-rip"></div></div>
-      </div>
-      <div>
-        <div class="hd-card" aria-live="polite">
-          <div class="hd-top"><b id="hd-step"></b><span id="hd-title"></span></div>
-          <div class="hd-phase" id="hd-phase"></div>
-          <div class="hd-keys" id="hd-keys" hidden></div>
-          <div class="hd-instr" id="hd-instr"></div>
-          <div class="hd-see" id="hd-see"></div>
-          <div class="hd-try" id="hd-try"></div>
-          <div class="hd-row">
-            <button type="button" class="hd-back" id="hd-back">Back</button>
-            <button type="button" class="hd-again" id="hd-again">Watch again</button>
-            <button type="button" class="hd-next" id="hd-next">Next</button>
-          </div>
-        </div>
-        <ul class="hd-points">
-          <li><b>Ask it anything about Temro.</b><span>“Where did my widget go?” or “how do I add a break?” Answered right away, even offline.</span></li>
-          <li><b>Watch, then try.</b><span>Every answer has Show me on screen. Temro opens the right place, demonstrates each step, then waits for your click.</span></li>
-          <li><b>Something broken? Report it in a minute.</b><span>Pick what isn't working, say what happened, add a screenshot. Temro writes the email; you check it and press Send. Nothing is kept.</span></li>
-        </ul>
-      </div>
-    </div>
-    <script>
-    (() => {
-      const $ = id => document.getElementById(id);
-      // The app pictures match the page: dark shots on the dark page, light on light.
-      // Pictures of the real app (rendered from it), dark or light to match the page.
-      const BASE = { help: 'help-answer.webp', dial: 'help-dial.webp', open: 'app-open.png', idle: 'app-idle.png', session: 'app-session.png', launcher: 'app-launcher.png' };
-      const IMG = k => 'shots/' + BASE[k].replace('.', '-dark.');
-      const ALT = { help: 'Temro Help, showing the answer Hide the widget', open: 'The open Temro widget', dial: 'The Temro dial',
-                    idle: 'The Temro widget with nothing running', session: 'A session running in the widget', launcher: 'The launcher with a session typed in' };
-      const FLOWS = {
-        start: { title: 'Start a timer', steps: [
-          { img: 'launcher', keys: ['⌥', 'Space'], instr: 'press ⌥ Space in any app and type it, like “Reply to emails 25m”, then Return. A plan with several lengths becomes a session.', see: 'The launcher opens; each length you type becomes a block.' },
-          { img: 'idle', box: [35, 45, 14, 14], instr: 'with nothing running, click a length on the widget.', see: 'A timer starts right away, in the corner.' },
-          { img: 'idle', box: [3, 64, 29, 15], instr: 'click Pomodoro, Session or Routine for the other kinds.', see: 'Pomodoro starts 25 / 5; Session and Routine open the planner.' },
-          { img: null, menubar: true, instr: 'Click the Temro icon in the menu bar.', see: 'The Temro menu opens.' },
-          { img: null, menu: 'new', sub: true, instr: 'Click New Timer…, or a length under it.', see: 'New Timer… opens the launcher. A length starts right away.' }] },
-        hide: { title: 'Hide the widget', steps: [
-
-          { img: 'open', keys: ['⌥', 'T'], instr: 'press ⌥T (Option and T), from any app.', see: 'The widget tucks away, and the time shows in the menu bar.' },
-          { img: 'open', box: [78, 88, 18, 8], instr: 'click Hide ⌥T at the bottom right of the open widget.', see: 'The widget tucks away, and the time shows in the menu bar.', after: 'hide' },
-          { img: null, menubar: true, instr: 'To bring it back, click the Temro icon. The time shows next to it while the widget is hidden.', see: 'The Temro menu opens.' },
-          { img: null, menu: 'show', sub: true, instr: 'Click Show Timer Widget, or press ⌥T again.', see: 'The widget comes back where it was.' }] },
-        time: { title: 'Change the time on a timer', steps: [
-          { img: 'open', box: [2, 32, 36, 11], instr: 'click − or + to take time off or add it. The step in the middle says how much.', see: 'The clock changes by the step. Pick 1, 5, 10, 15 or 30 min from it.' },
-          { img: 'open', box: [40, 33, 25, 9], instr: 'click Adjust time… to open the dial.', see: "The dial opens, set to the time that's left." },
-          { img: 'dial', box: [24, 23.5, 52, 39], instr: 'Drag around the dial (a minute per notch, a full turn is an hour), or pick a preset.', see: 'The time changes as you turn.' },
-          { img: 'dial', box: [77, 86.6, 10.4, 5], instr: 'Click Done to keep it. Or double-click the time on the widget and type it, like 40.', see: 'The timer keeps the new time.' }] },
-        save: { title: 'Save a session to run again', steps: [
-          { img: 'session', box: [61, 22, 19, 10], instr: 'while a session runs, click Save next to Edit.', see: 'It changes to ✓ Saved, ready to start again in one click.' },
-          { img: 'session', box: [82, 22, 14, 10], instr: 'change its blocks first with Edit. If it is already saved, Temro asks whether to keep the changes.', see: 'Each block becomes editable while the timer keeps running.' },
-          { img: null, menubar: true, instr: 'To run it again later, click the Temro icon.', see: 'The Temro menu opens.' },
-          { img: null, menu: 'saved', sub: true, instr: 'Point to Saved Sessions and pick one.', see: 'Each has Start Now, Edit… and Delete.' }] },
-      };
-      // Every walkthrough starts where you would: opening Help and asking.
-      const ASK = { start: 'how do I start a timer', hide: 'how do I hide the widget', time: 'change the time on a timer', save: 'save a session' };
-      for (const k in FLOWS) {
-        FLOWS[k].steps.unshift(
-          { img: null, menubar: true, intro: true, instr: 'Click the Temro icon in the menu bar.', see: 'The Temro menu opens.' },
-          { img: null, menu: 'help', intro: true, instr: 'Click Help… near the bottom of the menu.', see: 'Help opens. It works offline.' },
-          { img: 'help', box: [9, 81.5, 73, 7], intro: true, instr: `Ask, like “${ASK[k]}”, and press Return.`, see: 'The answer lists each way to do it.' },
-          { img: 'help', box: [8.6, 51.8, 28.6, 5.3], intro: true, instr: 'Click Show me on screen.', see: 'Temro shows each way, one at a time.' });
-      }
-      // Pictures load before they're needed, so a ring never lands on a half-loaded one.
-      Object.keys(BASE).forEach(k => { const im = new Image(); im.src = IMG(k); });
-      let flow = 'start', i = 0, run = 0, started = false;
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const wait = (ms, r) => new Promise(ok => setTimeout(() => ok(r === run), ms));
-      const step = () => FLOWS[flow].steps[i];
-      function rect(st) {
-        const d = $('hd-desk').getBoundingClientRect();
-        const el = st.menubar ? $('hd-icon') : st.menu ? document.querySelector(`#hd-menu .mi[data-mi="${st.menu}"]`) : null;
-        if (el) { const r = el.getBoundingClientRect(); return { x: r.left - d.left, y: r.top - d.top, w: r.width, h: r.height }; }
-        if (!st.box) return null;
-        const s = $('hd-shot').getBoundingClientRect(), [x, y, w, h] = st.box;
-        return { x: s.left - d.left + s.width * x / 100, y: s.top - d.top + s.height * y / 100, w: s.width * w / 100, h: s.height * h / 100 };
-      }
-      function ring(st) {
-        const r = $('hd-ring');
-        $('hd-icon').classList.toggle('ringed', !!st.menubar);
-        document.querySelectorAll('#hd-menu .mi').forEach(m => m.classList.toggle('ringed', m.dataset.mi === st.menu));
-        if (!st.box) { r.style.display = 'none'; return; }
-        const [x, y, w, h] = st.box;
-        Object.assign(r.style, { display: 'block', left: `calc(${x}% - 6px)`, top: `calc(${y}% - 6px)`, width: `calc(${w}% + 12px)`, height: `calc(${h}% + 12px)` });
-      }
-      function phase(p) {
-        const st = step();
-        $('hd-phase').className = 'hd-phase' + (p === 'turn' ? ' turn' : '');
-        $('hd-phase').textContent = p === 'turn' ? 'Your turn' : 'Watch';
-        $('hd-again').style.visibility = p === 'turn' ? 'visible' : 'hidden';
-        $('hd-try').textContent = p === 'turn' ? (st.keys ? `Your turn: press ${st.keys.join(' ')}, or Next.` : 'Your turn: click it, or Next.') : '';
-      }
-      async function show(n) {
-        const F = FLOWS[flow], st = F.steps[n]; i = n; run++; const r = run;
-        const real = F.steps.filter(s => !s.intro && !s.sub).length, idx = F.steps.slice(0, n + 1).filter(s => !s.intro && !s.sub).length;
-        $('hd-step').textContent = st.intro ? 'Opening Help' : `Way ${idx} of ${real}`;
-        $('hd-title').textContent = F.title;
-        $('hd-instr').textContent = st.instr.charAt(0).toUpperCase() + st.instr.slice(1);
-        $('hd-see').textContent = st.see;
-        $('hd-menu').classList.toggle('on', !!st.menu); $('hd-bar').classList.toggle('open', !!st.menu);
-        $('hd-mi-show').hidden = st.menu !== 'show';
-        if (st.menu) { const d = $('hd-desk').getBoundingClientRect(), ic = $('hd-icon').getBoundingClientRect(), m = $('hd-menu');
-          m.style.right = 'auto'; m.style.left = Math.max(8, Math.min(ic.left - d.left - 4, d.width - m.offsetWidth - 8)) + 'px'; }
-        $('hd-back').disabled = n === 0;
-        $('hd-next').textContent = n + 1 < F.steps.length ? 'Next' : 'Done';
-        $('hd-bar').classList.toggle('time', flow === 'hide' && !st.intro && (!!st.menubar || !!st.menu));
-        $('hd-shot').classList.toggle('gone', !st.img);
-        if (st.img) {
-          const want = IMG(st.img), im = $('hd-img');
-          if (!im.src.endsWith(want)) { $('hd-ring').style.visibility = 'hidden'; im.src = want; }
-          im.alt = ALT[st.img];
-        }
-        const k = $('hd-keys'); k.hidden = !st.keys; k.textContent = '';
-        (st.keys || []).forEach(t => { const s = document.createElement('span'); s.textContent = t; k.append(s); });
-        ring(st); $('hd-ptr').style.display = 'none'; phase('watch');
-        if (!started) return;
-        if (await wait(450, r)) demo(r);
-      }
-      async function demo(r) {
-        const st = step();
-        if (st.keys) {
-          if (!await wait(400, r)) return; $('hd-keys').classList.add('press');
-          if (!await wait(450, r)) return; $('hd-keys').classList.remove('press');
-          if (await wait(600, r)) phase('turn'); return;
-        }
-        const t = rect(st);
-        if (!t || reduce) { if (await wait(reduce ? 900 : 0, r)) phase('turn'); return; }
-        const p = $('hd-ptr'), d = $('hd-desk').getBoundingClientRect();
-        p.style.transition = 'none'; p.style.display = 'block';
-        p.style.transform = `translate(${d.width * 0.85}px, ${d.height * 0.9}px)`;
-        p.offsetWidth; p.style.transition = '';
-        p.style.transform = `translate(${t.x + t.w / 2}px, ${t.y + t.h / 2}px)`;
-        if (!await wait(1000, r)) return;
-        const rp = $('hd-rip'); rp.classList.remove('go'); rp.offsetWidth; rp.classList.add('go');
-        if (!await wait(900, r)) return;
-        p.style.display = 'none'; phase('turn');
-      }
-      async function advance() {
-        started = true;
-        const F = FLOWS[flow], st = step();
-        if (st.after === 'hide') { $('hd-shot').classList.add('gone'); $('hd-bar').classList.add('time'); await new Promise(o => setTimeout(o, 450)); }
-        if (i + 1 < F.steps.length) show(i + 1); else finish();
-      }
-      function finish() {
-        run++; $('hd-ring').style.display = 'none'; $('hd-ptr').style.display = 'none'; $('hd-icon').classList.remove('ringed');
-        $('hd-menu').classList.remove('on'); $('hd-bar').classList.remove('open', 'time'); $('hd-shot').classList.remove('gone');
-        $('hd-step').textContent = 'Done'; $('hd-phase').textContent = ''; $('hd-keys').hidden = true; $('hd-back').disabled = false;
-        $('hd-instr').textContent = "That's it.";
-        $('hd-see').textContent = 'In the app, Help opens again so you can ask something else.';
-        $('hd-try').textContent = ''; $('hd-again').style.visibility = 'hidden'; $('hd-next').textContent = 'Start over';
-        i = -1;
-      }
-      $('hd-ring').addEventListener('click', () => { if (i >= 0) advance(); });
-      $('hd-icon').addEventListener('click', () => {
-        started = true;
-        if (i >= 0 && step().menubar) { advance(); return; }
-        if (i >= 0 && step().menu) { show(i - 1); return; }   // clicking it again closes the menu
-        show(FLOWS[flow].steps.findIndex(x => x.menu === 'help'));
-      });
-      // In the menu: the circled item moves on; Help… always opens Help.
-      document.querySelectorAll('#hd-menu [data-mi]').forEach(m => m.addEventListener('click', () => {
-        started = true;
-        if (i >= 0 && step().menu === m.dataset.mi) advance();
-        else if (m.dataset.mi === 'help') show(FLOWS[flow].steps.findIndex(x => x.menu === 'help') + 1);
-      }));
-      $('hd-next').addEventListener('click', () => { if (i < 0) show(0); else advance(); });
-      $('hd-back').addEventListener('click', () => {
-        started = true;
-        if (i < 0) show(FLOWS[flow].steps.length - 1); else if (i > 0) show(i - 1);
-      });
-      $('hd-again').addEventListener('click', () => { if (i >= 0) { started = true; run++; const r = run; phase('watch'); demo(r); } });
-      // ⌥T works whenever this section is on screen, as it would on the Mac:
-      // it hides the widget (from any step), and brings it back once hidden.
-      let inView = false;
-      new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); }, { threshold: 0.25 }).observe($('hd-desk'));
-      addEventListener('keydown', e => {
-        // ⌥ Space on the "Start a timer" walkthrough's first step.
-        if (inView && e.altKey && e.code === 'Space' && i >= 0 && step().keys && step().keys[1] === 'Space') {
-          e.preventDefault(); e.stopImmediatePropagation(); started = true;
-          $('hd-keys').classList.add('press'); setTimeout(() => { $('hd-keys').classList.remove('press'); advance(); }, 200); return;
-        }
-        if (!(e.altKey && e.code === 'KeyT') || !inView) return;
-        e.preventDefault(); e.stopImmediatePropagation(); started = true; run++;
-        $('hd-ptr').style.display = 'none'; $('hd-ring').style.display = 'none';
-        const hideFlow = FLOWS.hide.steps, keysAt = hideFlow.findIndex(x => x.keys), last = hideFlow.findIndex(x => x.menubar && !x.intro);
-        if (flow === 'hide' && i >= last) { show(keysAt); return; }
-        if (flow !== 'hide') { flow = 'hide'; document.querySelectorAll('.hd-pick button').forEach(x => x.setAttribute('aria-pressed', x.dataset.flow === 'hide')); }
-        $('hd-keys').hidden = false; $('hd-keys').classList.add('press');
-        setTimeout(() => {
-          $('hd-keys').classList.remove('press');
-          $('hd-shot').classList.add('gone'); $('hd-bar').classList.add('time');
-          setTimeout(() => show(last), 450);
-        }, 200);
-      }, true);
-      document.querySelectorAll('.hd-pick button').forEach(b => b.addEventListener('click', () => {
-        flow = b.dataset.flow; started = true;
-        document.querySelectorAll('.hd-pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-        show(0);
-      }));
-      addEventListener('resize', () => { if (i >= 0) ring(step()); });
-      $('hd-img').addEventListener('load', () => { $('hd-ring').style.visibility = ''; if (i >= 0) ring(step()); });
-      window.addEventListener('temro-theme', () => { const st = i >= 0 && step(); if (st && st.img) $('hd-img').src = IMG(st.img); });
-      // Start demonstrating once the section scrolls into view.
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !started) { started = true; show(i < 0 ? 0 : i); io.disconnect(); } }, { threshold: 0.4 });
-      io.observe($('hd-desk'));
-      show(0);
-    })();
-    </script>
-  </section>
 
   <section id="just">
     <h2>Quiet on purpose.</h2>
@@ -2167,6 +1883,15 @@
         <p class="pc-fine">The launch price, for the first 30 days on the Mac App Store. After that, $19.99. No subscription.</p>
       </div>
     </div>
+  </section>
+  <section id="waitlist" class="wl-end">
+    <h2>Be first when it launches.</h2>
+    <p class="sub">Coming soon to the Mac App Store.</p>
+    <form class="wl" id="wl-form" novalidate>
+      <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+      <button type="submit" class="wl-btn">Join the waitlist</button>
+    </form>
+    <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
   </section>
 </main>
 <script>
@@ -2285,7 +2010,7 @@
     glow.className = 'hearth-glow';
     const place = () => glow.style.setProperty('--low', Math.round((opts.low ?? 1.08) * cv.getBoundingClientRect().height) + 'px');
     place(); addEventListener('resize', place);
-    cv.after(glow);
+    if (opts.glow !== false) cv.after(glow);
     read(); window.addEventListener('temro-theme', () => { read(); if (still) draw(1000); });
     new IntersectionObserver(es => {
       const v = es.some(e => e.isIntersecting);
@@ -2573,6 +2298,7 @@
   /* ---------------- Watch it work: a live copy of the widget ----------------
      A working copy of Temro's widget at real size on a little desktop. Each feature plays a short
      scene with a pointer; click anywhere in it and the scene stops and it's yours to use. */
+  window.__makeDemo = (r, i) => makeDemo(r, i);
   function makeDemo(root, idx) {
     const SCR = root, $w = id => root.querySelector(`[data-id="${id}"]`), WG = $w('w2'), LA = $w('l2'), PT = $w('w2-ptr'), KY = $w('w2-keys'), FF = $w('w2-ff'), YO = $w('w2-yours'), MBT = $w('w2-mbt') || document.createElement('span'), MENU = $w('w2-menu') || document.createElement('div');
     const IC = {
@@ -2596,7 +2322,7 @@
     };
     const pad = n => String(n).padStart(2, '0');
     const fmt = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
-    const dur = s => s >= 3600 ? (s % 3600 ? `${Math.floor(s / 3600)}h ${Math.round(s % 3600 / 60)}m` : `${s / 3600}h`) : `${Math.round(s / 60)}m`;
+    const dur = s => s < 60 ? `${Math.round(s)}s` : s >= 3600 ? (s % 3600 ? `${Math.floor(s / 3600)}h ${Math.round(s % 3600 / 60)}m` : `${s / 3600}h`) : `${Math.round(s / 60)}m`;
     const h = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
     /* ---------- state ---------- */
@@ -2613,7 +2339,7 @@
       <div class="trk"><i data-p="${t.id}" style="width:${100 * (1 - t.left / t.total)}%"></i></div>`;
     const stepper = (label, extra = '') => `<div class="row">${label}<span class="stp"><button data-a="minus">−</button><span>5 min ⌄</span><button data-a="plus">+</button></span>${extra}</div>`;
     const VIEWS = {
-      idle: () => `<div class="card"><div class="q"><span class="dot"></span><span class="ph">What are you working on?</span><span class="ib">${IC.mic}</span><span class="ib">${IC.up}</span></div><hr>
+      idle: () => `<div class="card"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><span class="ib">${IC.mic}</span><span class="ib">${IC.up}</span></div><hr>
         <div class="lbl">Start one now</div>
         <div class="chips">${[5, 15, 25, 45].map(m => `<button class="chip" data-a="chip" data-m="${m}">${m}m</button>`).join('')}<button class="chip" data-a="chip" data-m="60">1h</button><button class="chip" data-a="dialnew" title="Pick a time">${IC.dial}</button></div>
         <div class="chips w3"><button class="chip" data-a="pomo">${IC.pomo} Pomodoro</button><button class="chip" data-a="session">${IC.list} Session</button><button class="chip" data-a="routine">${IC.routine} Routine</button></div>
@@ -2682,7 +2408,7 @@
       if (v) S.view = v;
       WG.innerHTML = VIEWS[S.view](); WG.style.width = S.view === 'plan' ? '400px' : '';
       // keep it centred in its little stage, whatever its height
-      const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px';
+      if (!SCR.closest('.try-screen')) { const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px'; }
       const p = prim(); MBT.textContent = p && S.view !== 'idle' && S.view !== 'card' ? fmt(p.left) : '';
     }
     // ticking: only the numbers and the fuse change, so nothing under the pointer jumps
@@ -2757,6 +2483,19 @@
       else if (m.kind === 'session') startSession(m.ss.name || 'Session', m.ss.steps.map(s => [s.name || 'Block', s.seconds || s.secs || 600]));
       else if (m.kind === 'sched') { S.card = routineCard(L.text); render('card'); }
       else render();
+    }
+    // Talk to it: the Mac does this on the device; here the browser's own speech recognition stands in.
+    let rec = null;
+    function voice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      lOpen(true);
+      if (!SR) { L.mic = false; L.text = ''; lRender(); LA.querySelector('.pv').innerHTML = '<span style="color:#ABA39A;font-size:13px">Voice needs Chrome or Safari here. You can type instead.</span>'; return; }
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true;
+      rec.onresult = e => { L.text = [...e.results].map(r => r[0].transcript).join(' ').trim(); lRender(false); };
+      rec.onerror = () => {};
+      rec.onend = () => { rec = null; L.mic = false; clearInterval(waveT); if (L.text.trim()) setTimeout(submit, 600); else lRender(); };
+      rec.start();
     }
     function startPomo() { S.timers = [T('Focus', 1500, { kind: 'Pomodoro' })]; S.pomo = { round: 0, brk: false }; render('pomo'); }
     function startSession(name, blocks) {
@@ -2907,6 +2646,13 @@
     }
     const items = [];
     S = fresh(); render('idle');
+    if (idx < 0) {   // the Try screen: nothing plays by itself, everything is yours
+      auto = false; resume = false;
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
+      LA.addEventListener('click', e => { if (e.target.closest('.lmic')) voice(); });
+      return { open: () => { lOpen(); KB.value = ''; KB.focus({ preventScroll: true }); }, voice, async run(text) {
+        lOpen(); for (const ch of text) { L.text += ch; lRender(); await new Promise(r => setTimeout(r, 28)); } await new Promise(r => setTimeout(r, 500)); submit(); } };
+    }
     new IntersectionObserver(([e]) => {
       const was = onScreen; onScreen = e.isIntersecting;
       if (onScreen && !was && resume) play();
@@ -2923,33 +2669,30 @@
       <svg class="w2-ptr" data-id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
       <div class="w2-keys" data-id="w2-keys" aria-hidden="true"></div><div class="w2-ff" data-id="w2-ff">Sped up</div>
       <div class="w2-yours" data-id="w2-yours">Your turn <button type="button" data-id="w2-replay">Replay</button></div>`;
-    // One feature per slide, side to side. Each slide: a few words, and the product itself, large.
-    const NEED = { 1: 440, 2: 400, 6: 420, 7: 560, 9: 440 };   // how tall each feature gets, at real size
-    const dots = document.getElementById('ww-dots'), slides = [];
-    for (let i = 0; i < 11; i++) {
-      const sl = document.createElement('article'); sl.className = 'ww-slide';
-      const copy = document.createElement('div'); copy.className = 'ww-copy';
-      const mini = document.createElement('div'); mini.className = 'w2-mini' + (i === 9 ? ' has-bar' : '');
-      const inner = document.createElement('div'); inner.className = 'w2-zoom'; inner.innerHTML = CARD(i === 9); mini.append(inner);
-      sl.append(copy, mini); grid.append(sl); slides.push(sl);
-      const sc = makeDemo(inner, i);
-      copy.innerHTML = `<p class="ww-k">${i + 1} of 11</p><h3>${sc.t}</h3><p>${sc.d}</p>`;
-      inner.setAttribute('role', 'img'); inner.setAttribute('aria-label', sc.t + '. ' + sc.d);
-      const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', sc.t); d.addEventListener('click', () => go(i)); dots.append(d);
-      inner.dataset.need = NEED[i] || 400;
-    }
-    const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); grid.scrollTo({ left: slides[i].offsetLeft - (grid.clientWidth - slides[i].clientWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
-    const now = () => { let best = 0, bd = 1e9; const c = grid.scrollLeft + grid.clientWidth / 2; slides.forEach((sl, i) => { const d = Math.abs(sl.offsetLeft + sl.clientWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); return best; };
-    const mark = () => { const n = now(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === n)); slides.forEach((sl, i) => sl.classList.toggle('cur', i === n)); };
-    grid.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); mark();
-    document.getElementById('ww-prev').addEventListener('click', () => go(now() - 1));
-    document.getElementById('ww-next').addEventListener('click', () => go(now() + 1));
-    grid.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(now() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(now() - 1); } });
-    // each product is shown large, but never bigger than its slide allows
+    // The few that matter most, one per screen as you scroll, each over its own embers.
+    const PICK = [
+      [0, 'Start with one thing.', 'Pick a length and begin. A small timer settles into the corner of your screen and stays quiet.'],
+      [3, 'Say what you\'re doing.', 'Press ⌥ Space anywhere and type it, or just say it: “Reply to emails, 25 minutes.”'],
+      [5, 'Focus, then rest.', 'Twenty-five minutes of focus, then a short break with something good to do: a stretch, some water, a breath.'],
+      [6, 'Let the day flow.', 'Line up a few blocks. Each begins as the last one ends, with a moment to breathe in between.'],
+      [7, 'Plan it once.', 'Place a work session on today\'s timeline and split it into blocks, or make it a routine for your week. It starts on time.'],
+    ];
+    const NEED = { 0: 300, 3: 300, 5: 400, 6: 430, 7: 560 };
+    PICK.forEach(([i, title, line], n) => {
+      const scr = document.createElement('div'); scr.className = 'feat' + (n % 2 ? ' flip' : '');
+      const cv = document.createElement('canvas'); cv.className = 'feat-embers'; cv.setAttribute('aria-hidden', 'true');
+      const copy = document.createElement('div'); copy.className = 'feat-copy';
+      copy.innerHTML = `<h3>${title}</h3><p>${line}</p>`;
+      const mini = document.createElement('div'); mini.className = 'w2-mini';
+      const inner = document.createElement('div'); inner.className = 'w2-zoom'; inner.innerHTML = CARD(false); mini.append(inner);
+      scr.append(cv, copy, mini); grid.append(scr);
+      const sc = makeDemo(inner, i); inner.dataset.need = NEED[i];
+      inner.setAttribute('role', 'img'); inner.setAttribute('aria-label', title + ' ' + line);
+      if (window.temroHearth) window.temroHearth(cv, { low: 1.12, rise: 1.2, count: 55, glow: false });
+    });
     const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth, h = m.clientHeight;
-      const k = Math.min(1.35, w / 460, h / (+z.dataset.need + 40)); z.style.zoom = k.toFixed(3); z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
+      const k = Math.min(1.4, w / 440, h / (+z.dataset.need + 40)); z.style.zoom = k.toFixed(3); z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
-    if (window.temroHearth) window.temroHearth(document.getElementById('ww-embers'), { low: 1.08, rise: 1.3, count: 90 });
   }
 
   /* ---------------- Try it: a real floating widget ---------------- */
@@ -3484,8 +3227,16 @@
 })();
 </script>
 <script>
-/* Try it here: the widget lives on the little screen, where you can see all of it. */
-{ const fl = document.getElementById('float'), st = document.getElementById('try-stage'); if (fl && st) { st.append(fl); fl.classList.add('docked'); } }
+/* Try it here: a whole Mac screen with the real widget on it. */
+{ const desk = document.getElementById('try-desk'), box = document.getElementById('try-screen');
+  const fit = () => { const k = box.clientWidth / 760; desk.style.zoom = k.toFixed(4); desk.style.width = '760px'; desk.style.height = '475px'; };
+  fit(); addEventListener('resize', fit);
+  const demo = window.__makeDemo(desk, -1);
+  document.getElementById('try-talk').addEventListener('click', () => demo.voice());
+  document.querySelectorAll('.vs2').forEach(b => b.addEventListener('click', () => demo.run(b.dataset.run)));
+  let seen = false; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .4 }).observe(box);
+  document.addEventListener('keydown', e => { if (seen && e.altKey && e.code === 'Space') { e.preventDefault(); demo.open(); } });
+}
 </script>
 </body>
 </html>
