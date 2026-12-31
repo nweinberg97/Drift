@@ -1,6 +1,6 @@
 # Temro in Xcode, step by step
 
-A walkthrough to follow on your Mac with HeyClicky watching your screen. Keep this page open beside Xcode. Each step says **what to do**, **what to say to Clicky** if you get stuck, and **how you know it worked**.
+A walkthrough to follow on your Mac. Keep this page open beside Xcode. Each step says **what to do**, **what to ask** if you get stuck, and **how you know it worked**.
 
 Time: about 45 minutes the first time, plus Apple's waiting times (enrollment and review).
 
@@ -19,7 +19,7 @@ Time: about 45 minutes the first time, plus Apple's waiting times (enrollment an
 1. Open the **App Store** app, search **Xcode**, click **Get** / **Install**.
 2. When it finishes, open Xcode once. If it asks to install additional components or platforms, click **Install** (macOS is all you need).
 
-> **Say to Clicky:** "I'm installing Xcode from the App Store, show me where to click."
+> **If you're stuck, ask:** "I'm installing Xcode from the App Store, show me where to click."
 >
 > **It worked when:** Xcode opens to its "Welcome to Xcode" window.
 
@@ -35,9 +35,9 @@ Time: about 45 minutes the first time, plus Apple's waiting times (enrollment an
    ```
 
 3. If macOS asks to install the command line developer tools, click **Install**, wait, then paste the lines again.
-4. If the repo is private and Terminal asks for a password, run `gh auth login` first (or ask Clicky: "help me sign in to GitHub in Terminal").
+4. If the repo is private and Terminal asks for a password, run `gh auth login` first (or ask: "help me sign in to GitHub in Terminal").
 
-> **Say to Clicky:** "I'm cloning a GitHub repo in Terminal and opening the Xcode project."
+> **If you're stuck, ask:** "I'm cloning a GitHub repo in Terminal and opening the Xcode project."
 >
 > **It worked when:** Xcode opens a window titled **Temro** with a file list on the left.
 
@@ -47,7 +47,7 @@ Time: about 45 minutes the first time, plus Apple's waiting times (enrollment an
 - **Top bar:** the **▶ Run** button, then the **scheme** (should say **Temro**) and the **destination** (should say **My Mac**).
 - **Middle:** the editor. **Right sidebar:** inspectors (you won't need them).
 
-> **Say to Clicky:** "Point out the Run button, the scheme menu and the project navigator."
+> **If you're stuck, ask:** "Point out the Run button, the scheme menu and the project navigator."
 
 ---
 
@@ -70,7 +70,7 @@ Time: about 45 minutes the first time, plus Apple's waiting times (enrollment an
 5. **Team:** choose **Forth Ventures** (or your personal team until the organization account is ready).
 6. **Bundle Identifier** should read **com.forthventures.temro**. Don't change it: it's permanent once uploaded.
 
-> **Say to Clicky:** "I'm on Signing & Capabilities for the Temro target; help me pick my team."
+> **If you're stuck, ask:** "I'm on Signing & Capabilities for the Temro target; help me pick my team."
 >
 > **It worked when:** no red errors show under Signing. ("Provisioning profile: Xcode Managed Profile" is good.)
 
@@ -94,7 +94,7 @@ With Drift.storekit attached, every purchase is fake and free.
 3. Test buying again: menu bar: **Debug → StoreKit → Manage Transactions…** shows what you've "bought". Select the purchase and click the **delete** (trash) button. Temro should lock and show the paywall again on your next timer.
 4. **Settings → Purchase** should say "Lifetime: thank you…" and show **Restore Purchases**.
 
-> **Say to Clicky:** "I'm testing StoreKit purchases in Xcode. Show me the Manage Transactions window."
+> **If you're stuck, ask:** "I'm testing StoreKit purchases in Xcode. Show me the Manage Transactions window."
 >
 > **It worked when:** Lifetime unlocks Temro, and deleting the transaction locks it again.
 
@@ -120,7 +120,7 @@ Needs your paid developer account. Open **appstoreconnect.apple.com**.
 2. **Platforms:** macOS. **Name:** your cleared name, e.g. "Temro – Focus Timer" (see `listing.md`). **Primary language:** English (U.S.). **Bundle ID:** com.forthventures.temro. **SKU:** forth-drift-mac-1. **User access:** Full.
 3. Click **Create**. The name is now reserved for you.
 
-> **Say to Clicky:** "I'm creating a new macOS app in App Store Connect; help me fill the form."
+> **If you're stuck, ask:** "I'm creating a new macOS app in App Store Connect; help me fill the form."
 
 ### C3. Create the in-app purchase
 
@@ -150,7 +150,7 @@ In `scripts/gen-xcodeproj.py`, `marketing_version` is **1.0** and `build` is **1
 1. Top bar destination: choose **Any Mac (Apple Silicon, Intel)**.
 2. Menu: **Product → Archive**. Wait for **Archive Succeeded**; the **Organizer** window opens.
 
-> **Say to Clicky:** "Where do I choose Any Mac as the destination, and where's Product → Archive?"
+> **If you're stuck, ask:** "Where do I choose Any Mac as the destination, and where's Product → Archive?"
 
 ### D3. Upload
 
