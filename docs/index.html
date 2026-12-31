@@ -450,6 +450,31 @@
   .td-page { outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
   .td-notes li { cursor: pointer; }
   .w2.w-hidden { opacity: 0 !important; pointer-events: none; transform: translateY(-6px) scale(.98) !important; }
+  .td-help { left: 44px; top: 70px; width: 360px; height: 470px; display: flex; flex-direction: column; z-index: 3 !important; }
+  .th-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px 12px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .th-head b { display: block; font: 650 16px var(--display); color: #F3EEE7; } .th-head small { font-size: 11px; color: #8F877F; }
+  .th-back { all: unset; cursor: pointer; font-size: 12.5px; color: #ABA39A; }
+  .th-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .th-sug { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: 9px 12px; margin-bottom: 6px; border-radius: 9px; background: rgba(255,255,255,.05); font-size: 12.5px; color: #E7E0D7; }
+  .th-sug:hover { background: rgba(255,255,255,.09); }
+  .th-lbl { font-size: 10.5px; font-weight: 600; color: #8F877F; margin: 0 0 8px 2px; }
+  .th-card { border-radius: 12px; background: rgba(255,255,255,.06); padding: 12px 14px; }
+  .th-card h5 { margin: 0 0 10px; font: 650 14px var(--display); color: #F3EEE7; }
+  .th-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; counter-reset: n; }
+  .th-card li { counter-increment: n; display: flex; gap: 9px; font-size: 12.5px; line-height: 1.4; color: #E7E0D7; }
+  .th-card li::before { content: counter(n); flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #F2A36E; background: rgba(242,163,110,.16); }
+  .th-show { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; padding: 6px 12px; border-radius: 8px; background: #F2A36E; color: #1B1714; font-size: 12.5px; font-weight: 650; }
+  .th-ask { display: flex; gap: 8px; align-items: center; padding: 10px 14px 4px; border-top: 1px solid rgba(255,255,255,.06); }
+  .th-in { flex: 1; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border-radius: 9px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #8F877F; }
+  .th-in input { all: unset; flex: 1; font-size: 12.5px; color: #F3EEE7; }
+  .th-ask button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 8px; background: #F2A36E; color: #1B1714; font-size: 12.5px; font-weight: 650; }
+  .th-foot { display: flex; justify-content: flex-end; gap: 12px; padding: 4px 16px 10px; font-size: 11.5px; color: #F2A36E; }
+  .th-ring { position: absolute; z-index: 7; border-radius: 10px; border: 2px solid #F2A36E; box-shadow: 0 0 0 4px rgba(242,163,110,.2), 0 0 24px rgba(242,140,80,.6); pointer-events: none; opacity: 0; transition: all .35s cubic-bezier(.2,.8,.2,1); animation: thp 1.6s ease-in-out infinite; }
+  .th-ring.on { opacity: 1; }
+  @keyframes thp { 50% { box-shadow: 0 0 0 7px rgba(242,163,110,.12), 0 0 34px rgba(242,140,80,.75); } }
+  .th-tip { position: absolute; z-index: 8; width: 220px; padding: 10px 12px; border-radius: 10px; background: #F3EEE7; color: #1B1714; font-size: 12px; line-height: 1.4; box-shadow: 0 14px 30px -10px rgba(0,0,0,.7); opacity: 0; pointer-events: none; transition: opacity .25s, left .35s, top .35s; }
+  .th-tip.on { opacity: 1; pointer-events: auto; } .th-tip p { margin: 0; }
+  .th-tip button { all: unset; cursor: pointer; margin-top: 8px; padding: 4px 10px; border-radius: 7px; background: #1B1714; color: #F3EEE7; font-size: 11.5px; font-weight: 600; }
   .td-tip { position: absolute; z-index: 6; top: 34px; right: 14px; max-width: 220px; padding: 9px 12px; border-radius: 10px; font-size: 11.5px; line-height: 1.4; color: #F3EEE7; background: rgba(30,26,23,.95); border: 1px solid rgba(255,255,255,.1); opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; pointer-events: none; }
   .td-tip.on { opacity: 1; transform: none; }
   .w2 .act { cursor: pointer; } .w2 .act:hover { color: #F3EEE7; }
@@ -488,7 +513,7 @@
   .w2-zoom .l2 { top: 30px; transform: translateX(-50%) scale(.8); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.82); }
   .try-screen .w2-zoom .l2 { transform: translateX(-50%) scale(.84); } .try-screen .w2-zoom .l2.on { transform: translateX(-50%) scale(.86); }
   .w2-zoom .w2-keys { bottom: 18px; } .w2-zoom .w2-ff { bottom: 12px; left: 12px; } .w2-zoom .w2-yours { bottom: 12px; right: 12px; }
-  @media (max-width: 860px) { .feat-copy { padding-top: 0; } .feat, .feat.flip { grid-template-columns: 1fr; gap: 14px; min-height: 0; padding: 28px 0 0; } .feat.flip .feat-copy { order: 0; } }
+  @media (max-width: 860px) { .feat-copy { padding-top: 0; text-align: center; } .feat-copy p { margin: 0 auto; } .feat, .feat.flip { grid-template-columns: 1fr; gap: 14px; min-height: 0; padding: 28px 0 0; } .feat.flip .feat-copy { order: 0; } }
 
   .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
@@ -1320,18 +1345,22 @@
   /* The launch offer rests on the hearth: a small pane of dark glass, so the glow shows through it,
      one centre line from top to bottom. The promise is the biggest thing, the price is quieter and
      warm, the waitlist is the one action, and the condition is fine print. It drifts as the fire breathes. */
-  #pricing .price-card { position: relative; isolation: isolate; display: block; width: min(440px, 100%); margin: -96px auto 0; padding: 26px 24px 16px; border-radius: 22px; text-align: center;
-    background: linear-gradient(180deg, #1b1410, #120e0b); border: 1px solid rgba(242,150,90,.26); box-shadow: inset 0 1px 0 rgba(255,220,190,.07), 0 24px 50px -30px rgba(0,0,0,.85);
+  #pricing .price-card { position: relative; isolation: isolate; display: block; width: min(440px, 100%); margin: -150px auto 0; padding: 28px 26px 18px; border-radius: 24px; text-align: center;
+    background: radial-gradient(120% 70% at 50% 0%, rgba(240,120,55,.14), transparent 60%), linear-gradient(180deg, #1a130f, #110d0a);
+    border: 1px solid rgba(255,170,110,.22); box-shadow: inset 0 1px 0 rgba(255,210,170,.14), 0 24px 50px -30px rgba(0,0,0,.85);
     animation: pcbob 6s cubic-bezier(.45,0,.55,1) infinite; will-change: transform; }
   /* the glow is its own layer: only its opacity and the card's position change, so it stays smooth */
   #pricing .price-card::before { content: ""; position: absolute; z-index: -1; inset: -2px; border-radius: inherit; pointer-events: none;
-    box-shadow: 0 0 70px -10px rgba(240,110,45,.6); opacity: .55; animation: pcglow 6s cubic-bezier(.45,0,.55,1) infinite; will-change: opacity; }
+    box-shadow: 0 0 0 1px rgba(255,150,80,.18), 0 0 26px 2px rgba(245,120,55,.28), 0 0 90px 6px rgba(240,110,45,.32); opacity: .6; animation: pcglow 6s cubic-bezier(.45,0,.55,1) infinite; will-change: opacity; }
   @keyframes pcbob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
-  @keyframes pcglow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  @keyframes pcglow { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+  /* a thin line of ember light along the top edge, like the hearth's horizon */
+  #pricing .price-card::after { content: ""; position: absolute; left: 18%; right: 18%; top: -1px; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,190,130,.85), transparent); }
   #pricing .pc-h { margin: 0; max-width: none; text-wrap: balance; font: 600 22px/1.25 var(--display) !important; letter-spacing: -.015em; color: var(--cream); }
   #pricing .pc-price { display: block; margin: 8px 0 0; font-size: 14.5px; color: var(--ember); }
   #pricing .pc-price b { font: 650 14.5px/1.4 var(--sans); letter-spacing: 0; color: inherit; }
-  #pricing .pc-wl { margin: 18px 0 0; height: 50px; padding: 5px; border-radius: 15px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06); text-align: left; }
+  #pricing .pc-wl { margin: 20px 0 0; height: 50px; padding: 5px; border-radius: 15px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.05); text-align: left; }
   #pricing .pc-wl:focus-within { border-color: rgba(242,163,110,.55); }
   #pricing .pc-wl input { padding: 0 12px; font-size: 15px; }
   #pricing .pc-wl .wl-btn { height: 40px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
@@ -1339,7 +1368,7 @@
   #pricing .pc-fine { margin: 12px 0 0; font-size: 12px; color: var(--faint); }
   @media (prefers-reduced-motion: reduce) { #pricing .price-card, #pricing .price-card::before { animation: none; } }
   @media (max-width: 520px) {
-    #pricing .price-card { margin-top: -56px; padding: 24px 16px 14px; }
+    #pricing .price-card { margin-top: -90px; padding: 24px 16px 14px; }
     #pricing .pc-wl { height: auto; flex-direction: column; gap: 5px; }
     #pricing .pc-wl input { height: 44px; text-align: center; }
     #pricing .pc-wl .wl-btn { width: 100%; }
@@ -1705,7 +1734,15 @@
               <p class="td-fade">Open questions for Monday: who owns the release notes, and do we still need the Thursday check-in?</p></div></div>
           <div class="td-win td-notes"><div class="td-tb"><span class="td-dots"><i></i><i></i><i></i></span><span class="td-title">Today</span></div>
             <ul><li class="done">Coffee</li><li>Reply to emails</li><li>Code review</li><li>Plan tomorrow</li></ul></div>
-          <div class="td-dock"><button type="button" data-win="td-doc" title="Weekly update"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M6 8h4.5M6 10.5h4.5"/></svg></button><button type="button" data-win="td-notes" title="Today"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4.5l1.2 1.2L6.5 3.5M8.5 5h4.5M3 10l1.2 1.2 2.3-2.2M8.5 10.5h4.5"/></svg></button></div>
+          <div class="td-win td-help shut" aria-label="Temro Help">
+            <div class="td-tb"><span class="td-dots"><i></i><i></i><i></i></span><span class="td-title">Temro Help</span></div>
+            <div class="th-head"><button type="button" class="th-back" hidden>‹ Back</button><div><b class="th-t">Help</b><small>Ask or browse; it can show you how</small></div></div>
+            <div class="th-body"></div>
+            <form class="th-ask"><span class="th-in"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input type="text" placeholder="Ask anything about Temro" aria-label="Ask Temro Help"></span><button type="submit">Ask</button></form>
+            <div class="th-foot"><span>Report a bug</span><span>Support page</span></div>
+          </div>
+          <div class="th-ring" aria-hidden="true"></div><div class="th-tip" aria-hidden="true"><p></p><button type="button">Next</button></div>
+          <div class="td-dock"><button type="button" data-win="td-help" title="Temro Help"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.4M8 11.4v.1"/></svg></button><button type="button" data-win="td-doc" title="Weekly update"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M6 8h4.5M6 10.5h4.5"/></svg></button><button type="button" data-win="td-notes" title="Today"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4.5l1.2 1.2L6.5 3.5M8.5 5h4.5M3 10l1.2 1.2 2.3-2.2M8.5 10.5h4.5"/></svg></button></div>
           <div class="td-tip">Hidden. Click its icon in the menu bar, or press ⌥T, to bring it back.</div>
         </div>
         <div class="w2" data-id="w2"></div><div class="l2" data-id="l2"></div>
@@ -2470,7 +2507,7 @@
     const prim = () => S.timers[0];
 
     /* ---------- views ---------- */
-    const ft = () => `<hr><div class="ft"><span class="new" data-a="dialnew">＋ New timer</span><span class="ib" data-a="plan" title="Plan">${IC.calK}</span>
+    const ft = () => `<hr><div class="ft"><span class="new" data-a="dialnew">＋ New timer</span><span class="ib" data-a="plan" title="Plan">${IC.calK}</span><span class="ib act" data-a="help" title="Help">${IC.help}</span>
       <span class="r"><span class="act" data-a="snd" style="display:flex;gap:5px;align-items:center" title="Change the sound">${IC.phones} ${sndLabel()}</span><span class="act" data-a="hide">Hide ⌥T</span></span></div>`;
     // the footer's sound is the page's real sound player: Off, then a few sounds in turn
     const SNDS = ['rain', 'fire', 'lofi', 'cafe'], SNDN = { rain: 'Rain', fire: 'Fireplace', lofi: 'Lo-fi', cafe: 'Rainy Café' };
@@ -2561,7 +2598,8 @@
       WG.innerHTML = VIEWS[S.view](); WG.style.width = S.view === 'plan' ? '400px' : '';
       // keep it centred in its little stage, whatever its height
       if (SCR.closest('.try-screen')) { const room = SCR.offsetHeight - 10; if (WG.offsetTop + WG.offsetHeight > room) WG.style.top = Math.max(30, room - WG.offsetHeight) + 'px'; }
-      if (!SCR.closest('.try-screen')) { const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px'; }
+      if (SCR.closest('.feat')) WG.style.top = '30px';   // on the line of its heading, whatever it grows into
+      else if (!SCR.closest('.try-screen')) { const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px'; }
       const p = prim(); MBT.textContent = p && S.view !== 'idle' && S.view !== 'card' ? fmt(p.left) : '';
     }
     // ticking: only the numbers and the fuse change, so nothing under the pointer jumps
@@ -2624,6 +2662,7 @@
     }
     const schedLabel = t => /weekday/i.test(t) ? 'Weekdays · 9:00–10:30 AM' : 'Today';
     let waveT = 0;
+    let helpOpen = null;   // set on the Try screen, where Help opens its own window
     // Hide ⌥T: the widget goes; the menu bar icon or ⌥T brings it back.
     function hideW(v) { WG.classList.toggle('w-hidden', v); const tip = SCR.querySelector('.td-tip'); if (tip) { tip.classList.toggle('on', v); clearTimeout(tip._t); if (v) tip._t = setTimeout(() => tip.classList.remove('on'), 3800); } }
     // One thing at a time: while the launcher is open, the widget steps aside.
@@ -2691,6 +2730,7 @@
       else if (a === 'fold') render('fold');
       else if (a === 'unfold') render('idle');
       else if (a === 'mic') voice();
+      else if (a === 'help' && helpOpen) helpOpen();
       else if (a === 'help') { S.card = { k: 'HELP', icon: IC.help.replace('<svg', '<svg style="width:12px;height:12px"'), title: 'Say what you\'re doing', when: 'Type it with a time: “Reply to emails 25m”.',
           note: 'Or try “Inbox 10m, plan the day 10m” for a session, “pomodoro”, or “Deep work 9-10:30 weekdays”. Press ⌥ Space to open it from anywhere.', btns: [['Got it', 'cardok']], under: false }; render('card'); }
       else if (a === 'snd') { const ts = window.temroSound; if (ts) { if (!ts.playing) ts.start(SNDS.includes(ts.current) ? ts.current : 'rain'); else { const i = SNDS.indexOf(ts.current); if (i < 0 || i === SNDS.length - 1) ts.stop(); else ts.start(SNDS[i + 1]); } } setTimeout(render, 30); }
@@ -2880,6 +2920,53 @@
       });
       SCR.querySelectorAll('.td-dock [data-win]').forEach(d => d.addEventListener('click', () => { const w = SCR.querySelector('.' + d.dataset.win); w.classList.remove('shut'); w.dispatchEvent(new PointerEvent('pointerdown')); }));
       SCR.querySelectorAll('.td-notes li').forEach(li => li.addEventListener('click', () => li.classList.toggle('done')));
+      // Help: a window like the app's. Ask or pick a question, read the steps, then Show me on screen
+      // lights up each control on the widget in turn.
+      const HW = SCR.querySelector('.td-help'), HB = HW.querySelector('.th-body'), HT = HW.querySelector('.th-t'), HBK = HW.querySelector('.th-back');
+      const RING = SCR.querySelector('.th-ring'), TIP = SCR.querySelector('.th-tip');
+      const ensureOpen = () => { if (!prim()) { S.timers = [T('Focus', 1500)]; } if (!['open', 'session', 'pomo'].includes(S.view)) render(S.ses ? 'session' : S.pomo ? 'pomo' : 'open'); };
+      const TOPICS = [
+        { q: 'How do I start a timer?', k: /start|timer|begin|new/i, prep: () => { if (S.view !== 'idle') { S.timers = []; S.ses = S.pomo = null; render('idle'); } },
+          steps: [['Click a length, like 25m. It starts right away.', '[data-a="chip"][data-m="25"]'],
+                  ['Or click here, type what you\'re doing and a time, like “Reply to emails 25m”, and press Return.', '.q[data-a="new"]'],
+                  ['Or press ⌥ Space from any app to open the same launcher.', null]] },
+        { q: 'How do I end a session?', k: /end|stop|session|skip|finish/i, prep: () => { if (!S.ses) startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); else render('session'); },
+          steps: [['Done early? Click Next block to move on to the next one.', '[data-a="snext"]'],
+                  ['To stop the whole session, click End session.', '[data-a="send"]'],
+                  ['The ✕ at the top does the same.', '.hd [data-a="close"]']] },
+        { q: 'How do I add a break to a plan?', k: /break|plan|routine|repeat/i, prep: () => { ensureOpen(); S.plan = { title: 'Writing, Editing', start: 660, len: 50, split: true, blocks: [{ name: 'Writing', len: 25 }, { name: 'Editing', len: 25 }] }; render('plan'); },
+          steps: [['Click Add a break. It goes in as its own block, with something good to do.', '[data-a="pbrk"]'],
+                  ['Pick the days under Repeat to make it a routine.', '[data-a="prep"][data-v="Weekdays"]'],
+                  ['Click Save. It starts on time, or click Start now.', '[data-a="plansave"]']] },
+        { q: 'Where did my widget go?', k: /where|hide|gone|widget|show/i, prep: () => { ensureOpen(); },
+          steps: [['Click Hide ⌥T to tuck it away while you work.', '[data-a="hide"]'],
+                  ['Bring it back with the Temro icon in the menu bar, or press ⌥T.', '.ww-mb']] },
+      ];
+      const home = () => { HT.textContent = 'Help'; HBK.hidden = true; tour(null);
+        HB.innerHTML = `<p class="th-lbl">Try asking</p>${TOPICS.map((t, i) => `<button type="button" class="th-sug" data-t="${i}">${t.q}</button>`).join('')}`; };
+      const answer = i => { const t = TOPICS[i]; HT.textContent = t.q.replace(/\?$/, ''); HBK.hidden = false; tour(null);
+        HB.innerHTML = `<div class="th-card"><h5>${t.q.replace(/\?$/, '')}</h5><ol>${t.steps.map(x => `<li>${x[0]}</li>`).join('')}</ol></div><button type="button" class="th-show" data-t="${i}">☝︎ Show me on screen</button>`; };
+      let tourT = null;
+      function tour(t, n = 0) {
+        RING.classList.remove('on'); TIP.classList.remove('on'); tourT = t; if (!t) return;
+        if (n === 0) { hideW(false); t.prep(); }
+        const [say, sel] = t.steps[n], el = sel && (WG.querySelector(sel) || SCR.querySelector(sel)), k = parseFloat(SCR.dataset.k) || 1, sr = SCR.getBoundingClientRect();
+        TIP.querySelector('p').textContent = say; TIP.querySelector('button').textContent = n < t.steps.length - 1 ? 'Next' : 'Done';
+        TIP.querySelector('button').onclick = () => n < t.steps.length - 1 ? tour(t, n + 1) : tour(null);
+        let x = 600, y = 200;
+        if (el) { const r = el.getBoundingClientRect(), L = (r.left - sr.left) / k - 5, Tp = (r.top - sr.top) / k - 5, W = r.width / k + 10, H = r.height / k + 10;
+          Object.assign(RING.style, { left: L + 'px', top: Tp + 'px', width: W + 'px', height: H + 'px' }); RING.classList.add('on');
+          x = Math.max(10, Math.min(SCR.offsetWidth - 232, L + W / 2 - 110)); y = Tp + H + 10; if (y > SCR.offsetHeight - 110) y = Tp - 96; }
+        Object.assign(TIP.style, { left: x + 'px', top: y + 'px' }); TIP.classList.add('on');
+      }
+      HB.addEventListener('click', e => { const sg = e.target.closest('.th-sug'), sh = e.target.closest('.th-show');
+        if (sg) answer(+sg.dataset.t); if (sh) tour(TOPICS[+sh.dataset.t]); });
+      HBK.addEventListener('click', home);
+      HW.querySelector('.th-ask').addEventListener('submit', e => { e.preventDefault(); const v = HW.querySelector('input').value.trim(); if (!v) return;
+        const i = TOPICS.findIndex(t => t.k.test(v)); if (i >= 0) answer(i); else { home(); HB.insertAdjacentHTML('afterbegin', '<p class="th-lbl" style="color:#E7E0D7">No match here. Try one of these.</p>'); } });
+      HW.querySelector('.th-foot').addEventListener('click', e => { if (e.target.textContent === 'Support page') window.open('support.html', '_blank', 'noopener'); else { HB.innerHTML = '<div class="th-card"><h5>Report a bug</h5><ol><li>In the app, this opens an email with your Mac and Temro version already filled in. Write what happened and send it.</li></ol></div>'; HBK.hidden = false; } });
+      helpOpen = () => { HW.classList.remove('shut'); HW.dispatchEvent(new PointerEvent('pointerdown')); home(); };
+      home();
       // drag the widget anywhere on the screen, like on a Mac
       WG.addEventListener('pointerdown', e => {
         if (e.target.closest('button, [data-a], input, .dial')) return;
