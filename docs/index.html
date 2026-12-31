@@ -183,7 +183,7 @@
   kbd { font: 500 0.92em var(--sans); }
 
   /* ---------- Section heads ---------- */
-  section { padding: 152px 0 0; }
+  section { padding: 104px 0 0; }
   main > section#features { padding-top: 48px; }
   .hero { padding-bottom: 48px !important; }
   h2 {
@@ -413,18 +413,18 @@
   .feat::before { content: ""; position: absolute; z-index: -1; inset: 8% -12%; pointer-events: none; background: radial-gradient(42% 48% at 70% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
   .feat.flip::before { background: radial-gradient(42% 48% at 30% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
   .feats { margin-top: 24px; }
-  .feat { position: relative; isolation: isolate; min-height: 64vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding: 40px 0; }
+  .feat { position: relative; isolation: isolate; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding: 40px 0; }
   .feat.flip .feat-copy { order: 2; }
   .feat-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; height: 100%; pointer-events: none; }
   .feat-copy h3 { margin: 0 0 14px; font: 650 clamp(32px, 4vw, 52px)/1.05 var(--display); letter-spacing: -.03em; }
   .feat-copy p { margin: 0; color: var(--muted); font-size: 19px; max-width: 24em; }
-  .w2-mini { position: relative; height: 500px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .w2-mini { position: relative; height: 470px; overflow: hidden; user-select: none; -webkit-user-select: none; }
   .w2-zoom { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; }
   .w2-zoom .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
   .w2-zoom .w2 .card, .w2-zoom .w2 .up { box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06); }
   .w2-zoom .w2.away { transform: translate(-50%, -6px) scale(.98); }
   .w2-zoom .ww-bar { position: absolute; z-index: 3; }
-  .w2-zoom .l2 { top: 34px; transform: translateX(-50%) scale(.7); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.72); }
+  .w2-zoom .l2 { top: 34px; transform: translateX(-50%) scale(.6); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.62); }
   .w2-zoom .w2-keys { bottom: 18px; } .w2-zoom .w2-ff { bottom: 12px; left: 12px; } .w2-zoom .w2-yours { bottom: 12px; right: 12px; }
   @media (max-width: 860px) { .feat { grid-template-columns: 1fr; gap: 10px; min-height: 0; padding: 56px 0; } .feat.flip .feat-copy { order: 0; } .w2-mini { height: 460px; } }
 
@@ -2467,9 +2467,10 @@
     const schedLabel = t => /weekday/i.test(t) ? 'Weekdays · 9:00–10:30 AM' : 'Today';
     let waveT = 0;
     function lOpen(mic = false) { L.text = ''; L.mic = mic; lRender(); LA.classList.add('on'); WG.classList.add('dim');
-      LA.style.top = Math.max(22, (SCR.clientHeight - LA.offsetHeight * .72) / 2 - 20) + 'px';
+      if (!SCR.closest('.try-screen')) WG.classList.add('away');
+      LA.style.top = Math.max(22, (SCR.clientHeight - LA.offsetHeight * .62) / 2 - 20) + 'px';
       clearInterval(waveT); if (mic) waveT = setInterval(() => LA.querySelectorAll('[data-id="l2-wave"] i').forEach(i => i.style.height = (4 + Math.random() * 20) + 'px'), 110); }
-    function lClose() { LA.classList.remove('on'); WG.classList.remove('dim'); clearInterval(waveT); }
+    function lClose() { LA.classList.remove('on'); WG.classList.remove('dim'); WG.classList.remove('away'); clearInterval(waveT); }
     async function type(tok, text, cps = 16) { for (const ch of text) { L.text += ch; lRender(); await wait(tok, 1000 / cps * (ch === ' ' ? 1.5 : 1) * (.7 + Math.random() * .6)); } }
     async function say(tok, words) { for (const w of words.split(' ')) { L.text += (L.text ? ' ' : '') + w; lRender(false); await wait(tok, 260 + Math.random() * 120); } }
     // what Return does with whatever is in the launcher
@@ -2605,10 +2606,12 @@
         nextBlock(); await wait(k, 2800); } },
       { t: 'Plan it on a timeline', d: 'Drag a work session into place, set how long, split it into blocks. It begins on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
         S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 900);
-        await click(k, '[data-a="plan"]'); S.plan = { title: 'Work session', start: 660, len: 45, split: false }; render('plan'); await wait(k, 1000);
+        await click(k, '[data-a="plan"]'); S.plan = { title: 'Work session', start: 645, len: 45, split: false }; render('plan'); await wait(k, 1000);
         const ses = () => WG.querySelector('[data-id="w2-bl"]');
-        await point(k, ses(), 650); await wait(k, 250);
-        for (let m = 665; m <= 675; m += 5) { S.plan.start = m; render(); await point(k, ses(), 260); }
+        await point(k, ses(), 650); await wait(k, 300);
+        for (let m = 650; m <= 690; m += 5) { S.plan.start = m; render(); await point(k, ses(), 170); }
+        await wait(k, 300);
+        for (let m = 685; m >= 675; m -= 5) { S.plan.start = m; render(); await point(k, ses(), 200); }
         await wait(k, 500); await click(k, '[data-a="plen"][data-v="60"]'); S.plan.len = 60; render(); await wait(k, 700);
         await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1400);
         await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3600); } },
