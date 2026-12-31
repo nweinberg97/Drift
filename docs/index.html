@@ -495,10 +495,10 @@
   .feat + .feat { margin-top: 12px; }
   /* Watch it work shows; Try it here is where you play. The screens take no clicks, and each
      one's widget starts on the line of its heading. */
-  .feat { align-items: start; }
+  .feat { align-items: center; }
   .feat .w2-mini { pointer-events: none; }
   .feat .w2-yours { display: none !important; }
-  .feat-copy { padding-top: var(--top, 0px); }
+
   .feat.flip { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); }
   .feat.flip .feat-copy { order: 2; }
   .feat-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; height: 100%; pointer-events: none; }
@@ -2593,12 +2593,14 @@
       return `<svg viewBox="0 0 168 168">${ticks}<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>${arc}
         <circle data-id="w2-knob" cx="${ex}" cy="${ey}" r="10" fill="#1D1C1B" stroke="#F2A36E" stroke-width="3"/></svg>`;
     }
+    function centre() { if (SCR.closest('.feat')) WG.style.top = Math.max(8, (SCR.clientHeight - WG.offsetHeight) / 2) + 'px'; }
     function render(v) {
       if (v) S.view = v;
       WG.innerHTML = VIEWS[S.view](); WG.style.width = S.view === 'plan' ? '400px' : '';
       // keep it centred in its little stage, whatever its height
       if (SCR.closest('.try-screen')) { const room = SCR.offsetHeight - 10; if (WG.offsetTop + WG.offsetHeight > room) WG.style.top = Math.max(30, room - WG.offsetHeight) + 'px'; }
-      if (SCR.closest('.feat')) WG.style.top = '30px';   // on the line of its heading, whatever it grows into
+      // centred on its screen, and the screen is centred on its text, so the two always share a centre line
+      if (SCR.closest('.feat')) centre();
       else if (!SCR.closest('.try-screen')) { const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px'; }
       const p = prim(); MBT.textContent = p && S.view !== 'idle' && S.view !== 'card' ? fmt(p.left) : '';
     }
@@ -2658,6 +2660,7 @@
         <div class="pv">${pv || '<span style="color:#6F675F;font-size:13px">Type a task and a time, like “Reply to emails 25m”</span>'}${pv ? '<span class="ret">Return to start <kbd>↩</kbd></span>' : ''}</div>
         <div class="seg"><span class="${tab === 0 ? 'on' : ''}">Start now</span><span class="${tab === 1 ? 'on' : ''}">Later today</span><span class="${tab === 2 ? 'on' : ''}">Routine</span></div>
         <div class="lf"><span>Show less</span><span>esc or click outside to close · drag the edge to move</span></div>`;
+      if (LA.classList.contains('on') && SCR.closest('.feat')) LA.style.top = Math.max(8, (SCR.clientHeight - LA.offsetHeight * .82) / 2) + 'px';
       return m;
     }
     const schedLabel = t => /weekday/i.test(t) ? 'Weekdays · 9:00–10:30 AM' : 'Today';
@@ -2669,7 +2672,7 @@
     let lTok = 0;
     function lOpen(mic = false) { lTok++; L.text = ''; L.mic = mic; lRender(); LA.classList.add('on'); WG.classList.add('dim', 'away');
       const tryS = SCR.closest('.try-screen');
-      LA.style.top = (tryS ? Math.max(40, (SCR.clientHeight - LA.offsetHeight * .86) / 2 - 10) : 30) + 'px';
+      LA.style.top = (tryS ? Math.max(40, (SCR.clientHeight - LA.offsetHeight * .86) / 2 - 10) : Math.max(8, (SCR.clientHeight - LA.offsetHeight * .82) / 2)) + 'px';
       clearInterval(waveT); if (mic) waveT = setInterval(() => LA.querySelectorAll('[data-id="l2-wave"] i').forEach(i => i.style.height = (4 + Math.random() * 20) + 'px'), 110); }
     function lClose() { lTok++; LA.classList.remove('on'); WG.classList.remove('dim'); WG.classList.remove('away'); clearInterval(waveT); }
     async function type(tok, text, cps = 16) { for (const ch of text) { L.text += ch; lRender(); await wait(tok, 1000 / cps * (ch === ' ' ? 1.5 : 1) * (.7 + Math.random() * .6)); } }
@@ -2702,7 +2705,7 @@
       else { const ks = ['move', 'hydrate', 'breathe'].filter(x => x !== p.kind); p.kind = ks[Math.floor(Math.random() * ks.length)]; p.brk = true; S.timers = [T('Break', 300, { kind: 'Pomodoro' })]; }
       render('pomo'); }
     addEventListener('message', e => { const f = [...WG.querySelectorAll('iframe.w2-brk')].find(x => x.contentWindow === e.source); if (!f || !e.data) return;
-      if (e.data.type === 'temro-embed-h') f.style.height = Math.ceil(e.data.h) + 'px';
+      if (e.data.type === 'temro-embed-h') { f.style.height = Math.ceil(e.data.h) + 'px'; centre(); }
       if (e.data.type === 'temro-break-done' && !auto) pomoNext(); });
     function startPomo() { S.timers = [T('Focus', 1500, { kind: 'Pomodoro' })]; S.pomo = { round: 0, brk: false }; render('pomo'); }
     function startSession(name, blocks) {
@@ -3025,7 +3028,7 @@
     // each screen is as big as it can be, and only as tall as its scene needs
     const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth;
       const k = Math.min(1.45, w / (+z.dataset.wide + 24), 600 / +z.dataset.need), h = Math.round(+z.dataset.need * k);
-      m.style.height = h + 'px'; m.parentElement.style.setProperty('--top', Math.round(30 * k - 4) + 'px'); z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
+      m.style.height = h + 'px'; z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
   }
 
