@@ -239,9 +239,9 @@ private struct BreakDraw {
     private func emberBall(_ ctx: Pen, _ c: CGPoint, _ s: Double) {
         let ball: CGFloat = 40
         let pulse = CGFloat(0.92 + 0.08 * sin(t * 1.1))
-        for i in 0..<5 {   // the ball's soft glow
-            let k = CGFloat(1 - Double(i) * 0.18)
-            dot(ctx, c, (12 + 36 * CGFloat(s)) * k, Color(red: 1, green: 0.55, blue: 0.25).opacity(0.025 + 0.03 * s))
+        for i in 0..<14 {   // the ball's soft glow, in fine steps so it has no rings
+            let k = CGFloat(1 - Double(i) * 0.065)
+            dot(ctx, c, (12 + 36 * CGFloat(s)) * k, Color(red: 1, green: 0.55, blue: 0.25).opacity(0.009 + 0.011 * s))
         }
         for i in 0..<70 {
             let d = CGFloat(sqrt(0.05 + 0.95 * Ember.seed(i * 7 + 1)))
@@ -260,8 +260,8 @@ private struct BreakDraw {
             dot(ctx, at, size * 1.1, Color(red: 1, green: 0.66, blue: 0.36).opacity(0.75 * o))
             dot(ctx, at, size * 0.5, Color(red: 1, green: 0.95, blue: 0.86).opacity(o))
         }
-        for i in 0..<4 {   // the core's halo
-            dot(ctx, c, 13 * pulse * CGFloat(1 - Double(i) * 0.2), Color(red: 1, green: 0.55, blue: 0.25).opacity((0.09 - 0.03 * s)))
+        for i in 0..<10 {   // the core's halo
+            dot(ctx, c, 13 * pulse * CGFloat(1 - Double(i) * 0.085), Color(red: 1, green: 0.55, blue: 0.25).opacity((0.036 - 0.012 * s)))
         }
         dot(ctx, c, 5.2 * pulse, Color(red: 0.96, green: 0.54, blue: 0.27))
         dot(ctx, c, 3.6 * pulse, Color(red: 1, green: 0.8, blue: 0.6))
