@@ -1257,6 +1257,7 @@
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .pc-wl { margin-top: 16px; }
   .wl-end { text-align: center; padding: 120px 0 140px !important; } .wl-end .wl { width: min(480px, 100%); margin: 30px auto 0; } .wl-end .sub { margin-left: auto; margin-right: auto; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
@@ -1872,26 +1873,22 @@
     </div>
     </div>
   </section>
-  <section id="pricing">
+  <section id="pricing"><span id="waitlist"></span>
     <div class="price-card">
       <div>
-        <span class="tag">Launch offer</span>
+        <span class="tag">Be first when it launches</span>
         <h2>Get in at launch.<br>Keep it for life.</h2>
       </div>
       <div class="pc-right">
         <div class="pc-price"><b>$4.99</b><span>once, for life</span></div>
         <p class="pc-fine">The launch price, for the first 30 days on the Mac App Store. After that, $19.99. No subscription.</p>
+        <form class="wl pc-wl" id="wl-form" novalidate>
+          <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+          <button type="submit" class="wl-btn">Join the waitlist</button>
+        </form>
+        <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
       </div>
     </div>
-  </section>
-  <section id="waitlist" class="wl-end">
-    <h2>Be first when it launches.</h2>
-    <p class="sub">Coming soon to the Mac App Store.</p>
-    <form class="wl" id="wl-form" novalidate>
-      <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
-      <button type="submit" class="wl-btn">Join the waitlist</button>
-    </form>
-    <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
   </section>
 </main>
 <script>
