@@ -164,6 +164,12 @@
   "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
   "shows": "The session moves on to its next block."
  },
+ "widget.endSession": {
+  "place": "widgetOpen",
+  "say": "End session",
+  "needs": "This shows while a session runs. Start one with ⌥Space, like “Inbox 10m, plan 10m”.",
+  "shows": "The whole session stops. To move on early instead, use Next block."
+ },
  "widget.today": {
   "place": "widgetOpen",
   "say": "Today",
@@ -267,6 +273,12 @@
   "place": "planner",
   "say": "Routine",
   "shows": "The days you picked are highlighted; the block repeats on them."
+ },
+ "planner.startNow": {
+  "place": "planner",
+  "say": "Start now",
+  "needs": "This shows in the planner for something new. Click Plan in the open widget.",
+  "shows": "It starts right away instead of at its planned time."
  },
  "planner.addBreak": {
   "place": "planner",

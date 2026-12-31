@@ -331,6 +331,30 @@ final class WidgetController: NSObject, NSWindowDelegate {
         animateAlpha(to: 1)
     }
 
+    /// While the launcher is open with nothing running, the widget steps aside
+    /// so there's one place to type. When the launcher closes it comes back as
+    /// one line ("What are you working on?"), or as the timer you just started.
+    /// This doesn't change whether you've hidden the widget (⌥T).
+    private(set) var steppedAside = false
+    func stepAside(_ away: Bool) {
+        if away {
+            guard !steppedAside, panel.isVisible, store.timers.isEmpty, ui.blockDraft == nil, ui.savedDraft == nil else { return }
+            steppedAside = true
+            animateAlpha(to: 0) { [weak self] in
+                guard let self, self.steppedAside else { return }
+                self.panel.orderOut(nil)
+            }
+        } else {
+            guard steppedAside else { return }
+            steppedAside = false
+            if store.timers.isEmpty { ui.idleOpen = false }
+            guard !settings.widgetHidden else { return }
+            panel.alphaValue = 0
+            panel.orderFrontRegardless()
+            animateAlpha(to: 1)
+        }
+    }
+
     /// Hides the widget. With `hint`, it first says where it went and how to
     /// get it back, so it never just disappears.
     func hide(hint: Bool = true) {

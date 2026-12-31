@@ -199,11 +199,72 @@ struct BreaksHomeView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                yourOwn.padding(.top, 18)
             }
         }
         .padding(.horizontal, 30)
         .padding(.top, 40)
         .padding(.bottom, 24)
+    }
+
+    // MARK: Your own
+
+    @State private var newName = ""
+
+    /// Your own breaks of this kind: add one, or remove one you added. They
+    /// come up on breaks like the rest (shown with the kind's picture).
+    private var yourOwn: some View {
+        let mine = settings.activities(kind).filter(\.custom)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Your own \(kind.title.lowercased()) breaks")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.secondaryText)
+            if !mine.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 158), spacing: 8)], alignment: .leading, spacing: 8) {
+                    ForEach(mine) { a in
+                        HStack(spacing: 6) {
+                            Text(a.name).font(.system(size: 12.5)).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Button { settings.removeActivity(a.id) } label: {
+                                Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Theme.secondaryText)
+                            .help("Remove “\(a.name)”")
+                            .accessibilityLabel("Remove \(a.name)")
+                        }
+                        .padding(.horizontal, 11)
+                        .frame(height: 30)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                TextField("", text: $newName, prompt: Text(Self.addPrompt[kind] ?? "Add your own…"))
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit(addOwn)
+                Button("Add", action: addOwn)
+                    .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .frame(maxWidth: 360)
+        }
+        .guideAnchor("breaks.yourOwn")
+    }
+
+    private static let addPrompt: [BreakKind: String] = [
+        .move: "Add a stretch, like “Neck rolls”",
+        .workout: "Add an exercise, like “Lunges”",
+        .walk: "Add a walk, like “Round the park”",
+        .hydrate: "Add a drink, like “Coconut water”",
+        .snack: "Add a snack, like “Yogurt”",
+        .breathe: "Add a breath, like “4-7-8 breathing”",
+    ]
+
+    private func addOwn() {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        settings.addActivity(kind, name: name)
+        newName = ""
     }
 
     private func select(_ k: BreakKind) {

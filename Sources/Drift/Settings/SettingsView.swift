@@ -136,6 +136,10 @@ struct SettingsView: View {
                     Text("Shake the widget when time’s up")
                     Text("Stops the moment you touch it. Handy with your sound off.")
                 }
+                Toggle(isOn: $settings.embers) {
+                    Text("Embers")
+                    Text("The progress line burns like a fuse, the last minute warms up, and the widget glows when time’s up.")
+                }
             }
 
             BreakSettingsSection(settings: settings)
@@ -238,7 +242,7 @@ struct SettingsView: View {
             } header: {
                 Text("Shortcuts")
             } footer: {
-                Text("Work from any app, including full-screen ones. Tip: press New timer twice to talk instead of type. \(AppInfo.name) also responds to drift:// links for Shortcuts, Siri and Raycast.")
+                Text("Work from any app, including full-screen ones. Tip: press New timer twice to talk instead of type. \(AppInfo.name) also responds to temro:// links for Shortcuts, Siri and Raycast.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

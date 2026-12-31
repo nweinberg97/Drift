@@ -49,6 +49,10 @@ final class ComposerModel: ObservableObject {
 /// press Return. Also hosts voice input.
 @MainActor
 final class ComposerController: NSObject, NSWindowDelegate {
+    /// Called as the launcher appears and goes away, so the widget can step
+    /// aside while it's open (with nothing running they'd show the same thing).
+    var onOpen: () -> Void = {}
+    var onClose: () -> Void = {}
     let model = ComposerModel()
     private let panel = FloatingPanel()
     private let runner: CommandRunner
@@ -140,6 +144,7 @@ final class ComposerController: NSObject, NSWindowDelegate {
     func show(listening: Bool = false) {
         model.error = nil
         if !panel.isVisible {
+            onOpen()
             model.text = ""
             position()
             panel.alphaValue = 0
@@ -190,6 +195,7 @@ final class ComposerController: NSObject, NSWindowDelegate {
         voice.cancel()
         guard panel.isVisible else { return }
         panel.orderOut(nil)
+        onClose()
         model.text = ""
         model.error = nil
         model.note = nil

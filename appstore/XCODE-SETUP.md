@@ -129,7 +129,7 @@ Use the table in `appstore/listing.md` → Pricing. The **Product IDs must match
 1. Left sidebar: **Monetization → In-App Purchases → +**: create **drift.lifetime** (Non-Consumable, $4.99). No subscriptions.
 2. **Price schedule:** $4.99 from launch day, then a scheduled change to $19.99 on [END DATE].
 3. Add the display name, description, **Review Screenshot** (from B4) and review notes from `listing.md`.
-4. Turn on **Family Sharing**.
+4. Leave **Family Sharing** off.
 
 > **It worked when:** Lifetime shows **Ready to Submit**. (They're submitted together with the first app version.)
 

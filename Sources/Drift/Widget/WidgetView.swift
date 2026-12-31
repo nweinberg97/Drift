@@ -363,7 +363,7 @@ struct WidgetView: View {
                     }
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,
-                               othersCount: store.others.count, actions: actions)
+                               othersCount: store.others.count, actions: actions, embers: settings.embers)
                     if !ui.expanded, ui.dialID == nil, ui.renamingID == nil, ui.typingID == nil,
                        !primary.isFinished, !primary.isWaiting {
                         // Always laid out, folded to no height until you point
@@ -402,12 +402,12 @@ struct WidgetView: View {
                 SavedSessionEditor(ui: ui, settings: settings, actions: actions)
                     .transition(.opacity)
             } else if ui.blockDraft != nil, !ui.hideHint {
-                BlockEditor(ui: ui, schedule: schedule, actions: actions)
+                BlockEditor(ui: ui, schedule: schedule, store: store, actions: actions)
                     .transition(.opacity)
             } else if let id = ui.dialID, let t = store.timer(id), !ui.hideHint {
                 DialSection(timer: t, store: store, settings: settings, ui: ui, actions: actions)
                     .transition(.opacity)
-            } else if ui.idleDial, store.primary == nil, !ui.hideHint {
+            } else if ui.idleDial, !ui.hideHint {
                 DialSection(timer: nil, store: store, settings: settings, ui: ui, actions: actions)
                     .transition(.opacity)
             } else if ui.expanded && !ui.hideHint {
@@ -418,7 +418,19 @@ struct WidgetView: View {
         .frame(width: width, alignment: .leading)
         .guideAnchor("widget.body")
         .driftSurface(cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15), opacity: settings.widgetOpacity)
-        .overlay(AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15)))
+        .overlay {
+            if settings.embers, let p = store.primary {
+                EmberWarmth(remaining: p.remaining(at: store.now), running: p.isRunning)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15), style: .continuous))
+            }
+        }
+        .overlay {
+            if settings.embers {
+                EmberFrame(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15))
+            } else {
+                AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15))
+            }
+        }
         .onReceive(settings.$featureVoice) { ui.voiceEnabled = $0 }
         .onHover { inside in
             hoverOut?.cancel()
@@ -494,6 +506,7 @@ private struct PrimaryRow: View {
     let scale: CGFloat
     let othersCount: Int
     let actions: WidgetActions
+    var embers = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var timeHover = false
@@ -618,16 +631,20 @@ private struct PrimaryRow: View {
         // Folded: a thin line along the bottom shows how much is left.
         .overlay(alignment: .bottom) {
             if !ui.expanded && !timer.isSession && !timer.isFinished {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(Theme.control)
-                        Rectangle()
-                            .fill(timer.isRunning ? Theme.accent : Theme.tertiaryText)
-                            .frame(width: max(2, geo.size.width * timer.progress(at: store.now)))
+                if embers {
+                    EmberFuse(progress: timer.progress(at: store.now), remaining: timer.remaining(at: store.now), running: timer.isRunning)
+                } else {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(Theme.control)
+                            Rectangle()
+                                .fill(timer.isRunning ? Theme.accent : Theme.tertiaryText)
+                                .frame(width: max(2, geo.size.width * timer.progress(at: store.now)))
+                        }
                     }
+                    .frame(height: 2.5)
+                    .accessibilityHidden(true)
                 }
-                .frame(height: 2.5)
-                .accessibilityHidden(true)
             }
         }
         .animation(reduceMotion ? nil : Theme.gentle, value: isWarning)
@@ -785,8 +802,15 @@ private struct ExpandedSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let t = store.primary, !t.isFinished {
-                ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
-                    .padding(.horizontal, 13 * scale)
+                Group {
+                    if settings.embers {
+                        EmberFuse(progress: t.progress(at: store.now), remaining: t.remaining(at: store.now), running: t.isRunning, height: 2)
+                            .padding(.bottom, 4)
+                    } else {
+                        ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
+                    }
+                }
+                .padding(.horizontal, 13 * scale)
                 // Sessions and Pomodoro say what they are below; a plain timer
                 // or a planned one says so here.
                 if !t.isSession, t.pomodoro == nil, other(store.others) {
@@ -797,6 +821,9 @@ private struct ExpandedSection: View {
 
                 if let cycle = t.pomodoro {
                     PomodoroStrip(cycle: cycle, scale: scale)
+                    if settings.guidedBreaks {
+                        PomodoroBreakKinds(settings: settings, scale: scale) { store.rechooseNextBreak(t.id) }
+                    }
                 }
                 if t.isSession, let steps = t.steps {
                     SessionList(timer: t, steps: steps, store: store, settings: settings, ui: ui, scale: scale,
@@ -804,6 +831,20 @@ private struct ExpandedSection: View {
                         .guideAnchor("widget.sessionList")
                 }
                 controls(for: t)
+                if t.isSession {
+                    // Ending a session shouldn't be a guess: say it plainly.
+                    HStack(spacing: 4) {
+                        Spacer()
+                        Button("End session") { store.remove(t.id) }
+                            .buttonStyle(QuietButtonStyle())
+                            .help("Stop the whole session. To move on early instead, click Next block.")
+                            .accessibilityLabel("End session")
+                            .guideAnchor("widget.endSession")
+                    }
+                    .padding(.horizontal, 7 * scale)
+                    .padding(.top, -4)
+                    .padding(.bottom, 4)
+                }
                 if let note = graceNote(t) {
                     Text(note)
                         .font(.system(size: 11))
@@ -834,18 +875,10 @@ private struct ExpandedSection: View {
 
             Hairline()
             HStack(spacing: 4) {
-                // A quick one is what most people want here: lengths first,
-                // then the launcher for anything with a name.
-                Menu {
-                    ForEach([300.0, 900, 1_500, 2_700, 3_600], id: \.self) { seconds in
-                        Button("Start \(TimeFormatter.compact(seconds))") { store.create(seconds: seconds) }
-                    }
-                    if settings.featurePomodoro {
-                        Divider()
-                        Button("Pomodoro 25 / 5") { store.startPomodoro(focus: 1_500, rest: 300) }
-                    }
-                    Divider()
-                    Button("Type a task and time…  \(settings.shortcuts[.newTimer]?.display ?? "⌥ Space")") { actions.openComposer() }
+                // New timer opens the dial: turn it, or tap one of your lengths.
+                Button {
+                    ui.openIdleDial(settings.presets.contains(1_500) ? 1_500 : (settings.presets.first ?? 1_500))
+                    actions.focusPanel()
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "plus").font(.system(size: 10, weight: .bold))
@@ -857,11 +890,9 @@ private struct ExpandedSection: View {
                     .frame(height: 22)
                     .contentShape(Rectangle())
                 }
-                .menuStyle(.button)
                 .buttonStyle(.plain)
-                .menuIndicator(.hidden)
                 .fixedSize()
-                .help("Start a quick timer, or type a task and a time")
+                .help("Pick a length on the dial, or tap one of your lengths")
                 .fixedSize()
                 .layoutPriority(1)
                 if settings.featurePlan && schedule.blocks.isEmpty {
@@ -876,6 +907,14 @@ private struct ExpandedSection: View {
                     .accessibilityLabel("Plan")
                     .guideAnchor("widget.plan")
                 }
+                // Help is always one click away, running timer or not.
+                Button { actions.openHelp() } label: {
+                    Image(systemName: "questionmark.circle")
+                }
+                .buttonStyle(IconButtonStyle(size: 26, tint: Theme.secondaryText))
+                .help("Help: ask how to do anything, in your own words")
+                .accessibilityLabel("Help")
+                .guideAnchor("widget.help")
                 Spacer(minLength: 4)
                 if settings.featureSounds {
                     FocusSoundChip(settings: settings)
@@ -1488,6 +1527,14 @@ private struct DialSection: View {
 
             HStack(spacing: 6) {
                 Spacer()
+                if timer == nil {
+                    Button("Type a task…") {
+                        ui.idleDial = false
+                        actions.openComposer()
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                    .help("Name it and set the time in the launcher")
+                }
                 Button("Cancel") { finish(commit: false) }
                     .buttonStyle(QuietButtonStyle())
                     .keyboardShortcut(.cancelAction)
@@ -1868,6 +1915,7 @@ private struct Tag: View {
 private struct BlockEditor: View {
     @ObservedObject var ui: WidgetUIState
     @ObservedObject var schedule: ScheduleStore
+    let store: TimerStore
     let actions: WidgetActions
     @FocusState private var nameFocused: Bool
     @State private var splitText = ""
@@ -2092,6 +2140,12 @@ private struct BlockEditor: View {
                         schedule.skipToday(id, undo: skipped)
                     }
                     .buttonStyle(PillButtonStyle())
+                }
+                if draft.id == nil {
+                    Button("Start now") { startNow(draft) }
+                        .buttonStyle(PillButtonStyle())
+                        .help("Start it now instead of later")
+                        .guideAnchor("planner.startNow")
                 }
                 Spacer()
                 Button("Cancel") { close() }
@@ -2455,6 +2509,17 @@ private struct BlockEditor: View {
     private func close() {
         ui.blockDraft = nil
         actions.releaseFocus()
+    }
+
+    /// Runs what's in the planner right away: its blocks as a session, or one timer.
+    private func startNow(_ draft: BlockDraft) {
+        let name = draft.name.trimmingCharacters(in: .whitespaces)
+        if let steps = draft.steps, steps.count > 1 {
+            _ = store.startSession(name: name.isEmpty ? nil : name, steps: steps)
+        } else {
+            _ = store.create(seconds: draft.duration, name: name.isEmpty ? nil : name)
+        }
+        close()
     }
 }
 
@@ -2936,5 +3001,43 @@ private struct DialTypeField: View {
             }
             .onChange(of: focused) { f in if !f { ui.dialTyping = false } }
             .accessibilityLabel("Type a time")
+    }
+}
+
+/// Inside a running Pomodoro: which kinds of break it takes turns between.
+/// Changing them re-chooses the break coming up; one already under way stays.
+struct PomodoroBreakKinds: View {
+    @ObservedObject var settings: AppSettings
+    let scale: CGFloat
+    let changed: () -> Void
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Breaks")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.tertiaryText)
+                .padding(.trailing, 2)
+            ForEach(BreakKind.allCases) { kind in
+                let on = settings.breakShortKinds.contains(kind)
+                Button {
+                    settings.toggleShortKind(kind)
+                    changed()
+                } label: {
+                    Image(systemName: kind.symbol)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(on ? Color.white : Theme.secondaryText)
+                        .frame(width: 24, height: 20)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(on ? kind.color : Theme.control))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(on ? "\(kind.title) breaks are on. Click to turn off." : "Add \(kind.title.lowercased()) breaks")
+                .accessibilityLabel("\(kind.title) breaks")
+                .accessibilityValue(on ? "On" : "Off")
+            }
+        }
+        .padding(.horizontal, 13 * scale)
+        .padding(.bottom, 4)
+        .guideAnchor("widget.pomodoroBreaks")
     }
 }

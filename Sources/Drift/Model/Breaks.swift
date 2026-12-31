@@ -88,6 +88,16 @@ extension AppSettings {
         return kinds[turn % kinds.count]
     }
 
+    /// "Pick one for me": any kind of break, mixed, never the same kind twice
+    /// in a row. Walks are left out: they need more than a short gap.
+    func anyKind() -> BreakKind {
+        let kinds = BreakKind.allCases.filter { $0 != .walk }
+        let last = UserDefaults.standard.string(forKey: "breakKindLast").flatMap(BreakKind.init(rawValue:))
+        let choice = kinds.filter { $0 != last }.randomElement() ?? .move
+        UserDefaults.standard.set(choice.rawValue, forKey: "breakKindLast")
+        return choice
+    }
+
     /// The next activity of a kind, rotating through the ones switched on.
     /// `avoiding` skips the one on screen (for Swap).
     func pickActivity(_ kind: BreakKind, avoiding: String? = nil) -> BreakActivity {
@@ -119,7 +129,7 @@ extension AppSettings {
             if c != t.pomodoro { t.pomodoro = c }
         }
         if var steps = t.steps, let i = t.stepIndex, steps.indices.contains(i), steps[i].isBreak, steps[i].activity == nil {
-            let kind = steps[i].breakKind ?? nextShortKind()
+            let kind = steps[i].breakKind ?? anyKind()
             steps[i].breakKind = kind
             steps[i].activity = pickActivity(kind).name
             t.steps = steps

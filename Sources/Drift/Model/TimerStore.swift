@@ -326,6 +326,14 @@ final class TimerStore: ObservableObject {
         }
     }
 
+    /// Pomodoro: your break kinds changed while it runs. The break coming up
+    /// (not one already under way) is chosen again from the new set.
+    func rechooseNextBreak(_ id: UUID) {
+        mutate(id) { t in
+            if var c = t.pomodoro, !c.isBreak { c.breakKind = nil; c.activity = nil; t.pomodoro = c }
+        }
+    }
+
     /// Guided breaks: end the break now and go back to work.
     func endBreak(_ id: UUID) {
         guard let t = timer(id) else { return }
