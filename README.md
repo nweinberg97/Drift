@@ -36,7 +36,7 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 
 ## What's new
 
-- **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing ember that swells as you breathe in while a slowly turning sphere of embers opens out of it, its glow widening, then settles back to a small glowing ball as you breathe out. Turn it off in Settings → **Embers**.
+- **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing core that swells as you breathe in while a slowly turning sphere of warm embers opens out of it, its glow widening, then settles back to a small glowing ball as you breathe out. Turn it off in Settings → **Embers**.
 - **New timer opens the dial.** Turn it or tap one of your lengths, then Start. Want to name it? Click **Type a task…** on the dial.
 - **End session, plainly.** A running session shows **End session** under its controls, next to **Next block** for moving on early.
 - **Start now from the planner.** Planning something new? **Start now** runs it straight away, blocks and breaks included.

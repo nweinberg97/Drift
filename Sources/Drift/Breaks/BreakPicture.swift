@@ -240,13 +240,13 @@ private struct BreakDraw {
         let u = Ember.seed(i * 7 + 1), z = Ember.seed(i * 13 + 5) * 2 - 1, phi = Ember.seed(i * 29 + 11) * 2 * Double.pi
         let rr = cbrt(0.02 + 0.98 * u), q = sqrt(max(0, 1 - z * z))
         return (rr * q * cos(phi), rr * q * sin(phi), rr * z, 0.88 + 0.24 * Ember.seed(i * 31 + 7),
-                0.35 + 0.6 * pow(Ember.seed(i * 41 + 3), 2), Ember.seed(i * 53 + 17) * 2 * Double.pi)
+                0.55 + 0.75 * pow(Ember.seed(i * 41 + 3), 1.6), Ember.seed(i * 53 + 17) * 2 * Double.pi)
     }
 
     private func emberBall(_ ctx: Pen, _ c: CGPoint, _ s: Double) {
         let radius = 37.0, pulse = 0.96 + 0.04 * sin(t * 1.1), th = t * 0.14
         // Fully out, it is still a small glowing ball, never a dot.
-        let core = (7 + 6 * s) * pulse, rest = 0.38
+        let core = (8 + 11 * s) * pulse, rest = 0.38
         let glow = 24 + 24 * s
         for i in 0..<16 {   // the sphere's glow widens with it, in fine steps so it has no rings
             dot(ctx, c, CGFloat(glow * (1 - Double(i) * 0.058)), Color(red: 1, green: 0.55, blue: 0.25).opacity(0.01 + 0.012 * s))
@@ -257,15 +257,17 @@ private struct BreakDraw {
             let x = b.x * cos(th) + b.z * sin(th), z = -b.x * sin(th) + b.z * cos(th), dep = (z + 1) / 2
             let d = core * 0.6 + (radius - core * 0.6) * p, wob = 0.7 * p
             let at = CGPoint(x: c.x + CGFloat(x * d + sin(t * 0.4 + b.ph) * wob), y: c.y + CGFloat(b.y * d + cos(t * 0.33 + b.ph * 1.3) * wob))
-            let o = (0.3 + 0.7 * dep) * (0.8 + 0.2 * sin(t * 1.1 + b.ph * 2))
+            let o = (0.25 + 0.6 * dep) * (0.88 + 0.12 * sin(t * 0.6 + b.ph * 2))
             pts.append((z, at, b.size * (0.75 + 0.45 * dep), o))
         }
         for q in pts.sorted(by: { $0.z < $1.z }) {
-            dot(ctx, q.at, CGFloat(q.r * 1.1), Color(red: 1, green: 0.62, blue: 0.32).opacity(0.6 * q.o))
-            dot(ctx, q.at, CGFloat(q.r * 0.5), Color(red: 1, green: 0.95, blue: 0.86).opacity(q.o))
+            // warm, soft embers: a dim red edge and an orange heart, never a white sparkle
+            dot(ctx, q.at, CGFloat(q.r * 1.3), Color(red: 0.82, green: 0.32, blue: 0.1).opacity(0.35 * q.o))
+            dot(ctx, q.at, CGFloat(q.r * 0.85), Color(red: 0.96, green: 0.54, blue: 0.24).opacity(0.8 * q.o))
+            dot(ctx, q.at, CGFloat(q.r * 0.4), Color(red: 1, green: 0.76, blue: 0.48).opacity(q.o))
         }
-        for i in 0..<12 {   // the core's halo, growing with the core
-            dot(ctx, c, CGFloat(core * 2.6 * (1 - Double(i) * 0.075)), Color(red: 1, green: 0.55, blue: 0.25).opacity(0.03 + 0.01 * s))
+        for i in 0..<14 {   // the core's halo, growing and brightening with the core
+            dot(ctx, c, CGFloat(core * 3 * (1 - Double(i) * 0.065)), Color(red: 1, green: 0.58, blue: 0.27).opacity(0.035 + 0.015 * s))
         }
         dot(ctx, c, CGFloat(core), Color(red: 0.97, green: 0.58, blue: 0.31))
         dot(ctx, c, CGFloat(core * 0.7), Color(red: 1, green: 0.85, blue: 0.65))
