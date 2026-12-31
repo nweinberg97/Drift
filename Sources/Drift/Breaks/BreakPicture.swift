@@ -232,26 +232,40 @@ private struct BreakDraw {
         ctx.stroke(p, with: .color(color.opacity(opacity)), style: StrokeStyle(lineWidth: w, lineCap: .round))
     }
 
-    /// The breathing circle as a live ember: a soft halo, a deep red rim, an
-    /// orange body and a pale heart that brightens as you breathe in, with a
-    /// few sparks lifting off on the in-breath.
-    private func emberDot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ s: Double) {
-        let flicker = 0.85 + 0.15 * sin(t * 2.3) * sin(t * 1.3)
-        for i in 0..<4 {   // halo
-            let k = CGFloat(1.55 - Double(i) * 0.12)
-            dot(ctx, c, r * k, Color(red: 1, green: 0.5, blue: 0.2).opacity(0.05 + 0.03 * s))
+    /// The breath, in embers: one glowing core. Breathing in, small embers
+    /// drift out of it into a loose, round ball, each at its own pace;
+    /// breathing out, they drift back into the core. Every ember has its own
+    /// seeded place, so there are no rings and no pattern.
+    private func emberBall(_ ctx: Pen, _ c: CGPoint, _ s: Double) {
+        let ball: CGFloat = 40
+        let pulse = CGFloat(0.92 + 0.08 * sin(t * 1.1))
+        for i in 0..<5 {   // the ball's soft glow
+            let k = CGFloat(1 - Double(i) * 0.18)
+            dot(ctx, c, (12 + 36 * CGFloat(s)) * k, Color(red: 1, green: 0.55, blue: 0.25).opacity(0.025 + 0.03 * s))
         }
-        dot(ctx, c, r, Color(red: 0.55, green: 0.16, blue: 0.04).opacity(0.95))
-        dot(ctx, c, r * 0.9, Color(red: 0.86, green: 0.36, blue: 0.13).opacity(0.95 * flicker))
-        dot(ctx, c, r * 0.68, Color(red: 0.97, green: 0.55, blue: 0.24).opacity(0.95 * flicker))
-        dot(ctx, c, r * 0.42, Color(red: 1, green: 0.74, blue: 0.45).opacity((0.7 + 0.3 * s) * flicker))
-        dot(ctx, c, r * 0.2, Color(red: 1, green: 0.94, blue: 0.84).opacity((0.5 + 0.5 * s) * flicker))
-        for k in 0..<6 {   // sparks
-            let ph = (t * 0.5 + Double(k) / 6).truncatingRemainder(dividingBy: 1)
-            let x = c.x + CGFloat(sin(Double(k) * 5.1)) * r * 0.7 + CGFloat(sin(ph * 7 + Double(k)) * 2)
-            let y = c.y - r * 0.8 - CGFloat(ph) * 26
-            dot(ctx, CGPoint(x: x, y: y), CGFloat(1.3 * (1 - ph * 0.6)), Color(red: 1, green: 0.7, blue: 0.4).opacity((1 - ph) * (0.15 + 0.8 * s)))
+        for i in 0..<70 {
+            let d = CGFloat(sqrt(0.05 + 0.95 * Ember.seed(i * 7 + 1)))
+            let a0 = Ember.seed(i * 13 + 5) * 2 * Double.pi
+            let lag = 0.55 + 0.8 * Ember.seed(i * 29 + 11)
+            let size = CGFloat(0.7 + 1.4 * pow(Ember.seed(i * 41 + 3), 1.6))
+            let ph = Ember.seed(i * 53 + 17) * 2 * Double.pi
+            let p = pow(s, lag)
+            if p < 0.004 { continue }
+            let a = a0 + 0.12 * sin(t * 0.22 + ph), dist = ball * d * CGFloat(p)
+            let x = c.x + CGFloat(cos(a)) * dist + CGFloat(sin(t * 0.5 + ph) * 1.1 * p)
+            let y = c.y + CGFloat(sin(a)) * dist + CGFloat(cos(t * 0.42 + ph * 1.3) * 1.1 * p)
+            let o = min(1, p * 2.6) * (0.7 + 0.3 * sin(t * 1.2 + ph * 2)) * (1 - 0.25 * Double(d) * p)
+            let at = CGPoint(x: x, y: y)
+            dot(ctx, at, size * 2.2, Color(red: 0.95, green: 0.45, blue: 0.18).opacity(0.16 * o))
+            dot(ctx, at, size * 1.1, Color(red: 1, green: 0.66, blue: 0.36).opacity(0.75 * o))
+            dot(ctx, at, size * 0.5, Color(red: 1, green: 0.95, blue: 0.86).opacity(o))
         }
+        for i in 0..<4 {   // the core's halo
+            dot(ctx, c, 13 * pulse * CGFloat(1 - Double(i) * 0.2), Color(red: 1, green: 0.55, blue: 0.25).opacity((0.09 - 0.03 * s)))
+        }
+        dot(ctx, c, 5.2 * pulse, Color(red: 0.96, green: 0.54, blue: 0.27))
+        dot(ctx, c, 3.6 * pulse, Color(red: 1, green: 0.8, blue: 0.6))
+        dot(ctx, c, 2 * pulse, Color(red: 1, green: 0.97, blue: 0.92))
     }
 
     private func dot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ fill: Color) {
@@ -480,8 +494,7 @@ private struct BreakDraw {
                            with: .color(color.opacity(Double(0.55 * (1 - o / 30)))), lineWidth: 2)
             }
         }
-        ctx.stroke(Path(ellipseIn: CGRect(x: 6, y: 12, width: 88, height: 88)), with: .color(color.opacity(0.18)), lineWidth: 1.5)
-        emberDot(ctx, c, r, s)
+        emberBall(ctx, c, s)
         if ["inL", "inR", "outL", "outR", "holdN"].contains(k) {
             let side = k.hasSuffix("L") ? "L" : k.hasSuffix("R") ? "R" : ""
             var nose = Path()

@@ -409,24 +409,59 @@
   .vs2 { all: unset; cursor: pointer; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--cream); font-size: 14.5px; display: inline-flex; align-items: center; }
   .vs2:hover { background: rgba(var(--ink-w), .06); }
   .float { display: none !important; }
+  html, body { overflow-x: clip; }
+  /* the Try desk: an evening Mac, warm wallpaper, two windows and a dock */
+  .try-screen { border: 9px solid #0c0a09; border-radius: 24px; box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 60px 140px -40px rgba(0,0,0,.95), 0 0 120px -30px rgba(240,110,45,.25); }
+  .try-screen .w2-desk { background:
+      radial-gradient(60% 50% at 70% 112%, rgba(255,150,80,.55), rgba(230,95,40,.22) 45%, transparent 75%),
+      radial-gradient(45% 40% at 12% 105%, rgba(200,80,35,.3), transparent 70%),
+      linear-gradient(180deg, #120e0c 0%, #1a120e 45%, #2b170e 78%, #4a2110 100%); }
+  .td-embers { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .td-win { position: absolute; z-index: 1; border-radius: 11px; overflow: hidden; background: rgba(32,28,25,.92); border: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 24px 50px -16px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.04); color: #CFC7BD; font-family: var(--sans); }
+  .td-tb { height: 26px; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,.05); background: rgba(255,255,255,.025); }
+  .td-dots { display: flex; gap: 6px; } .td-dots i { width: 9px; height: 9px; border-radius: 50%; background: #E0645A; } .td-dots i + i { background: #E2B04E; } .td-dots i + i + i { background: #6CB35E; }
+  .td-title { flex: 1; text-align: center; margin-right: 40px; font-size: 10.5px; font-weight: 600; color: #9C948B; }
+  .td-doc { left: 40px; top: 58px; width: 380px; height: 320px; }
+  .td-page { padding: 22px 30px; font-size: 10.5px; line-height: 1.6; }
+  .td-page h4 { margin: 0; font: 650 17px/1.2 var(--display); color: #F1EAE2; letter-spacing: -.01em; }
+  .td-page .td-meta { margin: 3px 0 14px; color: #8A8279; font-size: 9.5px; }
+  .td-page p { margin: 0 0 10px; } .td-page .td-fade { color: #8F877F; }
+  .td-notes { left: 452px; top: 282px; width: 196px; height: 130px; background: rgba(40,33,27,.94); }
+  .td-notes ul { list-style: none; margin: 0; padding: 12px 16px; display: grid; gap: 7px; font-size: 11px; }
+  .td-notes li { display: flex; align-items: center; gap: 8px; } .td-notes li::before { content: ""; width: 9px; height: 9px; border-radius: 3px; border: 1.3px solid #8A8279; flex: none; }
+  .td-notes li.done { color: #7C746C; text-decoration: line-through; } .td-notes li.done::before { background: #F2A36E; border-color: #F2A36E; }
+  .td-dock { position: absolute; z-index: 2; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 7px; padding: 6px 8px; border-radius: 15px;
+    background: rgba(40,32,27,.55); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .td-dock i { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(160deg, var(--a), var(--b)); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .td-dock i.me { display: grid; place-items: center; color: #1B1714; background: linear-gradient(160deg, #F6B98A, #E07A3E); }
+  .td-dock i.me svg { width: 18px; height: 18px; }
+  .try-bar { width: fit-content; max-width: 100%; margin: 26px auto 0; padding: 7px; gap: 6px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+  .try-bar .try-talk { height: 42px; margin-right: 6px; }
+  .try-bar .vs2 { border-color: transparent; height: 42px; }
+  .try-bar .vl { margin: 0 4px; }
+  @media (max-width: 760px) { .try-bar { border-radius: 24px; } .td-notes { display: none; } }
   /* Watch it work: one feature per screen, over its own embers */
   .feat::before { content: ""; position: absolute; z-index: -1; inset: 8% -12%; pointer-events: none; background: radial-gradient(42% 48% at 70% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
   .feat.flip::before { background: radial-gradient(42% 48% at 30% 55%, rgba(240,110,45,.17), rgba(200,70,25,.05) 55%, transparent 75%); }
   .feats { margin-top: 24px; }
-  .feat { position: relative; isolation: isolate; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding: 40px 0; }
+  .feat { position: relative; isolation: isolate; min-height: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 48px; align-items: center; padding: 0; }
+  .feat + .feat { margin-top: 12px; }
+  .feat.flip { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); }
   .feat.flip .feat-copy { order: 2; }
   .feat-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; height: 100%; pointer-events: none; }
   .feat-copy h3 { margin: 0 0 14px; font: 650 clamp(32px, 4vw, 52px)/1.05 var(--display); letter-spacing: -.03em; }
   .feat-copy p { margin: 0; color: var(--muted); font-size: 19px; max-width: 24em; }
-  .w2-mini { position: relative; height: 470px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .w2-mini { position: relative; height: 420px; overflow: hidden; user-select: none; -webkit-user-select: none; }
   .w2-zoom { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; }
   .w2-zoom .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
   .w2-zoom .w2 .card, .w2-zoom .w2 .up { box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06); }
   .w2-zoom .w2.away { transform: translate(-50%, -6px) scale(.98); }
   .w2-zoom .ww-bar { position: absolute; z-index: 3; }
-  .w2-zoom .l2 { top: 34px; transform: translateX(-50%) scale(.6); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.62); }
+  .w2-zoom .l2 { top: 30px; transform: translateX(-50%) scale(.8); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.82); }
+  .try-screen .w2-zoom .l2 { transform: translateX(-50%) scale(.84); } .try-screen .w2-zoom .l2.on { transform: translateX(-50%) scale(.86); }
   .w2-zoom .w2-keys { bottom: 18px; } .w2-zoom .w2-ff { bottom: 12px; left: 12px; } .w2-zoom .w2-yours { bottom: 12px; right: 12px; }
-  @media (max-width: 860px) { .feat { grid-template-columns: 1fr; gap: 10px; min-height: 0; padding: 56px 0; } .feat.flip .feat-copy { order: 0; } .w2-mini { height: 460px; } }
+  @media (max-width: 860px) { .feat, .feat.flip { grid-template-columns: 1fr; gap: 14px; min-height: 0; padding: 28px 0 0; } .feat.flip .feat-copy { order: 0; } }
 
   .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
@@ -1257,7 +1292,18 @@
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
-  .pc-wl { margin-top: 16px; }
+  /* the launch offer: one crisp card, heading and price on a line, then the waitlist */
+  #pricing .price-card { display: block; max-width: 620px; padding: 26px 28px 20px; border-radius: 20px; }
+  .pc-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .price-card .pc-top h2 { font-size: clamp(24px, 2.6vw, 30px) !important; line-height: 1.12; }
+  .pc-top .pc-price { flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+  .pc-top .pc-price b { font-size: 40px; }
+  .pc-top .pc-price span { font-size: 13.5px; }
+  .pc-wl { margin-top: 20px; }
+  .price-card .wl-btn { height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .price-card .wl-msg { min-height: 0; margin: 10px 2px 0; } .price-card .wl-msg:empty { display: none; }
+  .price-card .pc-fine { margin: 12px 2px 0; font-size: 13.5px; }
+  @media (max-width: 600px) { .pc-top { flex-direction: column; align-items: flex-start; gap: 14px; } .pc-top .pc-price { align-items: flex-start; flex-direction: row; align-items: baseline; gap: 10px; } }
   .wl-end { text-align: center; padding: 120px 0 140px !important; } .wl-end .wl { width: min(480px, 100%); margin: 30px auto 0; } .wl-end .sub { margin-left: auto; margin-right: auto; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
@@ -1561,7 +1607,15 @@
       <div class="w2-zoom" id="try-desk">
         <div class="w2-desk" aria-hidden="true">
           <div class="ww-bar"><span class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></span><span class="r"><span class="ww-mb"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="w2-mbt" data-id="w2-mbt"></span></span><span>Fri 9:41 AM</span></span></div>
-          <div class="ww-win"><div class="bar"><i></i><i></i><i></i></div><div class="doc"><i class="h"></i><i style="width:92%"></i><i style="width:86%"></i><i style="width:95%"></i><i style="width:60%"></i><i style="width:0;background:none"></i><i style="width:90%"></i><i style="width:82%"></i><i style="width:74%"></i></div></div>
+          <canvas class="td-embers"></canvas>
+          <div class="td-win td-doc"><div class="td-tb"><span class="td-dots"><i></i><i></i><i></i></span><span class="td-title">Weekly update</span></div>
+            <div class="td-page"><h4>Weekly update</h4><p class="td-meta">Friday, January 9</p>
+              <p>The new onboarding flow went out to everyone on Tuesday. Sign-ups held steady, and fewer people dropped off at the second step.</p>
+              <p>Next week is mostly about the help pages. Three are out of date, and one still shows the old settings window.</p>
+              <p class="td-fade">Open questions for Monday: who owns the release notes, and do we still need the Thursday check-in?</p></div></div>
+          <div class="td-win td-notes"><div class="td-tb"><span class="td-dots"><i></i><i></i><i></i></span><span class="td-title">Today</span></div>
+            <ul><li class="done">Coffee</li><li>Reply to emails</li><li>Code review</li><li>Plan tomorrow</li></ul></div>
+          <div class="td-dock"><i style="--a:#3a332e;--b:#26211d"></i><i style="--a:#5b4a3c;--b:#3a2f26"></i><i style="--a:#6e4a33;--b:#3f2a1d"></i><i class="me"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="24 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></i><i style="--a:#4a4038;--b:#2c2622"></i><i style="--a:#3d3530;--b:#221d1a"></i></div>
         </div>
         <div class="w2" data-id="w2"></div><div class="l2" data-id="l2"></div>
         <svg class="w2-ptr" data-id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true" style="display:none"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z"/></svg>
@@ -1855,7 +1909,7 @@
     <!-- Shown instead of "Coming soon" once APP_STORE_URL is set (bottom of the page). -->
     <div id="store-install" hidden>
       <h2>Get Temro.</h2>
-      <p class="sub">Lifetime only, no subscription. $4.99 for the first 30 days, then $19.99. On the Mac App Store.</p>
+      <p class="sub">Lifetime only, no subscription. $4.99 once, for the first 30 days on the Mac App Store.</p>
       <div class="store-card">
         <a class="btn btn-ember" id="store-link" href="#">Download on the Mac App Store</a>
         <p>macOS 13 Ventura or newer · Apple silicon and Intel</p>
@@ -1875,19 +1929,16 @@
   </section>
   <section id="pricing"><span id="waitlist"></span>
     <div class="price-card">
-      <div>
-        <span class="tag">Be first when it launches</span>
+      <div class="pc-top">
         <h2>Get in at launch.<br>Keep it for life.</h2>
-      </div>
-      <div class="pc-right">
         <div class="pc-price"><b>$4.99</b><span>once, for life</span></div>
-        <p class="pc-fine">The launch price, for the first 30 days on the Mac App Store. After that, $19.99. No subscription.</p>
-        <form class="wl pc-wl" id="wl-form" novalidate>
-          <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
-          <button type="submit" class="wl-btn">Join the waitlist</button>
-        </form>
-        <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
       </div>
+      <form class="wl pc-wl" id="wl-form" novalidate>
+        <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+        <button type="submit" class="wl-btn">Join the waitlist</button>
+      </form>
+      <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
+      <p class="pc-fine">Only for the first 30 days on the Mac App Store. No subscription.</p>
     </div>
   </section>
 </main>
@@ -2466,11 +2517,13 @@
     }
     const schedLabel = t => /weekday/i.test(t) ? 'Weekdays · 9:00–10:30 AM' : 'Today';
     let waveT = 0;
-    function lOpen(mic = false) { L.text = ''; L.mic = mic; lRender(); LA.classList.add('on'); WG.classList.add('dim');
-      if (!SCR.closest('.try-screen')) WG.classList.add('away');
-      LA.style.top = Math.max(22, (SCR.clientHeight - LA.offsetHeight * .62) / 2 - 20) + 'px';
+    // One thing at a time: while the launcher is open, the widget steps aside.
+    let lTok = 0;
+    function lOpen(mic = false) { lTok++; L.text = ''; L.mic = mic; lRender(); LA.classList.add('on'); WG.classList.add('dim', 'away');
+      const tryS = SCR.closest('.try-screen');
+      LA.style.top = (tryS ? Math.max(40, (SCR.clientHeight - LA.offsetHeight * .86) / 2 - 10) : 30) + 'px';
       clearInterval(waveT); if (mic) waveT = setInterval(() => LA.querySelectorAll('[data-id="l2-wave"] i').forEach(i => i.style.height = (4 + Math.random() * 20) + 'px'), 110); }
-    function lClose() { LA.classList.remove('on'); WG.classList.remove('dim'); WG.classList.remove('away'); clearInterval(waveT); }
+    function lClose() { lTok++; LA.classList.remove('on'); WG.classList.remove('dim'); WG.classList.remove('away'); clearInterval(waveT); }
     async function type(tok, text, cps = 16) { for (const ch of text) { L.text += ch; lRender(); await wait(tok, 1000 / cps * (ch === ' ' ? 1.5 : 1) * (.7 + Math.random() * .6)); } }
     async function say(tok, words) { for (const w of words.split(' ')) { L.text += (L.text ? ' ' : '') + w; lRender(false); await wait(tok, 260 + Math.random() * 120); } }
     // what Return does with whatever is in the launcher
@@ -2665,7 +2718,11 @@
         addEventListener('pointermove', mv); addEventListener('pointerup', up);
       });
       return { open: () => { lOpen(); KB.value = ''; KB.focus({ preventScroll: true }); }, voice, async run(text) {
-        lOpen(); for (const ch of text) { L.text += ch; lRender(); await new Promise(r => setTimeout(r, 28)); } await new Promise(r => setTimeout(r, 500)); submit(); } };
+        // a new tap stops the one still typing, so letters never mix
+        if (rec) { rec.onend = null; rec.stop(); rec = null; }
+        lOpen(); const my = lTok;
+        for (const ch of text) { if (my !== lTok) return; L.text += ch; lRender(); await new Promise(r => setTimeout(r, 28)); }
+        await new Promise(r => setTimeout(r, 500)); if (my === lTok) submit(); } };
     }
     new IntersectionObserver(([e]) => {
       const was = onScreen; onScreen = e.isIntersecting;
@@ -2691,7 +2748,8 @@
       [6, 'Let the day flow.', 'Line up a few blocks. Each begins as the last one ends, with a moment to breathe in between.'],
       [7, 'Plan it once.', 'Place a work session on today\'s timeline and split it into blocks, or make it a routine for your week. It starts on time.'],
     ];
-    const NEED = { 0: 300, 3: 300, 5: 400, 6: 430, 7: 560 };
+    // how much room each scene needs at its biggest moment, in widget pixels
+    const NEED = { 0: 330, 3: 360, 5: 392, 6: 395, 7: 600 }, WIDE = { 0: 296, 3: 476, 5: 296, 6: 476, 7: 400 };
     PICK.forEach(([i, title, line], n) => {
       const scr = document.createElement('div'); scr.className = 'feat' + (n % 2 ? ' flip' : '');
       const cv = document.createElement('canvas'); cv.className = 'feat-embers'; cv.setAttribute('aria-hidden', 'true');
@@ -2700,12 +2758,14 @@
       const mini = document.createElement('div'); mini.className = 'w2-mini';
       const inner = document.createElement('div'); inner.className = 'w2-zoom'; inner.innerHTML = CARD(false); mini.append(inner);
       scr.append(cv, copy, mini); grid.append(scr);
-      const sc = makeDemo(inner, i); inner.dataset.need = NEED[i];
+      const sc = makeDemo(inner, i); inner.dataset.need = NEED[i]; inner.dataset.wide = WIDE[i];
       inner.setAttribute('role', 'img'); inner.setAttribute('aria-label', title + ' ' + line);
       if (window.temroHearth) window.temroHearth(cv, { low: 1.12, rise: 1.2, count: 55, glow: false });
     });
-    const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth, h = m.clientHeight;
-      const k = Math.min(1.4, w / 440, h / (+z.dataset.need + 40)); z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
+    // each screen is as big as it can be, and only as tall as its scene needs
+    const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth;
+      const k = Math.min(1.45, w / (+z.dataset.wide + 24), 560 / +z.dataset.need), h = Math.round(+z.dataset.need * k);
+      m.style.height = h + 'px'; z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
   }
 
@@ -3246,6 +3306,7 @@
   const fit = () => { const k = box.clientWidth / 760; desk.dataset.k = k; desk.style.transform = `scale(${k})`; desk.style.width = '760px'; desk.style.height = '475px'; };
   fit(); addEventListener('resize', fit);
   const demo = window.__makeDemo(desk, -1);
+  if (window.temroHearth) window.temroHearth(desk.querySelector('.td-embers'), { rise: .8, count: 34, glow: false });
   document.getElementById('try-talk').addEventListener('click', () => demo.voice());
   document.querySelectorAll('.vs2').forEach(b => b.addEventListener('click', () => demo.run(b.dataset.run)));
   let seen = false; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .4 }).observe(box);
