@@ -405,25 +405,26 @@ const hash = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^
 // flows out of it together, slowly turning, its glow widening; breathing out, everything settles
 // back into a small core. The embers move as one, each only a touch ahead or behind, so it reads
 // as one calm, living thing. Seeded places in the sphere: no rings, no pattern.
-const BALL = Array.from({ length: 380 }, (_, i) => {
+const BALL = Array.from({ length: 480 }, (_, i) => {
   const u = hash(i * 7 + 1), z = hash(i * 13 + 5) * 2 - 1, phi = hash(i * 29 + 11) * 6.2832, rr = Math.cbrt(.02 + .98 * u), q = Math.sqrt(1 - z * z);
-  return { x: rr * q * Math.cos(phi), y: rr * q * Math.sin(phi), z: rr * z, rr, lag: .88 + .24 * hash(i * 31 + 7), sz: .4 + .7 * Math.pow(hash(i * 41 + 3), 2), ph: hash(i * 53 + 17) * 6.2832 };
+  return { x: rr * q * Math.cos(phi), y: rr * q * Math.sin(phi), z: rr * z, rr, lag: .88 + .24 * hash(i * 31 + 7), sz: .35 + .6 * Math.pow(hash(i * 41 + 3), 2), ph: hash(i * 53 + 17) * 6.2832 };
 });
 function emberCloud(cx, cy, r, s, t) {
   const R = 37, pulse = .96 + .04 * Math.sin(t * 1.1), th = t * .14, c = Math.cos(th), sn = Math.sin(th);
-  const core = (4.5 + 7.5 * s) * pulse;               // the core grows as you breathe in
+  const core = (7 + 6 * s) * pulse;                   // the core grows as you breathe in
+  const rest = .38;                                    // fully out, it is still a small glowing ball, never a dot
   let out = `<defs>
     <radialGradient id="eg"><stop offset="0" stop-color="#fff4e0"/><stop offset=".22" stop-color="#ffbe7a"/><stop offset=".5" stop-color="#f27a34" stop-opacity=".45"/><stop offset="1" stop-color="#c2410f" stop-opacity="0"/></radialGradient>
     <radialGradient id="eh"><stop offset="0" stop-color="#ff9a52" stop-opacity=".55"/><stop offset=".45" stop-color="#e86c2c" stop-opacity=".2"/><stop offset="1" stop-color="#b8400f" stop-opacity="0"/></radialGradient>
     <radialGradient id="ec"><stop offset="0" stop-color="#fffaf0"/><stop offset=".3" stop-color="#ffd8a6"/><stop offset=".62" stop-color="#f7934f"/><stop offset="1" stop-color="#d4551c" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="${cx}" cy="${cy}" r="${(16 + 32 * s).toFixed(2)}" fill="url(#eh)" opacity="${(.55 + .45 * s).toFixed(3)}"/>`;
+    <circle cx="${cx}" cy="${cy}" r="${(24 + 24 * s).toFixed(2)}" fill="url(#eh)" opacity="${(.6 + .4 * s).toFixed(3)}"/>`;
   const pts = [];
   BALL.forEach(b => {
-    const p = Math.pow(s, b.lag); if (p < .01) return;
+    const p = rest + (1 - rest) * Math.pow(s, b.lag);
     const x = b.x * c + b.z * sn, z = -b.x * sn + b.z * c, dep = (z + 1) / 2;
     const d = core * .6 + (R - core * .6) * p, wob = .7 * p;   // every ember leaves from the core's edge
     pts.push({ z, x: cx + x * d + Math.sin(t * .4 + b.ph) * wob, y: cy + b.y * d + Math.cos(t * .33 + b.ph * 1.3) * wob,
-      r: b.sz * 2.2 * (.75 + .45 * dep), o: Math.min(1, p * 1.8) * (.3 + .7 * dep) * (.8 + .2 * Math.sin(t * 1.1 + b.ph * 2)) * (b.rr * p * R > core * .8 || z > 0 ? 1 : .35) });
+      r: b.sz * 2.2 * (.75 + .45 * dep), o: (.3 + .7 * dep) * (.8 + .2 * Math.sin(t * 1.1 + b.ph * 2)) * (b.rr * p * R > core * .8 || z > 0 ? 1 : .35) });
   });
   pts.sort((a, b) => a.z - b.z).forEach(q => { out += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${q.r.toFixed(2)}" fill="url(#eg)" opacity="${q.o.toFixed(3)}"/>`; });
   out += `<circle cx="${cx}" cy="${cy}" r="${(core * 2.6).toFixed(2)}" fill="url(#eh)" opacity="${(.75 + .25 * s).toFixed(3)}"/>

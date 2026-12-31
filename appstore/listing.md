@@ -33,7 +33,7 @@ The app is a **free download** that unlocks with one in-app purchase, Lifetime. 
 
 - **Price schedule:** in Pricing and Availability, set $4.99 starting on launch day, then add a scheduled price change to $19.99 starting [END DATE] (30 days after launch). The app reads the price from the App Store, so it needs no update when it changes. People who bought at $4.99 keep it.
 - **No free trial and no introductory offers.** The download is free; the paywall asks for Lifetime before the first timer.
-- **Family Sharing:** turn on.
+- **Family Sharing:** leave off.
 - **Review screenshot:** `50-paywall.png` from the `ci-snapshots` branch (the paywall as it appears in the app).
 - **Review notes:** "Unlocks every feature of the app. The paywall opens when you start a timer before buying, or from the menu bar icon → Unlock Temro."
 
@@ -130,7 +130,7 @@ PRIVATE BY DESIGN
 • No account, no ads, no analytics. The app has no network access.
 • Timers, sessions, plans and settings stay on your Mac.
 
-Works with Shortcuts, Siri and Raycast through drift:// links.
+Works with Shortcuts, Siri and Raycast through temro:// links.
 
 Lifetime is a one-time purchase. No subscription.
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -184,7 +184,7 @@ How to test in under a minute (buy Lifetime in the sandbox first):
 
 Microphone and speech recognition are optional: they're only requested if you press the microphone button or press Option-Space twice. Recognition is on-device.
 
-The app has no network entitlement, no account and collects no data. Purchases use StoreKit only. drift:// links can only start, pause, resume, extend or show timers.
+The app has no network entitlement, no account and collects no data. Purchases use StoreKit only. temro:// links can only start, pause, resume, extend or show timers.
 ```
 
 **Contact:** your name, phone and a support email on your domain (Apple uses these only to reach you about the review).

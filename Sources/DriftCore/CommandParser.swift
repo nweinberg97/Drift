@@ -1,7 +1,7 @@
 import Foundation
 
 /// Everything Drift can be asked to do in words — typed into the composer,
-/// spoken, or sent via a `drift://` URL.
+/// spoken, or sent via a `temro://` URL.
 public enum DriftCommand: Equatable, Sendable {
     case start(seconds: TimeInterval, name: String?)
     case pomodoro(focus: TimeInterval, rest: TimeInterval)
@@ -98,7 +98,7 @@ public enum CommandParser {
     // MARK: - Helpers
 
     static let wakeWords: Set<String> = [
-        "hey", "hi", "ok", "okay", "drift", "please", "can", "could", "would", "will", "you", "um", "uh",
+        "hey", "hi", "ok", "okay", "drift", "temro", "please", "can", "could", "would", "will", "you", "um", "uh",
     ]
 
     static let adjustVerbs: Set<String> = [
@@ -113,7 +113,7 @@ public enum CommandParser {
     /// Words that can follow "show"/"hide" and still mean the timers.
     static let viewWords: Set<String> = [
         "my", "the", "all", "timer", "timers", "them", "me", "everything", "time", "left", "is", "are",
-        "how", "much", "many", "what", "whats", "what's", "remaining", "drift", "widget", "there", "do", "i", "have",
+        "how", "much", "many", "what", "whats", "what's", "remaining", "drift", "temro", "widget", "there", "do", "i", "have",
         "it", "up", "running", "current", "this", "that", "please",
     ]
 

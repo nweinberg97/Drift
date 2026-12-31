@@ -36,7 +36,9 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 
 ## What's new
 
-- **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing ember that swells as you breathe in while a slowly turning sphere of embers flows out of it, its glow widening, then settles back as you breathe out. Turn it off in Settings → **Embers**.
+- **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing ember that swells as you breathe in while a slowly turning sphere of embers opens out of it, its glow widening, then settles back to a small glowing ball as you breathe out. Turn it off in Settings → **Embers**.
+- **New timer opens the dial.** Turn it or tap one of your lengths, then Start. Want to name it? Click **Type a task…** on the dial.
+- **`temro://` links** for Shortcuts, Siri and Raycast. Older `drift://` links still work.
 - **Opens on the launcher.** With nothing running, Temro opens ready to type, and the widget steps aside while the launcher is open, so there's one place to start.
 - **The widget starts top-right.** With nothing running, it opens like a small launcher: quick lengths, a dial, Pomodoro, Session, Routine and Help.
 - **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) right from the Session complete card.
@@ -68,7 +70,7 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 | Pause / resume | Click ⏸ on the widget, or type `pause` / `resume` in the launcher. |
 | Name or rename | Click a timer's name (or **+ Add task**) and type, right in the widget. Return saves. |
 | Change the time | Click the time to open the dial. Drag around it (a minute per notch, a full turn is an hour), scroll, or use the arrow keys (⇧ for 5 min). Or tap −5/−1/+1/+5 or a preset. Cancel puts the old time back. |
-| Multiple timers | Click the ⌄ button on the widget to expand it, then **+ New timer**. With several running, the button shows `+2`; click it to see them all. Each one's name and time are clickable too. |
+| Multiple timers | Click the ⌄ button on the widget to expand it, then **+ New timer** and pick a length on the dial. With several running, the button shows `+2`; click it to see them all. Each one's name and time are clickable too. |
 | Pomodoro | Type `pomodoro` or `50/10`, or press **⌘P** in the launcher. Focus and break alternate until you cancel. |
 | Guided breaks | Add a break between blocks (in a session, the editor's **+ Add a break**, or a Pomodoro break) and Temro gives you something good to do, with a small moving picture timed to the clock: **Move** (stretches), **Workout** (wall push-ups, chair squats), **Walk**, **Hydrate** (water, tea, electrolytes), **Snack** and **Breathe** (box breathing and others). Tap **Swap** for another. Menu bar → **Breaks…** shows them all. |
 | Adjust a running timer | Expand the widget: **− [5 min ⌄] +** nudges the time (the step is yours to pick), and **Adjust time…** opens the dial. In a session it adjusts the next block, and the rest of the plan moves with it. |
@@ -111,17 +113,17 @@ The launcher previews what Return will do as you type, so there are no surprises
 
 ### Automation (Shortcuts, Siri, Raycast, Terminal)
 
-Temro handles `drift://` links:
+Temro handles `temro://` links (older `drift://` links still work):
 
 ```bash
-open "drift://start?duration=25m&name=Reply%20to%20emails"
-open "drift://run?q=45%20minutes%20draft%20proposal"
-open "drift://new"     # launcher
-open "drift://voice"   # start listening
-open "drift://show"    # drift://hide, drift://toggle
+open "temro://start?duration=25m&name=Reply%20to%20emails"
+open "temro://run?q=45%20minutes%20draft%20proposal"
+open "temro://new"     # launcher
+open "temro://voice"   # start listening
+open "temro://show"    # temro://hide, temro://toggle
 ```
 
-To use Siri, create a Shortcut with **Open URLs** → `drift://start?duration=25m`, name it something like "Focus", then say *"Hey Siri, focus."*
+To use Siri, create a Shortcut with **Open URLs** → `temro://start?duration=25m`, name it something like "Focus", then say *"Hey Siri, focus."*
 
 Any website can try to open a custom link, so links can only start, show, pause, resume or extend timers. They can never cancel or shorten one.
 
@@ -181,7 +183,7 @@ Key decisions:
 - **A bare number means minutes**, and `1:30` means hours:minutes, because that's what people mean. Leftover words become the name (`45m code review` → *Code review*), so you never have to fill in a name field.
 - **The text always says what will happen.** Start now, Later today and Routine are picked from your words, and tapping one rewrites the words instead of setting a hidden option.
 - **A live preview under the field** shows exactly what Return will do ("Start 45:00 · Code review", "Pause · Reply to emails"). That removes the guesswork from parsing.
-- **Push-to-talk voice, not a wake word.** An always-on "Hey Temro" would keep your microphone open all day, so voice listens only after ⌥ V and stops on silence. For hands-free use, Siri works through a Shortcut and a `drift://` link.
+- **Push-to-talk voice, not a wake word.** An always-on "Hey Temro" would keep your microphone open all day, so voice listens only after ⌥ V and stops on silence. For hands-free use, Siri works through a Shortcut and a `temro://` link.
 - **One featured timer.** Several timers collapse into a `+N` badge, and expanding shows a compact tray sorted by what ends soonest. Click any timer to feature it.
 - **The accent color means "something is happening."** A warm ember accent marks only running timers, the last minute and completion. Everything else is warm neutral, so the widget is calm enough to leave on screen all day.
 - **Tabular digits in a stable box.** The width changes only when the format does (10:00 → 9:59), never every second.
@@ -236,7 +238,7 @@ To open in Xcode: `open Package.swift`. Note that notifications and the app sand
 - [ ] ⌥ V → "start a 10 minute timer called code review". Then try "pause", "add 5 minutes", "cancel the code review timer" and "show my timers". Saying nonsense should give a friendly hint.
 - [ ] Settings → re-record a shortcut → it works from other apps
 - [ ] Turn on Reduce Motion and Increase Contrast. Use VoiceOver on the widget and menu.
-- [ ] `open "drift://start?duration=3m&name=Prep%20for%20standup"`
+- [ ] `open "temro://start?duration=3m&name=Prep%20for%20standup"`
 
 ## 6. Known limitations
 
@@ -246,7 +248,7 @@ To open in Xcode: `open Package.swift`. Note that notifications and the app sand
 - **macOS asks for permissions again after each rebuild** (microphone, notifications). Ad-hoc signatures change with every build. Signed releases would fix this.
 - **Global shortcut conflicts.** If another app (often Alfred or Raycast with ⌥ Space) already owns a combination, macOS gives it to whichever app registered first. Reassign it in Settings.
 - **Keyboard control of the widget itself** (space to pause, +/−, Return, Esc) works while the widget has focus, for example after renaming or with the dial open. From other apps, the launcher's commands (`pause`, `add 5 minutes`…) are the keyboard path. This is deliberate, so the widget never steals your typing.
-- **No Siri / App Intents integration yet.** SwiftPM builds can't produce App Intents metadata. The `drift://` + Shortcuts route covers the same ground.
+- **No Siri / App Intents integration yet.** SwiftPM builds can't produce App Intents metadata. The `temro://` + Shortcuts route covers the same ground.
 
 ## License
 

@@ -275,6 +275,15 @@
   .w2 .dial .ctr { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
   .w2 .dial .ctr b { font-size: 31px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .w2 .dial .ctr span { font-size: 11px; color: #9C948B; }
+  .w2 .pre { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 6px 15px 2px; }
+  .w2 .pre .chip { padding: 5px 0; text-align: center; font-size: 12px; } .w2 .pre .chip.on { background: #F2A36E; color: #1B1714; font-weight: 600; }
+  .w2 .dft i { display: block; }
+  .w2 .send { display: flex; justify-content: space-between; padding: 6px 15px 2px; font-size: 12.5px; color: #F2A36E; } .w2 .send .end { color: #E5847C; }
+  .try-screen .w2 > .card { max-height: 640px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+  .w2 iframe.w2-brk { display: block; width: calc(100% - 12px); height: 262px; margin: 6px 6px 2px; border: 0; border-radius: 12px; background: transparent; color-scheme: dark; }
+  .w2 .pe-add { display: flex; gap: 18px; padding: 6px 15px 2px; font-size: 12.5px; color: #F2A36E; font-weight: 600; }
+  .w2 .pe-blk.brk .nm2 { background: rgba(242,163,110,.12); color: #F2C29C; display: flex; align-items: center; gap: 5px; } .w2 .pe-blk.brk .nm2 svg { width: 11px; height: 11px; }
+  .w2 .pe-sess span.tb { background: rgba(255,255,255,.35); align-self: stretch; }
   .w2 .nud { display: flex; gap: 5px; justify-content: center; padding: 8px 0 4px; }
   .w2 .nud .chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; }
   .w2 .dft { display: flex; justify-content: flex-end; gap: 16px; padding: 8px 15px 12px; font-size: 13px; }
@@ -396,7 +405,7 @@
   .w2 .pe-blk .hdl, .w2 .pe-blk .at { color: #8F877F; font-size: 11.5px; } .w2 .pe-blk .nm2 { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.07); } .w2 .pe-blk b { text-align: center; font-weight: 500; }
   .w2 .pe-f { display: flex; align-items: center; gap: 6px; padding: 12px 15px 13px; font-size: 12.5px; } .w2 .pe-f .del { color: #E5534B; margin-right: 4px; }
   /* Try it here: a whole little Mac */
-  .try-screen { position: relative; margin: 44px auto 0; width: min(1100px, 100%); aspect-ratio: 880 / 620; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
+  .try-screen { position: relative; margin: 44px auto 0; width: min(1100px, 100%); aspect-ratio: 880 / 700; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
     box-shadow: 0 50px 120px -40px rgba(0,0,0,.9), 0 0 0 10px rgba(255,255,255,.025); }
   .try-screen .w2-zoom { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .try-screen .w2-zoom .w2 { top: 40px; right: 18px; left: auto; transform: none; cursor: grab; }
@@ -422,12 +431,12 @@
   .td-tb { height: 26px; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,.05); background: rgba(255,255,255,.025); }
   .td-dots { display: flex; gap: 6px; } .td-dots i { width: 9px; height: 9px; border-radius: 50%; background: #E0645A; } .td-dots i + i { background: #E2B04E; } .td-dots i + i + i { background: #6CB35E; }
   .td-title { flex: 1; text-align: center; margin-right: 40px; font-size: 10.5px; font-weight: 600; color: #9C948B; }
-  .td-doc { left: 44px; top: 64px; width: 420px; height: 400px; }
+  .td-doc { left: 44px; top: 70px; width: 420px; height: 460px; }
   .td-page { padding: 22px 30px; font-size: 10.5px; line-height: 1.6; }
   .td-page h4 { margin: 0; font: 650 17px/1.2 var(--display); color: #F1EAE2; letter-spacing: -.01em; }
   .td-page .td-meta { margin: 3px 0 14px; color: #8A8279; font-size: 9.5px; }
   .td-page p { margin: 0 0 10px; } .td-page .td-fade { color: #8F877F; }
-  .td-notes { left: 500px; top: 404px; width: 210px; height: 130px; background: #27201b; }
+  .td-notes { left: 500px; top: 470px; width: 210px; height: 130px; background: #27201b; }
   .td-notes ul { list-style: none; margin: 0; padding: 12px 16px; display: grid; gap: 7px; font-size: 11px; }
   .td-notes li { display: flex; align-items: center; gap: 8px; } .td-notes li::before { content: ""; width: 9px; height: 9px; border-radius: 3px; border: 1.3px solid #8A8279; flex: none; }
   .td-notes li.done { color: #7C746C; text-decoration: line-through; } .td-notes li.done::before { background: #F2A36E; border-color: #F2A36E; }
@@ -436,7 +445,7 @@
   .td-dock button { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #CFC7BD; background: linear-gradient(160deg, #4a4038, #2c2622); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
   .td-dock button svg { width: 16px; height: 16px; } .td-dock button:hover { filter: brightness(1.15); }
   .td-win { transition: opacity .25s, transform .25s cubic-bezier(.2,.8,.2,1); } .td-win.shut { opacity: 0; transform: scale(.9) translateY(30px); pointer-events: none; }
-  .td-win.max { left: 8px !important; top: 34px !important; width: 864px; height: 520px; }
+  .td-win.max { left: 8px !important; top: 34px !important; width: 864px; height: 600px; }
   .td-tb { cursor: grab; user-select: none; -webkit-user-select: none; } .td-dots i { cursor: pointer; }
   .td-page { outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
   .td-notes li { cursor: pointer; }
@@ -1269,9 +1278,6 @@
   main > section.install::before { content: ""; position: absolute; inset: -80px -30vw 0; background: radial-gradient(42% 46% at 50% 30%, rgba(242,163,110,.14), transparent 70%); pointer-events: none; z-index: -1; }
   main > section#pricing { padding-top: 8px !important; }
   #pricing { padding-top: 120px; position: relative; z-index: 1; }
-  #pricing .price-card { text-align: left; animation: pcbob 5.2s cubic-bezier(.37,0,.63,1) infinite; will-change: transform; }
-  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 0 0 1px rgba(242,140,80,.08), 0 0 60px -18px rgba(240,110,45,.4), 0 30px 60px -40px rgba(242,163,110,.25); }
-    50% { transform: translateY(-6px); box-shadow: 0 0 0 1px rgba(242,140,80,.1), 0 0 80px -16px rgba(240,110,45,.55), 0 42px 80px -40px rgba(242,163,110,.4); } }
   @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
   /* Closing */
   .closing { text-align: center; padding: 8px 0 104px; display: flex; flex-direction: column; align-items: center; }
@@ -1305,23 +1311,31 @@
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
-  /* The launch offer: one slim strip that glows and drifts. What it is on the left, the waitlist
-     on the right, both on one centre line; the price is the only ember-coloured words. */
-  #pricing .price-card { max-width: 860px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: center; padding: 18px 18px 18px 28px; border-radius: 20px; text-align: left; }
-  #pricing .pc-h { margin: 0; max-width: none; text-wrap: balance; font: 600 20px/1.25 var(--display) !important; letter-spacing: -.015em; color: var(--cream); }
-  #pricing .pc-line { margin: 5px 0 0; max-width: none; text-wrap: balance; font-size: 14px; line-height: 1.45; color: var(--muted); }
-  #pricing .pc-line b { color: var(--ember); font-weight: 600; }
-  #pricing .pc-wl { margin: 0; height: 52px; padding: 5px; border-radius: 14px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); }
+  /* The launch offer rests on the hearth: a small pane of dark glass, so the glow shows through it,
+     one centre line from top to bottom. The promise is the biggest thing, the price is quieter and
+     warm, the waitlist is the one action, and the condition is fine print. It drifts as the fire breathes. */
+  #pricing .price-card { display: block; width: min(440px, 100%); margin: -96px auto 0; padding: 26px 24px 16px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, rgba(28,20,15,.62), rgba(16,12,10,.78)); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid rgba(242,150,90,.28); animation: pcbob 6s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255,220,190,.08), 0 0 50px -14px rgba(240,110,45,.35), 0 24px 50px -30px rgba(0,0,0,.8); }
+    50% { transform: translateY(-12px); box-shadow: inset 0 1px 0 rgba(255,220,190,.1), 0 0 80px -10px rgba(240,110,45,.55), 0 36px 60px -30px rgba(0,0,0,.7); } }
+  #pricing .pc-h { margin: 0; max-width: none; text-wrap: balance; font: 600 22px/1.25 var(--display) !important; letter-spacing: -.015em; color: var(--cream); }
+  #pricing .pc-price { display: block; margin: 8px 0 0; font-size: 14.5px; color: var(--ember); }
+  #pricing .pc-price b { font: 650 14.5px/1.4 var(--sans); letter-spacing: 0; color: inherit; }
+  #pricing .pc-wl { margin: 18px 0 0; height: 50px; padding: 5px; border-radius: 15px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.09); text-align: left; }
+  #pricing .pc-wl:focus-within { border-color: rgba(242,163,110,.55); }
   #pricing .pc-wl input { padding: 0 12px; font-size: 15px; }
   #pricing .pc-wl .wl-btn { height: 40px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
-  #pricing .wl-msg { grid-column: 1 / -1; min-height: 0; margin: -10px 0 0; text-align: right; font-size: 13.5px; } #pricing .wl-msg:empty { display: none; }
-  @media (max-width: 760px) {
-    #pricing .price-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 18px 18px; text-align: center; }
+  #pricing .wl-msg { min-height: 0; margin: 10px 0 0; text-align: center; font-size: 13.5px; } #pricing .wl-msg:empty { display: none; }
+  #pricing .pc-fine { margin: 12px 0 0; font-size: 12px; color: var(--faint); }
+  @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
+  @media (max-width: 520px) {
+    #pricing .price-card { margin-top: -56px; padding: 24px 16px 14px; }
     #pricing .pc-wl { height: auto; flex-direction: column; gap: 5px; }
     #pricing .pc-wl input { height: 44px; text-align: center; }
     #pricing .pc-wl .wl-btn { width: 100%; }
-    #pricing .wl-msg { text-align: center; margin: 0; }
   }
+
 
   .wl-end { text-align: center; padding: 120px 0 140px !important; } .wl-end .wl { width: min(480px, 100%); margin: 30px auto 0; } .wl-end .sub { margin-left: auto; margin-right: auto; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
@@ -1997,15 +2011,14 @@
   </section>
   <section id="pricing"><span id="waitlist"></span>
     <div class="price-card">
-      <div class="pc-copy">
-        <h2 class="pc-h">Get in at launch. Keep it for life.</h2>
-        <p class="pc-line"><b>$4.99 once, for life.</b> Only for the first 30 days on the Mac App Store.</p>
-      </div>
+      <h2 class="pc-h">Get in at launch. Keep it for life.</h2>
+      <p class="pc-price"><b>$4.99</b> once, for life</p>
       <form class="wl pc-wl" id="wl-form" novalidate>
         <input type="email" id="wl-email" placeholder="Your email" autocomplete="email" aria-label="Your email" required>
         <button type="submit" class="wl-btn">Join the waitlist</button>
       </form>
       <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
+      <p class="pc-fine">Launch price, for the first 30 days on the Mac App Store.</p>
     </div>
   </section>
 </main>
@@ -2417,6 +2430,7 @@
   function makeDemo(root, idx) {
     const SCR = root, $w = id => root.querySelector(`[data-id="${id}"]`), WG = $w('w2'), LA = $w('l2'), PT = $w('w2-ptr'), KY = $w('w2-keys'), FF = $w('w2-ff'), YO = $w('w2-yours'), MBT = $w('w2-mbt') || document.createElement('span'), MENU = $w('w2-menu') || document.createElement('div');
     const IC = {
+      leaf: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 10c0-5 3-8 8-8 0 5-3 8-8 8zM2 10l4-4"/></svg>',
       pause: '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.4" height="8" rx=".6"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6"/></svg>',
       play: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3.5 2l6.5 4-6.5 4z"/></svg>',
       x: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>',
@@ -2447,7 +2461,7 @@
     const prim = () => S.timers[0];
 
     /* ---------- views ---------- */
-    const ft = () => `<hr><div class="ft"><span class="new" data-a="new">＋ New timer</span><span class="ib" data-a="plan" title="Plan">${IC.calK}</span>
+    const ft = () => `<hr><div class="ft"><span class="new" data-a="dialnew">＋ New timer</span><span class="ib" data-a="plan" title="Plan">${IC.calK}</span>
       <span class="r"><span class="act" data-a="snd" style="display:flex;gap:5px;align-items:center" title="Change the sound">${IC.phones} ${sndLabel()}</span><span class="act" data-a="hide">Hide ⌥T</span></span></div>`;
     // the footer's sound is the page's real sound player: Off, then a few sounds in turn
     const SNDS = ['rain', 'fire', 'lofi', 'cafe'], SNDN = { rain: 'Rain', fire: 'Fireplace', lofi: 'Lo-fi', cafe: 'Rainy Café' };
@@ -2470,24 +2484,30 @@
         ${rest.length ? '<hr>' + rest.map(r => `<div class="it ${r.run ? '' : 'off'}"><span class="dot ${r.run ? '' : 'off'}"></span><span class="tx"><span class="nm">${h(r.name)}</span><small>${IC.dial}<b>${r.kind}</b> · ${dur(r.total)}</small></span>
           <span class="t2" data-t="${r.id}">${fmt(r.left)}</span><button class="ib" data-a="pause" data-id="${r.id}">${r.run ? IC.pause : IC.play}</button><button class="ib" data-a="close" data-id="${r.id}">${IC.x}</button></div>`).join('') : ''}
         ${ft()}</div>`; },
-      dial: () => { const d = S.dial, t = prim(); return `<div class="card"><div class="hd"><span class="dot"></span><span class="nm">${h(t ? t.name : 'New timer')}</span><span class="tm" style="background:rgba(255,255,255,.1);border-radius:8px;padding:0 6px;font-size:28px">${fmt(d.min * 60)}</span><button class="ib fill" data-a="dcancel">${IC.down}</button></div>
-        <div class="pl-h" style="padding-top:4px"><span style="color:#F3EEE7;font-size:14px;font-weight:600">${h(t ? t.name : 'New timer')}</span><span>drag, scroll or use arrows</span></div>
+      dial: () => { const d = S.dial, t = prim(); return `<div class="card"><div class="hd"><span class="dot"></span><span class="nm">${h(d.isNew || !t ? 'New timer' : t.name)}</span><span class="tm" style="background:rgba(255,255,255,.1);border-radius:8px;padding:0 6px;font-size:28px">${fmt(d.min * 60)}</span><button class="ib fill" data-a="dcancel">${IC.down}</button></div>
+        <div class="pl-h" style="padding-top:4px"><span style="color:#F3EEE7;font-size:14px;font-weight:600">${h(d.isNew || !t ? 'New timer' : t.name)}</span><span>${d.isNew ? 'turn, or tap a length' : 'drag, scroll or use arrows'}</span></div>
         <div class="dial" data-id="w2-dial">${dialSVG(d.min)}<div class="ctr"><b>${fmt(d.min * 60)}</b><span>Double-click to type</span></div></div>
         <div class="nud"><button class="chip" data-a="dn" data-d="-5">−5 min</button><button class="chip" data-a="dn" data-d="-1">−1</button><button class="chip" data-a="dn" data-d="1">+1</button><button class="chip" data-a="dn" data-d="5">+5 min</button></div>
-        <div class="dft"><span data-a="dcancel">Cancel</span><b data-a="ddone">Done</b></div></div>`; },
+        <div class="pre">${[5, 10, 15, 25, 30, 45, 60, 90].map(m => `<button class="chip ${d.min === m ? 'on' : ''}" data-a="dpre" data-m="${m}">${m < 60 ? m + 'm' : m === 60 ? '1h' : '1h 30m'}</button>`).join('')}</div>
+        <div class="dft">${d.isNew ? '<span data-a="new">Type a task…</span><i style="flex:1"></i>' : ''}<span data-a="dcancel">Cancel</span><b data-a="ddone">${d.isNew ? 'Start ' + dur(d.min * 60) : 'Done'}</b></div></div>`; },
       up: () => { const t = prim(); return `<div class="up" data-id="w2-up"><div class="k"><span style="color:#F2A36E;display:flex;gap:5px;align-items:center">${IC.bell} TIME'S UP</span><span>${clock()}</span></div>
         <h4>${h(t.name)}</h4><p>${dur(t.total)} complete</p><div class="btns"><button class="pri" data-a="updone">Done</button><button data-a="upmore">+5 min</button><button data-a="uprestart">Restart</button></div></div>`; },
       session: () => { const ss = S.ses, t = prim(); return `<div class="card">${head(t)}
         <div class="ses"><span><b>${h(ss.name)}</b><small>Block ${ss.i + 1} of ${ss.blocks.length} · ends ${ss.ends}</small></span><span class="sb"><span class="act" data-a="ssave">${IC.mark.replace('<svg', '<svg style="width:10px;height:10px;vertical-align:-1px"')} ${ss.saved ? 'Saved' : 'Save'}</span><span class="act" data-a="sedit">Edit</span></span></div>
         ${ss.blocks.map((b, j) => `<div class="blk ${j < ss.i ? 'done' : j === ss.i ? 'now' : ''}"><span class="at">${j < ss.i ? IC.check.replace('<svg', '<svg style="width:11px;height:11px"') : b.at}</span><span class="n">${h(b.name)}</span><span class="d" ${j === ss.i ? `data-t="${t.id}"` : ''}>${j === ss.i ? fmt(t.left) : dur(b.secs)}</span></div>`).join('')}
-        ${stepper('<span class="lnk" style="margin-right:4px">Next block</span>')}${ft()}</div>`; },
+        <div class="send"><span class="act" data-a="snext" title="Done early? Start the next block now">${ss.i < ss.blocks.length - 1 ? 'Skip to next block' : 'Finish session'}</span><span class="act end" data-a="send" title="Stop the whole session">End session</span></div>
+        ${stepper('<span class="lnk act" data-a="snext" style="margin-right:4px">Next block</span>')}${ft()}</div>`; },
       handoff: () => { const ss = S.ses, nb = ss.blocks[ss.i + 1]; return `<div class="card"><div class="warm"><h4><span style="color:#F2A36E">${IC.check.replace('<svg', '<svg style="width:14px;height:14px"')}</span>${h(ss.blocks[ss.i].name)} done</h4>
         <p>Next: ${h(nb.name)}, ${dur(nb.secs)} · starts in <span data-id="w2-in">${S.card.left}</span>s</p><div class="btns"><button class="pri" data-a="handnow">Start now</button><button data-a="handpause">Pause</button></div></div>
         <div class="pill" style="height:44px"><span class="dot off"></span><span class="nm">${h(nb.name)}</span><span class="tm" style="font-size:27px">${fmt(nb.secs)}</span><button class="ib" style="color:#F2A36E" data-a="handnow">${IC.play}</button><button class="ib fill" data-a="handnow">${IC.down}</button></div></div>`; },
-      pomo: () => { const p = S.pomo, t = prim(); return `<div class="card">${head(t)}
+      pomo: () => { const p = S.pomo, t = prim();
+        // a break is the break card itself, as in the app: what to do, its picture and its own clock
+        if (p.brk) return `<div class="card"><iframe class="w2-brk" title="Guided break" src="breaks.html#embed-${p.kind || 'move'}-300"></iframe>
+          <div class="pd" style="padding-bottom:10px"><span class="dots">${[0, 1, 2, 3].map(j => `<i class="${j <= p.round ? 'done' : ''}"></i>`).join('')}</span><span><b>Break</b><small>Focus ${p.round % 4 + 2 > 4 ? 1 : p.round + 2} of 4 next. Runs on its own.</small></span></div></div>`;
+        return `<div class="card">${head(t)}
         <div class="pd"><span class="dots">${[0, 1, 2, 3].map(j => `<i class="${j < p.round ? 'done' : j === p.round ? 'on' : ''}"></i>`).join('')}</span><span><b>${p.brk ? 'Break' : `Focus ${p.round + 1} of 4`}</b><small>${p.brk ? 'Focus next, 25m. Runs on its own.' : 'Break next, 5m. Runs on its own.'}</small></span></div>
-        ${p.brk ? `<div class="warm" style="margin:8px 10px 2px"><div class="k">MOVE BREAK</div><h4>Reach for the sky</h4><p>Stand up, reach up slowly, hold, lower.</p></div>` : ''}
-        ${stepper(`<span style="color:#ABA39A;margin-right:4px">${p.brk ? 'Skip to focus' : 'Skip to break'}</span>`)}${ft()}</div>`; },
+        ${p.brk ? `<iframe class="w2-brk" title="Guided break" src="breaks.html#embed-${p.kind || 'move'}-300"></iframe>` : ''}
+        ${stepper(`<span class="act" data-a="pskip" style="color:#ABA39A;margin-right:4px">${p.brk ? 'Skip to focus' : 'Skip to break'}</span>`)}${ft()}</div>`; },
       plan: () => { const p = S.plan, W0 = 645, W1 = 765, X = m => ((m - W0) / (W1 - W0) * 100).toFixed(2) + '%', Wd = m => (m / (W1 - W0) * 100).toFixed(2) + '%';
         const segs = p.split ? p.blocks : [{ name: p.title, len: p.len }];
         const chip = (on, a, v, t) => `<button class="pc ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${t}</button>`;
@@ -2498,20 +2518,24 @@
         <div class="pe-range"><b>${hm(p.start)} – ${hm(p.start + p.len)}</b><span>${dur(p.len * 60)}</span></div>
         <div class="pe-tl" data-id="w2-tl">${[660, 690, 720, 750].map(m => `<span class="tk" style="left:${X(m)}"><span>${hm(m).replace(':00', '').replace(' ', '')}</span></span>`).join('')}
           <span class="pe-other" style="left:0;width:${Wd(23)}"></span>
-          <span class="pe-sess" data-id="w2-bl" data-a="pdrag" style="left:${X(p.start)};width:${Wd(p.len)}"><i class="g"></i>${segs.map(sg => `<span style="flex:${sg.len}">${h(sg.name)}</span>`).join('<i class="sep"></i>')}<i class="g"></i></span></div>
+          <span class="pe-sess" data-id="w2-bl" data-a="pdrag" style="left:${X(p.start)};width:${Wd(p.len)}"><i class="g"></i>${segs.map(sg => `<span style="flex:${sg.len}" class="${sg.brk ? 'tb' : ''}">${sg.brk ? '' : h(sg.name)}</span>`).join('<i class="sep"></i>')}<i class="g"></i></span></div>
         <div class="pe-row"><label>Step</label><span class="seg">${[1, 5, 10].map(m => chip((p.step || 5) === m, 'pstep', m, m + ' min')).join('')}</span></div>
         <div class="pe-row"><label>Start</label><button class="pm" data-a="pstart" data-v="${-(p.step || 5)}">−</button><b class="val">${hm(p.start)}</b><button class="pm" data-a="pstart" data-v="${p.step || 5}">+</button></div>
         <div class="pe-row"><label>Length</label><button class="pm" data-a="plen" data-v="${p.len - 5}">−</button><b class="val">${dur(p.len * 60)}</b><button class="pm" data-a="plen" data-v="${p.len + 5}">+</button>${[25, 45, 60].map(m => chip(p.len === m, 'plen', m, m === 60 ? '1h' : m + 'm')).join('')}</div>
-        <div class="pe-row"><label>Repeat</label>${['Today', 'Weekdays', 'Every day'].map(r => chip((p.rep || 'Today') === r, 'prep', r, r)).join('')}</div>
+        <div class="pe-row"><label>Repeat</label>${['Today', 'Weekdays', 'Every day'].map(r => chip(repName(p) === r, 'prep', r, r)).join('')}</div>
+        <div class="pe-row"><label></label>${DAYS.map((d, i) => `<button class="pc sq ${(p.days || []).includes(i) ? 'on' : ''}" data-a="pday" data-v="${i}" title="${DAYN[i]}">${d}</button>`).join('')}</div>
         <div class="pe-bh"><b>${segs.length} time block${segs.length > 1 ? 's' : ''}</b>${p.split ? '<button class="pc" data-a="psplit" data-v="1">Don\'t split</button>' : ''}</div>
-        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${h(sg.name)}</span><button class="pm" data-a="pblk" data-v="-5" data-i="${segs.indexOf(sg)}">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="5" data-i="${segs.indexOf(sg)}">+</button></div>`; at += sg.len; return r; }).join('')
+        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk ${sg.brk ? 'brk' : ''}"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${sg.brk ? IC.leaf + ' ' : ''}${h(sg.name)}</span><button class="pm" data-a="pblk" data-v="-5" data-i="${segs.indexOf(sg)}">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="5" data-i="${segs.indexOf(sg)}">+</button></div>`; at += sg.len; return r; }).join('')
           : `<div class="pe-row"><label style="width:auto;margin-right:8px">Split evenly</label>${[2, 3, 4].map(n => `<button class="pc sq" data-a="psplit" data-v="${n}">${n}</button>`).join('')}</div>`}
-        <div class="pe-f"><span class="del act" data-a="pclose">Delete</span><button class="pc" data-a="pclose">Skip today</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
+        <div class="pe-add"><span class="act" data-a="padd">＋ ${p.split ? 'Add another' : 'Add a time block'}</span><span class="act" data-a="pbrk">＋ Add a break</span></div>
+        <div class="pe-f"><span class="del act" data-a="pclose">Delete</span><button class="pc" data-a="pnow" title="Start it now instead of later">Start now</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
       card: () => { const c = S.card; return `<div class="card"><div class="warm"><div class="k">${c.icon || IC.cal.replace('<svg', '<svg style="width:12px;height:12px"')} ${c.k}</div><h4>${h(c.title)}</h4><p style="color:#F3EEE7">${c.when}</p>
         ${c.rows ? `<div class="sm">${c.rows.map(r => `<span>${r[0]}</span><span>${h(r[1])}</span><span>${r[2]}</span>`).join('')}</div>` : ''}<p style="margin-top:4px">${c.note}</p>
         <div class="btns">${c.btns.map((b, j) => `<button class="${j ? '' : 'pri'}" data-a="${b[1]}">${b[0]}</button>`).join('')}</div></div>
         ${c.under === false ? '' : `<div class="q" data-a="new" style="padding-top:8px;cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="mic">${IC.mic}</button></div>`}</div>`; },
     };
+    const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'], DAYN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const repName = p => { const d = (p.days || []).join(); return !d ? 'Today' : d === '0,1,2,3,4' ? 'Weekdays' : d === '0,1,2,3,4,5,6' ? 'Every day' : 'Custom'; };
     const hm = m => { const H = Math.floor(m / 60), M = m % 60; return `${(H + 11) % 12 + 1}:${pad(M)} ${H < 12 ? 'AM' : 'PM'}`; };
     const clock = () => { const d = new Date(); return `${(d.getHours() + 11) % 12 + 1}:${pad(d.getMinutes())} ${d.getHours() < 12 ? 'AM' : 'PM'}`; };
     function dialSVG(min) {
@@ -2542,7 +2566,8 @@
         WG.querySelectorAll(`[data-p="${t.id}"]`).forEach(e => e.style.width = (100 * (1 - t.left / t.total)) + '%');
       }
       const p = prim(); if (p && S.view !== 'idle' && S.view !== 'card') MBT.textContent = fmt(p.left);
-      if (p && p.left <= 0 && p.run && !auto && ['pill', 'open'].includes(S.view)) { p.run = false; render('up'); shake(); }
+      if (p && p.left <= 0 && p.run && !auto && S.pomo && S.view === 'pomo') pomoNext();
+      else if (p && p.left <= 0 && p.run && !auto && ['pill', 'open'].includes(S.view)) { p.run = false; render('up'); shake(); }
     }, 100);
     const shake = () => { const u = $w('w2-up'); if (u) { u.classList.remove('shake'); void u.offsetWidth; u.classList.add('shake'); } };
 
@@ -2622,6 +2647,14 @@
       rec.onend = () => { rec = null; L.mic = false; clearInterval(waveT); if (L.text.trim()) setTimeout(submit, 600); else lRender(); };
       rec.start();
     }
+    // focus, then a break with something good to do (a different kind each time), then focus again
+    function pomoNext() { const p = S.pomo; if (!p) return;
+      if (p.brk) { p.brk = false; p.round = (p.round + 1) % 4; S.timers = [T('Focus', 1500, { kind: 'Pomodoro' })]; }
+      else { const ks = ['move', 'hydrate', 'breathe'].filter(x => x !== p.kind); p.kind = ks[Math.floor(Math.random() * ks.length)]; p.brk = true; S.timers = [T('Break', 300, { kind: 'Pomodoro' })]; }
+      render('pomo'); }
+    addEventListener('message', e => { const f = [...WG.querySelectorAll('iframe.w2-brk')].find(x => x.contentWindow === e.source); if (!f || !e.data) return;
+      if (e.data.type === 'temro-embed-h') f.style.height = Math.ceil(e.data.h) + 'px';
+      if (e.data.type === 'temro-break-done' && !auto) pomoNext(); });
     function startPomo() { S.timers = [T('Focus', 1500, { kind: 'Pomodoro' })]; S.pomo = { round: 0, brk: false }; render('pomo'); }
     function startSession(name, blocks) {
       let at = 9 * 60 + 30; const bl = blocks.map(([n, s]) => { const b = { name: n, secs: s, at: hm(at).replace(/ [AP]M/, '') }; at += Math.round(s / 60); return b; });
@@ -2653,18 +2686,28 @@
       else if (a === 'snd') { const ts = window.temroSound; if (ts) { if (!ts.playing) ts.start(SNDS.includes(ts.current) ? ts.current : 'rain'); else { const i = SNDS.indexOf(ts.current); if (i < 0 || i === SNDS.length - 1) ts.stop(); else ts.start(SNDS[i + 1]); } } setTimeout(render, 30); }
       else if (a === 'hide') hideW(true);
       else if (a === 'ssave') { S.ses.saved = true; render(); }
+      else if (a === 'pskip') pomoNext();
+      else if (a === 'snext') { if (S.ses.i < S.ses.blocks.length - 1) nextBlock(); else { S.timers = []; S.ses = null; render('idle'); } }
+      else if (a === 'send') { S.timers = []; S.ses = null; render('idle'); }
       else if (a === 'sedit') { const ss = S.ses, len = ss.blocks.reduce((n, x) => n + Math.round(x.secs / 60), 0); S.plan = { title: ss.name, start: 660, len, split: true, blocks: ss.blocks.map(x => ({ name: x.name, len: Math.round(x.secs / 60) })) }; render('plan'); }
       else if (a === 'handpause') { nextBlock(); prim().run = false; render(); }
       else if (a === 'pclose') render(prim() ? (S.ses ? 'session' : S.pomo ? 'pomo' : 'pill') : 'idle');
       else if (a === 'psaved') { S.plan.saved = true; render(); }
       else if (a === 'pstep') { S.plan.step = +b.dataset.v; render(); }
-      else if (a === 'prep') { S.plan.rep = b.dataset.v; render(); }
+      else if (a === 'prep') { S.plan.days = { Today: [], Weekdays: [0, 1, 2, 3, 4], 'Every day': [0, 1, 2, 3, 4, 5, 6] }[b.dataset.v]; render(); }
+      else if (a === 'pday') { const d = +b.dataset.v, ds = new Set(S.plan.days || []); ds.has(d) ? ds.delete(d) : ds.add(d); S.plan.days = [...ds].sort(); render(); }
+      else if (a === 'padd' || a === 'pbrk') { const P = S.plan; if (!P.split) { P.blocks = [{ name: P.title, len: P.len }]; P.split = true; }
+        P.blocks.push(a === 'pbrk' ? { name: 'Move break', len: 5, brk: true } : { name: 'Block ' + (P.blocks.filter(x => !x.brk).length + 1), len: 15 });
+        P.len = P.blocks.reduce((n, x) => n + x.len, 0); P.start = Math.min(P.start, 765 - P.len); render(); }
+      else if (a === 'pnow') { const P = S.plan, bl = P.split ? P.blocks : [{ name: P.title, len: P.len }];
+        if (bl.length > 1) startSession(P.title, bl.map(x => [x.name, x.len * 60])); else { S.timers.unshift(T(P.title, P.len * 60)); render(S.timers.length > 1 ? 'open' : 'pill'); } }
       else if (a === 'pblk') { const bl = S.plan.blocks[+b.dataset.i]; bl.len = Math.max(5, bl.len + +b.dataset.v); S.plan.len = S.plan.blocks.reduce((n, x) => n + x.len, 0); render(); }
       else if (a === 'dial') { S.dial = { min: Math.round((prim() ? prim().left : 1500) / 60), back: S.view }; render('dial'); }
-      else if (a === 'dialnew') { S.dial = { min: 25, back: 'idle', isNew: true }; render('dial'); }
+      else if (a === 'dialnew') { S.dial = { min: 25, back: S.view, isNew: true }; render('dial'); }
+      else if (a === 'dpre') { S.dial.min = +b.dataset.m; if (S.dial.isNew) { S.timers.unshift(T('Focus', S.dial.min * 60)); render(S.timers.length > 1 ? 'open' : 'pill'); } else { prim().left = S.dial.min * 60; prim().total = Math.max(prim().total, prim().left); render(S.dial.back); } }
       else if (a === 'dn') { S.dial.min = Math.max(1, Math.min(180, S.dial.min + +b.dataset.d)); render(); }
       else if (a === 'dcancel') render(S.dial.back);
-      else if (a === 'ddone') { if (S.dial.isNew || !prim()) S.timers.unshift(T('Focus', S.dial.min * 60)); else { prim().left = S.dial.min * 60; prim().total = Math.max(prim().total, prim().left); } render(S.dial.back === 'idle' ? 'pill' : S.dial.back); }
+      else if (a === 'ddone') { const nw = S.dial.isNew || !prim(); if (nw) S.timers.unshift(T('Focus', S.dial.min * 60)); else { prim().left = S.dial.min * 60; prim().total = Math.max(prim().total, prim().left); } render(nw ? (S.timers.length > 1 ? 'open' : 'pill') : S.dial.back); }
       else if (a === 'updone') { S.timers.shift(); render(S.timers.length ? 'pill' : 'idle'); }
       else if (a === 'upmore') { prim().left = 300; prim().total = 300; prim().run = true; render('pill'); }
       else if (a === 'uprestart') { prim().left = prim().total; prim().run = true; render('pill'); }
@@ -2724,7 +2767,7 @@
         await click(k, '[data-a="ddone"]'); prim().left = prim().total = 37 * 60; render('pill'); await wait(k, 2600); } },
       { t: 'Run a few at once', d: 'Add another whenever you need one. Each keeps its own time.', try: 'Prep for standup 10m', async run(k) {
         S.timers = [T('Draft proposal', 2700, { left: 1423 }), T('Code review', 3600, { left: 2432 })]; render('open'); await wait(k, 1200);
-        await click(k, '[data-a="new"]'); lOpen(); await wait(k, 400); await type(k, 'Prep for standup 10m'); await wait(k, 500); await keys(k, ['↩'], 500);
+        await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 400); await type(k, 'Prep for standup 10m'); await wait(k, 500); await keys(k, ['↩'], 500);
         lClose(); S.timers.push(T('Prep for standup', 600)); render('open'); await wait(k, 1500);
         const last = S.timers[2]; await click(k, `[data-a="pause"][data-id="${last.id}"]`); last.run = false; render(); await wait(k, 2500); } },
       { t: 'Type it in the launcher', d: 'Press ⌥ Space anywhere. Write what you\'re doing and for how long.', try: 'Reply to emails 25m', async run(k) {
@@ -2738,7 +2781,7 @@
       { t: 'Pomodoro', d: 'Twenty-five minutes of focus, then a short break with something to do.', try: 'pomodoro', async run(k) {
         render('idle'); await wait(k, 800); await click(k, '[data-a="pomo"]'); startPomo(); await wait(k, 1800);
         ff(true); S.speed = 600; await wait(k, 2600); S.speed = 1; ff(false);
-        S.pomo.brk = true; S.timers = [T('Break', 300, { kind: 'Pomodoro' })]; render('pomo'); await wait(k, 4200); } },
+        pomoNext(); S.pomo.kind = 'breathe'; render('pomo'); await wait(k, 9000); } },
       { t: 'Line up a session', d: 'A few blocks in one line. Each begins as the last ends, with a moment between.', try: 'Inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
         render('idle'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
         await type(k, 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', 24); await wait(k, 800); await keys(k, ['↩'], 500);
@@ -2756,7 +2799,9 @@
         await wait(k, 300);
         for (let m = 685; m >= 675; m -= 5) { S.plan.start = m; render(); await point(k, ses(), 200); }
         await wait(k, 500); await click(k, '[data-a="plen"][data-v="60"]'); S.plan.len = 60; render(); await wait(k, 700);
-        await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1400);
+        await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1100);
+        await click(k, '[data-a="pbrk"]'); S.plan.blocks.splice(2, 0, { name: 'Move break', len: 5, brk: true }); S.plan.len += 5; S.plan.start = Math.min(S.plan.start, 765 - S.plan.len); render(); await wait(k, 1300);
+        await click(k, '[data-a="prep"][data-v="Weekdays"]'); S.plan.days = [0, 1, 2, 3, 4]; render(); await wait(k, 1000);
         await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3600); } },
       { t: 'Routines for your week', d: 'Write it once: “Deep work 9–10:30 weekdays”. Temro asks when it\'s time.', try: 'Deep work 9-10:30 weekdays', async run(k) {
         render('idle'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
@@ -2860,11 +2905,11 @@
       [0, 'Start with one thing.', 'Pick a length and begin. A small timer settles into the corner of your screen and stays quiet.'],
       [3, 'Say what you\'re doing.', 'Press ⌥ Space anywhere and type it, or just say it: “Reply to emails, 25 minutes.”'],
       [5, 'Focus, then rest.', 'Twenty-five minutes of focus, then a short break with something good to do: a stretch, some water, a breath.'],
-      [6, 'Let the day flow.', 'Line up a few blocks. When one ends, the next starts by itself after a short countdown, so you never have to.'],
-      [7, 'Plan it once.', 'Place a work session on today\'s timeline and split it into blocks, or make it a routine for your week. It starts on time.'],
+      [6, 'Let the day flow.', 'Line up a few blocks. Each begins as the last one ends, with a moment to breathe in between.'],
+      [7, 'Plan it once.', 'Place a work session on today\'s timeline, split it into blocks with breaks between, or make it a routine for your week. It starts on time.'],
     ];
     // how much room each scene needs at its biggest moment, in widget pixels
-    const NEED = { 0: 330, 3: 360, 5: 392, 6: 395, 7: 600 }, WIDE = { 0: 296, 3: 476, 5: 296, 6: 476, 7: 400 };
+    const NEED = { 0: 330, 3: 360, 5: 560, 6: 395, 7: 660 }, WIDE = { 0: 296, 3: 476, 5: 296, 6: 476, 7: 400 };
     PICK.forEach(([i, title, line], n) => {
       const scr = document.createElement('div'); scr.className = 'feat' + (n % 2 ? ' flip' : '');
       const cv = document.createElement('canvas'); cv.className = 'feat-embers'; cv.setAttribute('aria-hidden', 'true');
@@ -2879,7 +2924,7 @@
     });
     // each screen is as big as it can be, and only as tall as its scene needs
     const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth;
-      const k = Math.min(1.45, w / (+z.dataset.wide + 24), 560 / +z.dataset.need), h = Math.round(+z.dataset.need * k);
+      const k = Math.min(1.45, w / (+z.dataset.wide + 24), 600 / +z.dataset.need), h = Math.round(+z.dataset.need * k);
       m.style.height = h + 'px'; z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
   }
@@ -3418,7 +3463,7 @@
 <script>
 /* Try it here: a whole Mac screen with the real widget on it. */
 { const desk = document.getElementById('try-desk'), box = document.getElementById('try-screen');
-  const fit = () => { const k = box.clientWidth / 880; desk.dataset.k = k; desk.style.transform = `scale(${k})`; desk.style.width = '880px'; desk.style.height = '620px'; };
+  const fit = () => { const k = box.clientWidth / 880; desk.dataset.k = k; desk.style.transform = `scale(${k})`; desk.style.width = '880px'; desk.style.height = '700px'; };
   fit(); addEventListener('resize', fit);
   const demo = window.__makeDemo(desk, -1);
   if (window.temroHearth) window.temroHearth(desk.querySelector('.td-embers'), { rise: .8, count: 34, glow: false });

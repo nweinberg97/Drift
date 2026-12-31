@@ -407,7 +407,7 @@ struct WidgetView: View {
             } else if let id = ui.dialID, let t = store.timer(id), !ui.hideHint {
                 DialSection(timer: t, store: store, settings: settings, ui: ui, actions: actions)
                     .transition(.opacity)
-            } else if ui.idleDial, store.primary == nil, !ui.hideHint {
+            } else if ui.idleDial, !ui.hideHint {
                 DialSection(timer: nil, store: store, settings: settings, ui: ui, actions: actions)
                     .transition(.opacity)
             } else if ui.expanded && !ui.hideHint {
@@ -861,18 +861,10 @@ private struct ExpandedSection: View {
 
             Hairline()
             HStack(spacing: 4) {
-                // A quick one is what most people want here: lengths first,
-                // then the launcher for anything with a name.
-                Menu {
-                    ForEach([300.0, 900, 1_500, 2_700, 3_600], id: \.self) { seconds in
-                        Button("Start \(TimeFormatter.compact(seconds))") { store.create(seconds: seconds) }
-                    }
-                    if settings.featurePomodoro {
-                        Divider()
-                        Button("Pomodoro 25 / 5") { store.startPomodoro(focus: 1_500, rest: 300) }
-                    }
-                    Divider()
-                    Button("Type a task and time…  \(settings.shortcuts[.newTimer]?.display ?? "⌥ Space")") { actions.openComposer() }
+                // New timer opens the dial: turn it, or tap one of your lengths.
+                Button {
+                    ui.openIdleDial(settings.presets.contains(1_500) ? 1_500 : (settings.presets.first ?? 1_500))
+                    actions.focusPanel()
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "plus").font(.system(size: 10, weight: .bold))
@@ -884,11 +876,9 @@ private struct ExpandedSection: View {
                     .frame(height: 22)
                     .contentShape(Rectangle())
                 }
-                .menuStyle(.button)
                 .buttonStyle(.plain)
-                .menuIndicator(.hidden)
                 .fixedSize()
-                .help("Start a quick timer, or type a task and a time")
+                .help("Pick a length on the dial, or tap one of your lengths")
                 .fixedSize()
                 .layoutPriority(1)
                 if settings.featurePlan && schedule.blocks.isEmpty {
@@ -1523,6 +1513,14 @@ private struct DialSection: View {
 
             HStack(spacing: 6) {
                 Spacer()
+                if timer == nil {
+                    Button("Type a task…") {
+                        ui.idleDial = false
+                        actions.openComposer()
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                    .help("Name it and set the time in the launcher")
+                }
                 Button("Cancel") { finish(commit: false) }
                     .buttonStyle(QuietButtonStyle())
                     .keyboardShortcut(.cancelAction)

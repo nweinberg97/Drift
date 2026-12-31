@@ -2,7 +2,7 @@ import DriftCore
 import Foundation
 
 /// Executes parsed commands against the store. Shared by the composer, voice,
-/// and `drift://` URLs so they all behave identically.
+/// and `temro://` URLs so they all behave identically.
 @MainActor
 final class CommandRunner {
     struct Preview: Equatable {

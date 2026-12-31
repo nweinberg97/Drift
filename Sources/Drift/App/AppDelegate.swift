@@ -374,14 +374,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         )
     }
 
-    // MARK: - drift:// URLs
+    // MARK: - temro:// URLs (drift:// still works)
 
     /// Automation entry point for Shortcuts, Siri ("Hey Siri, focus for
     /// 25 minutes" via a Shortcut), Raycast, Alfred, or Terminal:
     ///
-    ///   drift://start?duration=25m&name=Writing
-    ///   drift://run?q=45%20minutes%20writing
-    ///   drift://new · drift://voice · drift://show · drift://hide · drift://toggle
+    ///   temro://start?duration=25m&name=Writing
+    ///   temro://run?q=45%20minutes%20writing
+    ///   temro://new · temro://voice · temro://show · temro://hide · temro://toggle
     ///
     /// Any web page can try to open a custom URL, so links are limited to
     /// harmless actions: they can start, show, pause, resume or extend timers,
@@ -389,7 +389,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
     @objc private func handleURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
         guard let string = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
               let components = URLComponents(string: string),
-              components.scheme?.lowercased() == "drift"
+              ["temro", "drift"].contains(components.scheme?.lowercased() ?? "")
         else { return }
 
         let host = (components.host ?? "").lowercased()

@@ -29,6 +29,7 @@
             <string>com.nweinberg.drift</string>
             <key>CFBundleURLSchemes</key>
             <array>
+                <string>temro</string>
                 <string>drift</string>
             </array>
         </dict>

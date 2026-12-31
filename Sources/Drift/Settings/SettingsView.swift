@@ -242,7 +242,7 @@ struct SettingsView: View {
             } header: {
                 Text("Shortcuts")
             } footer: {
-                Text("Work from any app, including full-screen ones. Tip: press New timer twice to talk instead of type. \(AppInfo.name) also responds to drift:// links for Shortcuts, Siri and Raycast.")
+                Text("Work from any app, including full-screen ones. Tip: press New timer twice to talk instead of type. \(AppInfo.name) also responds to temro:// links for Shortcuts, Siri and Raycast.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
