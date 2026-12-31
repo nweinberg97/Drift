@@ -3,7 +3,7 @@
 <h1 align="center">Temro</h1>
 <p align="center"><em>Stay with it.</em></p>
 
-Temro is a quiet focus timer for macOS. Press **⌥ Space** from any app, write what you're working on and for how long (`Reply to emails 25m`), press Return. A small timer appears in the top-left corner of your screen, and you get back to work. List a few time blocks (`Morning startup: inbox 10m, plan the day 10m, review calendar 5m`) and they run back to back as one session. Start it now, plan it for later today (`Client call at 2pm for 30m`), or make it a routine (`Deep work 9–10:30 weekdays`).
+Temro is a quiet focus timer for macOS. Press **⌥ Space** from any app, write what you're working on and for how long (`Reply to emails 25m`), press Return. A small timer appears in the top-right corner of your screen, and you get back to work. List a few time blocks (`Morning startup: inbox 10m, plan the day 10m, review calendar 5m`) and they run back to back as one session. Start it now, plan it for later today (`Client call at 2pm for 30m`), or make it a routine (`Deep work 9–10:30 weekdays`). Between blocks, Temro can give you a guided break: a stretch, a short walk, some water, a few slow breaths.
 
 It needs no account and never touches the network.
 
@@ -34,6 +34,17 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 
 </details>
 
+## What's new
+
+- **Embers.** The website and the App Store screenshots now share one look: near-black with a warm hearth glow and rising embers. The breaks on the site use the same ember colours.
+- **The widget starts top-right** and, with nothing running, opens like a small launcher (lengths, dial, Pomodoro, Session, Routine, Help).
+- **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) from the Session complete card.
+- **Adjust a running timer** with − / + and a step you choose; sessions move the rest of the plan with it.
+- **Guided breaks:** the banana peels from the top and faster; electrolytes count as a Hydrate break.
+- **Hush** (focus sound) is softer and darker.
+- **Help** has a page in the welcome guide; bug reports go to team@forthventures.ca, and you always press Send yourself.
+- **License:** all rights reserved (see below).
+
 ## Mac App Store build
 
 `Drift.xcodeproj` is the App Store build (sandboxed, asset-catalog icon, privacy manifest, export compliance set). Everything for submission is in [`appstore/`](appstore/): a step-by-step guide, the listing copy, App Store Connect answers and screenshots. CI archives the project on every push to keep it working.
@@ -43,7 +54,7 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 | Do this | How |
 |---|---|
 | Start a timer | **⌥ Space**, write the task and the time (`Reply to emails 25m`) → Return. The time is highlighted as you type, and a preview shows the timer you're about to start. The box wraps onto more lines for long lists. **⌥ Space** always brings the launcher to the front; **Esc**, a click outside or **×** closes it. |
-| Nothing running | The widget asks "What are you working on?" and offers **▶ Start 25m** (your default), one-tap **10m 15m 45m 1h**, and **⋯** for any length on the dial. |
+| Nothing running | The widget opens like a small launcher: "What are you working on?", one-tap **5m 15m 25m 45m 1h**, a dial for any length, **Pomodoro**, **Session**, **Routine** and **Help**. Drag it anywhere; collapse it with ⌃. The first time you open Temro, a short welcome guide shows the main things, ending with Help.
 | Task, no time | Type just `Draft proposal`. Temro suggests your default length in grey; **Tab** or Return takes it. |
 | Time, no task | Type `25` → Return. The timer shows **+ Add task** so you can name it later. |
 | Quick lengths | While the launcher is empty: **5m 10m 15m 25m 45m 1h** (**⌘1–⌘9** for your quick starts). If you've written a task, a length starts that task for that long. The menu bar has the same quick lengths. |
@@ -59,6 +70,10 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 | Change the time | Click the time to open the dial. Drag around it (a minute per notch, a full turn is an hour), scroll, or use the arrow keys (⇧ for 5 min). Or tap −5/−1/+1/+5 or a preset. Cancel puts the old time back. |
 | Multiple timers | Click the ⌄ button on the widget to expand it, then **+ New timer**. With several running, the button shows `+2`; click it to see them all. Each one's name and time are clickable too. |
 | Pomodoro | Type `pomodoro` or `50/10`, or press **⌘P** in the launcher. Focus and break alternate until you cancel. |
+| Guided breaks | Add a break between blocks (in a session, the editor's **+ Add a break**, or a Pomodoro break) and Temro gives you something good to do, with a small moving picture timed to the clock: **Move** (stretches), **Workout** (wall push-ups, chair squats), **Walk**, **Hydrate** (water, tea, electrolytes), **Snack** and **Breathe** (box breathing and others). Tap **Swap** for another. Menu bar → **Breaks…** shows them all. |
+| Adjust a running timer | Expand the widget: **− [5 min ⌄] +** nudges the time (the step is yours to pick), and **Adjust time…** opens the dial. In a session it adjusts the next block, and the rest of the plan moves with it. |
+| Saved sessions | When a session ends, **Save session** keeps it (and if you changed it while it ran, **Save changes**). Menu bar → **Saved Sessions** → each one has **Start Now**, **Edit…** and **Delete** (with Undo in the widget). Saved sessions also show under the empty launcher. |
+| Help | Menu bar → **Help…** (or **Help** on the widget). Ask in your own words, like "how do I hide the widget"; the answer lists every way to do it, and **Show me on screen** walks you through it. Works offline. **Report a bug** opens an email to team@forthventures.ca with a few details filled in; nothing is sent until you press Send. |
 | Plan it | When it happens is highlighted in blue. A card at the top of the widget confirms it: **PLANNED** (once, later today) or **ROUTINE ADDED** (repeating), with what, when, each block's time and "Today at 2:30 PM, Temro checks in and starts it for you", and **Got it** / **Edit** / **Undo** (after editing: **UPDATED**, with **Got it** / **Edit** / **Delete**). It joins **Today** in the expanded widget and the menu bar. The widget's **+ Plan** (beside Today) and **Plan** (footer, while nothing is planned), and menu bar → More Ways to Start → **Plan Later Today…** / **New Routine…** open the editor. |
 | When it's time | A soft chime, a banner and a card in the widget: **Start**, **In 5 min** or **Skip today**. Ignore it and it starts by itself after a minute. Its timer ends when it was planned to end, so starting late keeps the time box. |
 | Change a planned item | Click it in **Today** (or the menu bar). The editor (**PLAN LATER TODAY** / **NEW ROUTINE** / **EDIT**) has a 4-hour timeline that snaps to 5 minutes (hold **⌥** while dragging for single minutes); click the start or end time to type an exact one (`2:50`, `250`, `2:50pm`); nudge **−5 −1 +1 +5**; pick a length; **Repeat**: Today (or Tomorrow) / Weekdays / Every day plus day toggles. Save is **Plan it**, **Add routine** or **Save**. For a routine, choose **Just today** or every day it repeats. |
@@ -116,7 +131,7 @@ Any website can try to open a custom link, so links can only start, show, pause,
 
 Temro is a menu-bar utility with one floating widget. It does one job: it gets a timer running in under two seconds from anywhere, then stays out of the way.
 
-- **Floating widget** (top-left by default). With nothing running it asks "What are you working on?" and offers ▶ Start 25m, four one-tap lengths and ⋯ for any length. While a timer runs it's a single line showing the state dot, the task, the time and pause. Click the task to rename it in place, click the time for the dial, click the ⌄ to expand. You can drag it, it remembers its position, and it shows above full-screen apps on every Space.
+- **Floating widget** (top-right by default). With nothing running it opens like a small launcher: "What are you working on?", one-tap lengths, a dial, Pomodoro, Session, Routine and Help. While a timer runs it's a single line showing the state dot, the task, the time and pause. Click the task to rename it in place, click the time for the dial, click the ⌄ to expand. You can drag it, it remembers its position, and it shows above full-screen apps on every Space.
 - **Launcher** (⌥ Space). A task-first, Spotlight-style field: "What are you working on?" It wraps onto more lines for long lists, highlights the time it found, previews the timer (or each time block with its clock time), suggests your default length when you leave it out, and, while empty, lists quick lengths and recent tasks. It has a mic button, a × close button and a **Start now · Later today · Routine** switch that's picked from your words and rewrites them when tapped.
 - **Sessions**. One timer made of time blocks that run back to back (`Morning startup: inbox 10m, plan the day 10m, review calendar 5m`). A hand-off card between blocks; named sessions are saved. Blocks don't stretch unless Settings allows it; an optional grace period caps extra time.
 - **Later today and routines**. Plan in words (`Client call at 2pm for 30m`, `Deep work 9-10:30 weekdays`). A Planned or Routine added card confirms each one. When one comes up Temro asks, then starts it on its own; it ends on time. Edit on a 4-hour timeline (5-minute snaps, ⌥ for single minutes) or type exact times, for every day or just today. Delete from a hover ×, right-click, the menu bar or the editor, with a few seconds to Undo. Stored in `~/Library/Application Support/Drift/schedule.json`.
@@ -200,7 +215,7 @@ To open in Xcode: `open Package.swift`. Note that notifications and the app sand
 
 **By hand:**
 
-- [ ] ⌥ Space in Chrome, VS Code and a full-screen app → type `25` → Return → the timer appears top-left
+- [ ] ⌥ Space in Chrome, VS Code and a full-screen app → type `25` → Return → the timer appears top-right
 - [ ] Try `90s`, `1:30`, `2h 15m`, `36h`, `Draft proposal 45m`, `Draft proposal` (Tab), `pomodoro`. Each preview should be correct and the time highlighted.
 - [ ] Type `Morning startup: inbox 1m, plan the day 1m, review calendar 1m`: each block shows its clock time; tap **Later today** and the text gains "at … today"; tap **Routine**, then a day, and it reads "… weekdays at …" / "mon tue … at …"; **Start now** takes it out again. Start it now: the hand-off card appears between blocks; the session ends with Session complete.
 - [ ] Type `Prep for standup at <two minutes from now> for 15m`. The switch shows Later today and the **PLANNED** card confirms it. When it comes up: chime, banner, the card; leave it and it starts itself after a minute and ends on time.
