@@ -215,7 +215,7 @@
   .w2-desk .ww-win { z-index: 1; }
   .w2-mbt { font-variant-numeric: tabular-nums; margin-left: 5px; }
   /* the widget, at its real size */
-  #w2 *, #l2 * { margin: 0; }
+  html .w2 *, html .l2 * { margin: 0; }
   .w2 { position: absolute; top: 40px; right: 18px; width: 296px; z-index: 4; color: #F3EEE7; font-size: 13px; line-height: 1.3; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
   .w2.away { opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none; }
   .w2 .card { background: #1D1C1B; border: 1px solid rgba(255,255,255,.08); border-radius: 15px; box-shadow: 0 18px 44px -12px rgba(0,0,0,.75); overflow: hidden; }
@@ -231,7 +231,7 @@
   .w2 .ib svg { width: 11px; height: 11px; }
   .w2 .bar { position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 2px; }
   .w2 .bar i, .w2 .trk i { display: block; height: 100%; background: #F2A36E; border-radius: 2px; position: relative; }
-  #w2 .trk { height: 2.5px; background: rgba(255,255,255,.1); border-radius: 2px; margin: 0 14px; }
+  .w2 .trk { height: 2.5px; background: rgba(255,255,255,.1); border-radius: 2px; margin: 0 14px; }
   /* the fuse's hot tip */
   .w2 .bar i::after, .w2 .trk i::after { content: ""; position: absolute; right: -4px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%;
     background: radial-gradient(circle, #fff1dc 0, #ffad66 35%, rgba(240,100,40,0) 70%); animation: w2tip 1.4s ease-in-out infinite alternate; }
@@ -270,7 +270,7 @@
   .w2 .chip svg { width: 12px; height: 12px; }
   .w2 .ftq { display: flex; justify-content: space-between; padding: 9px 11px 10px; font-size: 12px; color: #8F877F; }
   /* dial */
-  #w2 .dial { position: relative; width: 168px; height: 168px; margin: 6px auto 0; cursor: grab; touch-action: none; }
+  .w2 .dial { position: relative; width: 168px; height: 168px; margin: 6px auto 0; cursor: grab; touch-action: none; }
   .w2 .dial svg { width: 100%; height: 100%; overflow: visible; }
   .w2 .dial .ctr { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
   .w2 .dial .ctr b { font-size: 31px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -283,18 +283,18 @@
   .w2 .up { border: 2px solid #F2A36E; border-radius: 15px; padding: 12px 14px 14px; background: #1D1C1B; box-shadow: 0 0 34px -6px rgba(242,120,50,.55), 0 18px 44px -12px rgba(0,0,0,.75); }
   .w2 .up .k { display: flex; justify-content: space-between; color: #F2A36E; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
   .w2 .up .k span { color: #9C948B; font-weight: 500; letter-spacing: 0; }
-  #w2 .up h4 { margin: 6px 0 0; font-size: 19px; font-weight: 600; }
-  #w2 .up p { margin: 1px 0 0; color: #9C948B; font-size: 13px; }
-  #w2 .btns { display: flex; gap: 6px; margin-top: 12px; }
+  .w2 .up h4 { margin: 6px 0 0; font-size: 19px; font-weight: 600; }
+  .w2 .up p { margin: 1px 0 0; color: #9C948B; font-size: 13px; }
+  .w2 .btns { display: flex; gap: 6px; margin-top: 12px; }
   .w2 .btns button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; text-align: center; padding: 8px 0; border-radius: 9px; background: rgba(255,255,255,.08); font-size: 13.5px; font-weight: 600; }
   .w2 .btns button.pri { flex: 1.8; background: #F2A36E; color: #1B1714; }
   .w2 .shake { animation: w2shake .8s cubic-bezier(.36,.07,.19,.97); }
   @keyframes w2shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
   /* warm cards: hand-off, planned, break */
-  #w2 .warm { background: #2A221D; border-radius: 12px; margin: 8px; padding: 11px 13px 12px; }
+  .w2 .warm { background: #2A221D; border-radius: 12px; margin: 8px; padding: 11px 13px 12px; }
   .w2 .warm .k { color: #F2A36E; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; display: flex; gap: 6px; align-items: center; }
-  #w2 .warm h4 { margin: 4px 0 2px; font-size: 16px; font-weight: 600; display: flex; gap: 7px; align-items: center; }
-  #w2 .warm p { margin: 0; color: #ABA39A; font-size: 12.5px; }
+  .w2 .warm h4 { margin: 4px 0 2px; font-size: 16px; font-weight: 600; display: flex; gap: 7px; align-items: center; }
+  .w2 .warm p { margin: 0; color: #ABA39A; font-size: 12.5px; }
   .w2 .warm .sm { display: grid; grid-template-columns: auto 1fr auto; gap: 1px 10px; font-size: 12.5px; color: #ABA39A; margin: 6px 0 4px !important; }
   .w2 .warm .btns button { flex: none; padding: 6px 12px; font-size: 13px; } .w2 .warm .btns button.pri { flex: none; }
   /* session list */
@@ -314,7 +314,7 @@
   /* timeline planner */
   .w2 .pl-h { padding: 12px 15px 4px; font-weight: 600; font-size: 14.5px; display: flex; justify-content: space-between; }
   .w2 .pl-h span { color: #8F877F; font-weight: 400; font-size: 12px; }
-  #w2 .tl { position: relative; height: 56px; margin: 8px 15px 2px; border-radius: 8px; background: rgba(255,255,255,.04); }
+  .w2 .tl { position: relative; height: 56px; margin: 8px 15px 2px; border-radius: 8px; background: rgba(255,255,255,.04); }
   .w2 .tl .hr { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.07); }
   .w2 .tl .hr span { position: absolute; bottom: -16px; left: -8px; font-size: 10.5px; color: #8F877F; }
   .w2 .tl .now { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #F2A36E; border-radius: 1px; }
@@ -352,7 +352,7 @@
   .l2 .pv .mini span { font-weight: 500; font-variant-numeric: tabular-nums; }
   .l2 .pv .ret { margin-left: auto; color: #8F877F; font-size: 13px; display: flex; gap: 6px; align-items: center; }
   .l2 .pv .ret kbd { font: 11px var(--sans); padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.1); }
-  #l2 .seg { display: inline-flex; margin: 2px 16px 0; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 13px; }
+  .l2 .seg { display: inline-flex; margin: 2px 16px 0; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 13px; }
   .l2 .seg span { padding: 5px 12px; border-radius: 6px; color: #ABA39A; } .l2 .seg span.on { background: rgba(255,255,255,.1); color: #F3EEE7; font-weight: 600; }
   .l2 .lf { display: flex; justify-content: space-between; padding: 8px 16px 10px; font-size: 12px; color: #6F675F; }
   .l2 .wave { display: flex; gap: 3px; align-items: center; height: 26px; } .l2 .wave i { width: 3px; border-radius: 2px; background: #F2A36E; transition: height .1s; }
@@ -372,6 +372,21 @@
   .w2-yours.on { opacity: 1; }
   .w2-yours button { all: unset; cursor: pointer; color: #F2A36E; font-weight: 600; margin-left: 6px; }
   @media (prefers-reduced-motion: reduce) { .w2-ptr { transition: none; } .w2 .shake { animation: none; } }
+  /* small demos: just the product, one feature each */
+  .ww-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
+  .ww-card { margin: 0; } .ww-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .w2-mini { position: relative; height: 360px; overflow: hidden; border-radius: 20px; border: 1px solid var(--line); user-select: none; -webkit-user-select: none;
+    background: radial-gradient(80% 60% at 50% 125%, rgba(240,110,45,.2), rgba(200,70,25,.05) 55%, transparent 75%), #100d0b; }
+  .w2-mini .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
+  .w2-mini .w2.away { transform: translate(-50%, -6px) scale(.98); }
+  .w2-mini.has-bar .w2 { top: 46px; }
+  .w2-mini .ww-bar { position: absolute; z-index: 3; }
+  .w2-mini .l2 { top: 34px; transform: translateX(-50%) scale(.7); } .w2-mini .l2.on { transform: translateX(-50%) scale(.72); }
+  .w2-mini .w2-keys { bottom: 18px; } .w2-mini .w2-ff { bottom: 12px; left: 12px; } .w2-mini .w2-yours { bottom: 12px; right: 12px; }
+  .ww-card figcaption { padding: 14px 4px 0; } .ww-card figcaption b { display: block; font-size: 17px; letter-spacing: -.01em; }
+  .ww-card figcaption span { display: block; color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .ww-more { margin-top: 36px; color: var(--muted); text-align: center; } .ww-more a { color: var(--ember); }
+  @media (max-width: 860px) { .ww-grid { grid-template-columns: 1fr; } }
   .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
   .ww-shot.mid { top: 14%; left: 50%; transform: translate(-50%, -6px); }
@@ -1476,14 +1491,14 @@
   <canvas class="hearth" id="hero-hearth" aria-hidden="true"></canvas>
   <div class="hero-in">
     <h1>Work in calm,<br>timed blocks.</h1>
-    <p class="lede">A quick timer, a Pomodoro, or your whole morning on repeat. Temro keeps the time and guides your breaks.</p>
+    <p class="lede">Give one thing your full attention. Temro keeps the time, and tells you when to rest.</p>
     <div class="actions">
       <a class="btn btn-ember" href="#waitlist">Join the waitlist</a>
       <a class="btn btn-ghost" href="#features">See how it works</a>
     </div>
     <div class="hero-wl-box" id="waitlist">
       <h3>Be first when it launches.</h3>
-      <p class="hw-sub">Coming soon to the Mac App Store.</p>
+      <p class="hw-sub">Coming to the Mac App Store. Join now for the launch price: $4.99, yours for life.</p>
       <form class="wl" id="wl-form" novalidate>
         <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
         <button type="submit" class="wl-btn">Join the waitlist</button>
@@ -1501,49 +1516,10 @@
 
   <section id="features">
     <h2>Watch it work.</h2>
-    <p class="sub">Temro lives in the corner of your screen and stays out of the way. It plays on its own, starting simple. Click a feature to watch it, or click into the widget and use it yourself.</p>
+    <p class="sub">Small, quiet, and in the corner of your screen. Each one plays on its own; click into any of them to try it.</p>
 
-    <div class="demo">
-      <div class="stage-wrap" id="stage-wrap">
-        <div class="w2-screen" id="w2-screen" style="position:absolute;left:0;top:0;width:760px;height:475px;transform-origin:0 0">
-          <div class="w2-desk" aria-hidden="true">
-            <div class="ww-bar"><span class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></span><span class="r"><span class="ww-mb"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="w2-mbt" id="w2-mbt"></span></span><span>Fri 9:41 AM</span></span></div>
-            <div class="ww-win"><div class="bar"><i></i><i></i><i></i></div><div class="doc"><i class="h"></i><i style="width:92%"></i><i style="width:86%"></i><i style="width:95%"></i><i style="width:60%"></i><i style="width:0;background:none"></i><i style="width:90%"></i><i style="width:82%"></i><i style="width:74%"></i></div></div>
-          </div>
-          <div class="w2" id="w2"></div>
-          <div class="l2" id="l2"></div>
-          <div class="w2-menu" id="w2-menu" aria-hidden="true">
-            <div class="mi dim">No timers running</div><hr>
-            <div class="mi">New Timer…</div>
-            <div class="mi" data-mi="saved">Saved Sessions <kbd>›</kbd></div>
-            <div class="mi">Breaks…</div><hr>
-            <div class="mi">Focus Sound: Rain <kbd>›</kbd></div><hr>
-            <div class="mi">Help…</div><div class="mi">Settings…</div>
-            <div class="w2-menu w2-sub" id="w2-sub"><div class="mi">Morning startup <kbd>›</kbd></div><div class="mi">Deep work <kbd>›</kbd></div><div class="mi">Weekly review <kbd>›</kbd></div></div>
-          </div>
-          <svg class="w2-ptr" id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
-          <div class="w2-keys" id="w2-keys" aria-hidden="true"></div>
-          <div class="w2-ff" id="w2-ff">Sped up</div>
-          <div class="w2-yours" id="w2-yours">Your turn: click anything in it. <button type="button" id="w2-replay">Replay</button></div>
-        </div>
-      </div>
-
-      <div class="feat-col">
-      <ol class="features" id="features-list">
-        <li><button data-scene="0"><b>Type it, start it</b><span>⌥ Space in any app, type <em>Reply to emails 25m</em>, press Return. A small timer sits in the corner while you work.</span><i></i></button></li>
-        <li><button data-scene="2"><b>Or just say it</b><span>Press ⌥ Space twice and talk. “Ten minutes of inbox, then ten to plan the day.” Recognised on your Mac.</span><i></i></button></li>
-        <li><button data-scene="4"><b>Line up a session</b><span>Several time blocks in one timer. Rename, reorder or add a block while it runs.</span><i></i></button></li>
-        <li><button data-scene="6"><b>Blocks hand off on their own</b><span>A card says what's next and starts it. Your day stays on plan.</span><i></i></button></li>
-        <li><button data-scene="9"><b>Plan it on a timeline</b><span>Drag a work session into place, resize it, split it into blocks. It starts on time.</span><i></i></button></li>
-        <li><button data-scene="7"><b>Routines for your week</b><span>“Deep work 9–10:30 weekdays” repeats on its own.</span><i></i></button></li>
-        <li><button data-scene="3"><b>Turn the dial</b><span>Click the time and drag, or double-click and type it.</span><i></i></button></li>
-        <li><button data-scene="13"><b>Focus, then break</b><span>Type <em>pomodoro</em> and it alternates by itself, with soft focus sounds.</span><i></i></button></li>
-        <li><button data-scene="14"><b>Time's up, hard to miss</b><span>A soft chime, a gentle nudge in the widget, and a big Done button.</span><i></i></button></li>
-      </ol>
-      <button type="button" class="feat-try" id="feat-try">Try it yourself <span aria-hidden="true">→</span></button>
-      </div>
-      <p class="feat-cap" id="feat-cap" aria-live="polite"></p>
-    </div>
+    <div class="ww-grid" id="ww-grid"></div>
+    <p class="ww-more">Want it on your own screen? <a href="#try">Try it here</a>, by typing or talking.</p>
   </section>
 
   <section id="try" class="try3">
@@ -2557,9 +2533,8 @@
   /* ---------------- Watch it work: a live copy of the widget ----------------
      A working copy of Temro's widget at real size on a little desktop. Each feature plays a short
      scene with a pointer; click anywhere in it and the scene stops and it's yours to use. */
-  {
-    const $w = id => document.getElementById(id);
-    const SCR = $w('w2-screen'), WG = $w('w2'), LA = $w('l2'), PT = $w('w2-ptr'), KY = $w('w2-keys'), FF = $w('w2-ff'), YO = $w('w2-yours'), MBT = $w('w2-mbt'), MENU = $w('w2-menu');
+  function makeDemo(root, idx) {
+    const SCR = root, $w = id => root.querySelector(`[data-id="${id}"]`), WG = $w('w2'), LA = $w('l2'), PT = $w('w2-ptr'), KY = $w('w2-keys'), FF = $w('w2-ff'), YO = $w('w2-yours'), MBT = $w('w2-mbt') || document.createElement('span'), MENU = $w('w2-menu') || document.createElement('div');
     const IC = {
       pause: '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.4" height="8" rx=".6"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6"/></svg>',
       play: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3.5 2l6.5 4-6.5 4z"/></svg>',
@@ -2612,17 +2587,17 @@
         ${ft()}</div>`; },
       dial: () => { const d = S.dial, t = prim(); return `<div class="card"><div class="hd"><span class="dot"></span><span class="nm">${h(t ? t.name : 'New timer')}</span><span class="tm" style="background:rgba(255,255,255,.1);border-radius:8px;padding:0 6px;font-size:28px">${fmt(d.min * 60)}</span><button class="ib fill">${IC.down}</button></div>
         <div class="pl-h" style="padding-top:4px"><span style="color:#F3EEE7;font-size:14px;font-weight:600">${h(t ? t.name : 'New timer')}</span><span>drag, scroll or use arrows</span></div>
-        <div class="dial" id="w2-dial">${dialSVG(d.min)}<div class="ctr"><b>${fmt(d.min * 60)}</b><span>Double-click to type</span></div></div>
+        <div class="dial" data-id="w2-dial">${dialSVG(d.min)}<div class="ctr"><b>${fmt(d.min * 60)}</b><span>Double-click to type</span></div></div>
         <div class="nud"><button class="chip" data-a="dn" data-d="-5">−5 min</button><button class="chip" data-a="dn" data-d="-1">−1</button><button class="chip" data-a="dn" data-d="1">+1</button><button class="chip" data-a="dn" data-d="5">+5 min</button></div>
         <div class="dft"><span data-a="dcancel">Cancel</span><b data-a="ddone">Done</b></div></div>`; },
-      up: () => { const t = prim(); return `<div class="up" id="w2-up"><div class="k"><span style="color:#F2A36E;display:flex;gap:5px;align-items:center">${IC.bell} TIME'S UP</span><span>${clock()}</span></div>
+      up: () => { const t = prim(); return `<div class="up" data-id="w2-up"><div class="k"><span style="color:#F2A36E;display:flex;gap:5px;align-items:center">${IC.bell} TIME'S UP</span><span>${clock()}</span></div>
         <h4>${h(t.name)}</h4><p>${dur(t.total)} complete</p><div class="btns"><button class="pri" data-a="updone">Done</button><button data-a="upmore">+5 min</button><button data-a="uprestart">Restart</button></div></div>`; },
       session: () => { const ss = S.ses, t = prim(); return `<div class="card">${head(t)}
         <div class="ses"><span><b>${h(ss.name)}</b><small>Block ${ss.i + 1} of ${ss.blocks.length} · ends ${ss.ends}</small></span><span class="sb"><span>${IC.mark.replace('<svg', '<svg style="width:10px;height:10px;vertical-align:-1px"')} Save</span><span>Edit</span></span></div>
         ${ss.blocks.map((b, j) => `<div class="blk ${j < ss.i ? 'done' : j === ss.i ? 'now' : ''}"><span class="at">${j < ss.i ? IC.check.replace('<svg', '<svg style="width:11px;height:11px"') : b.at}</span><span class="n">${h(b.name)}</span><span class="d" ${j === ss.i ? `data-t="${t.id}"` : ''}>${j === ss.i ? fmt(t.left) : dur(b.secs)}</span></div>`).join('')}
         ${stepper('<span class="lnk" style="margin-right:4px">Next block</span>')}${ft()}</div>`; },
       handoff: () => { const ss = S.ses, nb = ss.blocks[ss.i + 1]; return `<div class="card"><div class="warm"><h4><span style="color:#F2A36E">${IC.check.replace('<svg', '<svg style="width:14px;height:14px"')}</span>${h(ss.blocks[ss.i].name)} done</h4>
-        <p>Next: ${h(nb.name)}, ${dur(nb.secs)} · starts in <span id="w2-in">${S.card.left}</span>s</p><div class="btns"><button class="pri" data-a="handnow">Start now</button><button>Pause</button></div></div>
+        <p>Next: ${h(nb.name)}, ${dur(nb.secs)} · starts in <span data-id="w2-in">${S.card.left}</span>s</p><div class="btns"><button class="pri" data-a="handnow">Start now</button><button>Pause</button></div></div>
         <div class="pill" style="height:44px"><span class="dot off"></span><span class="nm">${h(nb.name)}</span><span class="tm" style="font-size:27px">${fmt(nb.secs)}</span><button class="ib" style="color:#F2A36E">${IC.play}</button><button class="ib fill">${IC.down}</button></div></div>`; },
       pomo: () => { const p = S.pomo, t = prim(); return `<div class="card">${head(t)}
         <div class="pd"><span class="dots">${[0, 1, 2, 3].map(j => `<i class="${j < p.round ? 'done' : j === p.round ? 'on' : ''}"></i>`).join('')}</span><span><b>${p.brk ? 'Break' : `Focus ${p.round + 1} of 4`}</b><small>${p.brk ? 'Focus next, 25m. Runs on its own.' : 'Break next, 5m. Runs on its own.'}</small></span></div>
@@ -2630,9 +2605,9 @@
         ${stepper(`<span style="color:#ABA39A;margin-right:4px">${p.brk ? 'Skip to focus' : 'Skip to break'}</span>`)}${ft()}</div>`; },
       plan: () => { const p = S.plan; const x = m => ((m - 540) / 240 * 100).toFixed(2) + '%';
         return `<div class="card"><div class="pl-h">Plan a work session <span>Today</span></div>
-        <div class="tl" id="w2-tl">${[9, 10, 11, 12, 13].map(hh => `<span class="hr" style="left:${x(hh * 60)}"><span>${hh > 12 ? hh - 12 : hh}${hh < 12 ? 'am' : 'pm'}</span></span>`).join('')}
+        <div class="tl" data-id="w2-tl">${[9, 10, 11, 12, 13].map(hh => `<span class="hr" style="left:${x(hh * 60)}"><span>${hh > 12 ? hh - 12 : hh}${hh < 12 ? 'am' : 'pm'}</span></span>`).join('')}
           <span class="bl other" style="left:${x(570)};width:${(45 / 240 * 100).toFixed(2)}%"></span>
-          <span class="bl" id="w2-bl" style="left:${x(p.start)};width:${(p.len / 240 * 100).toFixed(2)}%">${p.split ? '<i></i><i></i><i></i>' : ''}</span>
+          <span class="bl" data-id="w2-bl" style="left:${x(p.start)};width:${(p.len / 240 * 100).toFixed(2)}%">${p.split ? '<i></i><i></i><i></i>' : ''}</span>
           <span class="now" style="left:${x(615)}"></span></div>
         <div class="pl-f"><span><b>${h(p.name)}</b> · ${hm(p.start)}–${hm(p.start + p.len)}${p.split ? ' · 3 blocks' : ''}</span><span class="savebtn" data-a="plansave">Save</span></div></div>`; },
       card: () => { const c = S.card; return `<div class="card"><div class="warm"><div class="k">${c.icon || IC.cal.replace('<svg', '<svg style="width:12px;height:12px"')} ${c.k}</div><h4>${h(c.title)}</h4><p style="color:#F3EEE7">${c.when}</p>
@@ -2649,11 +2624,13 @@
       const arc = f >= .999 ? `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#F2A36E" stroke-width="9"/>`
         : `<path d="M${c} ${c - R} A${R} ${R} 0 ${f > .5 ? 1 : 0} 1 ${ex} ${ey}" fill="none" stroke="#F2A36E" stroke-width="9" stroke-linecap="round"/>`;
       return `<svg viewBox="0 0 168 168">${ticks}<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>${arc}
-        <circle id="w2-knob" cx="${ex}" cy="${ey}" r="10" fill="#1D1C1B" stroke="#F2A36E" stroke-width="3"/></svg>`;
+        <circle data-id="w2-knob" cx="${ex}" cy="${ey}" r="10" fill="#1D1C1B" stroke="#F2A36E" stroke-width="3"/></svg>`;
     }
     function render(v) {
       if (v) S.view = v;
       WG.innerHTML = VIEWS[S.view]();
+      // keep it centred in its little stage, whatever its height
+      const top = SCR.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px';
       const p = prim(); MBT.textContent = p && S.view !== 'idle' && S.view !== 'card' ? fmt(p.left) : '';
     }
     // ticking: only the numbers and the fuse change, so nothing under the pointer jumps
@@ -2673,10 +2650,11 @@
 
     /* ---------- the pointer, keys and typing ---------- */
     class Stop extends Error {}
-    let run = 0, auto = false, onScreen = false, cur = 0, scale = 1;
+    let run = 0, auto = false, onScreen = false, scale = 1;
+    const park = () => ({ x: SCR.clientWidth * .78, y: SCR.clientHeight * .82 });
     const chk = tok => { if (tok !== run) throw new Stop(); };
     const wait = (tok, ms) => new Promise((ok, no) => setTimeout(() => tok === run ? ok() : no(new Stop()), ms));
-    const pos = el => { const s = SCR.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - s.left + r.width / 2) / scale, y: (r.top - s.top + r.height / 2) / scale }; };
+    const pos = el => { scale = parseFloat(SCR.style.zoom) || 1; const s = SCR.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - s.left + r.width / 2) / scale, y: (r.top - s.top + r.height / 2) / scale }; };
     let px = 640, py = 380;
     async function point(tok, target, ms = 700) {
       const el = typeof target === 'string' ? (WG.querySelector(target) || SCR.querySelector(target)) : target;
@@ -2705,7 +2683,7 @@
       else if (m.kind === 'pomo') pv = `<span class="mini"><i></i>Pomodoro <span>25m focus, 5m break</span></span>`;
       const tab = m.kind === 'sched' ? (/weekday|every|daily|mon|tue|wed|thu|fri/i.test(L.text) ? 2 : 1) : 0;
       LA.innerHTML = `<div class="in"><span class="dot"></span><span class="tx">${txt}${caret && !L.mic ? '<span class="caret"></span>' : ''}</span>
-        <span class="ic">${L.mic ? `<span class="wave" id="l2-wave">${'<i style="height:4px"></i>'.repeat(14)}</span>` : ''}<span class="lmic ${L.mic ? 'on' : ''}">${IC.mic}</span>${IC.x}</span></div>
+        <span class="ic">${L.mic ? `<span class="wave" data-id="l2-wave">${'<i style="height:4px"></i>'.repeat(14)}</span>` : ''}<span class="lmic ${L.mic ? 'on' : ''}">${IC.mic}</span>${IC.x}</span></div>
         <div class="pv">${pv || '<span style="color:#6F675F;font-size:13px">Type a task and a time, like “Reply to emails 25m”</span>'}${pv ? '<span class="ret">Return to start <kbd>↩</kbd></span>' : ''}</div>
         <div class="seg"><span class="${tab === 0 ? 'on' : ''}">Start now</span><span class="${tab === 1 ? 'on' : ''}">Later today</span><span class="${tab === 2 ? 'on' : ''}">Routine</span></div>
         <div class="lf"><span>Show less</span><span>esc or click outside to close · drag the edge to move</span></div>`;
@@ -2714,7 +2692,8 @@
     const schedLabel = t => /weekday/i.test(t) ? 'Weekdays · 9:00–10:30 AM' : 'Today';
     let waveT = 0;
     function lOpen(mic = false) { L.text = ''; L.mic = mic; lRender(); LA.classList.add('on'); WG.classList.add('dim');
-      clearInterval(waveT); if (mic) waveT = setInterval(() => LA.querySelectorAll('#l2-wave i').forEach(i => i.style.height = (4 + Math.random() * 20) + 'px'), 110); }
+      LA.style.top = Math.max(22, (SCR.clientHeight - LA.offsetHeight * .72) / 2 - 20) + 'px';
+      clearInterval(waveT); if (mic) waveT = setInterval(() => LA.querySelectorAll('[data-id="l2-wave"] i').forEach(i => i.style.height = (4 + Math.random() * 20) + 'px'), 110); }
     function lClose() { LA.classList.remove('on'); WG.classList.remove('dim'); clearInterval(waveT); }
     async function type(tok, text, cps = 16) { for (const ch of text) { L.text += ch; lRender(); await wait(tok, 1000 / cps * (ch === ' ' ? 1.5 : 1) * (.7 + Math.random() * .6)); } }
     async function say(tok, words) { for (const w of words.split(' ')) { L.text += (L.text ? ' ' : '') + w; lRender(false); await wait(tok, 260 + Math.random() * 120); } }
@@ -2737,9 +2716,9 @@
       note: 'Each weekday at 9, Temro asks, then starts it.', btns: [['Got it', 'cardok'], ['Edit', ''], ['Undo', 'cardok']] });
 
     /* ---------- your turn: everything in the widget works ---------- */
-    function yours() { if (!auto) return; auto = false; run++; ff(false); S.speed = 1; KY.classList.remove('on'); YO.classList.add('on'); PT.style.opacity = '0'; items.forEach(b => b.classList.remove('playing')); }
+    function yours() { if (!auto) return; auto = false; resume = false; run++; ff(false); S.speed = 1; KY.classList.remove('on'); YO.classList.add('on'); PT.style.opacity = '0'; items.forEach(b => b.classList.remove('playing')); }
     SCR.addEventListener('pointerdown', e => { if (e.isTrusted) yours(); }, true);
-    $w('w2-replay').addEventListener('click', e => { e.stopPropagation(); play(cur); });
+    $w('w2-replay').addEventListener('click', e => { e.stopPropagation(); resume = true; play(); });
     WG.addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b || auto) return;
       const a = b.dataset.a, id = +b.dataset.id, t = S.timers.find(x => x.id === id) || prim();
@@ -2775,7 +2754,7 @@
     KB.addEventListener('keydown', e => { if (auto) return; if (e.key === 'Enter' && L.text.trim()) { e.preventDefault(); submit(); KB.blur(); } if (e.key === 'Escape') { lClose(); KB.blur(); } });
     // drag the dial
     SCR.addEventListener('pointerdown', e => {
-      const d = e.target.closest('#w2-dial'); if (!d || auto) return;
+      const d = e.target.closest('[data-id="w2-dial"]'); if (!d || auto) return;
       const move = ev => { const r = d.getBoundingClientRect(), a = Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2)) + Math.PI / 2;
         S.dial.min = Math.max(1, Math.round(((a + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * 60)); d.innerHTML = dialSVG(S.dial.min) + `<div class="ctr"><b>${fmt(S.dial.min * 60)}</b><span>Double-click to type</span></div>`; };
       move(e); d.setPointerCapture(e.pointerId); d.addEventListener('pointermove', move);
@@ -2788,34 +2767,34 @@
 
     /* ---------- the scenes, simplest first ---------- */
     const SCENES = [
-      { t: 'Start a timer', d: 'Click a length and it starts. A small timer sits in the corner while you work.', try: '25m', async run(k) {
-        render('idle'); await wait(k, 900); await click(k, '[data-m="25"]'); S.timers = [T('Focus', 1500)]; render('pill'); await point(k, { x: 420, y: 300 }, 900); await wait(k, 3800);
+      { t: 'Start a timer', d: 'Pick a length. A small timer settles into the corner and counts quietly.', try: '25m', async run(k) {
+        render('idle'); await wait(k, 900); await click(k, '[data-m="25"]'); S.timers = [T('Focus', 1500)]; render('pill'); await point(k, park(), 900); await wait(k, 3800);
         await click(k, '[data-a="expand"]'); render('open'); await wait(k, 3000); } },
       { t: 'Change the time', d: 'Click the time and turn the dial, or nudge it five minutes at a time.', try: '25m', async run(k) {
         S.timers = [T('Draft proposal', 1500)]; render('pill'); await wait(k, 900);
         await click(k, '.tm'); S.dial = { min: 25, back: 'pill' }; render('dial'); await wait(k, 500);
-        await point(k, '#w2-knob', 600);
-        for (let m = 25; m <= 32; m++) { S.dial.min = m; render(); const kn = WG.querySelector('#w2-knob'); if (kn) await point(k, kn, 140); }
+        await point(k, '[data-id="w2-knob"]', 600);
+        for (let m = 25; m <= 32; m++) { S.dial.min = m; render(); const kn = WG.querySelector('[data-id="w2-knob"]'); if (kn) await point(k, kn, 140); }
         await wait(k, 600); await click(k, '[data-a="dn"][data-d="5"]'); S.dial.min = 37; render(); await wait(k, 700);
         await click(k, '[data-a="ddone"]'); prim().left = prim().total = 37 * 60; render('pill'); await wait(k, 2600); } },
-      { t: 'Run a few at once', d: 'Add another timer any time. Each keeps its own time, and you can pause any of them.', try: 'Prep for standup 10m', async run(k) {
+      { t: 'Run a few at once', d: 'Add another whenever you need one. Each keeps its own time.', try: 'Prep for standup 10m', async run(k) {
         S.timers = [T('Draft proposal', 2700, { left: 1423 }), T('Code review', 3600, { left: 2432 })]; render('open'); await wait(k, 1200);
         await click(k, '[data-a="new"]'); lOpen(); await wait(k, 400); await type(k, 'Prep for standup 10m'); await wait(k, 500); await keys(k, ['↩'], 500);
         lClose(); S.timers.push(T('Prep for standup', 600)); render('open'); await wait(k, 1500);
         const last = S.timers[2]; await click(k, `[data-a="pause"][data-id="${last.id}"]`); last.run = false; render(); await wait(k, 2500); } },
-      { t: 'Type it in the launcher', d: 'Press ⌥ Space in any app, type what you\'re doing and for how long, press Return.', try: 'Reply to emails 25m', async run(k) {
+      { t: 'Type it in the launcher', d: 'Press ⌥ Space anywhere. Write what you\'re doing and for how long.', try: 'Reply to emails 25m', async run(k) {
         render('idle'); WG.classList.add('away'); await wait(k, 500); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 500);
         await type(k, 'Reply to emails 25m'); await wait(k, 900); await keys(k, ['↩'], 500); lClose(); WG.classList.remove('away');
         S.timers = [T('Reply to emails', 1500)]; render('pill'); await wait(k, 3200); } },
-      { t: 'Or just say it', d: 'Press ⌥ Space twice and talk. It\'s recognised on your Mac.', try: 'voice', async run(k) {
+      { t: 'Or just say it', d: 'Press ⌥ Space twice and just say it. It\'s understood on your Mac.', try: 'voice', async run(k) {
         render('idle'); WG.classList.add('away'); await wait(k, 500); await keys(k, ['⌥', 'Space', '⌥', 'Space']); lOpen(true); await wait(k, 900);
         await say(k, 'Code review for an hour and a half'); await wait(k, 1100); lClose(); WG.classList.remove('away');
         S.timers = [T('Code review', 5400)]; render('pill'); await wait(k, 3000); } },
-      { t: 'Focus, then break', d: 'Pomodoro runs 25 minutes of focus, then a short break with something to do, on its own.', try: 'pomodoro', async run(k) {
+      { t: 'Pomodoro', d: 'Twenty-five minutes of focus, then a short break with something to do.', try: 'pomodoro', async run(k) {
         render('idle'); await wait(k, 800); await click(k, '[data-a="pomo"]'); startPomo(); await wait(k, 1800);
         ff(true); S.speed = 600; await wait(k, 2600); S.speed = 1; ff(false);
         S.pomo.brk = true; S.timers = [T('Break', 300, { kind: 'Pomodoro' })]; render('pomo'); await wait(k, 4200); } },
-      { t: 'Line up a session', d: 'Several blocks in one line. Each starts when the last one ends, with a card to say what\'s next.', try: 'Inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
+      { t: 'Line up a session', d: 'A few blocks in one line. Each begins as the last ends, with a moment between.', try: 'Inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
         render('idle'); WG.classList.add('away'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
         await type(k, 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', 24); await wait(k, 800); await keys(k, ['↩'], 500);
         lClose(); WG.classList.remove('away'); startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 1800);
@@ -2823,62 +2802,75 @@
         S.card = { left: 5 }; render('handoff');
         for (let s = 5; s > 0; s--) { const e = $w('w2-in'); if (e) e.textContent = s; await wait(k, 800); }
         nextBlock(); await wait(k, 2800); } },
-      { t: 'Plan it on a timeline', d: 'Drag a work session into place, stretch it, split it into blocks. It starts on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
+      { t: 'Plan it on a timeline', d: 'Drag a work session into place, stretch it, split it. It begins on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
         S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 900);
         await click(k, '[data-a="plan"]'); S.plan = { name: 'Writing sprint', start: 600, len: 45, split: false }; render('plan'); await wait(k, 900);
-        const bl = () => WG.querySelector('#w2-bl');
+        const bl = () => WG.querySelector('[data-id="w2-bl"]');
         await point(k, bl(), 600); S.plan.start = 675; render(); await point(k, bl(), 650); await wait(k, 300);
-        const tl = WG.querySelector('#w2-tl').getBoundingClientRect(), sr = SCR.getBoundingClientRect(), y = (tl.top - sr.top + tl.height / 2) / scale;
+        const tl = WG.querySelector('[data-id="w2-tl"]').getBoundingClientRect(), sr = SCR.getBoundingClientRect(), y = (tl.top - sr.top + tl.height / 2) / scale;
         const edge = () => { const r = bl().getBoundingClientRect(); return { x: (r.right - sr.left) / scale - 2, y }; };
         await point(k, edge(), 500); S.plan.len = 60; render(); await point(k, edge(), 600);
         await wait(k, 400); S.plan.split = true; render(); await wait(k, 900);
         await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3800); } },
-      { t: 'Routines for your week', d: 'Type “Deep work 9–10:30 weekdays” once. When it\'s time, Temro asks, then starts it.', try: 'Deep work 9-10:30 weekdays', async run(k) {
+      { t: 'Routines for your week', d: 'Write it once: “Deep work 9–10:30 weekdays”. Temro asks when it\'s time.', try: 'Deep work 9-10:30 weekdays', async run(k) {
         render('idle'); WG.classList.add('away'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
         await type(k, 'Deep work 9-10:30 weekdays', 18); await wait(k, 1100); await keys(k, ['↩'], 500); lClose(); WG.classList.remove('away');
         S.card = routineCard('Deep work'); render('card'); await wait(k, 3600); } },
-      { t: 'Save a session, run it again', d: 'Save a session you like. Next time it\'s one click from the menu bar.', try: 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
+      { t: 'Save a session, run it again', d: 'Keep a session you like. Next time it\'s one click from the menu bar.', try: 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
         S.card = { k: 'SESSION COMPLETE', icon: IC.check.replace('<svg', '<svg style="width:12px;height:12px"'), title: 'Morning startup', when: '3 blocks · 25m', note: 'Save it to run again in one click.', btns: [['Save session', 'x'], ['Done', 'cardok']], under: false };
         render('card'); await wait(k, 1200); const sv = WG.querySelector('.btns .pri'); await click(k, sv); sv.textContent = '✓ Saved'; await wait(k, 1100);
         render('idle'); await wait(k, 500);
-        await click(k, '.ww-mb'); MENU.style.left = Math.min(pos(SCR.querySelector('.ww-mb')).x - 14, 760 - 232) + 'px'; MENU.classList.add('on'); await wait(k, 700);
-        await point(k, MENU.querySelector('[data-mi="saved"]'), 500); MENU.querySelector('[data-mi="saved"]').classList.add('hl'); $w('w2-sub').classList.add('on'); await wait(k, 600);
-        await point(k, $w('w2-sub').querySelector('.mi'), 500); $w('w2-sub').querySelector('.mi').classList.add('hl'); await wait(k, 500);
-        await click(k, $w('w2-sub').querySelector('.mi')); menuOff();
+        await click(k, '.ww-mb'); MENU.style.left = Math.min(pos(SCR.querySelector('.ww-mb')).x - 14, SCR.clientWidth - 232) + 'px'; MENU.classList.add('on'); await wait(k, 700);
+        await point(k, MENU.querySelector('[data-mi="saved"]'), 500); MENU.querySelector('[data-mi="saved"]').classList.add('hl'); (root.querySelector('[data-id="w2-sub"]')).classList.add('on'); await wait(k, 600);
+        await point(k, (root.querySelector('[data-id="w2-sub"]')).querySelector('.mi'), 500); (root.querySelector('[data-id="w2-sub"]')).querySelector('.mi').classList.add('hl'); await wait(k, 500);
+        await click(k, (root.querySelector('[data-id="w2-sub"]')).querySelector('.mi')); menuOff();
         startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 3200); } },
-      { t: 'Time\'s up, hard to miss', d: 'A soft chime, a nudge in the widget and a big Done button. Add five minutes or start it again.', try: 'Tea 10s', async run(k) {
-        S.timers = [T('Tea', 300, { left: 4.2 })]; render('pill'); await point(k, { x: 430, y: 300 }, 600);
+      { t: 'When time\'s up', d: 'A soft chime and a warm glow. Done, five more minutes, or again.', try: 'Tea 10s', async run(k) {
+        S.timers = [T('Tea', 300, { left: 4.2 })]; render('pill'); await point(k, park(), 600);
         while (prim().left > 0) await wait(k, 100); render('up'); shake(); await wait(k, 2600); shake(); await wait(k, 1400);
         await click(k, '[data-a="updone"]'); S.timers = []; render('idle'); await wait(k, 1800); } },
     ];
-    const menuOff = () => { MENU.classList.remove('on'); $w('w2-sub').classList.remove('on'); MENU.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); };
+    const menuOff = () => { MENU.classList.remove('on'); root.querySelector('[data-id="w2-sub"]')?.classList.remove('on'); MENU.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); };
 
-    /* ---------- the feature list drives it ---------- */
-    const list = $w('features-list');
-    list.innerHTML = SCENES.map((s, i) => `<li><button data-scene="${i}"><b>${h(s.t)}</b><span>${h(s.d)}</span><i></i></button></li>`).join('');
-    const items = [...list.querySelectorAll('button')];
-    async function play(i) {
-      const tok = ++run; cur = i; auto = true; S = fresh(); S.timers = []; ff(false); lClose(); menuOff(); WG.classList.remove('away');
+    /* ---------- one card, one feature, looping while it's on screen ---------- */
+    let resume = true;
+    async function play() {
+      const tok = ++run; auto = true; S = fresh(); S.timers = []; ff(false); lClose(); menuOff(); WG.classList.remove('away');
       YO.classList.remove('on'); PT.style.opacity = '1';
-      items.forEach((b, j) => { b.classList.toggle('active', j === i); b.querySelector('i').style.setProperty('--p', '0%'); });
-      const ftb = $w('feat-try'); if (ftb) { ftb.dataset.say = SCENES[i].try; ftb.firstChild.textContent = SCENES[i].try === 'voice' ? 'Try saying it yourself ' : 'Try it yourself '; }
-      const cap = $w('feat-cap'); if (cap) cap.textContent = SCENES[i].d;
-      const t0 = performance.now(), bar = items[i].querySelector('i'), est = 11000;
-      const tick = () => { if (tok !== run) return; bar.style.setProperty('--p', Math.min(96, (performance.now() - t0) / est * 100) + '%'); requestAnimationFrame(tick); }; tick();
-      try { await SCENES[i].run(tok); bar.style.setProperty('--p', '100%'); await wait(tok, 900); if (onScreen && !reduce) play((i + 1) % SCENES.length); else { auto = false; YO.classList.add('on'); } }
+      const pk = park(); PT.style.transitionDuration = '0ms'; PT.style.transform = `translate(${pk.x}px, ${pk.y}px)`;
+      try { await SCENES[idx].run(tok); await wait(tok, 1800); if (onScreen) play(); }
       catch (e) { if (!(e instanceof Stop)) { console.error(e); auto = false; } }
     }
-    items.forEach((b, i) => b.addEventListener('click', () => play(i)));
-    // fit the little desktop to the space it has
-    const fit = () => { const w = $w('stage-wrap').clientWidth; scale = w / 760; SCR.style.transform = `scale(${scale})`; };
-    fit(); addEventListener('resize', fit);
+    const items = [];
     S = fresh(); render('idle');
-    let resume = true;   // play on arrival; after you take over, it waits for you
     new IntersectionObserver(([e]) => {
       const was = onScreen; onScreen = e.isIntersecting;
-      if (onScreen && !was && resume) play(cur);
-      else if (!onScreen && was) { resume = auto; if (auto) { run++; auto = false; } }
-    }, { threshold: 0.3 }).observe($w('stage-wrap'));
+      if (onScreen && !was && resume) play();
+      else if (!onScreen && was) { resume = auto || resume; if (auto) { run++; auto = false; } }
+    }, { threshold: 0.45 }).observe(root);
+    return SCENES[idx];
+  }
+  {
+    const grid = document.getElementById('ww-grid');
+    const CARD = (menu) => `${menu ? `<div class="ww-bar"><span class="l"><b>Pages</b><span>File</span><span>Edit</span></span><span class="r"><span class="ww-mb"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="w2-mbt" data-id="w2-mbt"></span></span><span>9:41 AM</span></span></div>` : ''}
+      <div class="w2" data-id="w2"></div><div class="l2" data-id="l2"></div>
+      ${menu ? `<div class="w2-menu" data-id="w2-menu" aria-hidden="true"><div class="mi dim">No timers running</div><hr><div class="mi">New Timer…</div><div class="mi" data-mi="saved">Saved Sessions <kbd>›</kbd></div><div class="mi">Breaks…</div><hr><div class="mi">Help…</div><div class="mi">Settings…</div>
+        <div class="w2-menu w2-sub" data-id="w2-sub"><div class="mi">Morning startup <kbd>›</kbd></div><div class="mi">Deep work <kbd>›</kbd></div><div class="mi">Weekly review <kbd>›</kbd></div></div></div>` : ''}
+      <svg class="w2-ptr" data-id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <div class="w2-keys" data-id="w2-keys" aria-hidden="true"></div><div class="w2-ff" data-id="w2-ff">Sped up</div>
+      <div class="w2-yours" data-id="w2-yours">Your turn <button type="button" data-id="w2-replay">Replay</button></div>`;
+    for (let i = 0; i < 11; i++) {
+      const fig = document.createElement('figure'); fig.className = 'ww-card';
+      const mini = document.createElement('div'); mini.className = 'w2-mini' + (i === 9 ? ' has-bar' : '') + ([3, 4, 6, 8].includes(i) ? ' has-launch' : '');
+      mini.innerHTML = CARD(i === 9);
+      const cap = document.createElement('figcaption');
+      fig.append(mini, cap); grid.append(fig);
+      const sc = makeDemo(mini, i); cap.innerHTML = `<b>${sc.t}</b><span>${sc.d}</span>`;
+      mini.setAttribute('role', 'img'); mini.setAttribute('aria-label', sc.t + '. ' + sc.d);
+    }
+    // narrow screens: shrink each little stage to fit
+    const fitAll = () => grid.querySelectorAll('.w2-mini').forEach(m => { const w = m.parentElement.clientWidth; m.style.zoom = w < 460 ? (w / 460).toFixed(3) : ''; });
+    fitAll(); addEventListener('resize', fitAll);
   }
 
   /* ---------------- Try it: a real floating widget ---------------- */
