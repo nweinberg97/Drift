@@ -121,6 +121,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             )
         }
         widget.openComposer = { [weak self] in self?.composer.show() }
+        composer.onOpen = { [weak self] in self?.widget.stepAside(true) }
+        composer.onClose = { [weak self] in self?.widget.stepAside(false) }
         widget.openHelp = { [weak self] in self?.helpWindow.show() }
         composer.openPlanner = { [weak self] routine in self?.widget.editBlock(nil, routine: routine) }
         widget.openVoice = { [weak self] in self?.composer.show(listening: true) }
@@ -212,9 +214,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         // running. ⌥T hides it again.
         settings.widgetHidden = false
         widget.show()
-        // First launch: show where everything is.
+        // First launch: show where everything is. After that, with nothing
+        // running, Temro opens on the launcher, ready to type.
         if !settings.hasSeenWelcome {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.welcome.show() }
+        } else if store.timers.isEmpty, schedule.prompt == nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.composer.show() }
         }
         syncNotifications()
         syncFocusSound()

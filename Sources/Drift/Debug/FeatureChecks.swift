@@ -35,7 +35,7 @@ enum FeatureChecks {
                 && settings.shortcuts[.toggleWidget]?.display == "⌥T"
                 && settings.shortcuts[.voice]?.display == "⌥V",
               "got \(settings.shortcuts[.newTimer]?.display ?? "-"), \(settings.shortcuts[.toggleWidget]?.display ?? "-"), \(settings.shortcuts[.voice]?.display ?? "-")")
-        check("Pomodoro short breaks default to Move", settings.breakShortKinds == [.move], "\(settings.breakShortKinds)")
+        check("Pomodoro short breaks default to Move, Hydrate and Breathe, mixed", Set(settings.breakShortKinds) == [.move, .hydrate, .breathe] && settings.breakMix, "\(settings.breakShortKinds) mix \(settings.breakMix)")
         check("Launcher starts showing everything (compact is opt-in)", settings.launcherCompact == false)
         check("Guided breaks are on by default", settings.guidedBreaks)
 
@@ -192,21 +192,34 @@ enum FeatureChecks {
         _ = runner.run("pomodoro")
         if var p = store.timers.first, p.pomodoro != nil {
             settings.guide(&p)
-            check("Pomodoro starts, and its first break is a Move", p.pomodoro?.breakKind == .move,
+            check("Pomodoro starts, and its first break is one of your kinds", p.pomodoro?.breakKind.map { settings.breakShortKinds.contains($0) } == true,
                   "\(String(describing: p.pomodoro?.breakKind))")
+            store.rechooseNextBreak(p.id)
+            check("Changing break kinds mid-Pomodoro chooses the coming break again", store.timer(p.id)?.pomodoro?.breakKind != nil,
+                  "\(String(describing: store.timer(p.id)?.pomodoro?.breakKind))")
         } else {
             check("“pomodoro” starts a Pomodoro", false, "no pomodoro timer")
         }
+        let defaultKinds = settings.breakShortKinds
         settings.toggleShortKind(.walk)
-        check("Picking Walk in the launcher adds it to the Pomodoro breaks", settings.breakShortKinds == [.move, .walk],
-              "\(settings.breakShortKinds)")
-        settings.toggleShortKind(.move)
-        check("Unpicking Move leaves just Walk", settings.breakShortKinds == [.walk], "\(settings.breakShortKinds)")
+        check("Picking Walk adds it to the Pomodoro breaks", settings.breakShortKinds.contains(.walk), "\(settings.breakShortKinds)")
+        settings.toggleShortKind(.walk)
+        check("Unpicking Walk takes it out again", settings.breakShortKinds == defaultKinds, "\(settings.breakShortKinds)")
+        settings.breakShortKinds = [.walk]
         settings.toggleShortKind(.walk)
         check("The last kind can't be unpicked", settings.breakShortKinds == [.walk], "\(settings.breakShortKinds)")
-        settings.toggleShortKind(.move)
-        settings.toggleShortKind(.walk)
-        check("Back to Move only", settings.breakShortKinds == [.move], "\(settings.breakShortKinds)")
+        settings.breakShortKinds = defaultKinds
+        var lastAny: BreakKind?
+        var anyRepeats = false
+        var anyKinds = Set<BreakKind>()
+        for _ in 0..<30 {
+            let k = settings.anyKind()
+            if k == lastAny { anyRepeats = true }
+            lastAny = k
+            anyKinds.insert(k)
+        }
+        check("“Pick one for me” mixes kinds and never repeats one twice in a row", !anyRepeats && anyKinds.count >= 3, "\(anyKinds)")
+        reset()
 
         // MARK: Planning
         if case let .schedule(spec) = runner.plan("Email at 1pm for 30m") {
