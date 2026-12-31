@@ -36,7 +36,7 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 
 ## What's new
 
-- **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing ember that opens into a soft ball of embers as you breathe in, then gathers back as you breathe out. Turn it off in Settings → **Embers**.
+- **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing ember that opens into a slowly turning sphere of embers as you breathe in, its glow growing with it, then gathers back as you breathe out. Turn it off in Settings → **Embers**.
 - **Opens on the launcher.** With nothing running, Temro opens ready to type, and the widget steps aside while the launcher is open, so there's one place to start.
 - **The widget starts top-right.** With nothing running, it opens like a small launcher: quick lengths, a dial, Pomodoro, Session, Routine and Help.
 - **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) right from the Session complete card.

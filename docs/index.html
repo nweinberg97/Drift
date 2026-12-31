@@ -417,7 +417,7 @@
       radial-gradient(45% 40% at 12% 105%, rgba(200,80,35,.3), transparent 70%),
       linear-gradient(180deg, #120e0c 0%, #1a120e 45%, #2b170e 78%, #4a2110 100%); }
   .td-embers { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .td-win { position: absolute; z-index: 1; border-radius: 11px; overflow: hidden; background: rgba(32,28,25,.92); border: 1px solid rgba(255,255,255,.08);
+  .td-win { position: absolute; z-index: 1; border-radius: 11px; overflow: hidden; background: #201c19; border: 1px solid rgba(255,255,255,.08);
     box-shadow: 0 24px 50px -16px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.04); color: #CFC7BD; font-family: var(--sans); }
   .td-tb { height: 26px; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,.05); background: rgba(255,255,255,.025); }
   .td-dots { display: flex; gap: 6px; } .td-dots i { width: 9px; height: 9px; border-radius: 50%; background: #E0645A; } .td-dots i + i { background: #E2B04E; } .td-dots i + i + i { background: #6CB35E; }
@@ -427,12 +427,24 @@
   .td-page h4 { margin: 0; font: 650 17px/1.2 var(--display); color: #F1EAE2; letter-spacing: -.01em; }
   .td-page .td-meta { margin: 3px 0 14px; color: #8A8279; font-size: 9.5px; }
   .td-page p { margin: 0 0 10px; } .td-page .td-fade { color: #8F877F; }
-  .td-notes { left: 452px; top: 282px; width: 196px; height: 130px; background: rgba(40,33,27,.94); }
+  .td-notes { left: 452px; top: 282px; width: 196px; height: 130px; background: #27201b; }
   .td-notes ul { list-style: none; margin: 0; padding: 12px 16px; display: grid; gap: 7px; font-size: 11px; }
   .td-notes li { display: flex; align-items: center; gap: 8px; } .td-notes li::before { content: ""; width: 9px; height: 9px; border-radius: 3px; border: 1.3px solid #8A8279; flex: none; }
   .td-notes li.done { color: #7C746C; text-decoration: line-through; } .td-notes li.done::before { background: #F2A36E; border-color: #F2A36E; }
   .td-dock { position: absolute; z-index: 2; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 7px; padding: 6px 8px; border-radius: 15px;
     background: rgba(40,32,27,.55); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .td-dock button { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #CFC7BD; background: linear-gradient(160deg, #4a4038, #2c2622); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .td-dock button svg { width: 16px; height: 16px; } .td-dock button:hover { filter: brightness(1.15); }
+  .td-win { transition: opacity .25s, transform .25s cubic-bezier(.2,.8,.2,1); } .td-win.shut { opacity: 0; transform: scale(.9) translateY(30px); pointer-events: none; }
+  .td-win.max { left: 8px !important; top: 34px !important; width: 744px; height: 385px; }
+  .td-tb { cursor: grab; user-select: none; -webkit-user-select: none; } .td-dots i { cursor: pointer; }
+  .td-page { outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
+  .td-notes li { cursor: pointer; }
+  .w2.w-hidden { opacity: 0 !important; pointer-events: none; transform: translateY(-6px) scale(.98) !important; }
+  .td-tip { position: absolute; z-index: 6; top: 34px; right: 14px; max-width: 220px; padding: 9px 12px; border-radius: 10px; font-size: 11.5px; line-height: 1.4; color: #F3EEE7; background: rgba(30,26,23,.95); border: 1px solid rgba(255,255,255,.1); opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; pointer-events: none; }
+  .td-tip.on { opacity: 1; transform: none; }
+  .w2 .act { cursor: pointer; } .w2 .act:hover { color: #F3EEE7; }
+  .ww-mb { cursor: pointer; }
   .td-dock i { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(160deg, var(--a), var(--b)); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
   .td-dock i.me { display: grid; place-items: center; color: #1B1714; background: linear-gradient(160deg, #F6B98A, #E07A3E); }
   .td-dock i.me svg { width: 18px; height: 18px; }
@@ -1292,18 +1304,28 @@
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
-  /* the launch offer: one crisp card, heading and price on a line, then the waitlist */
-  #pricing .price-card { display: block; max-width: 620px; padding: 26px 28px 20px; border-radius: 20px; }
-  .pc-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-  .price-card .pc-top h2 { font-size: clamp(24px, 2.6vw, 30px) !important; line-height: 1.12; }
-  .pc-top .pc-price { flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
-  .pc-top .pc-price b { font-size: 40px; }
-  .pc-top .pc-price span { font-size: 13.5px; }
-  .pc-wl { margin-top: 20px; }
-  .price-card .wl-btn { height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-  .price-card .wl-msg { min-height: 0; margin: 10px 2px 0; } .price-card .wl-msg:empty { display: none; }
-  .price-card .pc-fine { margin: 12px 2px 0; font-size: 13.5px; }
-  @media (max-width: 600px) { .pc-top { flex-direction: column; align-items: flex-start; gap: 14px; } .pc-top .pc-price { align-items: flex-start; flex-direction: row; align-items: baseline; gap: 10px; } }
+  /* The launch offer: one centred column, on an 8-point rhythm. Headline, the price, the one
+     condition, then the waitlist. The field's corners sit concentric with the button's. */
+  #pricing .price-card { display: block; max-width: 540px; padding: 48px 44px 44px; border-radius: 28px; text-align: center; animation: none;
+    background: radial-gradient(120% 80% at 50% 135%, rgba(240,110,45,.26), rgba(200,70,25,.06) 55%, transparent 78%), linear-gradient(180deg, #15110e, #0e0b09);
+    border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(242,140,80,.06), 0 0 90px -30px rgba(240,110,45,.45), 0 40px 80px -40px rgba(0,0,0,.9); }
+  #pricing .pc-h { margin: 0; font: 650 34px/1.1 var(--display) !important; letter-spacing: -.025em; color: var(--cream); }
+  .pc-offer { margin: 28px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pc-offer b { font: 650 56px/1 var(--display); letter-spacing: -.035em; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .pc-offer span { font-size: 16px; color: var(--cream); opacity: .78; }
+  #pricing .pc-fine { margin: 6px auto 0; max-width: 30em; font-size: 14.5px; line-height: 1.5; color: var(--faint); }
+  #pricing .pc-wl { margin: 32px 0 0; height: 60px; padding: 6px; border-radius: 18px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); text-align: left; }
+  #pricing .pc-wl input { padding: 0 16px; font-size: 16px; }
+  #pricing .pc-wl .wl-btn { height: 46px; padding: 0 22px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  #pricing .wl-msg { min-height: 0; margin: 14px 0 0; text-align: center; } #pricing .wl-msg:empty { display: none; }
+  @media (max-width: 600px) {
+    #pricing .price-card { padding: 40px 22px 24px; border-radius: 24px; }
+    #pricing .pc-h { font-size: 28px !important; }
+    .pc-offer b { font-size: 48px; }
+    #pricing .pc-wl { height: auto; flex-direction: column; gap: 6px; }
+    #pricing .pc-wl input { height: 46px; }
+    #pricing .pc-wl .wl-btn { width: 100%; }
+  }
   .wl-end { text-align: center; padding: 120px 0 140px !important; } .wl-end .wl { width: min(480px, 100%); margin: 30px auto 0; } .wl-end .sub { margin-left: auto; margin-right: auto; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
@@ -1487,7 +1509,7 @@
 </ul><button type="button" id="sbx-hide">Things to try</button></aside>
 <nav>
   <a class="brand" href="#top"><img src="icon.png" alt="">Temro</a>
-  <button type="button" class="nav-fire" id="nav-fire" aria-pressed="false" aria-label="Play the fire's crackle" title="Fire sound">
+  <button type="button" class="nav-fire" id="nav-fire" aria-pressed="false" aria-label="Play the fire, with soft music" title="Fire and music">
     <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 2.5c.5 3 4.5 4.5 4.5 9a4.5 4.5 0 0 1-9 0c0-2 1-3.2 2-4 0 1.5.8 2.5 1.8 2.5C9 8 9 5 10 2.5z"/><path class="w1" d="M16.5 7.5c.8 1.4.8 3.6 0 5"/></svg>
   </button>
   <a class="nav-get" href="#waitlist">Join the waitlist</a>
@@ -1514,6 +1536,8 @@
    Outdoors, so no room: the low flutter of flames, and the wood. Crackles come in loose clusters
    with a little woody body, a soft tick now and then as an ember settles, the odd snap or pop.
    The fire drifts between quieter and livelier over half a minute or so, like a real one.
+   Under it, quiet fireside jazz, made here as it plays: a warm electric piano on slow ninth chords,
+   a soft upright bass, brushes, and now and then a few melody notes, all in a little room.
    It steps aside when a focus sound is playing. */
 { const b = document.getElementById('nav-fire'); let ctx, out, timer = 0, flick = 0, on = false, nextAt = 0, flameG, mood = .5, moodTo = .5;
   const R = Math.random;
@@ -1528,6 +1552,51 @@
     for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let l = 0; for (let i = 0; i < len; i++) { l = (l + .02 * (R() * 2 - 1)) / 1.02; d[i] = l * 3.4; } }
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.start();
     flameG = amp(.06); src.connect(filt('lowpass', 230)).connect(filt('highpass', 45)).connect(flameG).connect(out);
+    // the music's room: a soft, short reverb, and everything a little dark
+    const rl = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, rl, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < rl; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / rl, 3.2); }
+    const verb = ctx.createConvolver(); verb.buffer = ir;
+    mus = amp(.28); window.__fireMusic = mus; const tone = filt('lowpass', 2400); mus.connect(tone); tone.connect(out); tone.connect(verb).connect(amp(.32)).connect(out);
+    const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = R() * 2 - 1; noise = nb;
+  }
+  /* ---- fireside jazz ---- */
+  let mus, noise, mBeat = 0, mAt = 0, mLast = 2;
+  const BEAT = 60 / 64, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  // Dm9, G13, Cmaj9, A7(b13): voiced close and low, a bass note under each, and a few notes to sing over it
+  const CH = [{ b: 38, v: [53, 57, 60, 64], m: [69, 72, 74, 76, 77] }, { b: 43, v: [53, 59, 64, 69], m: [67, 71, 74, 76, 79] },
+              { b: 36, v: [52, 55, 59, 62], m: [67, 71, 72, 74, 76] }, { b: 45, v: [55, 61, 65], m: [64, 67, 69, 73, 76] }];
+  function keys(when, m, vel, dur) {   // an electric piano: a gentle bark on the strike that melts into a round tone
+    const f = hz(m), car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    car.frequency.value = f; mod.frequency.value = f; p.pan.value = (m - 62) / 40;
+    mg.gain.setValueAtTime(f * 1.4, when); mg.gain.setTargetAtTime(f * .05, when, .18);
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vel, when + .01); g.gain.setTargetAtTime(vel * .4, when + .012, .6); g.gain.setTargetAtTime(0, when + dur, .5);
+    mod.connect(mg).connect(car.frequency); car.connect(g).connect(p).connect(mus);
+    car.start(when); mod.start(when); car.stop(when + dur + 3); mod.stop(when + dur + 3);
+  }
+  function bass(when, m, vel) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vel, when + .015); g.gain.setTargetAtTime(0, when + .03, .5);
+    o.connect(filt('lowpass', 420)).connect(g).connect(mus); o.start(when); o.stop(when + 3);
+  }
+  function brush(when, vel) {   // a slow sweep of brushes on the snare
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = noise;
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vel, when + .06); g.gain.setTargetAtTime(0, when + .08, .08);
+    s.connect(filt('bandpass', 3200 + R() * 1200, .6)).connect(g).connect(mus); s.start(when, R() * .5); s.stop(when + .6);
+  }
+  function music(horizon) {
+    if (mAt < ctx.currentTime) mAt = ctx.currentTime + .15;
+    while (mAt < horizon) {
+      const bi = mBeat % 8, C = CH[Math.floor(mBeat / 8) % 4], swing = BEAT * 2 / 3;
+      if (bi === 0) { C.v.forEach((m, j) => keys(mAt + j * .03 + R() * .01, m, .05 + R() * .015, BEAT * 7)); bass(mAt, C.b, .3); }
+      if (bi === 4) bass(mAt, C.b + 7, .2);
+      if (bi === 5 && R() < .5) C.v.slice(1).forEach((m, j) => keys(mAt + swing + j * .02, m, .028, BEAT * 1.5));
+      brush(mAt, bi % 2 ? .02 : .011); if (R() < .5) brush(mAt + swing, .008);
+      if (bi && R() < .3) {   // a few notes, mostly stepwise, with room between them
+        mLast = Math.max(0, Math.min(C.m.length - 1, mLast + Math.round((R() - .5) * 3)));
+        keys(mAt + (R() < .5 ? 0 : swing), C.m[mLast] + 12 * (R() < .15 ? 1 : 0) - 12 * 0, .045 + R() * .02, BEAT * (1 + R() * 1.5));
+      }
+      mBeat++; mAt += BEAT;
+    }
   }
   // One crack: a short broadband burst with a little colour of wood in it, never one clean pitch.
   function crack(when, loud, ms, bright, pan) {
@@ -1547,6 +1616,7 @@
   }
   function plan() {
     const horizon = ctx.currentTime + .6;
+    music(horizon);
     if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + .05;
     while (nextAt < horizon) {
       const pan = (R() * 2 - 1) * .55, r = R(), m = .55 + mood * .9;
@@ -1568,7 +1638,7 @@
     flameG.gain.setTargetAtTime((.035 + R() * .05) * (.7 + mood * .6), ctx.currentTime, .05);
   }
   function set(v) {
-    on = v; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Stop the fire sound' : "Play the fire's crackle");
+    on = v; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Stop the fire and music' : 'Play the fire, with soft music');
     if (v) { if (!ctx) build(); ctx.resume(); if (!timer) { plan(); timer = setInterval(plan, 200); flick = setInterval(breathe, 70); } }
     if (ctx) { const m = window.__fireMaster; m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(v ? .6 : 0, ctx.currentTime, v ? 1.2 : .3); }
     if (!v && timer) { clearInterval(timer); clearInterval(flick); timer = flick = 0; }
@@ -1609,13 +1679,14 @@
           <div class="ww-bar"><span class="l"><b>Pages</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></span><span class="r"><span class="ww-mb"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span class="w2-mbt" data-id="w2-mbt"></span></span><span>Fri 9:41 AM</span></span></div>
           <canvas class="td-embers"></canvas>
           <div class="td-win td-doc"><div class="td-tb"><span class="td-dots"><i></i><i></i><i></i></span><span class="td-title">Weekly update</span></div>
-            <div class="td-page"><h4>Weekly update</h4><p class="td-meta">Friday, January 9</p>
+            <div class="td-page" contenteditable="true" spellcheck="false"><h4>Weekly update</h4><p class="td-meta">Friday, January 9</p>
               <p>The new onboarding flow went out to everyone on Tuesday. Sign-ups held steady, and fewer people dropped off at the second step.</p>
               <p>Next week is mostly about the help pages. Three are out of date, and one still shows the old settings window.</p>
               <p class="td-fade">Open questions for Monday: who owns the release notes, and do we still need the Thursday check-in?</p></div></div>
           <div class="td-win td-notes"><div class="td-tb"><span class="td-dots"><i></i><i></i><i></i></span><span class="td-title">Today</span></div>
             <ul><li class="done">Coffee</li><li>Reply to emails</li><li>Code review</li><li>Plan tomorrow</li></ul></div>
-          <div class="td-dock"><i style="--a:#3a332e;--b:#26211d"></i><i style="--a:#5b4a3c;--b:#3a2f26"></i><i style="--a:#6e4a33;--b:#3f2a1d"></i><i class="me"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="24 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></i><i style="--a:#4a4038;--b:#2c2622"></i><i style="--a:#3d3530;--b:#221d1a"></i></div>
+          <div class="td-dock"><button type="button" data-win="td-doc" title="Weekly update"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M6 8h4.5M6 10.5h4.5"/></svg></button><button type="button" data-win="td-notes" title="Today"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4.5l1.2 1.2L6.5 3.5M8.5 5h4.5M3 10l1.2 1.2 2.3-2.2M8.5 10.5h4.5"/></svg></button></div>
+          <div class="td-tip">Hidden. Click its icon in the menu bar, or press ⌥T, to bring it back.</div>
         </div>
         <div class="w2" data-id="w2"></div><div class="l2" data-id="l2"></div>
         <svg class="w2-ptr" data-id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true" style="display:none"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z"/></svg>
@@ -1929,16 +2000,14 @@
   </section>
   <section id="pricing"><span id="waitlist"></span>
     <div class="price-card">
-      <div class="pc-top">
-        <h2>Get in at launch.<br>Keep it for life.</h2>
-        <div class="pc-price"><b>$4.99</b><span>once, for life</span></div>
-      </div>
+      <h2 class="pc-h">Get in at launch.<br>Keep it for life.</h2>
+      <p class="pc-offer"><b>$4.99</b><span>once, for life</span></p>
+      <p class="pc-fine">Only for the first 30 days on the Mac App Store.</p>
       <form class="wl pc-wl" id="wl-form" novalidate>
-        <input type="email" id="wl-email" placeholder="you@example.com" autocomplete="email" aria-label="Your email" required>
+        <input type="email" id="wl-email" placeholder="Your email" autocomplete="email" aria-label="Your email" required>
         <button type="submit" class="wl-btn">Join the waitlist</button>
       </form>
       <p class="wl-msg" id="wl-msg" aria-live="polite"></p>
-      <p class="pc-fine">Only for the first 30 days on the Mac App Store. No subscription.</p>
     </div>
   </section>
 </main>
@@ -2381,17 +2450,21 @@
 
     /* ---------- views ---------- */
     const ft = () => `<hr><div class="ft"><span class="new" data-a="new">＋ New timer</span><span class="ib" data-a="plan" title="Plan">${IC.calK}</span>
-      <span class="r"><span style="display:flex;gap:5px;align-items:center">${IC.phones} Rain</span><span>Hide ⌥T</span></span></div>`;
+      <span class="r"><span class="act" data-a="snd" style="display:flex;gap:5px;align-items:center" title="Change the sound">${IC.phones} ${sndLabel()}</span><span class="act" data-a="hide">Hide ⌥T</span></span></div>`;
+    // the footer's sound is the page's real sound player: Off, then a few sounds in turn
+    const SNDS = ['rain', 'fire', 'lofi', 'cafe'], SNDN = { rain: 'Rain', fire: 'Fireplace', lofi: 'Lo-fi', cafe: 'Rainy Café' };
+    const sndLabel = () => { const ts = window.temroSound; return ts && ts.playing ? (SNDN[ts.current] || 'On') : 'Off'; };
     const head = (t, big = true) => `<div class="hd"><span class="dot"></span><span class="nm">${h(t.name)}</span><span class="tm ${big ? 'big' : ''}" data-a="dial" data-t="${t.id}">${fmt(t.left)}</span>
       <button class="ib" data-a="pause" data-id="${t.id}">${t.run ? IC.pause : IC.play}</button><button class="ib" data-a="close" data-id="${t.id}">${IC.x}</button><button class="ib" data-a="collapse">${IC.up}</button></div>
       <div class="trk"><i data-p="${t.id}" style="width:${100 * (1 - t.left / t.total)}%"></i></div>`;
-    const stepper = (label, extra = '') => `<div class="row">${label}<span class="stp"><button data-a="minus">−</button><span>5 min ⌄</span><button data-a="plus">+</button></span>${extra}</div>`;
+    const stepper = (label, extra = '') => `<div class="row">${label}<span class="stp"><button data-a="minus">−</button><span data-a="step" class="act" title="Change the step">${S.step || 5} min ⌄</span><button data-a="plus">+</button></span>${extra}</div>`;
     const VIEWS = {
-      idle: () => `<div class="card"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><span class="ib">${IC.mic}</span><span class="ib">${IC.up}</span></div><hr>
+      idle: () => `<div class="card"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="mic" title="Say it">${IC.mic}</button><button class="ib" data-a="fold" title="Fold">${IC.up}</button></div><hr>
         <div class="lbl">Start one now</div>
         <div class="chips">${[5, 15, 25, 45].map(m => `<button class="chip" data-a="chip" data-m="${m}">${m}m</button>`).join('')}<button class="chip" data-a="chip" data-m="60">1h</button><button class="chip" data-a="dialnew" title="Pick a time">${IC.dial}</button></div>
         <div class="chips w3"><button class="chip" data-a="pomo">${IC.pomo} Pomodoro</button><button class="chip" data-a="session">${IC.list} Session</button><button class="chip" data-a="routine">${IC.routine} Routine</button></div>
-        <div class="ftq"><span style="display:flex;gap:5px;align-items:center">${IC.help} Help</span><span>drag to move</span></div></div>`,
+        <div class="ftq"><span class="act" data-a="help" style="display:flex;gap:5px;align-items:center">${IC.help} Help</span><span>drag to move</span></div></div>`,
+      fold: () => `<div class="card"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="mic" title="Say it">${IC.mic}</button><button class="ib" data-a="unfold" title="Open">${IC.down}</button></div></div>`,
       pill: () => { const t = prim(); return `<div class="card pill"><span class="dot"></span><span class="nm">${h(t.name)}</span><span class="tm" data-a="dial" data-t="${t.id}">${fmt(t.left)}</span>
         <button class="ib fill" data-a="expand">${IC.down}</button><span class="bar"><i data-p="${t.id}" style="width:${100 * (1 - t.left / t.total)}%"></i></span></div>`; },
       open: () => { const t = prim(), rest = S.timers.slice(1); return `<div class="card">${head(t)}
@@ -2399,7 +2472,7 @@
         ${rest.length ? '<hr>' + rest.map(r => `<div class="it ${r.run ? '' : 'off'}"><span class="dot ${r.run ? '' : 'off'}"></span><span class="tx"><span class="nm">${h(r.name)}</span><small>${IC.dial}<b>${r.kind}</b> · ${dur(r.total)}</small></span>
           <span class="t2" data-t="${r.id}">${fmt(r.left)}</span><button class="ib" data-a="pause" data-id="${r.id}">${r.run ? IC.pause : IC.play}</button><button class="ib" data-a="close" data-id="${r.id}">${IC.x}</button></div>`).join('') : ''}
         ${ft()}</div>`; },
-      dial: () => { const d = S.dial, t = prim(); return `<div class="card"><div class="hd"><span class="dot"></span><span class="nm">${h(t ? t.name : 'New timer')}</span><span class="tm" style="background:rgba(255,255,255,.1);border-radius:8px;padding:0 6px;font-size:28px">${fmt(d.min * 60)}</span><button class="ib fill">${IC.down}</button></div>
+      dial: () => { const d = S.dial, t = prim(); return `<div class="card"><div class="hd"><span class="dot"></span><span class="nm">${h(t ? t.name : 'New timer')}</span><span class="tm" style="background:rgba(255,255,255,.1);border-radius:8px;padding:0 6px;font-size:28px">${fmt(d.min * 60)}</span><button class="ib fill" data-a="dcancel">${IC.down}</button></div>
         <div class="pl-h" style="padding-top:4px"><span style="color:#F3EEE7;font-size:14px;font-weight:600">${h(t ? t.name : 'New timer')}</span><span>drag, scroll or use arrows</span></div>
         <div class="dial" data-id="w2-dial">${dialSVG(d.min)}<div class="ctr"><b>${fmt(d.min * 60)}</b><span>Double-click to type</span></div></div>
         <div class="nud"><button class="chip" data-a="dn" data-d="-5">−5 min</button><button class="chip" data-a="dn" data-d="-1">−1</button><button class="chip" data-a="dn" data-d="1">+1</button><button class="chip" data-a="dn" data-d="5">+5 min</button></div>
@@ -2407,12 +2480,12 @@
       up: () => { const t = prim(); return `<div class="up" data-id="w2-up"><div class="k"><span style="color:#F2A36E;display:flex;gap:5px;align-items:center">${IC.bell} TIME'S UP</span><span>${clock()}</span></div>
         <h4>${h(t.name)}</h4><p>${dur(t.total)} complete</p><div class="btns"><button class="pri" data-a="updone">Done</button><button data-a="upmore">+5 min</button><button data-a="uprestart">Restart</button></div></div>`; },
       session: () => { const ss = S.ses, t = prim(); return `<div class="card">${head(t)}
-        <div class="ses"><span><b>${h(ss.name)}</b><small>Block ${ss.i + 1} of ${ss.blocks.length} · ends ${ss.ends}</small></span><span class="sb"><span>${IC.mark.replace('<svg', '<svg style="width:10px;height:10px;vertical-align:-1px"')} Save</span><span>Edit</span></span></div>
+        <div class="ses"><span><b>${h(ss.name)}</b><small>Block ${ss.i + 1} of ${ss.blocks.length} · ends ${ss.ends}</small></span><span class="sb"><span class="act" data-a="ssave">${IC.mark.replace('<svg', '<svg style="width:10px;height:10px;vertical-align:-1px"')} ${ss.saved ? 'Saved' : 'Save'}</span><span class="act" data-a="sedit">Edit</span></span></div>
         ${ss.blocks.map((b, j) => `<div class="blk ${j < ss.i ? 'done' : j === ss.i ? 'now' : ''}"><span class="at">${j < ss.i ? IC.check.replace('<svg', '<svg style="width:11px;height:11px"') : b.at}</span><span class="n">${h(b.name)}</span><span class="d" ${j === ss.i ? `data-t="${t.id}"` : ''}>${j === ss.i ? fmt(t.left) : dur(b.secs)}</span></div>`).join('')}
         ${stepper('<span class="lnk" style="margin-right:4px">Next block</span>')}${ft()}</div>`; },
       handoff: () => { const ss = S.ses, nb = ss.blocks[ss.i + 1]; return `<div class="card"><div class="warm"><h4><span style="color:#F2A36E">${IC.check.replace('<svg', '<svg style="width:14px;height:14px"')}</span>${h(ss.blocks[ss.i].name)} done</h4>
-        <p>Next: ${h(nb.name)}, ${dur(nb.secs)} · starts in <span data-id="w2-in">${S.card.left}</span>s</p><div class="btns"><button class="pri" data-a="handnow">Start now</button><button>Pause</button></div></div>
-        <div class="pill" style="height:44px"><span class="dot off"></span><span class="nm">${h(nb.name)}</span><span class="tm" style="font-size:27px">${fmt(nb.secs)}</span><button class="ib" style="color:#F2A36E">${IC.play}</button><button class="ib fill">${IC.down}</button></div></div>`; },
+        <p>Next: ${h(nb.name)}, ${dur(nb.secs)} · starts in <span data-id="w2-in">${S.card.left}</span>s</p><div class="btns"><button class="pri" data-a="handnow">Start now</button><button data-a="handpause">Pause</button></div></div>
+        <div class="pill" style="height:44px"><span class="dot off"></span><span class="nm">${h(nb.name)}</span><span class="tm" style="font-size:27px">${fmt(nb.secs)}</span><button class="ib" style="color:#F2A36E" data-a="handnow">${IC.play}</button><button class="ib fill" data-a="handnow">${IC.down}</button></div></div>`; },
       pomo: () => { const p = S.pomo, t = prim(); return `<div class="card">${head(t)}
         <div class="pd"><span class="dots">${[0, 1, 2, 3].map(j => `<i class="${j < p.round ? 'done' : j === p.round ? 'on' : ''}"></i>`).join('')}</span><span><b>${p.brk ? 'Break' : `Focus ${p.round + 1} of 4`}</b><small>${p.brk ? 'Focus next, 25m. Runs on its own.' : 'Break next, 5m. Runs on its own.'}</small></span></div>
         ${p.brk ? `<div class="warm" style="margin:8px 10px 2px"><div class="k">MOVE BREAK</div><h4>Reach for the sky</h4><p>Stand up, reach up slowly, hold, lower.</p></div>` : ''}
@@ -2421,25 +2494,25 @@
         const segs = p.split ? p.blocks : [{ name: p.title, len: p.len }];
         const chip = (on, a, v, t) => `<button class="pc ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${t}</button>`;
         let at = p.start;
-        return `<div class="card pe"><div class="q"><span class="dot"></span><span class="ph">What are you working on?</span><span class="ib">${IC.up}</span></div><hr>
-        <div class="pe-h"><span>EDIT WORK SESSION</span><span class="ib">${IC.x}</span></div>
-        <div class="pe-name">${h(p.title)}</div><div class="pe-save">${IC.mark} Save session</div>
+        return `<div class="card pe"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="pclose">${IC.up}</button></div><hr>
+        <div class="pe-h"><span>EDIT WORK SESSION</span><button class="ib" data-a="pclose" title="Close">${IC.x}</button></div>
+        <div class="pe-name">${h(p.title)}</div><div class="pe-save act" data-a="psaved">${IC.mark} ${p.saved ? 'Saved' : 'Save session'}</div>
         <div class="pe-range"><b>${hm(p.start)} – ${hm(p.start + p.len)}</b><span>${dur(p.len * 60)}</span></div>
         <div class="pe-tl" data-id="w2-tl">${[660, 690, 720, 750].map(m => `<span class="tk" style="left:${X(m)}"><span>${hm(m).replace(':00', '').replace(' ', '')}</span></span>`).join('')}
           <span class="pe-other" style="left:0;width:${Wd(23)}"></span>
           <span class="pe-sess" data-id="w2-bl" data-a="pdrag" style="left:${X(p.start)};width:${Wd(p.len)}"><i class="g"></i>${segs.map(sg => `<span style="flex:${sg.len}">${h(sg.name)}</span>`).join('<i class="sep"></i>')}<i class="g"></i></span></div>
-        <div class="pe-row"><label>Step</label><span class="seg">${chip(false, '', '', '1 min')}${chip(true, '', '', '5 min')}${chip(false, '', '', '10 min')}</span></div>
-        <div class="pe-row"><label>Start</label><button class="pm" data-a="pstart" data-v="-5">−</button><b class="val">${hm(p.start)}</b><button class="pm" data-a="pstart" data-v="5">+</button></div>
+        <div class="pe-row"><label>Step</label><span class="seg">${[1, 5, 10].map(m => chip((p.step || 5) === m, 'pstep', m, m + ' min')).join('')}</span></div>
+        <div class="pe-row"><label>Start</label><button class="pm" data-a="pstart" data-v="${-(p.step || 5)}">−</button><b class="val">${hm(p.start)}</b><button class="pm" data-a="pstart" data-v="${p.step || 5}">+</button></div>
         <div class="pe-row"><label>Length</label><button class="pm" data-a="plen" data-v="${p.len - 5}">−</button><b class="val">${dur(p.len * 60)}</b><button class="pm" data-a="plen" data-v="${p.len + 5}">+</button>${[25, 45, 60].map(m => chip(p.len === m, 'plen', m, m === 60 ? '1h' : m + 'm')).join('')}</div>
-        <div class="pe-row"><label>Repeat</label>${chip(true, '', '', 'Today')}${chip(false, '', '', 'Weekdays')}${chip(false, '', '', 'Every day')}</div>
+        <div class="pe-row"><label>Repeat</label>${['Today', 'Weekdays', 'Every day'].map(r => chip((p.rep || 'Today') === r, 'prep', r, r)).join('')}</div>
         <div class="pe-bh"><b>${segs.length} time block${segs.length > 1 ? 's' : ''}</b>${p.split ? '<button class="pc" data-a="psplit" data-v="1">Don\'t split</button>' : ''}</div>
-        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${h(sg.name)}</span><button class="pm">−</button><b>${sg.len}m</b><button class="pm">+</button></div>`; at += sg.len; return r; }).join('')
+        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${h(sg.name)}</span><button class="pm" data-a="pblk" data-v="-5" data-i="${segs.indexOf(sg)}">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="5" data-i="${segs.indexOf(sg)}">+</button></div>`; at += sg.len; return r; }).join('')
           : `<div class="pe-row"><label style="width:auto;margin-right:8px">Split evenly</label>${[2, 3, 4].map(n => `<button class="pc sq" data-a="psplit" data-v="${n}">${n}</button>`).join('')}</div>`}
-        <div class="pe-f"><span class="del">Delete</span><button class="pc">Skip today</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
+        <div class="pe-f"><span class="del act" data-a="pclose">Delete</span><button class="pc" data-a="pclose">Skip today</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
       card: () => { const c = S.card; return `<div class="card"><div class="warm"><div class="k">${c.icon || IC.cal.replace('<svg', '<svg style="width:12px;height:12px"')} ${c.k}</div><h4>${h(c.title)}</h4><p style="color:#F3EEE7">${c.when}</p>
         ${c.rows ? `<div class="sm">${c.rows.map(r => `<span>${r[0]}</span><span>${h(r[1])}</span><span>${r[2]}</span>`).join('')}</div>` : ''}<p style="margin-top:4px">${c.note}</p>
         <div class="btns">${c.btns.map((b, j) => `<button class="${j ? '' : 'pri'}" data-a="${b[1]}">${b[0]}</button>`).join('')}</div></div>
-        ${c.under === false ? '' : `<div class="q" style="padding-top:8px"><span class="dot"></span><span class="ph">What are you working on?</span><span class="ib">${IC.mic}</span></div>`}</div>`; },
+        ${c.under === false ? '' : `<div class="q" data-a="new" style="padding-top:8px;cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="mic">${IC.mic}</button></div>`}</div>`; },
     };
     const hm = m => { const H = Math.floor(m / 60), M = m % 60; return `${(H + 11) % 12 + 1}:${pad(M)} ${H < 12 ? 'AM' : 'PM'}`; };
     const clock = () => { const d = new Date(); return `${(d.getHours() + 11) % 12 + 1}:${pad(d.getMinutes())} ${d.getHours() < 12 ? 'AM' : 'PM'}`; };
@@ -2517,6 +2590,8 @@
     }
     const schedLabel = t => /weekday/i.test(t) ? 'Weekdays · 9:00–10:30 AM' : 'Today';
     let waveT = 0;
+    // Hide ⌥T: the widget goes; the menu bar icon or ⌥T brings it back.
+    function hideW(v) { WG.classList.toggle('w-hidden', v); const tip = SCR.querySelector('.td-tip'); if (tip) { tip.classList.toggle('on', v); clearTimeout(tip._t); if (v) tip._t = setTimeout(() => tip.classList.remove('on'), 3800); } }
     // One thing at a time: while the launcher is open, the widget steps aside.
     let lTok = 0;
     function lOpen(mic = false) { lTok++; L.text = ''; L.mic = mic; lRender(); LA.classList.add('on'); WG.classList.add('dim', 'away');
@@ -2569,7 +2644,23 @@
       else if (a === 'collapse') render(prim() ? 'pill' : 'idle');
       else if (a === 'pause') { t.run = !t.run; render(); }
       else if (a === 'close') { S.timers = S.timers.filter(x => x !== t); if (!S.timers.length) { S.ses = S.pomo = null; } render(S.timers.length ? S.view === 'pill' ? 'pill' : 'open' : 'idle'); }
-      else if (a === 'minus' || a === 'plus') { const p = prim(); if (p) { p.left = Math.max(60, p.left + (a === 'plus' ? 300 : -300)); p.total = Math.max(p.total, p.left); render(); } }
+      else if (a === 'minus' || a === 'plus') { const p = prim(), st = (S.step || 5) * 60; if (p) { p.left = Math.max(60, p.left + (a === 'plus' ? st : -st)); p.total = Math.max(p.total, p.left); render(); } }
+      else if (a === 'step') { S.step = { 1: 5, 5: 10, 10: 1 }[S.step || 5]; render(); }
+      else if (a === 'fold') render('fold');
+      else if (a === 'unfold') render('idle');
+      else if (a === 'mic') voice();
+      else if (a === 'help') { S.card = { k: 'HELP', icon: IC.help.replace('<svg', '<svg style="width:12px;height:12px"'), title: 'Say what you\'re doing', when: 'Type it with a time: “Reply to emails 25m”.',
+          note: 'Or try “Inbox 10m, plan the day 10m” for a session, “pomodoro”, or “Deep work 9-10:30 weekdays”. Press ⌥ Space to open it from anywhere.', btns: [['Got it', 'cardok']], under: false }; render('card'); }
+      else if (a === 'snd') { const ts = window.temroSound; if (ts) { if (!ts.playing) ts.start(SNDS.includes(ts.current) ? ts.current : 'rain'); else { const i = SNDS.indexOf(ts.current); if (i < 0 || i === SNDS.length - 1) ts.stop(); else ts.start(SNDS[i + 1]); } } setTimeout(render, 30); }
+      else if (a === 'hide') hideW(true);
+      else if (a === 'ssave') { S.ses.saved = true; render(); }
+      else if (a === 'sedit') { const ss = S.ses, len = ss.blocks.reduce((n, x) => n + Math.round(x.secs / 60), 0); S.plan = { title: ss.name, start: 660, len, split: true, blocks: ss.blocks.map(x => ({ name: x.name, len: Math.round(x.secs / 60) })) }; render('plan'); }
+      else if (a === 'handpause') { nextBlock(); prim().run = false; render(); }
+      else if (a === 'pclose') render(prim() ? (S.ses ? 'session' : S.pomo ? 'pomo' : 'pill') : 'idle');
+      else if (a === 'psaved') { S.plan.saved = true; render(); }
+      else if (a === 'pstep') { S.plan.step = +b.dataset.v; render(); }
+      else if (a === 'prep') { S.plan.rep = b.dataset.v; render(); }
+      else if (a === 'pblk') { const bl = S.plan.blocks[+b.dataset.i]; bl.len = Math.max(5, bl.len + +b.dataset.v); S.plan.len = S.plan.blocks.reduce((n, x) => n + x.len, 0); render(); }
       else if (a === 'dial') { S.dial = { min: Math.round((prim() ? prim().left : 1500) / 60), back: S.view }; render('dial'); }
       else if (a === 'dialnew') { S.dial = { min: 25, back: 'idle', isNew: true }; render('dial'); }
       else if (a === 'dn') { S.dial.min = Math.max(1, Math.min(180, S.dial.min + +b.dataset.d)); render(); }
@@ -2707,6 +2798,31 @@
       // click anywhere else on the screen to close the launcher, or press Esc
       SCR.addEventListener('pointerdown', e => { if (LA.classList.contains('on') && !LA.contains(e.target)) { lClose(); KB.blur(); } });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && LA.classList.contains('on')) { lClose(); KB.blur(); } });
+      // the menu bar icon and ⌥T show or hide the widget, like on a Mac
+      SCR.querySelector('.ww-mb')?.addEventListener('click', () => hideW(!WG.classList.contains('w-hidden')));
+      document.addEventListener('keydown', e => { if (onScreen && e.altKey && e.code === 'KeyT') { e.preventDefault(); hideW(!WG.classList.contains('w-hidden')); } });
+      // the dial turns with the scroll wheel and the arrow keys too
+      SCR.addEventListener('wheel', e => { if (S.view !== 'dial' || !e.target.closest('[data-id="w2-dial"]')) return; e.preventDefault();
+        S.dial.min = Math.max(1, Math.min(180, S.dial.min + (e.deltaY < 0 ? 1 : -1))); render(); }, { passive: false });
+      document.addEventListener('keydown', e => { if (!onScreen || S.view !== 'dial') return; const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!d) return;
+        e.preventDefault(); S.dial.min = Math.max(1, Math.min(180, S.dial.min + d)); render(); });
+      // the sound label follows the page's player, wherever it was changed
+      addEventListener('temro-sound', () => { if (WG.querySelector('[data-a="snd"]')) render(); });
+      // the windows on the desk move, come to the front, close and open from the dock
+      SCR.querySelectorAll('.td-win').forEach(w => {
+        w.addEventListener('pointerdown', () => { SCR.querySelectorAll('.td-win').forEach(o => o.style.zIndex = o === w ? 2 : 1); });
+        const tb = w.querySelector('.td-tb');
+        tb.addEventListener('pointerdown', e => { if (e.target.closest('.td-dots i')) return;
+          const k = parseFloat(SCR.dataset.k) || 1, x0 = e.clientX, y0 = e.clientY, l0 = w.offsetLeft, t0 = w.offsetTop;
+          const mv = ev => { w.style.left = Math.max(-w.offsetWidth + 60, Math.min(760 - 60, l0 + (ev.clientX - x0) / k)) + 'px'; w.style.top = Math.max(26, Math.min(475 - 40, t0 + (ev.clientY - y0) / k)) + 'px'; };
+          const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+          addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+        const [cl, mn, mx] = w.querySelectorAll('.td-dots i');
+        cl.addEventListener('click', () => w.classList.add('shut')); mn.addEventListener('click', () => w.classList.add('shut'));
+        mx.addEventListener('click', () => w.classList.toggle('max'));
+      });
+      SCR.querySelectorAll('.td-dock [data-win]').forEach(d => d.addEventListener('click', () => { const w = SCR.querySelector('.' + d.dataset.win); w.classList.remove('shut'); w.dispatchEvent(new PointerEvent('pointerdown')); }));
+      SCR.querySelectorAll('.td-notes li').forEach(li => li.addEventListener('click', () => li.classList.toggle('done')));
       // drag the widget anywhere on the screen, like on a Mac
       WG.addEventListener('pointerdown', e => {
         if (e.target.closest('button, [data-a], input, .dial')) return;
