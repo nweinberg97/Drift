@@ -599,7 +599,7 @@ struct BreakSettingsSection: View {
                     withAnimation(Theme.quick) { open = open == kind ? nil : kind }
                 } label: {
                     HStack(spacing: 4) {
-                        Text("\(on) of \(list.count)").monospacedDigit()
+                        Text("\(on) of \(list.count) · Edit or add").monospacedDigit()
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
                             .rotationEffect(.degrees(open == kind ? 90 : 0))

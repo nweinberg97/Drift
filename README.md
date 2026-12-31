@@ -36,14 +36,12 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 
 ## What's new
 
-- **Embers.** The website and the App Store screenshots now share one look: near-black with a warm hearth glow and rising embers. The breaks on the site use the same ember colours.
-- **The widget starts top-right** and, with nothing running, opens like a small launcher (lengths, dial, Pomodoro, Session, Routine, Help).
-- **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) from the Session complete card.
-- **Adjust a running timer** with − / + and a step you choose; sessions move the rest of the plan with it.
-- **Guided breaks:** the banana peels from the top and faster; electrolytes count as a Hydrate break.
-- **Hush** (focus sound) is softer and darker.
-- **Help** has a page in the welcome guide; bug reports go to team@forthventures.ca, and you always press Send yourself.
-- **License:** all rights reserved (see below).
+- **The widget starts top-right.** With nothing running, it opens like a small launcher: quick lengths, a dial, Pomodoro, Session, Routine and Help.
+- **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) right from the Session complete card.
+- **Adjust a running timer** with − / + and a step you choose. In a session, the rest of the plan moves with it.
+- **Guided breaks:** pick the kinds of break inside a running Pomodoro, "Pick one for me" mixes it up, and you can add your own breaks of any kind.
+- **Help** is on the widget, running timer or not, and has its own page in the welcome guide.
+- **Hush**, the focus sound, is softer and darker.
 
 ## Mac App Store build
 
@@ -73,7 +71,7 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 | Guided breaks | Add a break between blocks (in a session, the editor's **+ Add a break**, or a Pomodoro break) and Temro gives you something good to do, with a small moving picture timed to the clock: **Move** (stretches), **Workout** (wall push-ups, chair squats), **Walk**, **Hydrate** (water, tea, electrolytes), **Snack** and **Breathe** (box breathing and others). Tap **Swap** for another. Menu bar → **Breaks…** shows them all. |
 | Adjust a running timer | Expand the widget: **− [5 min ⌄] +** nudges the time (the step is yours to pick), and **Adjust time…** opens the dial. In a session it adjusts the next block, and the rest of the plan moves with it. |
 | Saved sessions | When a session ends, **Save session** keeps it (and if you changed it while it ran, **Save changes**). Menu bar → **Saved Sessions** → each one has **Start Now**, **Edit…** and **Delete** (with Undo in the widget). Saved sessions also show under the empty launcher. |
-| Help | Menu bar → **Help…** (or **Help** on the widget). Ask in your own words, like "how do I hide the widget"; the answer lists every way to do it, and **Show me on screen** walks you through it. Works offline. **Report a bug** opens an email to team@forthventures.ca with a few details filled in; nothing is sent until you press Send. |
+| Help | Menu bar → **Help…** (or **Help** on the widget). Ask in your own words, like "how do I hide the widget"; the answer lists every way to do it, and **Show me on screen** walks you through it. Works offline. **Report a bug** opens an email with a few details filled in; nothing is sent until you press Send. |
 | Plan it | When it happens is highlighted in blue. A card at the top of the widget confirms it: **PLANNED** (once, later today) or **ROUTINE ADDED** (repeating), with what, when, each block's time and "Today at 2:30 PM, Temro checks in and starts it for you", and **Got it** / **Edit** / **Undo** (after editing: **UPDATED**, with **Got it** / **Edit** / **Delete**). It joins **Today** in the expanded widget and the menu bar. The widget's **+ Plan** (beside Today) and **Plan** (footer, while nothing is planned), and menu bar → More Ways to Start → **Plan Later Today…** / **New Routine…** open the editor. |
 | When it's time | A soft chime, a banner and a card in the widget: **Start**, **In 5 min** or **Skip today**. Ignore it and it starts by itself after a minute. Its timer ends when it was planned to end, so starting late keeps the time box. |
 | Change a planned item | Click it in **Today** (or the menu bar). The editor (**PLAN LATER TODAY** / **NEW ROUTINE** / **EDIT**) has a 4-hour timeline that snaps to 5 minutes (hold **⌥** while dragging for single minutes); click the start or end time to type an exact one (`2:50`, `250`, `2:50pm`); nudge **−5 −1 +1 +5**; pick a length; **Repeat**: Today (or Tomorrow) / Weekdays / Every day plus day toggles. Save is **Plan it**, **Add routine** or **Save**. For a routine, choose **Just today** or every day it repeats. |

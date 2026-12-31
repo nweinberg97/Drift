@@ -797,6 +797,9 @@ private struct ExpandedSection: View {
 
                 if let cycle = t.pomodoro {
                     PomodoroStrip(cycle: cycle, scale: scale)
+                    if settings.guidedBreaks {
+                        PomodoroBreakKinds(settings: settings, scale: scale) { store.rechooseNextBreak(t.id) }
+                    }
                 }
                 if t.isSession, let steps = t.steps {
                     SessionList(timer: t, steps: steps, store: store, settings: settings, ui: ui, scale: scale,
@@ -876,6 +879,14 @@ private struct ExpandedSection: View {
                     .accessibilityLabel("Plan")
                     .guideAnchor("widget.plan")
                 }
+                // Help is always one click away, running timer or not.
+                Button { actions.openHelp() } label: {
+                    Image(systemName: "questionmark.circle")
+                }
+                .buttonStyle(IconButtonStyle(size: 26, tint: Theme.secondaryText))
+                .help("Help: ask how to do anything, in your own words")
+                .accessibilityLabel("Help")
+                .guideAnchor("widget.help")
                 Spacer(minLength: 4)
                 if settings.featureSounds {
                     FocusSoundChip(settings: settings)
@@ -2936,5 +2947,43 @@ private struct DialTypeField: View {
             }
             .onChange(of: focused) { f in if !f { ui.dialTyping = false } }
             .accessibilityLabel("Type a time")
+    }
+}
+
+/// Inside a running Pomodoro: which kinds of break it takes turns between.
+/// Changing them re-chooses the break coming up; one already under way stays.
+struct PomodoroBreakKinds: View {
+    @ObservedObject var settings: AppSettings
+    let scale: CGFloat
+    let changed: () -> Void
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Breaks")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.tertiaryText)
+                .padding(.trailing, 2)
+            ForEach(BreakKind.allCases) { kind in
+                let on = settings.breakShortKinds.contains(kind)
+                Button {
+                    settings.toggleShortKind(kind)
+                    changed()
+                } label: {
+                    Image(systemName: kind.symbol)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(on ? Color.white : Theme.secondaryText)
+                        .frame(width: 24, height: 20)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(on ? kind.color : Theme.control))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(on ? "\(kind.title) breaks are on. Click to turn off." : "Add \(kind.title.lowercased()) breaks")
+                .accessibilityLabel("\(kind.title) breaks")
+                .accessibilityValue(on ? "On" : "Off")
+            }
+        }
+        .padding(.horizontal, 13 * scale)
+        .padding(.bottom, 4)
+        .guideAnchor("widget.pomodoroBreaks")
     }
 }

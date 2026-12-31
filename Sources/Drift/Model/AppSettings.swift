@@ -234,13 +234,13 @@ final class AppSettings: ObservableObject {
         // four kinds by default; switch those to Move once, keep real choices.
         let oldDefault: [BreakKind] = [.move, .workout, .hydrate, .breathe]
         if kinds.isEmpty || (kinds == oldDefault && !defaults.bool(forKey: "breakKindsChosen")) {
-            breakShortKinds = [.move]
+            breakShortKinds = [.move, .hydrate, .breathe]
         } else {
             breakShortKinds = kinds
         }
         defaults.set(true, forKey: "breakKindsChosen")
         breakLongKind = BreakKind(rawValue: defaults.string(forKey: "breakLongKind") ?? "") ?? .walk
-        breakMix = defaults.object(forKey: "breakMix") as? Bool ?? false
+        breakMix = defaults.object(forKey: "breakMix") as? Bool ?? true
 
         var loaded = ShortcutAction.defaults
         if let data = defaults.data(forKey: "shortcuts"),
