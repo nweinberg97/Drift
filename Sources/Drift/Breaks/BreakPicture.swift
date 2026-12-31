@@ -232,45 +232,44 @@ private struct BreakDraw {
         ctx.stroke(p, with: .color(color.opacity(opacity)), style: StrokeStyle(lineWidth: w, lineCap: .round))
     }
 
-    /// The breath, in embers: one glowing core. Breathing in, it opens into a
-    /// full sphere of small embers that slowly turns, each ember at its own
-    /// pace, and its glow grows with it; breathing out, they drift back into
-    /// the core. Seeded places in the ball, so no rings and no pattern.
-    private static let ball: [(x: Double, y: Double, z: Double, lag: Double, size: Double, ph: Double)] = (0..<200).map { i in
+    /// The breath, in embers. One warm core. Breathing in, the core swells
+    /// and a sphere of embers flows out of it together, slowly turning, its
+    /// glow widening; breathing out, everything settles back into a small
+    /// core. The embers move as one, each only a touch ahead or behind.
+    private static let ball: [(x: Double, y: Double, z: Double, lag: Double, size: Double, ph: Double)] = (0..<320).map { i in
         let u = Ember.seed(i * 7 + 1), z = Ember.seed(i * 13 + 5) * 2 - 1, phi = Ember.seed(i * 29 + 11) * 2 * Double.pi
-        let rr = cbrt(0.04 + 0.96 * u), q = sqrt(max(0, 1 - z * z))
-        return (rr * q * cos(phi), rr * q * sin(phi), rr * z, 0.7 + 0.5 * Ember.seed(i * 31 + 7),
-                0.5 + 0.85 * pow(Ember.seed(i * 41 + 3), 1.8), Ember.seed(i * 53 + 17) * 2 * Double.pi)
+        let rr = cbrt(0.02 + 0.98 * u), q = sqrt(max(0, 1 - z * z))
+        return (rr * q * cos(phi), rr * q * sin(phi), rr * z, 0.88 + 0.24 * Ember.seed(i * 31 + 7),
+                0.4 + 0.7 * pow(Ember.seed(i * 41 + 3), 2), Ember.seed(i * 53 + 17) * 2 * Double.pi)
     }
 
     private func emberBall(_ ctx: Pen, _ c: CGPoint, _ s: Double) {
-        let radius = 38.0, pulse = 0.93 + 0.07 * sin(t * 1.1), th = t * 0.18
-        let glow = 14 + 34 * s
-        for i in 0..<16 {   // the ball's glow grows with it, in fine steps so it has no rings
-            let k = 1 - Double(i) * 0.058
-            dot(ctx, c, CGFloat(glow * k), Color(red: 1, green: 0.55, blue: 0.25).opacity(0.008 + 0.012 * s))
+        let radius = 37.0, pulse = 0.96 + 0.04 * sin(t * 1.1), th = t * 0.14
+        let core = (4.5 + 7.5 * s) * pulse
+        let glow = 16 + 32 * s
+        for i in 0..<16 {   // the sphere's glow widens with it, in fine steps so it has no rings
+            dot(ctx, c, CGFloat(glow * (1 - Double(i) * 0.058)), Color(red: 1, green: 0.55, blue: 0.25).opacity(0.01 + 0.012 * s))
         }
         var pts: [(z: Double, at: CGPoint, r: Double, o: Double)] = []
         for b in Self.ball {
             let p = pow(s, b.lag)
-            if p < 0.004 { continue }
+            if p < 0.01 { continue }
             let x = b.x * cos(th) + b.z * sin(th), z = -b.x * sin(th) + b.z * cos(th), dep = (z + 1) / 2
-            let d = radius * p, wob = 1.1 * p
-            let at = CGPoint(x: c.x + CGFloat(x * d + sin(t * 0.5 + b.ph) * wob), y: c.y + CGFloat(b.y * d + cos(t * 0.42 + b.ph * 1.3) * wob))
-            let o = min(1, p * 2.4) * (0.35 + 0.65 * dep) * (0.75 + 0.25 * sin(t * 1.2 + b.ph * 2))
+            let d = core * 0.6 + (radius - core * 0.6) * p, wob = 0.7 * p
+            let at = CGPoint(x: c.x + CGFloat(x * d + sin(t * 0.4 + b.ph) * wob), y: c.y + CGFloat(b.y * d + cos(t * 0.33 + b.ph * 1.3) * wob))
+            let o = min(1, p * 1.8) * (0.3 + 0.7 * dep) * (0.8 + 0.2 * sin(t * 1.1 + b.ph * 2))
             pts.append((z, at, b.size * (0.75 + 0.45 * dep), o))
         }
         for q in pts.sorted(by: { $0.z < $1.z }) {
-            dot(ctx, q.at, CGFloat(q.r * 2.1), Color(red: 0.95, green: 0.45, blue: 0.18).opacity(0.14 * q.o))
-            dot(ctx, q.at, CGFloat(q.r * 1.05), Color(red: 1, green: 0.66, blue: 0.36).opacity(0.75 * q.o))
+            dot(ctx, q.at, CGFloat(q.r * 1.1), Color(red: 1, green: 0.62, blue: 0.32).opacity(0.6 * q.o))
             dot(ctx, q.at, CGFloat(q.r * 0.5), Color(red: 1, green: 0.95, blue: 0.86).opacity(q.o))
         }
-        for i in 0..<10 {   // the core's halo
-            dot(ctx, c, CGFloat(13 * pulse * (1 - Double(i) * 0.085)), Color(red: 1, green: 0.55, blue: 0.25).opacity(0.036 - 0.012 * s))
+        for i in 0..<12 {   // the core's halo, growing with the core
+            dot(ctx, c, CGFloat(core * 2.6 * (1 - Double(i) * 0.075)), Color(red: 1, green: 0.55, blue: 0.25).opacity(0.03 + 0.01 * s))
         }
-        dot(ctx, c, CGFloat(5.2 * pulse), Color(red: 0.96, green: 0.54, blue: 0.27))
-        dot(ctx, c, CGFloat(3.6 * pulse), Color(red: 1, green: 0.8, blue: 0.6))
-        dot(ctx, c, CGFloat(2 * pulse), Color(red: 1, green: 0.97, blue: 0.92))
+        dot(ctx, c, CGFloat(core), Color(red: 0.97, green: 0.58, blue: 0.31))
+        dot(ctx, c, CGFloat(core * 0.7), Color(red: 1, green: 0.85, blue: 0.65))
+        dot(ctx, c, CGFloat(core * 0.38), Color(red: 1, green: 0.98, blue: 0.94))
     }
 
     private func dot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ fill: Color) {

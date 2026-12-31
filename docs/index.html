@@ -396,7 +396,7 @@
   .w2 .pe-blk .hdl, .w2 .pe-blk .at { color: #8F877F; font-size: 11.5px; } .w2 .pe-blk .nm2 { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.07); } .w2 .pe-blk b { text-align: center; font-weight: 500; }
   .w2 .pe-f { display: flex; align-items: center; gap: 6px; padding: 12px 15px 13px; font-size: 12.5px; } .w2 .pe-f .del { color: #E5534B; margin-right: 4px; }
   /* Try it here: a whole little Mac */
-  .try-screen { position: relative; margin: 44px auto 0; width: min(1100px, 100%); aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
+  .try-screen { position: relative; margin: 44px auto 0; width: min(1100px, 100%); aspect-ratio: 880 / 620; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
     box-shadow: 0 50px 120px -40px rgba(0,0,0,.9), 0 0 0 10px rgba(255,255,255,.025); }
   .try-screen .w2-zoom { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .try-screen .w2-zoom .w2 { top: 40px; right: 18px; left: auto; transform: none; cursor: grab; }
@@ -422,12 +422,12 @@
   .td-tb { height: 26px; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,.05); background: rgba(255,255,255,.025); }
   .td-dots { display: flex; gap: 6px; } .td-dots i { width: 9px; height: 9px; border-radius: 50%; background: #E0645A; } .td-dots i + i { background: #E2B04E; } .td-dots i + i + i { background: #6CB35E; }
   .td-title { flex: 1; text-align: center; margin-right: 40px; font-size: 10.5px; font-weight: 600; color: #9C948B; }
-  .td-doc { left: 40px; top: 58px; width: 380px; height: 320px; }
+  .td-doc { left: 44px; top: 64px; width: 420px; height: 400px; }
   .td-page { padding: 22px 30px; font-size: 10.5px; line-height: 1.6; }
   .td-page h4 { margin: 0; font: 650 17px/1.2 var(--display); color: #F1EAE2; letter-spacing: -.01em; }
   .td-page .td-meta { margin: 3px 0 14px; color: #8A8279; font-size: 9.5px; }
   .td-page p { margin: 0 0 10px; } .td-page .td-fade { color: #8F877F; }
-  .td-notes { left: 452px; top: 282px; width: 196px; height: 130px; background: #27201b; }
+  .td-notes { left: 500px; top: 404px; width: 210px; height: 130px; background: #27201b; }
   .td-notes ul { list-style: none; margin: 0; padding: 12px 16px; display: grid; gap: 7px; font-size: 11px; }
   .td-notes li { display: flex; align-items: center; gap: 8px; } .td-notes li::before { content: ""; width: 9px; height: 9px; border-radius: 3px; border: 1.3px solid #8A8279; flex: none; }
   .td-notes li.done { color: #7C746C; text-decoration: line-through; } .td-notes li.done::before { background: #F2A36E; border-color: #F2A36E; }
@@ -436,7 +436,7 @@
   .td-dock button { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #CFC7BD; background: linear-gradient(160deg, #4a4038, #2c2622); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
   .td-dock button svg { width: 16px; height: 16px; } .td-dock button:hover { filter: brightness(1.15); }
   .td-win { transition: opacity .25s, transform .25s cubic-bezier(.2,.8,.2,1); } .td-win.shut { opacity: 0; transform: scale(.9) translateY(30px); pointer-events: none; }
-  .td-win.max { left: 8px !important; top: 34px !important; width: 744px; height: 385px; }
+  .td-win.max { left: 8px !important; top: 34px !important; width: 864px; height: 520px; }
   .td-tb { cursor: grab; user-select: none; -webkit-user-select: none; } .td-dots i { cursor: pointer; }
   .td-page { outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
   .td-notes li { cursor: pointer; }
@@ -1270,7 +1270,8 @@
   main > section#pricing { padding-top: 8px !important; }
   #pricing { padding-top: 120px; position: relative; z-index: 1; }
   #pricing .price-card { text-align: left; animation: pcbob 5.2s cubic-bezier(.37,0,.63,1) infinite; will-change: transform; }
-  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 30px 60px -40px rgba(242,163,110,.25); } 50% { transform: translateY(-6px); box-shadow: 0 42px 80px -40px rgba(242,163,110,.4); } }
+  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: 0 0 0 1px rgba(242,140,80,.08), 0 0 60px -18px rgba(240,110,45,.4), 0 30px 60px -40px rgba(242,163,110,.25); }
+    50% { transform: translateY(-6px); box-shadow: 0 0 0 1px rgba(242,140,80,.1), 0 0 80px -16px rgba(240,110,45,.55), 0 42px 80px -40px rgba(242,163,110,.4); } }
   @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
   /* Closing */
   .closing { text-align: center; padding: 8px 0 104px; display: flex; flex-direction: column; align-items: center; }
@@ -1304,28 +1305,24 @@
   .closing .cl-icon { width: 112px; height: 112px; }
   .cl-env { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); }
   .cl-origin { text-wrap: balance; margin: 12px auto 0; max-width: 36em; color: var(--muted); font-size: 16px; line-height: 1.65; }
-  /* The launch offer: one centred column, on an 8-point rhythm. Headline, the price, the one
-     condition, then the waitlist. The field's corners sit concentric with the button's. */
-  #pricing .price-card { display: block; max-width: 540px; padding: 48px 44px 44px; border-radius: 28px; text-align: center; animation: none;
-    background: radial-gradient(120% 80% at 50% 135%, rgba(240,110,45,.26), rgba(200,70,25,.06) 55%, transparent 78%), linear-gradient(180deg, #15110e, #0e0b09);
-    border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(242,140,80,.06), 0 0 90px -30px rgba(240,110,45,.45), 0 40px 80px -40px rgba(0,0,0,.9); }
-  #pricing .pc-h { margin: 0; font: 650 34px/1.1 var(--display) !important; letter-spacing: -.025em; color: var(--cream); }
-  .pc-offer { margin: 28px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .pc-offer b { font: 650 56px/1 var(--display); letter-spacing: -.035em; color: var(--cream); font-variant-numeric: tabular-nums; }
-  .pc-offer span { font-size: 16px; color: var(--cream); opacity: .78; }
-  #pricing .pc-fine { margin: 6px auto 0; max-width: 30em; font-size: 14.5px; line-height: 1.5; color: var(--faint); }
-  #pricing .pc-wl { margin: 32px 0 0; height: 60px; padding: 6px; border-radius: 18px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); text-align: left; }
-  #pricing .pc-wl input { padding: 0 16px; font-size: 16px; }
-  #pricing .pc-wl .wl-btn { height: 46px; padding: 0 22px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
-  #pricing .wl-msg { min-height: 0; margin: 14px 0 0; text-align: center; } #pricing .wl-msg:empty { display: none; }
-  @media (max-width: 600px) {
-    #pricing .price-card { padding: 40px 22px 24px; border-radius: 24px; }
-    #pricing .pc-h { font-size: 28px !important; }
-    .pc-offer b { font-size: 48px; }
-    #pricing .pc-wl { height: auto; flex-direction: column; gap: 6px; }
-    #pricing .pc-wl input { height: 46px; }
+  /* The launch offer: one slim strip that glows and drifts. What it is on the left, the waitlist
+     on the right, both on one centre line; the price is the only ember-coloured words. */
+  #pricing .price-card { max-width: 860px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: center; padding: 18px 18px 18px 28px; border-radius: 20px; text-align: left; }
+  #pricing .pc-h { margin: 0; max-width: none; text-wrap: balance; font: 600 20px/1.25 var(--display) !important; letter-spacing: -.015em; color: var(--cream); }
+  #pricing .pc-line { margin: 5px 0 0; max-width: none; text-wrap: balance; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  #pricing .pc-line b { color: var(--ember); font-weight: 600; }
+  #pricing .pc-wl { margin: 0; height: 52px; padding: 5px; border-radius: 14px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); }
+  #pricing .pc-wl input { padding: 0 12px; font-size: 15px; }
+  #pricing .pc-wl .wl-btn { height: 40px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  #pricing .wl-msg { grid-column: 1 / -1; min-height: 0; margin: -10px 0 0; text-align: right; font-size: 13.5px; } #pricing .wl-msg:empty { display: none; }
+  @media (max-width: 760px) {
+    #pricing .price-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 18px 18px; text-align: center; }
+    #pricing .pc-wl { height: auto; flex-direction: column; gap: 5px; }
+    #pricing .pc-wl input { height: 44px; text-align: center; }
     #pricing .pc-wl .wl-btn { width: 100%; }
+    #pricing .wl-msg { text-align: center; margin: 0; }
   }
+
   .wl-end { text-align: center; padding: 120px 0 140px !important; } .wl-end .wl { width: min(480px, 100%); margin: 30px auto 0; } .wl-end .sub { margin-left: auto; margin-right: auto; }
   .cl-wl { width: min(520px, 100%); margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line); }
   .cl-wl h3 { margin: 0; font: 700 32px/1.15 var(--display); letter-spacing: -.02em; color: var(--cream); }
@@ -2000,9 +1997,10 @@
   </section>
   <section id="pricing"><span id="waitlist"></span>
     <div class="price-card">
-      <h2 class="pc-h">Get in at launch.<br>Keep it for life.</h2>
-      <p class="pc-offer"><b>$4.99</b><span>once, for life</span></p>
-      <p class="pc-fine">Only for the first 30 days on the Mac App Store.</p>
+      <div class="pc-copy">
+        <h2 class="pc-h">Get in at launch. Keep it for life.</h2>
+        <p class="pc-line"><b>$4.99 once, for life.</b> Only for the first 30 days on the Mac App Store.</p>
+      </div>
       <form class="wl pc-wl" id="wl-form" novalidate>
         <input type="email" id="wl-email" placeholder="Your email" autocomplete="email" aria-label="Your email" required>
         <button type="submit" class="wl-btn">Join the waitlist</button>
@@ -2529,6 +2527,7 @@
       if (v) S.view = v;
       WG.innerHTML = VIEWS[S.view](); WG.style.width = S.view === 'plan' ? '400px' : '';
       // keep it centred in its little stage, whatever its height
+      if (SCR.closest('.try-screen')) { const room = SCR.offsetHeight - 10; if (WG.offsetTop + WG.offsetHeight > room) WG.style.top = Math.max(30, room - WG.offsetHeight) + 'px'; }
       if (!SCR.closest('.try-screen')) { const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px'; }
       const p = prim(); MBT.textContent = p && S.view !== 'idle' && S.view !== 'card' ? fmt(p.left) : '';
     }
@@ -2814,7 +2813,7 @@
         const tb = w.querySelector('.td-tb');
         tb.addEventListener('pointerdown', e => { if (e.target.closest('.td-dots i')) return;
           const k = parseFloat(SCR.dataset.k) || 1, x0 = e.clientX, y0 = e.clientY, l0 = w.offsetLeft, t0 = w.offsetTop;
-          const mv = ev => { w.style.left = Math.max(-w.offsetWidth + 60, Math.min(760 - 60, l0 + (ev.clientX - x0) / k)) + 'px'; w.style.top = Math.max(26, Math.min(475 - 40, t0 + (ev.clientY - y0) / k)) + 'px'; };
+          const mv = ev => { w.style.left = Math.max(-w.offsetWidth + 60, Math.min(SCR.offsetWidth - 60, l0 + (ev.clientX - x0) / k)) + 'px'; w.style.top = Math.max(26, Math.min(SCR.offsetHeight - 40, t0 + (ev.clientY - y0) / k)) + 'px'; };
           const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
           addEventListener('pointermove', mv); addEventListener('pointerup', up); });
         const [cl, mn, mx] = w.querySelectorAll('.td-dots i');
@@ -2829,7 +2828,7 @@
         const k = parseFloat(SCR.dataset.k) || 1, r0 = WG.getBoundingClientRect(), s0 = SCR.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
         const l0 = (r0.left - s0.left) / k, t0 = (r0.top - s0.top) / k; let moved = false;
         const mv = ev => { const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k; if (!moved && Math.hypot(dx, dy) < 3) return; moved = true;
-          WG.style.right = 'auto'; WG.style.left = Math.max(4, Math.min(760 - WG.offsetWidth - 4, l0 + dx)) + 'px'; WG.style.top = Math.max(30, Math.min(475 - 40, t0 + dy)) + 'px'; };
+          WG.style.right = 'auto'; WG.style.left = Math.max(4, Math.min(SCR.offsetWidth - WG.offsetWidth - 4, l0 + dx)) + 'px'; WG.style.top = Math.max(30, Math.min(SCR.offsetHeight - 40, t0 + dy)) + 'px'; };
         const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
         addEventListener('pointermove', mv); addEventListener('pointerup', up);
       });
@@ -2861,7 +2860,7 @@
       [0, 'Start with one thing.', 'Pick a length and begin. A small timer settles into the corner of your screen and stays quiet.'],
       [3, 'Say what you\'re doing.', 'Press ⌥ Space anywhere and type it, or just say it: “Reply to emails, 25 minutes.”'],
       [5, 'Focus, then rest.', 'Twenty-five minutes of focus, then a short break with something good to do: a stretch, some water, a breath.'],
-      [6, 'Let the day flow.', 'Line up a few blocks. Each begins as the last one ends, with a moment to breathe in between.'],
+      [6, 'Let the day flow.', 'Line up a few blocks. When one ends, the next starts by itself after a short countdown, so you never have to.'],
       [7, 'Plan it once.', 'Place a work session on today\'s timeline and split it into blocks, or make it a routine for your week. It starts on time.'],
     ];
     // how much room each scene needs at its biggest moment, in widget pixels
@@ -3419,7 +3418,7 @@
 <script>
 /* Try it here: a whole Mac screen with the real widget on it. */
 { const desk = document.getElementById('try-desk'), box = document.getElementById('try-screen');
-  const fit = () => { const k = box.clientWidth / 760; desk.dataset.k = k; desk.style.transform = `scale(${k})`; desk.style.width = '760px'; desk.style.height = '475px'; };
+  const fit = () => { const k = box.clientWidth / 880; desk.dataset.k = k; desk.style.transform = `scale(${k})`; desk.style.width = '880px'; desk.style.height = '620px'; };
   fit(); addEventListener('resize', fit);
   const demo = window.__makeDemo(desk, -1);
   if (window.temroHearth) window.temroHearth(desk.querySelector('.td-embers'), { rise: .8, count: 34, glow: false });
