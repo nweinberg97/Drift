@@ -372,21 +372,55 @@
   .w2-yours.on { opacity: 1; }
   .w2-yours button { all: unset; cursor: pointer; color: #F2A36E; font-weight: 600; margin-left: 6px; }
   @media (prefers-reduced-motion: reduce) { .w2-ptr { transition: none; } .w2 .shake { animation: none; } }
-  /* small demos: just the product, one feature each */
-  .ww-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
-  .ww-card { margin: 0; } .ww-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .w2-mini { position: relative; height: 360px; overflow: hidden; border-radius: 20px; border: 1px solid var(--line); user-select: none; -webkit-user-select: none;
-    background: radial-gradient(80% 60% at 50% 125%, rgba(240,110,45,.2), rgba(200,70,25,.05) 55%, transparent 75%), #100d0b; }
-  .w2-mini .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
-  .w2-mini .w2.away { transform: translate(-50%, -6px) scale(.98); }
+  /* the planner, as the app draws it */
+  .w2 .pe-h { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 6px 15px; color: #F2A36E; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
+  .w2 .pe-name { margin: 0 15px !important; padding: 8px 11px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 14px; font-weight: 600; }
+  .w2 .pe-save { display: flex; justify-content: flex-end; gap: 5px; align-items: center; padding: 7px 15px 2px; color: #F2A36E; font-size: 12.5px; font-weight: 500; }
+  .w2 .pe-range { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 15px 6px; } .w2 .pe-range b { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .w2 .pe-range span { color: #8F877F; font-size: 12px; }
+  .w2 .pe-tl { position: relative; height: 54px; margin: 0 15px 8px !important; border-radius: 8px; background: rgba(255,255,255,.05); overflow: hidden; }
+  .w2 .pe-tl .tk { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.08); } .w2 .pe-tl .tk span { position: absolute; top: 3px; left: 4px; font-size: 9.5px; color: #8F877F; white-space: nowrap; }
+  .w2 .pe-other { position: absolute; top: 20px; height: 22px; border-radius: 5px; background: rgba(255,255,255,.12); }
+  .w2 .pe-sess { position: absolute; top: 18px; height: 26px; border-radius: 6px; background: #F2A36E; color: #1B1714; display: flex; align-items: center; font-size: 11px; font-weight: 600; overflow: hidden; cursor: grab; transition: left .25s ease, width .35s ease; }
+  .w2 .pe-sess span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; padding: 0 2px; }
+  .w2 .pe-sess .g { width: 6px; align-self: stretch; margin: 6px 3px; border-left: 1.5px solid rgba(255,255,255,.9); border-right: 1.5px solid rgba(255,255,255,.9); flex: none; }
+  .w2 .pe-sess .sep { width: 2px; align-self: stretch; background: rgba(255,255,255,.9); margin: 4px 0; flex: none; }
+  .w2 .pe-row { display: flex; align-items: center; gap: 5px; padding: 4px 15px; font-size: 12.5px; }
+  .w2 .pe-row label { width: 52px; color: #ABA39A; }
+  .w2 .pe-row .val { min-width: 74px; text-align: center; font-size: 13px; }
+  .w2 .seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.06); } .w2 .seg .pc { background: none; } .w2 .seg .pc.on { background: rgba(0,0,0,.35); color: #F3EEE7; }
+  .w2 .pc { all: unset; box-sizing: border-box; cursor: pointer; padding: 4px 9px; border-radius: 7px; background: rgba(255,255,255,.08); font-size: 12px; color: #D7D0C7; }
+  .w2 .pc.on { background: #F2A36E; color: #1B1714; font-weight: 600; } .w2 .pc.sq { width: 26px; text-align: center; padding: 4px 0; }
+  .w2 .pm { all: unset; cursor: pointer; width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,.08); text-align: center; line-height: 24px; font-size: 13px; }
+  .w2 .pe-bh { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px 4px; font-size: 13px; }
+  .w2 .pe-blk { display: grid; grid-template-columns: 12px 36px 1fr 24px 34px 24px; gap: 6px; align-items: center; padding: 3px 15px; font-size: 12.5px; }
+  .w2 .pe-blk .hdl, .w2 .pe-blk .at { color: #8F877F; font-size: 11.5px; } .w2 .pe-blk .nm2 { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.07); } .w2 .pe-blk b { text-align: center; font-weight: 500; }
+  .w2 .pe-f { display: flex; align-items: center; gap: 6px; padding: 12px 15px 13px; font-size: 12.5px; } .w2 .pe-f .del { color: #E5534B; margin-right: 4px; }
+  /* Watch it work: one feature at a time, side to side, over the embers */
+  .ww-band { position: relative; margin-top: 36px; isolation: isolate; }
+  .ww-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: -60px; bottom: -40px; height: calc(100% + 100px); pointer-events: none; }
+  .ww-rail { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px calc((100% - min(1000px, 100%)) / 2) 12px; outline: none; }
+  .ww-rail::-webkit-scrollbar { display: none; }
+  .ww-slide { flex: 0 0 min(1000px, 100%); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 36px; align-items: center; opacity: .35; transition: opacity .5s; }
+  .ww-slide.cur { opacity: 1; }
+  .ww-copy h3 { margin: 6px 0 10px; font: 650 clamp(26px, 3vw, 36px)/1.1 var(--display); letter-spacing: -.02em; }
+  .ww-copy p { margin: 0; color: var(--muted); font-size: 17px; max-width: 24em; }
+  .ww-copy .ww-k { color: var(--ember); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .w2-mini { position: relative; height: 600px; overflow: hidden; border-radius: 22px; border: 1px solid rgba(242,163,110,.14); user-select: none; -webkit-user-select: none;
+    background: radial-gradient(80% 55% at 50% 120%, rgba(240,110,45,.24), rgba(200,70,25,.06) 55%, transparent 75%), rgba(12,10,8,.55); backdrop-filter: blur(2px); }
+  .w2-zoom { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .w2-zoom .w2 { top: 30px; left: 50%; right: auto; transform: translateX(-50%); transition: top .45s cubic-bezier(.2,.8,.2,1), transform .35s, opacity .3s; }
+  .w2-zoom .w2.away { transform: translate(-50%, -6px) scale(.98); }
   .w2-mini.has-bar .w2 { top: 46px; }
-  .w2-mini .ww-bar { position: absolute; z-index: 3; }
-  .w2-mini .l2 { top: 34px; transform: translateX(-50%) scale(.7); } .w2-mini .l2.on { transform: translateX(-50%) scale(.72); }
-  .w2-mini .w2-keys { bottom: 18px; } .w2-mini .w2-ff { bottom: 12px; left: 12px; } .w2-mini .w2-yours { bottom: 12px; right: 12px; }
-  .ww-card figcaption { padding: 14px 4px 0; } .ww-card figcaption b { display: block; font-size: 17px; letter-spacing: -.01em; }
-  .ww-card figcaption span { display: block; color: var(--muted); font-size: 15px; margin-top: 2px; }
-  .ww-more { margin-top: 36px; color: var(--muted); text-align: center; } .ww-more a { color: var(--ember); }
-  @media (max-width: 860px) { .ww-grid { grid-template-columns: 1fr; } }
+  .w2-zoom .ww-bar { position: absolute; z-index: 3; }
+  .w2-zoom .l2 { top: 34px; transform: translateX(-50%) scale(.7); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.72); }
+  .w2-zoom .w2-keys { bottom: 18px; } .w2-zoom .w2-ff { bottom: 12px; left: 12px; } .w2-zoom .w2-yours { bottom: 12px; right: 12px; }
+  .ww-nav { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 22px; }
+  .ww-arrow { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; line-height: 1; color: var(--cream); background: rgba(var(--ink-w), .07); border: 1px solid var(--line); }
+  .ww-arrow:hover { background: rgba(var(--ink-w), .12); } .ww-arrow:focus-visible, .ww-dots button:focus-visible, .ww-rail:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  .ww-dots { display: flex; gap: 8px; } .ww-dots button { all: unset; cursor: pointer; width: 7px; height: 7px; border-radius: 4px; background: rgba(var(--ink-w), .22); transition: width .3s, background .3s; }
+  .ww-dots button.on { width: 22px; background: var(--ember); box-shadow: 0 0 10px rgba(255,140,60,.6); }
+  @media (max-width: 860px) { .ww-slide { grid-template-columns: 1fr; gap: 18px; } .w2-mini { height: 480px; } .ww-rail { gap: 16px; } .ww-slide { flex-basis: 88%; } }
+
   .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
   .ww-shot.mid { top: 14%; left: 50%; transform: translate(-50%, -6px); }
@@ -1103,7 +1137,9 @@
 
 
   /* Say it: the mic leads */
-  #try .try-stage { padding: 56px clamp(20px, 8vw, 150px) 40px; max-width: none; }
+  #try .try-stage { padding: 86px clamp(20px, 8vw, 150px) 48px; max-width: none; min-height: 600px; }
+  #try .try-stage .float.docked { position: absolute; top: 46px; right: 16px; z-index: 6; }
+  @media (max-width: 760px) { #try .try-stage { padding-top: 150px; } }
   #try .launcher { max-width: 760px; margin-left: auto; margin-right: auto; }
   #try .voice { margin: 0 0 30px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 10px; }
   #try .voice .v-hint { flex-basis: 100%; }
@@ -1491,7 +1527,7 @@
   <canvas class="hearth" id="hero-hearth" aria-hidden="true"></canvas>
   <div class="hero-in">
     <h1>Work in calm,<br>timed blocks.</h1>
-    <p class="lede">Give one thing your full attention. Temro keeps the time, and tells you when to rest.</p>
+    <p class="lede">Plan your day in calm blocks, start any of them with a word, and let Temro carry you through focus and rest.</p>
     <div class="actions">
       <a class="btn btn-ember" href="#waitlist">Join the waitlist</a>
       <a class="btn btn-ghost" href="#features">See how it works</a>
@@ -1516,16 +1552,20 @@
 
   <section id="features">
     <h2>Watch it work.</h2>
-    <p class="sub">Small, quiet, and in the corner of your screen. Each one plays on its own; click into any of them to try it.</p>
+    <p class="sub">Everything Temro does, one at a time. Each plays on its own; click into it to try it.</p>
 
-    <div class="ww-grid" id="ww-grid"></div>
-    <p class="ww-more">Want it on your own screen? <a href="#try">Try it here</a>, by typing or talking.</p>
+    <div class="ww-band">
+      <canvas class="ww-embers" id="ww-embers" aria-hidden="true"></canvas>
+      <div class="ww-rail" id="ww-grid" tabindex="0" aria-label="Features, one at a time"></div>
+      <div class="ww-nav"><button type="button" class="ww-arrow" id="ww-prev" aria-label="Previous feature">‹</button><span class="ww-dots" id="ww-dots"></span><button type="button" class="ww-arrow" id="ww-next" aria-label="Next feature">›</button></div>
+    </div>
   </section>
 
   <section id="try" class="try3">
     <h2>Try it here.</h2>
-    <p class="sub">Say it or type it the way you would on your Mac, or tap an example and watch it start. The timer appears in the corner of this page.</p>
-    <div class="try-stage">
+    <p class="sub">Say it or type it the way you would on your Mac, or tap an example. Everything happens on the screen below, just as it would on yours.</p>
+    <div class="try-stage" id="try-stage">
+      <div class="try-menubar"><b>Pages</b><span>File</span><span>Edit</span><span>View</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="26 40" transform="rotate(-90 8 8)"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg><span id="try-mbt"></span></span><span>9:41 AM</span></div>
       <div class="voice" id="voice">
         <button type="button" class="mic" id="mic" aria-pressed="false"><span class="mi"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg></span><span id="mic-l">Press and talk</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
         <p class="v-hint">Press to talk, and press again when you're done.</p>
@@ -2603,13 +2643,25 @@
         <div class="pd"><span class="dots">${[0, 1, 2, 3].map(j => `<i class="${j < p.round ? 'done' : j === p.round ? 'on' : ''}"></i>`).join('')}</span><span><b>${p.brk ? 'Break' : `Focus ${p.round + 1} of 4`}</b><small>${p.brk ? 'Focus next, 25m. Runs on its own.' : 'Break next, 5m. Runs on its own.'}</small></span></div>
         ${p.brk ? `<div class="warm" style="margin:8px 10px 2px"><div class="k">MOVE BREAK</div><h4>Reach for the sky</h4><p>Stand up, reach up slowly, hold, lower.</p></div>` : ''}
         ${stepper(`<span style="color:#ABA39A;margin-right:4px">${p.brk ? 'Skip to focus' : 'Skip to break'}</span>`)}${ft()}</div>`; },
-      plan: () => { const p = S.plan; const x = m => ((m - 540) / 240 * 100).toFixed(2) + '%';
-        return `<div class="card"><div class="pl-h">Plan a work session <span>Today</span></div>
-        <div class="tl" data-id="w2-tl">${[9, 10, 11, 12, 13].map(hh => `<span class="hr" style="left:${x(hh * 60)}"><span>${hh > 12 ? hh - 12 : hh}${hh < 12 ? 'am' : 'pm'}</span></span>`).join('')}
-          <span class="bl other" style="left:${x(570)};width:${(45 / 240 * 100).toFixed(2)}%"></span>
-          <span class="bl" data-id="w2-bl" style="left:${x(p.start)};width:${(p.len / 240 * 100).toFixed(2)}%">${p.split ? '<i></i><i></i><i></i>' : ''}</span>
-          <span class="now" style="left:${x(615)}"></span></div>
-        <div class="pl-f"><span><b>${h(p.name)}</b> · ${hm(p.start)}–${hm(p.start + p.len)}${p.split ? ' · 3 blocks' : ''}</span><span class="savebtn" data-a="plansave">Save</span></div></div>`; },
+      plan: () => { const p = S.plan, W0 = 645, W1 = 765, X = m => ((m - W0) / (W1 - W0) * 100).toFixed(2) + '%', Wd = m => (m / (W1 - W0) * 100).toFixed(2) + '%';
+        const segs = p.split ? p.blocks : [{ name: p.title, len: p.len }];
+        const chip = (on, a, v, t) => `<button class="pc ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${t}</button>`;
+        let at = p.start;
+        return `<div class="card pe"><div class="q"><span class="dot"></span><span class="ph">What are you working on?</span><span class="ib">${IC.up}</span></div><hr>
+        <div class="pe-h"><span>EDIT WORK SESSION</span><span class="ib">${IC.x}</span></div>
+        <div class="pe-name">${h(p.title)}</div><div class="pe-save">${IC.mark} Save session</div>
+        <div class="pe-range"><b>${hm(p.start)} – ${hm(p.start + p.len)}</b><span>${dur(p.len * 60)}</span></div>
+        <div class="pe-tl" data-id="w2-tl">${[660, 690, 720, 750].map(m => `<span class="tk" style="left:${X(m)}"><span>${hm(m).replace(':00', '').replace(' ', '')}</span></span>`).join('')}
+          <span class="pe-other" style="left:0;width:${Wd(23)}"></span>
+          <span class="pe-sess" data-id="w2-bl" data-a="pdrag" style="left:${X(p.start)};width:${Wd(p.len)}"><i class="g"></i>${segs.map(sg => `<span style="flex:${sg.len}">${h(sg.name)}</span>`).join('<i class="sep"></i>')}<i class="g"></i></span></div>
+        <div class="pe-row"><label>Step</label><span class="seg">${chip(false, '', '', '1 min')}${chip(true, '', '', '5 min')}${chip(false, '', '', '10 min')}</span></div>
+        <div class="pe-row"><label>Start</label><button class="pm" data-a="pstart" data-v="-5">−</button><b class="val">${hm(p.start)}</b><button class="pm" data-a="pstart" data-v="5">+</button></div>
+        <div class="pe-row"><label>Length</label><button class="pm" data-a="plen" data-v="${p.len - 5}">−</button><b class="val">${dur(p.len * 60)}</b><button class="pm" data-a="plen" data-v="${p.len + 5}">+</button>${[25, 45, 60].map(m => chip(p.len === m, 'plen', m, m === 60 ? '1h' : m + 'm')).join('')}</div>
+        <div class="pe-row"><label>Repeat</label>${chip(true, '', '', 'Today')}${chip(false, '', '', 'Weekdays')}${chip(false, '', '', 'Every day')}</div>
+        <div class="pe-bh"><b>${segs.length} time block${segs.length > 1 ? 's' : ''}</b>${p.split ? '<button class="pc" data-a="psplit" data-v="1">Don\'t split</button>' : ''}</div>
+        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${h(sg.name)}</span><button class="pm">−</button><b>${sg.len}m</b><button class="pm">+</button></div>`; at += sg.len; return r; }).join('')
+          : `<div class="pe-row"><label style="width:auto;margin-right:8px">Split evenly</label>${[2, 3, 4].map(n => `<button class="pc sq" data-a="psplit" data-v="${n}">${n}</button>`).join('')}</div>`}
+        <div class="pe-f"><span class="del">Delete</span><button class="pc">Skip today</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
       card: () => { const c = S.card; return `<div class="card"><div class="warm"><div class="k">${c.icon || IC.cal.replace('<svg', '<svg style="width:12px;height:12px"')} ${c.k}</div><h4>${h(c.title)}</h4><p style="color:#F3EEE7">${c.when}</p>
         ${c.rows ? `<div class="sm">${c.rows.map(r => `<span>${r[0]}</span><span>${h(r[1])}</span><span>${r[2]}</span>`).join('')}</div>` : ''}<p style="margin-top:4px">${c.note}</p>
         <div class="btns">${c.btns.map((b, j) => `<button class="${j ? '' : 'pri'}" data-a="${b[1]}">${b[0]}</button>`).join('')}</div></div>
@@ -2628,9 +2680,9 @@
     }
     function render(v) {
       if (v) S.view = v;
-      WG.innerHTML = VIEWS[S.view]();
+      WG.innerHTML = VIEWS[S.view](); WG.style.width = S.view === 'plan' ? '400px' : '';
       // keep it centred in its little stage, whatever its height
-      const top = SCR.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px';
+      const top = SCR.parentElement.classList.contains('has-bar') ? 44 : 22; WG.style.top = Math.max(top, (SCR.clientHeight - WG.offsetHeight) / 2 - 8) + 'px';
       const p = prim(); MBT.textContent = p && S.view !== 'idle' && S.view !== 'card' ? fmt(p.left) : '';
     }
     // ticking: only the numbers and the fuse change, so nothing under the pointer jumps
@@ -2740,7 +2792,10 @@
       else if (a === 'session') { lOpen(); L.text = 'Inbox 10m, plan the day 10m, review calendar 5m'; lRender(); }
       else if (a === 'routine') { lOpen(); L.text = 'Deep work 9-10:30 weekdays'; lRender(); }
       else if (a === 'new') lOpen();
-      else if (a === 'plan') { S.plan = { name: 'Writing sprint', start: 600, len: 60, split: false }; render('plan'); }
+      else if (a === 'plan') { S.plan = { title: 'Work session', start: 660, len: 45, split: false }; render('plan'); }
+      else if (a === 'pstart') { S.plan.start = Math.max(645, Math.min(765 - S.plan.len, S.plan.start + +b.dataset.v)); render(); }
+      else if (a === 'plen') { S.plan.len = Math.max(10, Math.min(120, +b.dataset.v)); S.plan.start = Math.min(S.plan.start, 765 - S.plan.len); if (S.plan.split) splitPlan(S.plan.blocks.length); render(); }
+      else if (a === 'psplit') { splitPlan(+b.dataset.v); render(); }
       else if (a === 'plansave') { S.card = plannedCard(); render('card'); }
       else if (a === 'cardok') render(prim() ? 'pill' : 'idle');
       else if (a === 'handnow') nextBlock();
@@ -2760,10 +2815,20 @@
       move(e); d.setPointerCapture(e.pointerId); d.addEventListener('pointermove', move);
       d.addEventListener('pointerup', () => { d.removeEventListener('pointermove', move); render(); }, { once: true });
     });
+    SCR.addEventListener('pointerdown', e => {
+      const sess = e.target.closest('[data-id="w2-bl"]'); if (!sess || auto) return;
+      const tl = sess.parentElement.getBoundingClientRect(), x0 = e.clientX, s0 = S.plan.start;
+      const mv = ev => { const dm = Math.round((ev.clientX - x0) / tl.width * 120 / 5) * 5; const ns = Math.max(645, Math.min(765 - S.plan.len, s0 + dm)); if (ns !== S.plan.start) { S.plan.start = ns; render(); } };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
     function nextBlock() { const ss = S.ses; ss.i++; const b = ss.blocks[ss.i]; S.timers = [T(b.name, b.secs, { kind: 'Session' })]; render('session'); }
-    const plannedCard = () => ({ k: 'PLANNED', title: 'Writing, Editing, Reading', when: `Today · ${hm(S.plan.start)}–${hm(S.plan.start + S.plan.len)}`,
-      rows: [[hm(S.plan.start).replace(/ [AP]M/, ''), 'Writing', '20m'], [hm(S.plan.start + 20).replace(/ [AP]M/, ''), 'Editing', '25m'], [hm(S.plan.start + 45).replace(/ [AP]M/, ''), 'Reading', '15m']],
-      note: `Today at ${hm(S.plan.start)}, Temro checks in and starts it for you.`, btns: [['Got it', 'cardok'], ['Edit', ''], ['Undo', 'cardok']] });
+    const NAMES = ['Writing', 'Editing', 'Reading', 'Review'];
+    function splitPlan(n) { const p = S.plan; if (n < 2) { p.split = false; p.blocks = null; return; } const each = Math.floor(p.len / n / 5) * 5;
+      p.blocks = NAMES.slice(0, n).map((nm, i) => ({ name: nm, len: i === n - 1 ? p.len - each * (n - 1) : each })); p.split = true; p.title = p.blocks.map(b => b.name).join(', '); }
+    const plannedCard = () => { let at = S.plan.start; return ({ k: 'PLANNED', title: S.plan.title, when: `Today · ${hm(S.plan.start)}–${hm(S.plan.start + S.plan.len)}`,
+      rows: (S.plan.blocks || [{ name: S.plan.title, len: S.plan.len }]).map(b => { const r = [hm(at).replace(/ [AP]M/, ''), b.name, b.len + 'm']; at += b.len; return r; }),
+      note: `Today at ${hm(S.plan.start)}, Temro checks in and starts it for you.`, btns: [['Got it', 'cardok'], ['Edit', ''], ['Undo', 'cardok']] }); };
 
     /* ---------- the scenes, simplest first ---------- */
     const SCENES = [
@@ -2802,16 +2867,15 @@
         S.card = { left: 5 }; render('handoff');
         for (let s = 5; s > 0; s--) { const e = $w('w2-in'); if (e) e.textContent = s; await wait(k, 800); }
         nextBlock(); await wait(k, 2800); } },
-      { t: 'Plan it on a timeline', d: 'Drag a work session into place, stretch it, split it. It begins on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
+      { t: 'Plan it on a timeline', d: 'Drag a work session into place, set how long, split it into blocks. It begins on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
         S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 900);
-        await click(k, '[data-a="plan"]'); S.plan = { name: 'Writing sprint', start: 600, len: 45, split: false }; render('plan'); await wait(k, 900);
-        const bl = () => WG.querySelector('[data-id="w2-bl"]');
-        await point(k, bl(), 600); S.plan.start = 675; render(); await point(k, bl(), 650); await wait(k, 300);
-        const tl = WG.querySelector('[data-id="w2-tl"]').getBoundingClientRect(), sr = SCR.getBoundingClientRect(), y = (tl.top - sr.top + tl.height / 2) / scale;
-        const edge = () => { const r = bl().getBoundingClientRect(); return { x: (r.right - sr.left) / scale - 2, y }; };
-        await point(k, edge(), 500); S.plan.len = 60; render(); await point(k, edge(), 600);
-        await wait(k, 400); S.plan.split = true; render(); await wait(k, 900);
-        await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3800); } },
+        await click(k, '[data-a="plan"]'); S.plan = { title: 'Work session', start: 660, len: 45, split: false }; render('plan'); await wait(k, 1000);
+        const ses = () => WG.querySelector('[data-id="w2-bl"]');
+        await point(k, ses(), 650); await wait(k, 250);
+        for (let m = 665; m <= 675; m += 5) { S.plan.start = m; render(); await point(k, ses(), 260); }
+        await wait(k, 500); await click(k, '[data-a="plen"][data-v="60"]'); S.plan.len = 60; render(); await wait(k, 700);
+        await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1400);
+        await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3600); } },
       { t: 'Routines for your week', d: 'Write it once: “Deep work 9–10:30 weekdays”. Temro asks when it\'s time.', try: 'Deep work 9-10:30 weekdays', async run(k) {
         render('idle'); WG.classList.add('away'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
         await type(k, 'Deep work 9-10:30 weekdays', 18); await wait(k, 1100); await keys(k, ['↩'], 500); lClose(); WG.classList.remove('away');
@@ -2859,18 +2923,33 @@
       <svg class="w2-ptr" data-id="w2-ptr" viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 1.5v16.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
       <div class="w2-keys" data-id="w2-keys" aria-hidden="true"></div><div class="w2-ff" data-id="w2-ff">Sped up</div>
       <div class="w2-yours" data-id="w2-yours">Your turn <button type="button" data-id="w2-replay">Replay</button></div>`;
+    // One feature per slide, side to side. Each slide: a few words, and the product itself, large.
+    const NEED = { 1: 440, 2: 400, 6: 420, 7: 560, 9: 440 };   // how tall each feature gets, at real size
+    const dots = document.getElementById('ww-dots'), slides = [];
     for (let i = 0; i < 11; i++) {
-      const fig = document.createElement('figure'); fig.className = 'ww-card';
-      const mini = document.createElement('div'); mini.className = 'w2-mini' + (i === 9 ? ' has-bar' : '') + ([3, 4, 6, 8].includes(i) ? ' has-launch' : '');
-      mini.innerHTML = CARD(i === 9);
-      const cap = document.createElement('figcaption');
-      fig.append(mini, cap); grid.append(fig);
-      const sc = makeDemo(mini, i); cap.innerHTML = `<b>${sc.t}</b><span>${sc.d}</span>`;
-      mini.setAttribute('role', 'img'); mini.setAttribute('aria-label', sc.t + '. ' + sc.d);
+      const sl = document.createElement('article'); sl.className = 'ww-slide';
+      const copy = document.createElement('div'); copy.className = 'ww-copy';
+      const mini = document.createElement('div'); mini.className = 'w2-mini' + (i === 9 ? ' has-bar' : '');
+      const inner = document.createElement('div'); inner.className = 'w2-zoom'; inner.innerHTML = CARD(i === 9); mini.append(inner);
+      sl.append(copy, mini); grid.append(sl); slides.push(sl);
+      const sc = makeDemo(inner, i);
+      copy.innerHTML = `<p class="ww-k">${i + 1} of 11</p><h3>${sc.t}</h3><p>${sc.d}</p>`;
+      inner.setAttribute('role', 'img'); inner.setAttribute('aria-label', sc.t + '. ' + sc.d);
+      const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', sc.t); d.addEventListener('click', () => go(i)); dots.append(d);
+      inner.dataset.need = NEED[i] || 400;
     }
-    // narrow screens: shrink each little stage to fit
-    const fitAll = () => grid.querySelectorAll('.w2-mini').forEach(m => { const w = m.parentElement.clientWidth; m.style.zoom = w < 460 ? (w / 460).toFixed(3) : ''; });
+    const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); grid.scrollTo({ left: slides[i].offsetLeft - (grid.clientWidth - slides[i].clientWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+    const now = () => { let best = 0, bd = 1e9; const c = grid.scrollLeft + grid.clientWidth / 2; slides.forEach((sl, i) => { const d = Math.abs(sl.offsetLeft + sl.clientWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); return best; };
+    const mark = () => { const n = now(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === n)); slides.forEach((sl, i) => sl.classList.toggle('cur', i === n)); };
+    grid.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); mark();
+    document.getElementById('ww-prev').addEventListener('click', () => go(now() - 1));
+    document.getElementById('ww-next').addEventListener('click', () => go(now() + 1));
+    grid.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(now() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(now() - 1); } });
+    // each product is shown large, but never bigger than its slide allows
+    const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth, h = m.clientHeight;
+      const k = Math.min(1.35, w / 460, h / (+z.dataset.need + 40)); z.style.zoom = k.toFixed(3); z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
+    if (window.temroHearth) window.temroHearth(document.getElementById('ww-embers'), { low: 1.08, rise: 1.3, count: 90 });
   }
 
   /* ---------------- Try it: a real floating widget ---------------- */
@@ -3192,8 +3271,10 @@
       if (!d.moved) { d.moved = true; fl.classList.add('dragging', 'moved'); try { fl.setPointerCapture(d.id); } catch (_) {} }
       const w = fl.offsetWidth, h = fl.offsetHeight;
       fl.style.right = 'auto';
-      fl.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX - d.x)) + 'px';
-      fl.style.top = Math.max(8, Math.min(innerHeight - h - 8, e.clientY - d.y)) + 'px';
+      // docked in the Try screen, it moves within that screen
+      const P = fl.classList.contains('docked') ? fl.parentElement.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+      fl.style.left = Math.max(8, Math.min(P.width - w - 8, e.clientX - P.left - d.x)) + 'px';
+      fl.style.top = Math.max(8, Math.min(P.height - h - 8, e.clientY - P.top - d.y)) + 'px';
     });
     // ⌥T tucks the page's timer away and brings it back, like on the Mac.
     window.addEventListener('keydown', e => {
@@ -3401,6 +3482,10 @@
   }
 
 })();
+</script>
+<script>
+/* Try it here: the widget lives on the little screen, where you can see all of it. */
+{ const fl = document.getElementById('float'), st = document.getElementById('try-stage'); if (fl && st) { st.append(fl); fl.classList.add('docked'); } }
 </script>
 </body>
 </html>
