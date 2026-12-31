@@ -402,7 +402,7 @@ struct WidgetView: View {
                 SavedSessionEditor(ui: ui, settings: settings, actions: actions)
                     .transition(.opacity)
             } else if ui.blockDraft != nil, !ui.hideHint {
-                BlockEditor(ui: ui, schedule: schedule, actions: actions)
+                BlockEditor(ui: ui, schedule: schedule, store: store, actions: actions)
                     .transition(.opacity)
             } else if let id = ui.dialID, let t = store.timer(id), !ui.hideHint {
                 DialSection(timer: t, store: store, settings: settings, ui: ui, actions: actions)
@@ -831,6 +831,20 @@ private struct ExpandedSection: View {
                         .guideAnchor("widget.sessionList")
                 }
                 controls(for: t)
+                if t.isSession {
+                    // Ending a session shouldn't be a guess: say it plainly.
+                    HStack(spacing: 4) {
+                        Spacer()
+                        Button("End session") { store.remove(t.id) }
+                            .buttonStyle(QuietButtonStyle())
+                            .help("Stop the whole session. To move on early instead, click Next block.")
+                            .accessibilityLabel("End session")
+                            .guideAnchor("widget.endSession")
+                    }
+                    .padding(.horizontal, 7 * scale)
+                    .padding(.top, -4)
+                    .padding(.bottom, 4)
+                }
                 if let note = graceNote(t) {
                     Text(note)
                         .font(.system(size: 11))
@@ -1901,6 +1915,7 @@ private struct Tag: View {
 private struct BlockEditor: View {
     @ObservedObject var ui: WidgetUIState
     @ObservedObject var schedule: ScheduleStore
+    let store: TimerStore
     let actions: WidgetActions
     @FocusState private var nameFocused: Bool
     @State private var splitText = ""
@@ -2125,6 +2140,12 @@ private struct BlockEditor: View {
                         schedule.skipToday(id, undo: skipped)
                     }
                     .buttonStyle(PillButtonStyle())
+                }
+                if draft.id == nil {
+                    Button("Start now") { startNow(draft) }
+                        .buttonStyle(PillButtonStyle())
+                        .help("Start it now instead of later")
+                        .guideAnchor("planner.startNow")
                 }
                 Spacer()
                 Button("Cancel") { close() }
@@ -2488,6 +2509,17 @@ private struct BlockEditor: View {
     private func close() {
         ui.blockDraft = nil
         actions.releaseFocus()
+    }
+
+    /// Runs what's in the planner right away: its blocks as a session, or one timer.
+    private func startNow(_ draft: BlockDraft) {
+        let name = draft.name.trimmingCharacters(in: .whitespaces)
+        if let steps = draft.steps, steps.count > 1 {
+            _ = store.startSession(name: name.isEmpty ? nil : name, steps: steps)
+        } else {
+            _ = store.create(seconds: draft.duration, name: name.isEmpty ? nil : name)
+        }
+        close()
     }
 }
 

@@ -468,6 +468,12 @@
   .feats { margin-top: 24px; }
   .feat { position: relative; isolation: isolate; min-height: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 48px; align-items: center; padding: 0; }
   .feat + .feat { margin-top: 12px; }
+  /* Watch it work shows; Try it here is where you play. The screens take no clicks, and each
+     one's widget starts on the line of its heading. */
+  .feat { align-items: start; }
+  .feat .w2-mini { pointer-events: none; }
+  .feat .w2-yours { display: none !important; }
+  .feat-copy { padding-top: var(--top, 0px); }
   .feat.flip { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); }
   .feat.flip .feat-copy { order: 2; }
   .feat-embers { position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 0; height: 100%; pointer-events: none; }
@@ -482,7 +488,7 @@
   .w2-zoom .l2 { top: 30px; transform: translateX(-50%) scale(.8); } .w2-zoom .l2.on { transform: translateX(-50%) scale(.82); }
   .try-screen .w2-zoom .l2 { transform: translateX(-50%) scale(.84); } .try-screen .w2-zoom .l2.on { transform: translateX(-50%) scale(.86); }
   .w2-zoom .w2-keys { bottom: 18px; } .w2-zoom .w2-ff { bottom: 12px; left: 12px; } .w2-zoom .w2-yours { bottom: 12px; right: 12px; }
-  @media (max-width: 860px) { .feat, .feat.flip { grid-template-columns: 1fr; gap: 14px; min-height: 0; padding: 28px 0 0; } .feat.flip .feat-copy { order: 0; } }
+  @media (max-width: 860px) { .feat-copy { padding-top: 0; } .feat, .feat.flip { grid-template-columns: 1fr; gap: 14px; min-height: 0; padding: 28px 0 0; } .feat.flip .feat-copy { order: 0; } }
 
   .ww-shot { position: absolute; opacity: 0; height: auto; width: auto; filter: drop-shadow(0 18px 36px rgba(0,0,0,.55)); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .ww-shot.corner { top: 8%; right: 3%; transform: translateY(-6px); }
@@ -1278,7 +1284,7 @@
   main > section.install::before { content: ""; position: absolute; inset: -80px -30vw 0; background: radial-gradient(42% 46% at 50% 30%, rgba(242,163,110,.14), transparent 70%); pointer-events: none; z-index: -1; }
   main > section#pricing { padding-top: 8px !important; }
   #pricing { padding-top: 120px; position: relative; z-index: 1; }
-  @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #pricing .price-card, #pricing .price-card::before { animation: none; } }
   /* Closing */
   .closing { text-align: center; padding: 8px 0 104px; display: flex; flex-direction: column; align-items: center; }
   .cl-mark { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
@@ -1314,21 +1320,24 @@
   /* The launch offer rests on the hearth: a small pane of dark glass, so the glow shows through it,
      one centre line from top to bottom. The promise is the biggest thing, the price is quieter and
      warm, the waitlist is the one action, and the condition is fine print. It drifts as the fire breathes. */
-  #pricing .price-card { display: block; width: min(440px, 100%); margin: -96px auto 0; padding: 26px 24px 16px; border-radius: 22px; text-align: center;
-    background: linear-gradient(180deg, rgba(28,20,15,.62), rgba(16,12,10,.78)); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
-    border: 1px solid rgba(242,150,90,.28); animation: pcbob 6s cubic-bezier(.45,0,.55,1) infinite; }
-  @keyframes pcbob { 0%, 100% { transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255,220,190,.08), 0 0 50px -14px rgba(240,110,45,.35), 0 24px 50px -30px rgba(0,0,0,.8); }
-    50% { transform: translateY(-12px); box-shadow: inset 0 1px 0 rgba(255,220,190,.1), 0 0 80px -10px rgba(240,110,45,.55), 0 36px 60px -30px rgba(0,0,0,.7); } }
+  #pricing .price-card { position: relative; isolation: isolate; display: block; width: min(440px, 100%); margin: -96px auto 0; padding: 26px 24px 16px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, #1b1410, #120e0b); border: 1px solid rgba(242,150,90,.26); box-shadow: inset 0 1px 0 rgba(255,220,190,.07), 0 24px 50px -30px rgba(0,0,0,.85);
+    animation: pcbob 6s cubic-bezier(.45,0,.55,1) infinite; will-change: transform; }
+  /* the glow is its own layer: only its opacity and the card's position change, so it stays smooth */
+  #pricing .price-card::before { content: ""; position: absolute; z-index: -1; inset: -2px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 70px -10px rgba(240,110,45,.6); opacity: .55; animation: pcglow 6s cubic-bezier(.45,0,.55,1) infinite; will-change: opacity; }
+  @keyframes pcbob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
+  @keyframes pcglow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
   #pricing .pc-h { margin: 0; max-width: none; text-wrap: balance; font: 600 22px/1.25 var(--display) !important; letter-spacing: -.015em; color: var(--cream); }
   #pricing .pc-price { display: block; margin: 8px 0 0; font-size: 14.5px; color: var(--ember); }
   #pricing .pc-price b { font: 650 14.5px/1.4 var(--sans); letter-spacing: 0; color: inherit; }
-  #pricing .pc-wl { margin: 18px 0 0; height: 50px; padding: 5px; border-radius: 15px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.09); text-align: left; }
+  #pricing .pc-wl { margin: 18px 0 0; height: 50px; padding: 5px; border-radius: 15px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06); text-align: left; }
   #pricing .pc-wl:focus-within { border-color: rgba(242,163,110,.55); }
   #pricing .pc-wl input { padding: 0 12px; font-size: 15px; }
   #pricing .pc-wl .wl-btn { height: 40px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
   #pricing .wl-msg { min-height: 0; margin: 10px 0 0; text-align: center; font-size: 13.5px; } #pricing .wl-msg:empty { display: none; }
   #pricing .pc-fine { margin: 12px 0 0; font-size: 12px; color: var(--faint); }
-  @media (prefers-reduced-motion: reduce) { #pricing .price-card { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #pricing .price-card, #pricing .price-card::before { animation: none; } }
   @media (max-width: 520px) {
     #pricing .price-card { margin-top: -56px; padding: 24px 16px 14px; }
     #pricing .pc-wl { height: auto; flex-direction: column; gap: 5px; }
@@ -2592,7 +2601,8 @@
       await wait(tok, 220);
     }
     async function keys(tok, list, ms = 900) { KY.innerHTML = list.map(k => `<kbd>${k}</kbd>`).join(''); KY.classList.add('on'); await wait(tok, ms); KY.classList.remove('on'); }
-    const ff = on => FF.classList.toggle('on', on);
+    const ff = on => { if (on) FF.textContent = 'Sped up'; FF.classList.toggle('on', on); };
+    async function later(tok, text, ms = 1800) { FF.textContent = text; FF.classList.add('on'); await wait(tok, ms); FF.classList.remove('on'); }
 
     /* ---------- the launcher ---------- */
     const L = { text: '', mic: false, tab: 0 };
@@ -2756,8 +2766,10 @@
     /* ---------- the scenes, simplest first ---------- */
     const SCENES = [
       { t: 'Start a timer', d: 'Pick a length. A small timer settles into the corner and counts quietly.', try: '25m', async run(k) {
-        render('idle'); await wait(k, 900); await click(k, '[data-m="25"]'); S.timers = [T('Focus', 1500)]; render('pill'); await point(k, park(), 900); await wait(k, 3800);
-        await click(k, '[data-a="expand"]'); render('open'); await wait(k, 3000); } },
+        render('idle'); await wait(k, 2200); await point(k, '[data-m="25"]', 1100); await wait(k, 500); await click(k, '[data-m="25"]');
+        S.timers = [T('Focus', 1500)]; render('pill'); await point(k, park(), 1300); await wait(k, 4200);
+        await point(k, '[data-a="expand"]', 1100); await wait(k, 400); await click(k, '[data-a="expand"]'); render('open'); await point(k, park(), 1200); await wait(k, 4600);
+        await point(k, '[data-a="collapse"]', 1100); await click(k, '[data-a="collapse"]'); render('pill'); await point(k, park(), 1200); await wait(k, 3000); } },
       { t: 'Change the time', d: 'Click the time and turn the dial, or nudge it five minutes at a time.', try: '25m', async run(k) {
         S.timers = [T('Draft proposal', 1500)]; render('pill'); await wait(k, 900);
         await click(k, '.tm'); S.dial = { min: 25, back: 'pill' }; render('dial'); await wait(k, 500);
@@ -2771,38 +2783,39 @@
         lClose(); S.timers.push(T('Prep for standup', 600)); render('open'); await wait(k, 1500);
         const last = S.timers[2]; await click(k, `[data-a="pause"][data-id="${last.id}"]`); last.run = false; render(); await wait(k, 2500); } },
       { t: 'Type it in the launcher', d: 'Press ⌥ Space anywhere. Write what you\'re doing and for how long.', try: 'Reply to emails 25m', async run(k) {
-        render('idle'); await wait(k, 500); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 500);
-        await type(k, 'Reply to emails 25m'); await wait(k, 900); await keys(k, ['↩'], 500); lClose(); 
-        S.timers = [T('Reply to emails', 1500)]; render('pill'); await wait(k, 3200); } },
+        render('idle'); await wait(k, 2000); await keys(k, ['⌥', 'Space'], 1300); lOpen(); await wait(k, 1100);
+        await type(k, 'Reply to emails 25m', 11); await wait(k, 1800); await keys(k, ['↩'], 900); lClose();
+        S.timers = [T('Reply to emails', 1500)]; render('pill'); await wait(k, 5200); } },
       { t: 'Or just say it', d: 'Press ⌥ Space twice and just say it. It\'s understood on your Mac.', try: 'voice', async run(k) {
         render('idle'); await wait(k, 500); await keys(k, ['⌥', 'Space', '⌥', 'Space']); lOpen(true); await wait(k, 900);
         await say(k, 'Code review for an hour and a half'); await wait(k, 1100); lClose(); 
         S.timers = [T('Code review', 5400)]; render('pill'); await wait(k, 3000); } },
       { t: 'Pomodoro', d: 'Twenty-five minutes of focus, then a short break with something to do.', try: 'pomodoro', async run(k) {
-        render('idle'); await wait(k, 800); await click(k, '[data-a="pomo"]'); startPomo(); await wait(k, 1800);
-        ff(true); S.speed = 600; await wait(k, 2600); S.speed = 1; ff(false);
-        pomoNext(); S.pomo.kind = 'breathe'; render('pomo'); await wait(k, 9000); } },
+        render('idle'); await wait(k, 1800); await point(k, '[data-a="pomo"]', 1100); await wait(k, 400); await click(k, '[data-a="pomo"]'); startPomo();
+        await point(k, park(), 1200); await wait(k, 4200);
+        await later(k, '25 minutes later', 1600); prim().left = 6; await wait(k, 6400);
+        pomoNext(); S.pomo.kind = 'breathe'; render('pomo'); await wait(k, 14000); } },
       { t: 'Line up a session', d: 'A few blocks in one line. Each begins as the last ends, with a moment between.', try: 'Inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
-        render('idle'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
-        await type(k, 'Morning startup: inbox 10m, plan the day 10m, review calendar 5m', 24); await wait(k, 800); await keys(k, ['↩'], 500);
-        lClose(); startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 1800);
-        ff(true); S.speed = 400; while (prim().left > 0) await wait(k, 100); S.speed = 1; ff(false);
+        render('idle'); await wait(k, 1500); await keys(k, ['⌥', 'Space'], 1200); lOpen(); await wait(k, 900);
+        await type(k, 'Inbox 10m, plan the day 10m, calendar 5m', 14); await wait(k, 1800); await keys(k, ['↩'], 900);
+        lClose(); startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 4500);
+        await later(k, '10 minutes later', 1600); prim().left = 4; while (prim().left > 0) await wait(k, 100);
         S.card = { left: 5 }; render('handoff');
-        for (let s = 5; s > 0; s--) { const e = $w('w2-in'); if (e) e.textContent = s; await wait(k, 800); }
-        nextBlock(); await wait(k, 2800); } },
+        for (let s = 5; s > 0; s--) { const e = $w('w2-in'); if (e) e.textContent = s; await wait(k, 1000); }
+        nextBlock(); await wait(k, 5000); } },
       { t: 'Plan it on a timeline', d: 'Drag a work session into place, set how long, split it into blocks. It begins on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
-        S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 900);
-        await click(k, '[data-a="plan"]'); S.plan = { title: 'Work session', start: 645, len: 45, split: false }; render('plan'); await wait(k, 1000);
+        S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 2000);
+        await point(k, '[data-a="plan"]', 1100); await click(k, '[data-a="plan"]'); S.plan = { title: 'Work session', start: 645, len: 45, split: false }; render('plan'); await wait(k, 1800);
         const ses = () => WG.querySelector('[data-id="w2-bl"]');
         await point(k, ses(), 650); await wait(k, 300);
-        for (let m = 650; m <= 690; m += 5) { S.plan.start = m; render(); await point(k, ses(), 170); }
+        for (let m = 650; m <= 690; m += 5) { S.plan.start = m; render(); await point(k, ses(), 260); }
         await wait(k, 300);
         for (let m = 685; m >= 675; m -= 5) { S.plan.start = m; render(); await point(k, ses(), 200); }
-        await wait(k, 500); await click(k, '[data-a="plen"][data-v="60"]'); S.plan.len = 60; render(); await wait(k, 700);
-        await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1100);
-        await click(k, '[data-a="pbrk"]'); S.plan.blocks.splice(2, 0, { name: 'Move break', len: 5, brk: true }); S.plan.len += 5; S.plan.start = Math.min(S.plan.start, 765 - S.plan.len); render(); await wait(k, 1300);
-        await click(k, '[data-a="prep"][data-v="Weekdays"]'); S.plan.days = [0, 1, 2, 3, 4]; render(); await wait(k, 1000);
-        await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await wait(k, 3600); } },
+        await wait(k, 900); await point(k, '[data-a="plen"][data-v="60"]', 900); await click(k, '[data-a="plen"][data-v="60"]'); S.plan.len = 60; render(); await wait(k, 1400);
+        await point(k, '[data-a="psplit"][data-v="3"]', 900); await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1800);
+        await point(k, '[data-a="pbrk"]', 900); await click(k, '[data-a="pbrk"]'); S.plan.blocks.splice(2, 0, { name: 'Move break', len: 5, brk: true }); S.plan.len += 5; S.plan.start = Math.min(S.plan.start, 765 - S.plan.len); render(); await wait(k, 2000);
+        await point(k, '[data-a="prep"][data-v="Weekdays"]', 900); await click(k, '[data-a="prep"][data-v="Weekdays"]'); S.plan.days = [0, 1, 2, 3, 4]; render(); await wait(k, 1800);
+        await point(k, '[data-a="plansave"]', 900); await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await point(k, park(), 1200); await wait(k, 5200); } },
       { t: 'Routines for your week', d: 'Write it once: “Deep work 9–10:30 weekdays”. Temro asks when it\'s time.', try: 'Deep work 9-10:30 weekdays', async run(k) {
         render('idle'); await keys(k, ['⌥', 'Space']); lOpen(); await wait(k, 300);
         await type(k, 'Deep work 9-10:30 weekdays', 18); await wait(k, 1100); await keys(k, ['↩'], 500); lClose(); 
@@ -2925,7 +2938,7 @@
     // each screen is as big as it can be, and only as tall as its scene needs
     const fitAll = () => grid.querySelectorAll('.w2-zoom').forEach(z => { const m = z.parentElement, w = m.clientWidth;
       const k = Math.min(1.45, w / (+z.dataset.wide + 24), 600 / +z.dataset.need), h = Math.round(+z.dataset.need * k);
-      m.style.height = h + 'px'; z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
+      m.style.height = h + 'px'; m.parentElement.style.setProperty('--top', Math.round(30 * k - 4) + 'px'); z.dataset.k = k; z.style.transform = `scale(${k})`; z.style.width = (w / k) + 'px'; z.style.height = (h / k) + 'px'; });
     fitAll(); addEventListener('resize', fitAll);
   }
 
