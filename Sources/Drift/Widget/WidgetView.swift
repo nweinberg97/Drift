@@ -802,13 +802,15 @@ private struct ExpandedSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let t = store.primary, !t.isFinished {
-                if settings.embers {
-                    EmberFuse(progress: t.progress(at: store.now), remaining: t.remaining(at: store.now), running: t.isRunning, height: 2)
-                        .padding(.bottom, 4)
-                } else {
-                    ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
+                Group {
+                    if settings.embers {
+                        EmberFuse(progress: t.progress(at: store.now), remaining: t.remaining(at: store.now), running: t.isRunning, height: 2)
+                            .padding(.bottom, 4)
+                    } else {
+                        ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
+                    }
                 }
-                    .padding(.horizontal, 13 * scale)
+                .padding(.horizontal, 13 * scale)
                 // Sessions and Pomodoro say what they are below; a plain timer
                 // or a planned one says so here.
                 if !t.isSession, t.pomodoro == nil, other(store.others) {
