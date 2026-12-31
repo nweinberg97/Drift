@@ -1,10 +1,10 @@
 /**
- * clicky-pack: build an offline knowledge pack for Clicky Lite (from the Navoro engine).
+ * temro-pack: build Temro's offline help knowledge pack (from the Navoro engine).
  *
- *   node scripts/clicky-pack.ts [path/to/clicky.config.json] [--out file] [--check] [--allow-private-urls]
+ *   node scripts/temro-pack.ts [path/to/temro.config.json] [--out file] [--check] [--allow-private-urls]
  *
  * Reads your docs, approved elements and privacy rules, writes a static
- * clicky-pack.json for the SDK to load from your own origin, and prints a
+ * temro-pack.json for the SDK to load from your own origin, and prints a
  * coverage report. --check exits non-zero if any documented step can't point at
  * an approved control (useful in CI after UI changes — "Refresh Learning" offline).
  */
@@ -18,7 +18,7 @@ const option = (name: string) => {
   const index = args.indexOf(name);
   return index >= 0 ? args[index + 1] : undefined;
 };
-const configPath = path.resolve(args.find((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--out') ?? 'clicky.config.json');
+const configPath = path.resolve(args.find((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--out') ?? 'temro.config.json');
 
 if (flag('--help') || flag('-h')) {
   process.stdout.write(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0]?.replace(/^\/\*\*?|^ \* ?/gm, '') ?? '');
@@ -26,17 +26,17 @@ if (flag('--help') || flag('-h')) {
 }
 
 async function main(): Promise<void> {
-  if (!existsSync(configPath)) throw new PackConfigError(`No config at ${configPath}. Create a clicky.config.json (see README → Local mode).`);
+  if (!existsSync(configPath)) throw new PackConfigError(`No config at ${configPath}. Create a temro.config.json (see README → Local mode).`);
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(configPath, 'utf8'));
   } catch {
     throw new PackConfigError(`${configPath} is not valid JSON.`);
   }
-  // Clicky Lite names ids `clickyId`; the Navoro engine underneath calls them `navoroId`.
+  // Deep-copies the config's plain JSON values.
   const rename = (value: unknown): unknown =>
     Array.isArray(value) ? value.map(rename) : value && typeof value === 'object'
-      ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k === 'clickyId' ? 'navoroId' : k, rename(v)]))
+      ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rename(v)]))
       : value;
   // Temro: intent rules live in their own file, named by the config's "intents" key.
   const intentsFile = (raw as { intents?: unknown }).intents;
@@ -84,12 +84,12 @@ async function main(): Promise<void> {
     if (problems.length) throw new PackConfigError(`Help browse:\n  ${problems.join('\n  ')}`);
     pack.browse = browse;
   }
-  const out = path.resolve(baseDir, option('--out') ?? config.out ?? 'clicky-pack.json');
+  const out = path.resolve(baseDir, option('--out') ?? config.out ?? 'temro-pack.json');
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(pack)}\n`);
 
   const lines: string[] = [];
-  lines.push(`clicky-pack: ${pack.application.name}`);
+  lines.push(`temro-pack: ${pack.application.name}`);
   for (const doc of report.docs) {
     lines.push(`  · ${doc.title} — ${doc.workflows} workflow(s), ${doc.items} rule(s)/term(s)`);
     for (const warning of doc.warnings) lines.push(`      ! ${warning}`);
@@ -105,13 +105,13 @@ async function main(): Promise<void> {
   lines.push(`  Wrote ${path.relative(process.cwd(), out)} (${(report.bytes / 1024).toFixed(1)} KB, hash ${pack.hash.slice(0, 10)})`);
   process.stdout.write(`${lines.join('\n')}\n`);
   if (flag('--check') && report.unmatchedLabels.length) {
-    process.stderr.write(`clicky-pack --check: ${report.unmatchedLabels.length} step(s) can't point at an approved control.\n`);
+    process.stderr.write(`temro-pack --check: ${report.unmatchedLabels.length} step(s) can't point at an approved control.\n`);
     process.exit(2);
   }
 }
 
 main().catch((error: unknown) => {
   const message = error instanceof PackConfigError ? error.message : (error as Error).message;
-  process.stderr.write(`clicky-pack: ${message}\n`);
+  process.stderr.write(`temro-pack: ${message}\n`);
   process.exit(1);
 });

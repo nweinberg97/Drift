@@ -43,7 +43,7 @@ export function slug(value: string): string {
 
 const PROCEDURAL = /\b(how|where|duplicate|copy|move|drag|mark|complete|finish|tick|search|track|repeat|plan|upload|attach|capture|rename|select|bring|restore|reset|wipe|show|switch|see|dictate|speak|record|format|organi[sz]e|empty|clear|unload|trash|archive|book|pin|file|put|keep|create|add|make|new|connect|set|setup|change|edit|update|invite|find|open|start|configure|enable|turn|schedule|build|use|delete|remove|download|import|export|send|save|write|bill|charge|remind|chase|nudge|resend|get|let|request|invoice)\b/i;
 const TROUBLE = /\b(why|error|can'?t|cannot|won'?t|doesn'?t|didn'?t|did not|isn'?t|wasn'?t|never|keeps?|kept|stopped|fail(ed|ing|s)?|broken|wrong|problem|issue|stuck|denied|declined?|bounced?|rejected|fix|full|blocked|not (working|starting|showing|opening|hearing)|nothing happens?|says|said|message|too (big|large)|out of (space|room))\b/i;
-/** Clicky Lite: "how do I use Taskly?", "how does Boardly work?", "what can Sedi do?" → an overview, not steps. */
+/** Navoro: "how do I use Taskly?", "how does Boardly work?", "what can Sedi do?" → an overview, not steps. */
 const OVERVIEW = /\b(how (do|can|should|would) (i|you|we) use|how to use|how does .{2,30} work|how .{2,20} works|what('?s| is| are) .{2,30} for|what can (i do (in|with) )?.{0,30}do|tell me about|explain|overview|get(ting)? started|introduce|what does .{2,30} do|how do i start|where do i start|help me understand)\b/i;
 const OVERVIEW_FILLER = new Set(tokenize('how do can should would you we use to does work works what is are for tell me about explain overview get getting started introduce start help understand app this thing tool tools'));
 const DEFINITION = /\b(what\s+(is|are|does|do)|what'?s|mean(s|ing)?|define|definition|difference)\b/i;
@@ -163,7 +163,7 @@ function retrieve(pack: KnowledgePack, question: string, context: SanitizedConte
     vocab,
   )
     .map((hit) => {
-      // Clicky Lite: a question that contains a whole "Also asked as" phrase (or the title) is that task.
+      // Navoro: a question that contains a whole "Also asked as" phrase (or the title) is that task.
       const q = ` ${tokenize(question).join(' ')} `;
       const phrases = [hit.item.title, ...(hit.item.aliases ?? [])].map((a) => tokenize(a).join(' ')).filter((a) => a.includes(' '));
       const longest = Math.max(0, ...phrases.filter((a) => q.includes(` ${a} `)).map((a) => a.split(' ').length));
@@ -174,7 +174,7 @@ function retrieve(pack: KnowledgePack, question: string, context: SanitizedConte
       return { ...hit, score: hit.score * (1 + 0.2 * share) };
     })
     .sort((a, b) => b.score - a.score);
-  // Clicky Lite: two tasks match the words equally ("remind me" fits "Add a reminder" and "Set up
+  // Navoro: two tasks match the words equally ("remind me" fits "Add a reminder" and "Set up
   // Apple Reminders"): a general question means the general task, the one with the shorter title.
   if (workflows.length > 1) {
     const [first, second] = workflows as [Scored<PackWorkflow>, Scored<PackWorkflow>];
@@ -237,7 +237,7 @@ export function workflowQuestion(workflow: PackWorkflow): string {
   return `How do I ${workflow.title.charAt(0).toLowerCase()}${workflow.title.slice(1)}?`;
 }
 
-/** Clicky Lite: the closest things to offer instead of a dead end (2-3 tappable questions). */
+/** Navoro: the closest things to offer instead of a dead end (2-3 tappable questions). */
 function suggestQuestions(pack: KnowledgePack, question: string, candidates: Candidates): string[] {
   const out: string[] = [];
   const add = (q: string) => {
@@ -306,7 +306,7 @@ function packVocab(pack: KnowledgePack): Set<string> {
 }
 
 /**
- * Clicky Lite: tidy a question before matching. Lower-cases, fixes small typos against the
+ * Navoro: tidy a question before matching. Lower-cases, fixes small typos against the
  * words in the app's docs ("invoce" → "invoice"), and applies the pack's synonyms
  * ("customer" → "client"). `extra` adds words seen on screen (labels, names).
  */
@@ -317,7 +317,7 @@ export function cleanQuestion(pack: KnowledgePack, question: string, extra: Iter
   return question
     .toLowerCase()
     .replace(/[’‘]/g, "'")
-    // Clicky Lite: conversational filler says nothing about the task ("undo... i mean how do i delete").
+    // Navoro: conversational filler says nothing about the task ("undo... i mean how do i delete").
     .replace(/\b(i mean|i meant|sorry|oops|um+|uh+|hmm+|actually|wait|ok(ay)?|so)\b[.,!]*/g, ' ')
     .replace(/\.{2,}|…/g, ' ')
     .replace(/[a-z]+/g, (word) => {
@@ -354,7 +354,7 @@ export interface LocalAnswer {
 }
 
 /**
- * Clicky Lite: the overview a question asks for. A tool or concept the docs describe in a
+ * Navoro: the overview a question asks for. A tool or concept the docs describe in a
  * "Feature:" section ("how do I use Taskly"), or the app itself ("what can Sedi do"). The
  * question must be only about that subject; anything more specific is a task, not an overview.
  */
@@ -452,14 +452,14 @@ export function answerLocally(
   let steps: GuidanceStep[] = [];
   let citations: Citation[] = [];
   let topic = 'Unmatched questions';
-  /** Clicky Lite: which rule answered, so the SDK can weigh it against the on-screen finder. */
+  /** Navoro: which rule answered, so the SDK can weigh it against the on-screen finder. */
   let match: LocalAnswer['match'] = 'none';
   let overviewSuggestions: string[] | undefined;
   let coverage = 0;
 
   const topWorkflow = candidates.workflows[0];
   const topLimit = candidates.limits[0];
-  // Clicky Lite: a bare glossary term ("net 30", "overdue") is a definition question.
+  // Navoro: a bare glossary term ("net 30", "overdue") is a definition question.
   const qTokens = tokenize(question).join(' ');
   const howTo = /\b(how|can i|could i|show me|teach me|help me|where|is there)\b/i.test(question) && !DEFINITION.test(question);
   const exactConcept = qTokens && !howTo && !intentWorkflow && !intentError ? (candidates.concepts.find((hit) => tokenize(hit.item.title).join(' ') === qTokens)?.item ?? null) : null;
@@ -471,7 +471,7 @@ export function answerLocally(
   // Vague = short and not clearly about any documented task ("help?", "what now").
   const vague = tokenize(question).length <= 3 && !(topWorkflow && topWorkflow.coverage >= 0.5);
   const handoffIntent = HANDOFF.test(question);
-  // Clicky Lite: "resend the payment link" next to the error is a task, not "what's wrong?".
+  // Navoro: "resend the payment link" next to the error is a task, not "what's wrong?".
   const wantsTask = Boolean(topWorkflow && topWorkflow.coverage >= 0.75 && PROCEDURAL.test(question) && !troubleIntent);
   // Temro: a problem described in one of a fix's own phrasings ("open at login doesn't work")
   // is that fix, even when a how-to shares most of its words.
@@ -489,7 +489,7 @@ export function answerLocally(
     : contextError && (troubleIntent || vague || (questionError?.item.id === contextError.id && !wantsTask))
     ? { item: contextError, confidence: 0.9 }
     : questionError && troubleIntent && questionError.coverage >= 0.4 &&
-        // Clicky Lite: a how-to that matches better ("I can't see the tools") beats a loosely related error.
+        // Navoro: a how-to that matches better ("I can't see the tools") beats a loosely related error.
         !(topWorkflow && topWorkflow.coverage > questionError.coverage && topWorkflow.score >= questionError.score * 0.8) &&
         !(topWorkflow && (topWorkflow as { phrase?: boolean }).phrase === true && !questionError.item.title.toLowerCase().split(/\W+/).some((w) => w.length > 3 && /\b(blocked|full|limit|valid|reach|supported|space)\b/.test(w) && question.toLowerCase().includes(w)))
       ? { item: questionError.item, confidence: confidenceFrom(questionError) }
@@ -515,7 +515,7 @@ export function answerLocally(
     match = 'error';
     coverage = errorPick.confidence;
   } else if (topLimit && topLimit.coverage >= 0.75 && topLimit.coverage > (topWorkflow?.coverage ?? 0) - 0.01 && !(topWorkflow && topWorkflow.coverage >= topLimit.coverage && topWorkflow.score > topLimit.score)) {
-    // Clicky Lite: something the app can't do. Say so plainly and offer support.
+    // Navoro: something the app can't do. Say so plainly and offer support.
     kind = 'unresolved';
     answer = `${pack.application.name} can't do that. ${topLimit.item.body}`.trim();
     grounded = true;
@@ -525,7 +525,7 @@ export function answerLocally(
     match = 'limit';
     coverage = topLimit.coverage;
   } else if (!intentWorkflow && OVERVIEW.test(question) && (overviewOf(pack, question) !== null)) {
-    // Clicky Lite: an overview of a tool (or the whole app), pointing at the tool so they can open it.
+    // Navoro: an overview of a tool (or the whole app), pointing at the tool so they can open it.
     const ov = overviewOf(pack, question)!;
     kind = 'answer';
     answer = ov.text;
@@ -551,7 +551,7 @@ export function answerLocally(
   } else if (
     topWorkflow && topWorkflow.coverage >= 0.5 && topWorkflow.score >= 1 &&
     (PROCEDURAL.test(question) || PROCEDURAL.test(tokenize(question).join(' ')) || topWorkflow.coverage >= 0.75) &&
-    // Clicky Lite: "what's coming up next" is a documented way of asking for a task, not a definition.
+    // Navoro: "what's coming up next" is a documented way of asking for a task, not a definition.
     (!DEFINITION.test(question) || ((topWorkflow as { phrase?: boolean }).phrase === true && !/\b(mean(s|ing)?|define|definition|what (is|are) (a|an|the)?\s*\w+\s*\??$)/i.test(question)))
   ) {
     workflow = topWorkflow.item;

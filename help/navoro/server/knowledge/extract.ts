@@ -145,7 +145,7 @@ function prerequisitesOf(lines: string[]): string[] {
     .slice(0, 6);
 }
 
-/** Clicky Lite: "Also asked as: make an invoice; bill a client" → other phrasings of the same task. */
+/** Navoro: "Also asked as: make an invoice; bill a client" → other phrasings of the same task. */
 function aliasesOf(lines: string[]): string[] {
   const line = lines.find((l) => /^\s*also asked as\s*:/i.test(l));
   if (!line) return [];
@@ -215,7 +215,7 @@ export function extractKnowledge(text: string): ExtractionResult {
           message: troubleMatch[2].trim(),
           resolution,
           labels: [...new Set([...boldLabels(resolutionParagraph ?? ''), ...boldLabels(body)])],
-          // Clicky Lite: other ways people describe this problem ("why can't I add more tasks").
+          // Navoro: other ways people describe this problem ("why can't I add more tasks").
           asked: aliasesOf(section.lines),
         },
         excerpt: body.slice(0, 400),
@@ -223,7 +223,7 @@ export function extractKnowledge(text: string): ExtractionResult {
       continue;
     }
 
-    // Clicky Lite: "## Not available: <thing>" says plainly what the app can't do.
+    // Navoro: "## Not available: <thing>" says plainly what the app can't do.
     const limitMatch = /^(not available|not supported|limitation|can'?t)\s*[:—-]\s*(.+)$/i.exec(heading);
     if (limitMatch?.[2]) {
       items.push({ kind: 'limitation' as DerivedItem['kind'], title: limitMatch[2].trim(), body: stripMarkdown(paragraphs.filter((p) => !/^\s*also asked as\s*:/i.test(p)).join(' ')).slice(0, 1200), data: { labels: aliasesOf(section.lines) }, excerpt: body.slice(0, 300) });

@@ -21,7 +21,7 @@ export function stem(token: string): string {
 }
 
 /**
- * Clicky Lite: everyday words people use for app tasks, mapped onto one canonical word so
+ * Navoro: everyday words people use for app tasks, mapped onto one canonical word so
  * "get rid of", "trash" and "wipe" all meet "delete" in the docs. Applied to questions and
  * docs alike, so it only ever widens what matches.
  */
@@ -89,7 +89,7 @@ const SYNONYMS: Record<string, string> = {
   done: 'complete', finished: 'complete', finish: 'complete',
   item: 'task', items: 'task', todo: 'task',
 };
-/** Clicky Lite: everyday words the synonym rules understand; typo correction must leave them alone. */
+/** Navoro: everyday words the synonym rules understand; typo correction must leave them alone. */
 export const KNOWN_WORDS = new Set([
   ...Object.keys(SYNONYMS),
   ...'analysis analyses analyze analyse report reports homework essay article meeting meetings brought bring brings thought taught caught bough though through tough rough cough grab coffee accidentally accident someone something anything everything nothing kick kicked kicks capital'.split(' '),
@@ -135,7 +135,7 @@ export function bm25<T>(query: string, docs: Array<Document<T>>, k1 = 1.4, b = 0
   const avgLength = docTerms.reduce((sum, doc) => sum + doc.length, 0) / docTerms.length || 1;
   const docFreq = new Map<string, number>();
   for (const term of queryTerms) docFreq.set(term, docTerms.filter((doc) => doc.counts.has(term)).length);
-  // Clicky Lite: words no document uses ("pay rent", "lunch") are what the person wants to do it
+  // Navoro: words no document uses ("pay rent", "lunch") are what the person wants to do it
   // *to*, not which task they mean. Coverage counts only words the docs know.
   // "Known" means the whole help center uses the word (vocab), not just this group of docs.
   const known = queryTerms.filter((term) => (vocab ? vocab.has(term) : (docFreq.get(term) ?? 0) > 0));
