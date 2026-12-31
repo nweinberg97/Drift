@@ -363,7 +363,7 @@ struct WidgetView: View {
                     }
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,
-                               othersCount: store.others.count, actions: actions)
+                               othersCount: store.others.count, actions: actions, embers: settings.embers)
                     if !ui.expanded, ui.dialID == nil, ui.renamingID == nil, ui.typingID == nil,
                        !primary.isFinished, !primary.isWaiting {
                         // Always laid out, folded to no height until you point
@@ -418,7 +418,19 @@ struct WidgetView: View {
         .frame(width: width, alignment: .leading)
         .guideAnchor("widget.body")
         .driftSurface(cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15), opacity: settings.widgetOpacity)
-        .overlay(AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15)))
+        .overlay {
+            if settings.embers, let p = store.primary {
+                EmberWarmth(remaining: p.remaining(at: store.now), running: p.isRunning)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15), style: .continuous))
+            }
+        }
+        .overlay {
+            if settings.embers {
+                EmberFrame(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15))
+            } else {
+                AlertPulse(active: ui.alerting || ui.shaking, cornerRadius: Theme.widgetCornerRadius * min(scale, 1.15))
+            }
+        }
         .onReceive(settings.$featureVoice) { ui.voiceEnabled = $0 }
         .onHover { inside in
             hoverOut?.cancel()
@@ -494,6 +506,7 @@ private struct PrimaryRow: View {
     let scale: CGFloat
     let othersCount: Int
     let actions: WidgetActions
+    var embers = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var timeHover = false
@@ -618,16 +631,20 @@ private struct PrimaryRow: View {
         // Folded: a thin line along the bottom shows how much is left.
         .overlay(alignment: .bottom) {
             if !ui.expanded && !timer.isSession && !timer.isFinished {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(Theme.control)
-                        Rectangle()
-                            .fill(timer.isRunning ? Theme.accent : Theme.tertiaryText)
-                            .frame(width: max(2, geo.size.width * timer.progress(at: store.now)))
+                if embers {
+                    EmberFuse(progress: timer.progress(at: store.now), remaining: timer.remaining(at: store.now), running: timer.isRunning)
+                } else {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(Theme.control)
+                            Rectangle()
+                                .fill(timer.isRunning ? Theme.accent : Theme.tertiaryText)
+                                .frame(width: max(2, geo.size.width * timer.progress(at: store.now)))
+                        }
                     }
+                    .frame(height: 2.5)
+                    .accessibilityHidden(true)
                 }
-                .frame(height: 2.5)
-                .accessibilityHidden(true)
             }
         }
         .animation(reduceMotion ? nil : Theme.gentle, value: isWarning)
@@ -785,7 +802,12 @@ private struct ExpandedSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let t = store.primary, !t.isFinished {
-                ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
+                if settings.embers {
+                    EmberFuse(progress: t.progress(at: store.now), remaining: t.remaining(at: store.now), running: t.isRunning, height: 2)
+                        .padding(.bottom, 4)
+                } else {
+                    ProgressLine(progress: t.progress(at: store.now), active: t.isRunning)
+                }
                     .padding(.horizontal, 13 * scale)
                 // Sessions and Pomodoro say what they are below; a plain timer
                 // or a planned one says so here.

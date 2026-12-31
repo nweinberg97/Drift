@@ -8,12 +8,13 @@ extension BreakKind {
     /// One calm colour per kind, tuned for light and dark.
     var color: Color {
         switch self {
+        // One fire, different heats: every kind is a warm tone from the ember palette.
         case .move: return Theme.accent
-        case .workout: return Self.dynamic(0x55657A, 0xAAB6C6)
-        case .walk: return Self.dynamic(0x3F7D4E, 0x8CCB98)
-        case .hydrate: return Self.dynamic(0x2F6F9E, 0x8EC3EA)
-        case .snack: return Self.dynamic(0xC23A4B, 0xF2848F)
-        case .breathe: return Self.dynamic(0x6A5BA8, 0xB7A9EC)
+        case .workout: return Self.dynamic(0xB4502A, 0xEE7A45)
+        case .walk: return Self.dynamic(0x9A6420, 0xE9B56E)
+        case .hydrate: return Self.dynamic(0x96603A, 0xF4D2AA)
+        case .snack: return Self.dynamic(0x9C3F22, 0xD98A5C)
+        case .breathe: return Self.dynamic(0xA8593A, 0xF7BE96)
         }
     }
 

@@ -38,6 +38,7 @@ enum FeatureChecks {
         check("Pomodoro short breaks default to Move, Hydrate and Breathe, mixed", Set(settings.breakShortKinds) == [.move, .hydrate, .breathe] && settings.breakMix, "\(settings.breakShortKinds) mix \(settings.breakMix)")
         check("Launcher starts showing everything (compact is opt-in)", settings.launcherCompact == false)
         check("Guided breaks are on by default", settings.guidedBreaks)
+        check("Embers are on by default", settings.embers)
 
         // MARK: Timers from the launcher
         reset()

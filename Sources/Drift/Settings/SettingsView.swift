@@ -136,6 +136,10 @@ struct SettingsView: View {
                     Text("Shake the widget when time’s up")
                     Text("Stops the moment you touch it. Handy with your sound off.")
                 }
+                Toggle(isOn: $settings.embers) {
+                    Text("Embers")
+                    Text("The progress line burns like a fuse, the last minute warms up, and the widget glows when time’s up.")
+                }
             }
 
             BreakSettingsSection(settings: settings)

@@ -232,6 +232,28 @@ private struct BreakDraw {
         ctx.stroke(p, with: .color(color.opacity(opacity)), style: StrokeStyle(lineWidth: w, lineCap: .round))
     }
 
+    /// The breathing circle as a live ember: a soft halo, a deep red rim, an
+    /// orange body and a pale heart that brightens as you breathe in, with a
+    /// few sparks lifting off on the in-breath.
+    private func emberDot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ s: Double) {
+        let flicker = 0.85 + 0.15 * sin(t * 2.3) * sin(t * 1.3)
+        for i in 0..<4 {   // halo
+            let k = CGFloat(1.55 - Double(i) * 0.12)
+            dot(ctx, c, r * k, Color(red: 1, green: 0.5, blue: 0.2).opacity(0.05 + 0.03 * s))
+        }
+        dot(ctx, c, r, Color(red: 0.55, green: 0.16, blue: 0.04).opacity(0.95))
+        dot(ctx, c, r * 0.9, Color(red: 0.86, green: 0.36, blue: 0.13).opacity(0.95 * flicker))
+        dot(ctx, c, r * 0.68, Color(red: 0.97, green: 0.55, blue: 0.24).opacity(0.95 * flicker))
+        dot(ctx, c, r * 0.42, Color(red: 1, green: 0.74, blue: 0.45).opacity((0.7 + 0.3 * s) * flicker))
+        dot(ctx, c, r * 0.2, Color(red: 1, green: 0.94, blue: 0.84).opacity((0.5 + 0.5 * s) * flicker))
+        for k in 0..<6 {   // sparks
+            let ph = (t * 0.5 + Double(k) / 6).truncatingRemainder(dividingBy: 1)
+            let x = c.x + CGFloat(sin(Double(k) * 5.1)) * r * 0.7 + CGFloat(sin(ph * 7 + Double(k)) * 2)
+            let y = c.y - r * 0.8 - CGFloat(ph) * 26
+            dot(ctx, CGPoint(x: x, y: y), CGFloat(1.3 * (1 - ph * 0.6)), Color(red: 1, green: 0.7, blue: 0.4).opacity((1 - ph) * (0.15 + 0.8 * s)))
+        }
+    }
+
     private func dot(_ ctx: Pen, _ c: CGPoint, _ r: CGFloat, _ fill: Color) {
         ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(fill))
     }
@@ -458,8 +480,8 @@ private struct BreakDraw {
                            with: .color(color.opacity(Double(0.55 * (1 - o / 30)))), lineWidth: 2)
             }
         }
-        ctx.stroke(Path(ellipseIn: CGRect(x: 6, y: 12, width: 88, height: 88)), with: .color(color.opacity(0.25)), lineWidth: 2)
-        dot(ctx, c, r, color.opacity(0.85))
+        ctx.stroke(Path(ellipseIn: CGRect(x: 6, y: 12, width: 88, height: 88)), with: .color(color.opacity(0.18)), lineWidth: 1.5)
+        emberDot(ctx, c, r, s)
         if ["inL", "inR", "outL", "outR", "holdN"].contains(k) {
             let side = k.hasSuffix("L") ? "L" : k.hasSuffix("R") ? "R" : ""
             var nose = Path()

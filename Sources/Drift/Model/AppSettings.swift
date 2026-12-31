@@ -109,6 +109,8 @@ final class AppSettings: ObservableObject {
     @Published var finishedRetention: FinishedRetention { didSet { set(finishedRetention.rawValue, "finishedRetention") } }
     /// Shake the widget when time's up, so it's seen with the sound off.
     @Published var shakeOnFinish: Bool { didSet { set(shakeOnFinish, "shakeOnFinish") } }
+    /// The ember look: a fuse on the progress line, a warm last minute, a glowing frame at Time's up.
+    @Published var embers: Bool { didSet { set(embers, "embers") } }
     /// The launcher shows just the field; recents and quick starts appear on hover.
     @Published var launcherCompact: Bool { didSet { set(launcherCompact, "launcherCompact") } }
 
@@ -177,6 +179,7 @@ final class AppSettings: ObservableObject {
         presets = (storedPresets == nil || storedPresets == Self.oldDefaultPresets) ? Self.defaultPresets : storedPresets!
         finishedRetention = FinishedRetention(rawValue: defaults.string(forKey: "finishedRetention") ?? "") ?? .untilDismissed
         shakeOnFinish = defaults.object(forKey: "shakeOnFinish") as? Bool ?? true
+        embers = defaults.object(forKey: "embers") as? Bool ?? true
         launcherCompact = defaults.object(forKey: "launcherCompact") as? Bool ?? false
         betweenBlocks = BetweenBlocks(rawValue: defaults.string(forKey: "betweenBlocks") ?? "") ?? .tenSeconds
         extraInSessions = defaults.object(forKey: "extraInSessions") as? Bool ?? false
