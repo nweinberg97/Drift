@@ -1431,11 +1431,11 @@
     const ir = ctx.createBuffer(2, Math.floor(ctx.sampleRate * .7), ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / d.length, 4) * .5; }
     const room = ctx.createConvolver(); room.buffer = ir;
-    dry = amp(1); wet = amp(.22); dry.connect(master); wet.connect(room).connect(filt('lowpass', 5000)).connect(master);
+    dry = amp(1); wet = amp(.12); dry.connect(master); wet.connect(room).connect(filt('lowpass', 2600)).connect(master);
     // the bed and the flame's roar
     const loop = buf => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; };
-    loop(noise(6, 'brown')).connect(filt('lowpass', 180)).connect(amp(.16)).connect(dry);
-    roarG = amp(.05); loop(noise(5, 'pink')).connect(filt('bandpass', 520, .45)).connect(filt('lowpass', 1600)).connect(roarG).connect(dry);
+    loop(noise(6, 'brown')).connect(filt('lowpass', 140)).connect(amp(.07)).connect(dry);
+    roarG = amp(0);   // no roar: just the wood
   }
   // A click is a burst of noise a fraction of a millisecond to a few long. High-passed, not rung
   // through a narrow band, so it's a crack and not a tap.
@@ -1461,21 +1461,21 @@
       const pan = (R() * 2 - 1) * .6, r = R();
       if (r < .62) {          // a crackle: a few clicks tumbling over each other
         const k = 2 + Math.floor(R() * R() * 11); let t = nextAt;
-        for (let j = 0; j < k; j++) { click(t, .25 + R() * R() * .9, .5 + R() * 2, 900 + R() * 2200, pan + (R() - .5) * .15); t += .003 + R() * R() * .03; }
-      } else if (r < .84) {   // sap sizzling: a long run of tiny clicks
-        const k = 10 + Math.floor(R() * 30), len = .3 + R() * .9;
-        for (let j = 0; j < k; j++) click(nextAt + R() * len, .07 + R() * .16, .3 + R() * .7, 2400 + R() * 2600, pan + (R() - .5) * .2);
+        for (let j = 0; j < k; j++) { click(t, .22 + R() * R() * .7, .6 + R() * 2, 800 + R() * 1600, pan + (R() - .5) * .15); t += .003 + R() * R() * .03; }
+      } else if (r < .76) {   // sap sizzling: a short run of tiny clicks
+        const k = 6 + Math.floor(R() * 14), len = .25 + R() * .5;
+        for (let j = 0; j < k; j++) click(nextAt + R() * len, .05 + R() * .1, .4 + R() * .8, 1500 + R() * 1500, pan + (R() - .5) * .2);
       } else if (r < .97) {   // a sharp snap
-        click(nextAt, .75 + R() * .35, 1 + R() * 2.5, 650, pan, 1700 + R() * 1800);
+        click(nextAt, .5 + R() * .3, 1 + R() * 2.5, 650, pan, 1500 + R() * 1200);
       } else knock(nextAt, .9 + R() * .3, pan);
-      nextAt += -Math.log(1 - R()) * (R() < .1 ? .7 : .1);   // busy, with the odd lull
+      nextAt += -Math.log(1 - R()) * (R() < .14 ? .8 : .15);   // busy, with the odd lull
     }
   }
   function set(v) {
     on = v; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Stop the fire sound' : "Play the fire's crackle");
     if (v) { if (!ctx) build(); ctx.resume(); if (!timer) { plan(); timer = setInterval(plan, 200);
-      flick = setInterval(() => roarG.gain.setTargetAtTime(.025 + R() * .09, ctx.currentTime, .25), 350); } }
-    if (ctx) { const m = window.__fireMaster; m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(v ? .55 : 0, ctx.currentTime, v ? .8 : .25); }
+       } }
+    if (ctx) { const m = window.__fireMaster; m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(v ? .32 : 0, ctx.currentTime, v ? .8 : .25); }
     if (!v && timer) { clearInterval(timer); clearInterval(flick); timer = flick = 0; }
   }
   b.addEventListener('click', () => set(!on));
@@ -1486,7 +1486,7 @@
   <canvas class="hearth" id="hero-hearth" aria-hidden="true"></canvas>
   <div class="hero-in">
     <h1>Work in calm,<br>timed blocks.</h1>
-    <p class="lede">Pick one thing and Temro holds the clock. When you stop, it gives you something good to do: a stretch, a short walk, a glass of water.</p>
+    <p class="lede">Tell Temro what you're working on. It keeps time quietly in the corner of your screen, then gets you up for a short break: a stretch, some water, a walk.</p>
     <div class="actions">
       <a class="btn btn-ember" href="#waitlist">Join the waitlist</a>
       <a class="btn btn-ghost" href="#features">See how it works</a>
