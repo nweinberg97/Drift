@@ -1261,7 +1261,6 @@ struct TimerKindLine: View {
         HStack(spacing: 4) {
             Image(systemName: kind.symbol)
                 .font(.system(size: 8.5 * scale, weight: .semibold))
-                .foregroundStyle(kind.tint)
                 .frame(width: 11 * scale)
             Text(kind.title).fontWeight(.semibold)
                 .foregroundStyle(Theme.secondaryText)
