@@ -23,31 +23,41 @@ struct IdleRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The launcher's field, in miniature: click it to type.
-            HStack(spacing: 9 * scale) {
-                Circle()
-                    .fill(Theme.accent)
-                    .frame(width: 7 * scale, height: 7 * scale)
-                    .frame(width: 11 * scale, height: 11 * scale)
+            // Two honest doors: the launcher (say or type the quick things)
+            // and the planner (lay out sessions and routines by hand).
+            HStack(spacing: 6 * scale) {
                 Button { actions.openComposer() } label: {
-                    Text("What are you working on?")
-                        .font(.system(size: 14 * scale, weight: .regular))
-                        .foregroundStyle(Theme.secondaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                    HStack(spacing: 7 * scale) {
+                        Image(systemName: ui.voiceEnabled ? "mic.fill" : "keyboard")
+                            .font(.system(size: 11 * scale, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                        Text(ui.voiceEnabled ? "Say or type a task" : "Type a task")
+                            .font(.system(size: 13 * scale, weight: .medium))
+                            .foregroundStyle(Theme.primaryText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Spacer(minLength: 4)
+                        if let shortcut = settings.shortcuts[.newTimer] { KeyCaps(text: shortcut.display) }
+                    }
+                    .padding(.horizontal, 10 * scale)
+                    .frame(height: 30 * scale)
+                    .background(RoundedRectangle(cornerRadius: 9 * scale, style: .continuous).fill(Theme.control))
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(EditableTextStyle(active: false))
-                .help("Type a task and how long, like “Emails 25m”")
-                .accessibilityLabel("What are you working on? Opens the launcher")
-                Spacer(minLength: 4)
-                if showOptions, ui.voiceEnabled {
-                    Button { actions.openVoice() } label: { Image(systemName: "mic") }
-                        .buttonStyle(IconButtonStyle(size: 24 * scale))
-                        .help("Say it instead")
-                        .accessibilityLabel("Say a timer")
-                } else if !ui.idleOpen, !busy, let shortcut = settings.shortcuts[.newTimer] {
-                    KeyCaps(text: shortcut.display)
+                .buttonStyle(.plain)
+                .help("Opens the launcher: say or type it, like “Emails 25m”")
+                .accessibilityLabel("Say or type a task. Opens the launcher")
+                .guideAnchor("widget.launch")
+                Button {
+                    ui.editBlock(nil, schedule: schedule)
+                    actions.focusPanel()
+                } label: {
+                    Image(systemName: "calendar").font(.system(size: 12 * scale, weight: .semibold))
                 }
+                .buttonStyle(IconButtonStyle(size: 30 * scale))
+                .help("Plan a session or routine: blocks, breaks and days")
+                .accessibilityLabel("Plan")
+                .guideAnchor("widget.planIdle")
                 Button {
                     if busy {
                         ui.blockDraft = nil
@@ -67,9 +77,9 @@ struct IdleRow: View {
                 .accessibilityLabel(ui.idleOpen || busy ? "Collapse" : "Expand")
                 .guideAnchor("widget.arrow")
             }
-            .padding(.leading, 13 * scale)
+            .padding(.leading, 8 * scale)
             .padding(.trailing, 8 * scale)
-            .padding(.vertical, 11 * scale)
+            .padding(.vertical, 8 * scale)
 
             if showOptions {
                 Rectangle().fill(Theme.hairline).frame(height: 0.5)
@@ -84,7 +94,9 @@ struct IdleRow: View {
                 .padding(.top, 9 * scale)
                 .padding(.bottom, 6 * scale)
                 HStack(spacing: 6) {
-                    Button { actions.openHelp() } label: {
+                    // Help lives here only while nothing runs; the open widget's
+                    // footer has it otherwise, so there's never two.
+                    if !ui.expanded { Button { actions.openHelp() } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "questionmark.circle").font(.system(size: 10.5, weight: .semibold))
                             Text("Help")
@@ -92,7 +104,7 @@ struct IdleRow: View {
                     }
                     .buttonStyle(QuietButtonStyle())
                     .help("Ask how to do anything, in your own words")
-                    .guideAnchor("widget.help")
+                    .guideAnchor("widget.help") }
                     Spacer(minLength: 4)
                     Text("drag to move")
                         .font(.system(size: 10.5 * scale))
@@ -510,7 +522,7 @@ struct SessionBar: View {
             ForEach(Array(steps.enumerated()), id: \.offset) { item in
                 let w = max(3, (width - gaps) * CGFloat(item.element.seconds / total))
                 // Breaks show in their kind's colour.
-                let tint = item.element.isBreak ? (item.element.breakKind?.color ?? Theme.secondaryText) : Theme.accent
+                let tint = item.element.isBreak ? (item.element.breakKind?.tint ?? Theme.secondaryText) : Theme.accent
                 ZStack(alignment: .leading) {
                     Capsule().fill(item.offset < timer.step ? tint.opacity(0.45)
                                    : item.element.isBreak ? tint.opacity(0.22) : Theme.control)

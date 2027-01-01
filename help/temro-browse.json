@@ -60,6 +60,7 @@
     "Start a session",
     "Add a break to a session",
     "See a session's blocks",
+    "End a session",
     "Change a session while it runs",
     "Save a session",
     "Run a saved session",

@@ -36,12 +36,18 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 
 ## What's new
 
+- **Say routines the way you think.** "Wednesdays 9 to 11am record YouTube content" makes a routine. Change your mind halfway ("Mondays, actually Wednesdays") and the last one wins; "weekly" works too. Leave out the time and Return opens the planner with the name, days and length filled in, so you only pick the time. Names keep your capitals, like YouTube.
+- **Plan it in the planner.** The launcher has a **Plan it in the planner** button for sessions and routines you'd rather lay out by hand, and the widget has a calendar button for the same.
+- **A calmer planner.** A block's − and + change it a minute at a time. Adding a break keeps the session as long as you set it, taking the minutes from the longest block. Return only finishes what you're typing; **⌘Return** or the button saves.
+- **Break kinds you can tell apart at a glance.** In plans, lists and menus each kind's icon has its own quiet colour: Hydrate is water blue, Walk is green, Breathe is lavender. The break pictures and embers keep their warm colours.
+- **Routines follow you.** A routine set for 9 AM runs at 9 AM in whatever time zone your Mac is in, and routines are kept safe across updates.
 - **Embers.** The progress line burns like a fuse, the last minute warms up, and the widget glows like a fire when time's up. Breaks share the same warm colours, and breathing breaks are one glowing core that swells as you breathe in while a slowly turning sphere of warm embers opens out of it, its glow widening, then settles back to a small glowing ball as you breathe out. Turn it off in Settings → **Embers**.
 - **New timer opens the dial.** Turn it or tap one of your lengths, then Start. Want to name it? Click **Type a task…** on the dial.
 - **End session, plainly.** A running session shows **End session** under its controls, next to **Next block** for moving on early.
 - **Start now from the planner.** Planning something new? **Start now** runs it straight away, blocks and breaks included.
 - **`temro://` links** for Shortcuts, Siri and Raycast. Older `drift://` links still work.
-- **Opens on the launcher.** With nothing running, Temro opens ready to type, and the widget steps aside while the launcher is open, so there's one place to start.
+- **Opens on the launcher.** With nothing running, Temro opens on the launcher alone, ready to talk or type. The widget comes in when you close it, so there's never two things at once.
+- **Clearer buttons on the widget.** With nothing running it shows **Say or type a task** (opens the launcher) and a calendar (opens the planner), instead of a box that looked like you could type in it. One Help button, not two.
 - **The widget starts top-right.** With nothing running, it opens like a small launcher: quick lengths, a dial, Pomodoro, Session, Routine and Help.
 - **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) right from the Session complete card.
 - **Adjust a running timer** with − / + and a step you choose. In a session, the rest of the plan moves with it.

@@ -79,7 +79,9 @@ final class ScheduleStore: ObservableObject {
     func save(session name: String, steps: [TimeBlock]) { objectWillChange.send(); settings.save(session: name, steps: steps) }
     private let fileURL: URL
     private var ticker: Timer?
-    private let calendar = Calendar.current
+    /// The Mac's current calendar and time zone, followed live: a routine set
+    /// for 9 AM runs at 9 AM wherever you are, like an alarm clock.
+    private var calendar: Calendar { Calendar.autoupdatingCurrent }
 
     init(timers: TimerStore, settings: AppSettings, fileURL: URL? = nil, autoTick: Bool = true) {
         self.timers = timers
@@ -344,8 +346,14 @@ final class ScheduleStore: ObservableObject {
     private func index(_ id: UUID) -> Int? { blocks.firstIndex { $0.id == id } }
 
     private func load() {
-        guard let data = try? Data(contentsOf: fileURL),
-              let stored = try? JSONDecoder().decode([ScheduledBlock].self, from: data) else { return }
+        guard let data = try? Data(contentsOf: fileURL) else { return }
+        guard let stored = try? JSONDecoder().decode([ScheduledBlock].self, from: data) else {
+            // Never write over plans that couldn't be read: keep a copy beside
+            // them first, so nothing is lost.
+            let backup = fileURL.deletingPathExtension().appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.copyItem(at: fileURL, to: backup)
+            return
+        }
         blocks = stored
         prune()
     }

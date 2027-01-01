@@ -8,7 +8,7 @@ Temro is built around three keyboard shortcuts that work from any app. ⌥Space 
 
 ## Feature: The widget
 
-The widget is the small floating timer, in the top-right corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, − and + (5 minutes unless you pick another step) and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it opens to ways to start: a few lengths, Pomodoro, Session and Routine, and Help; its arrow folds it to one line. Click "What are you working on?" to type in the launcher. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. It always shows when Temro opens; ⌥T hides it, and the time then shows next to the menu bar icon.
+The widget is the small floating timer, in the top-right corner when you first open Temro. It shows what you're working on, the time left in large light numbers and a thin line for how much is left. Point at it for pause, − and + (5 minutes unless you pick another step) and Adjust time…. It floats over full-screen apps and follows you across desktops. Drag it anywhere and it remembers the spot. With nothing running it shows two buttons: **Say or type a task**, which opens the launcher, and the calendar, which opens the planner. Its arrow opens it to ways to start: a few lengths, Pomodoro, Session and Routine, and Help. The arrow on the right opens it to show every timer, a session's blocks, today's plan, focus sound and buttons for a new timer, planning and hiding. When Temro opens with nothing running, the launcher comes up on its own and the widget waits until you close it. ⌥T hides the widget, and the time then shows next to the menu bar icon.
 
 ## Feature: The launcher
 
@@ -44,7 +44,7 @@ Focus sounds are made live on your Mac, never streamed: Rain, Ocean and Fireplac
 
 ## Feature: Voice
 
-Press ⌥V, or ⌥Space twice, and say your timer: "twenty five minutes to reply to emails", "add five minutes", "pause", or a whole session. Speech is recognised on your Mac and never stored. Pause while you think; it waits. Say "that's it" or press Return when you're done. macOS asks for microphone permission the first time.
+Press ⌥V, or ⌥Space twice, and say your timer: "twenty five minutes to reply to emails", "add five minutes", "pause", or a whole session. Speech is recognised on your Mac, and the audio is never kept. Pause while you think; it waits. Say "that's it" or press Return when you're done. macOS asks for microphone permission the first time.
 
 ## Feature: Settings
 
@@ -226,6 +226,13 @@ Also asked as: edit a saved session; change a saved session; rename a saved sess
 
 Also asked as: delete a saved session; unsave; remove from saved sessions; forget a saved session; i didn't save that session; i dont want that saved session; saved session i didnt save; delete saved session; unsave
 
+## How to end a session
+
+1. Open the widget with its **arrow**. {@widget.arrow}
+2. Click **End session** under the session's controls. The whole session stops. To move on early instead, click **Next block**. {@widget.endSession}
+
+Also asked as: end a session; stop the session; quit the session; finish the session early; how do i end a session; stop all the blocks; cancel the whole session; i want to stop my session
+
 ## How to plan something for later today
 
 1. Press **⌥Space**. {@keys.new}
@@ -237,8 +244,8 @@ Also asked as: plan later; schedule a timer; later today; start at a time; set a
 ## How to make a routine
 
 1. Press **⌥Space**. {@keys.new}
-2. In the **launcher**, type it with days and a time, like "Deep work 9-10:30 weekdays" or "Gym from 6 to 7 pm Monday, Wednesday and Friday". {@launcher.field}
-3. Press **Return**. It starts on those days at that time. {@keys.return}
+2. In the **launcher**, say or type it with days and a time, like "Wednesdays 9 to 11am record YouTube content" or "Gym from 6 to 7 pm Monday, Wednesday and Friday". Changed your mind halfway? "Mondays, actually Wednesdays" works. {@launcher.field}
+3. Press **Return**. It starts on those days at that time. Left out the time, like "Wednesdays record YouTube content"? Return opens the **planner** with it filled in, so you only pick the time. {@keys.return}
 
 Also asked as: routine; repeat every day; recurring timer; repeating; every weekday; every morning; daily timer; weekly; habit; set up a routine; repeat a session; make it repeat; same time every day; schedule every day; recurring session; a timer that repeats; weekly planning every friday; repeat every week; routine every morning; how do routines work
 
@@ -253,11 +260,13 @@ Also asked as: routine from saved session; turn a session into a routine; repeat
 
 ## How to use the planner
 
-1. Click **Plan** (the calendar, or + Plan above Today) in the open widget, or Plan a session in the menu. {@widget.plan}
+1. Click **Plan** (the calendar) in the widget, **Plan it in the planner** at the bottom of the launcher, or Plan a session in the menu. {@widget.plan}
 2. Name it, then drag on the **timeline** to set the start and end. {@planner.timeline}
-3. Add blocks or breaks, choose days for a routine, then click **Plan it** or Add routine. {@planner.planIt}
+3. Add blocks or breaks, choose days for a routine, then click **Plan it** or Add routine, or press ⌘Return. Return on its own just finishes what you're typing. A block's − and + change it a minute at a time, and adding a break keeps the session as long as you set it. {@planner.planIt}
 
-Also asked as: planner; open the planner; plan a work session; use the timeline; plan with the mouse; plan without typing; edit plan
+4. Want it now instead of later? Click **Start now**: it runs right away, blocks and breaks included. {@planner.startNow}
+
+Also asked as: planner; open the planner; plan a work session; use the timeline; plan with the mouse; plan without typing; edit plan; start a plan now; run it now
 
 ## How to change or move something you planned
 

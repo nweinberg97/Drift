@@ -92,9 +92,9 @@ struct BreaksHomeView: View {
                     HStack(spacing: 10) {
                         Image(systemName: k.symbol)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(k.color)
+                            .foregroundStyle(k.tint)
                             .frame(width: 30, height: 30)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(k.color.opacity(0.15)))
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(k.tint.opacity(0.15)))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(k.title)
                                 .font(.system(size: 13, weight: .semibold))
@@ -109,9 +109,9 @@ struct BreaksHomeView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 6)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(k == kind ? k.color.opacity(0.13) : Color.clear))
+                        .fill(k == kind ? k.tint.opacity(0.13) : Color.clear))
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(k == kind ? k.color.opacity(0.35) : Color.clear, lineWidth: 1))
+                        .strokeBorder(k == kind ? k.tint.opacity(0.35) : Color.clear, lineWidth: 1))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

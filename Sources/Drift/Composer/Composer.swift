@@ -64,6 +64,8 @@ final class ComposerController: NSObject, NSWindowDelegate {
 
     /// Opens the widget's planner: a new session (false) or a routine (true).
     var openPlanner: ((Bool) -> Void)?
+    /// Opens the planner with what's typed so far: its name and length.
+    var openPlan: ((String, TimeInterval?) -> Void)?
     /// Where you dragged the launcher to, kept until Temro quits.
     private var movedTopLeft: NSPoint?
 
@@ -86,7 +88,7 @@ final class ComposerController: NSObject, NSWindowDelegate {
         panel.setAccessibilityTitle("New \(AppInfo.name) timer")
         panel.onEscape = { [weak self] in self?.close() }
 
-        let view = ComposerView(
+        var view = ComposerView(
             model: model,
             settings: settings,
             voice: voice,
@@ -104,6 +106,8 @@ final class ComposerController: NSObject, NSWindowDelegate {
             close: { [weak self] in self?.close() },
             resize: { [weak self] size in self?.resize(to: size) }
         )
+        view.routine = { [weak runner] text in runner?.routine(text) }
+        view.planText = { [weak self] text in self?.planText(text) }
         let hosting = PanelHostingView(rootView: view)
         hosting.sizingOptions = []
         panel.contentView = hosting
@@ -239,6 +243,25 @@ final class ComposerController: NSObject, NSWindowDelegate {
         openPlanner?(routine)
     }
 
+    /// "Plan it": what's typed so far goes into the planner, for the fiddly
+    /// parts (blocks, breaks, days) to be done by hand.
+    private func planText(_ text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let intent = runner.routine(t) {
+            close()
+            runner.openRoutine?(intent)
+            return
+        }
+        var name = ""
+        var length: TimeInterval?
+        if case let .start(seconds, n, suggested) = runner.plan(t) {
+            name = n ?? ""
+            length = suggested ? nil : seconds
+        }
+        close()
+        if name.isEmpty && length == nil { openPlanner?(false) } else { openPlan?(name, length) }
+    }
+
     private func startPomodoro() {
         runner.run(.pomodoro(focus: CommandParser.defaultPomodoro.focus, rest: CommandParser.defaultPomodoro.rest))
         close()
@@ -341,6 +364,10 @@ struct ComposerView: View {
     let resize: (CGSize) -> Void
     /// Off only for marketing screenshots, where a focused field shows a selection.
     var autofocus = true
+    /// A routine said without a time, if that's what the text is.
+    var routine: (String) -> RoutineIntent? = { _ in nil }
+    /// Opens the planner with what's typed.
+    var planText: (String) -> Void = { _ in }
 
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -351,6 +378,9 @@ struct ComposerView: View {
     }
     private var currentPlan: CommandRunner.Plan {
         plan(liveText)
+    }
+    private var routineDraft: RoutineIntent? {
+        voice.isListening && voice.transcript.isEmpty ? nil : routine(liveText)
     }
     private var showRecents: Bool { model.text.isEmpty && !voice.isListening && !settings.recents.isEmpty }
     private var showCoach: Bool { model.text.isEmpty && !voice.isListening && !settings.hasWrittenTask }
@@ -391,7 +421,7 @@ struct ComposerView: View {
                         .padding(.horizontal, 8)
                         .frame(height: 24)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(on ? kind.color : Theme.control))
+                            .fill(on ? kind.tint : Theme.control))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -433,7 +463,22 @@ struct ComposerView: View {
                 if showPresets { presetsRow }
                 if let guide = model.guide, !voice.isListening { guidePanel(guide) }
             }
-            HStack {
+            HStack(spacing: 14) {
+                // Voice and typing are for the quick things; sessions and
+                // routines with breaks are easier to lay out by hand.
+                Button {
+                    planText(model.text)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "calendar").font(.system(size: 10.5, weight: .semibold))
+                        Text(routineDraft != nil ? "Finish in the planner" : "Plan it in the planner")
+                    }
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .help("Lay out a session or routine by hand: blocks, breaks and days")
+                .guideAnchor("launcher.planner")
                 Button(settings.launcherCompact ? "Always show more" : "Show less") {
                     settings.launcherCompact.toggle()
                 }
@@ -579,6 +624,21 @@ struct ComposerView: View {
                     .foregroundStyle(Theme.accent)
                 Text(note)
                     .foregroundStyle(Theme.secondaryText)
+            } else if let r = routineDraft {
+                // A routine, said without a time: the planner finishes it.
+                Image(systemName: "repeat")
+                    .foregroundStyle(Theme.accent)
+                Text(r.name.isEmpty ? "New routine" : r.name)
+                    .foregroundStyle(Theme.primaryText)
+                    .lineLimit(1)
+                Text("· \(Schedule.describeDays(r.days, date: nil))\(r.duration.map { " · " + TimeFormatter.compact($0) } ?? "")")
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text("Return to pick a time")
+                    .foregroundStyle(Theme.tertiaryText)
+                    .lineLimit(1)
+                KeyCaps(text: "↩")
             } else {
                 switch currentPlan {
                 case .empty:
@@ -746,7 +806,7 @@ struct ComposerView: View {
     /// says what will happen.
     @ViewBuilder
     private var whenBar: some View {
-        if let info = whenInfo, !voice.isListening {
+        if let info = whenInfo, !voice.isListening, routineDraft == nil {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 2) {
                     modeButton("Start now", .now, info)
@@ -1110,8 +1170,8 @@ struct SessionSteps: View {
                     Text(item.offset == 0 && spec.schedule == nil ? "now" : Schedule.time(Int(at.rounded()), suffix: false))
                         .foregroundStyle(Theme.tertiaryText)
                     if let kind {
-                        Image(systemName: kind.symbol).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(kind.color)
-                        Text(kind.title).fontWeight(.semibold).foregroundStyle(kind.color).lineLimit(1)
+                        Image(systemName: kind.symbol).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(kind.tint)
+                        Text(kind.title).fontWeight(.semibold).foregroundStyle(kind.tint).lineLimit(1)
                     } else {
                         Text(item.element.name).foregroundStyle(item.element.isBreak ? Theme.secondaryText : Theme.primaryText).lineLimit(1)
                     }
@@ -1121,7 +1181,7 @@ struct SessionSteps: View {
                 .padding(.horizontal, 8)
                 .frame(height: 22)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(kind.map { $0.color.opacity(0.14) } ?? Theme.control))
+                    .fill(kind.map { $0.tint.opacity(0.14) } ?? Theme.control))
             }
         }
         .accessibilityElement(children: .combine)

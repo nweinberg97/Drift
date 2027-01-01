@@ -235,6 +235,17 @@ enum FeatureChecks {
         } else {
             check("“Deep work 9-10:30 weekdays” makes a weekday routine", false, "\(runner.plan("Deep work 9-10:30 weekdays"))")
         }
+        // A routine said without a time goes to the planner, filled in.
+        do {
+            var opened: RoutineIntent?
+            runner.openRoutine = { opened = $0 }
+            let r = runner.routine("Wednesdays record YouTube content")
+            check("“Wednesdays record YouTube content” is a routine for Wednesdays", r?.days == [3] && r?.name == "Record YouTube content", "\(String(describing: r))")
+            _ = runner.run("Mondays, actually Wednesdays record YouTube content for 2 hours")
+            check("Saying it opens the planner with the days and length filled in", opened?.days == [3] && opened?.duration == 7_200, "\(String(describing: opened))")
+            check("A plain timer is still a timer", runner.routine("Reply to emails 25m") == nil)
+            runner.openRoutine = nil
+        }
 
         // MARK: Break library: basic, safe, all drawable
         let move = BreakCatalog.all.filter { $0.kind == .move }

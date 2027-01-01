@@ -33,9 +33,9 @@ struct BreakMenuPanel: View {
             HStack(spacing: 8) {
                 Image(systemName: kind.symbol)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(kind.color)
+                    .foregroundStyle(kind.tint)
                     .frame(width: 22, height: 22)
-                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.color.opacity(0.16)))
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.tint.opacity(0.16)))
                 Text("\(kind.title) break")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(kind.color)
