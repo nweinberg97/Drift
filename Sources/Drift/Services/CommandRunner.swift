@@ -48,6 +48,18 @@ final class CommandRunner {
         self.settings = settings
     }
 
+    /// Opens the widget's planner with a routine that was said without a time.
+    var openRoutine: ((RoutineIntent) -> Void)?
+
+    /// A routine said without a time ("Wednesdays record YouTube content"):
+    /// Return opens the planner with it filled in, to pick the time.
+    func routine(_ text: String) -> RoutineIntent? {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, openRoutine != nil, session(t) == nil,
+              ScheduleParser.parse(t, defaultDuration: settings.defaultDuration) == nil else { return nil }
+        return ScheduleParser.routineIntent(t)
+    }
+
     func plan(_ text: String) -> Plan {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return .empty }
@@ -138,6 +150,10 @@ final class CommandRunner {
         }
         if let spec = ScheduleParser.parse(trimmed, defaultDuration: settings.defaultDuration) {
             addBlock(spec)
+            return .done
+        }
+        if let intent = routine(trimmed), let openRoutine {
+            openRoutine(intent)
             return .done
         }
         guard let command = CommandParser.parse(trimmed) else {

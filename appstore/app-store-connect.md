@@ -8,7 +8,7 @@ The questionnaires App Store Connect asks, with Temro's answers. Each one is tru
 
 That's the whole questionnaire: the label will read **Data Not Collected**.
 
-Why it's true: the app has no network entitlement (it physically can't send anything), no analytics or crash-reporting SDKs, and no account. Timers, plans and settings stay in the app's own container on the Mac. Voice is recognised on-device (`requiresOnDeviceRecognition`) and never stored. The bundled `PrivacyInfo.xcprivacy` says the same: no tracking, no collected data, and one "required reason" API (UserDefaults, reason CA92.1: the app's own settings).
+Why it's true: the app has no network entitlement (it physically can't send anything), no analytics or crash-reporting SDKs, and no account. Timers, plans and settings stay in the app's own container on the Mac. Voice is recognised on-device (`requiresOnDeviceRecognition`) and the audio is never stored. Recent task names are kept locally so they can be started again; Clear all removes them. The bundled `PrivacyInfo.xcprivacy` says the same: no tracking, no collected data, and one "required reason" API (UserDefaults, reason CA92.1: the app's own settings).
 
 ## Age rating
 

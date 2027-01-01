@@ -182,6 +182,19 @@ public struct ScheduleSpec: Equatable {
     }
 }
 
+/// A routine said without a time yet: what it is, which days, and maybe how long.
+public struct RoutineIntent: Equatable, Sendable {
+    public var name: String
+    public var days: [Int]
+    public var duration: TimeInterval?
+
+    public init(name: String, days: [Int], duration: TimeInterval?) {
+        self.name = name
+        self.days = days
+        self.duration = duration
+    }
+}
+
 public enum ScheduleParser {
     /// Reads a schedule from launcher text. Needs a time of day: a range ("9–10:30"),
     /// "at …", or am/pm. A bare "9:30" stays a 9½-hour duration, so it returns nil.
@@ -270,24 +283,11 @@ public enum ScheduleParser {
 
         // Days
         let dayWord = "(?:sun|mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat)(?:day|days|s)?|(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?"
-        let dayRE = try! NSRegularExpression(pattern: "\\b(every\\s*day|everyday|daily|each day|every\\s+weekday|weekdays|week\\s*days|weekends?|every\\s+weekend|today|tonight|tomorrow|(?:every\\s+|on\\s+)?(?:\(dayWord))(?:\\s*(?:,|/|and|&|\\s)\\s*(?:\(dayWord)))*)\\b")
-        var days: [Int]?
-        var once: Int?
-        for m in dayRE.matches(in: lower, range: full) {
-            let w = ns.substring(with: m.range)
-            if w.range(of: "every\\s*day|everyday|daily|each day", options: .regularExpression) != nil { days = Array(0...6) }
-            else if w.range(of: "weekday|week\\s*days", options: .regularExpression) != nil { days = Array(1...5) }
-            else if w.contains("weekend") { days = [0, 6] }
-            else if w == "today" || w == "tonight" { once = 0 }
-            else if w == "tomorrow" { once = 1 }
-            else {
-                let list = w.components(separatedBy: CharacterSet(charactersIn: " ,/&"))
-                    .compactMap { dayNumbers[$0] }
-                if !list.isEmpty { days = Array(Set((days ?? []) + list)).sorted() }
-            }
-            when.append(m.range)
-            cut.append(w)
-        }
+        let found = Self.dayMatches(lower, calendar: calendar, now: now)
+        var days = found.days
+        let once = found.once
+        when += found.ranges
+        cut += found.words
 
         // Length: a range sets it, then "for 30m", then the default.
         var rest = lower
@@ -306,9 +306,10 @@ public enum ScheduleParser {
             }
         }
         if name == nil {
-            let words = DurationParser.tokenize(rest).filter { !scheduleFiller.contains($0) }
+            let words = DurationParser.tokenize(rest).filter { !scheduleFiller.contains($0) && !rambleFiller.contains($0) }
             name = DurationParser.cleanLabel(words)
         }
+        name = name.map { restoreCase($0, from: input) }
         let seconds = duration ?? defaultDuration
         guard seconds >= 60, seconds <= 16 * 3_600 else { return nil }
 
@@ -329,6 +330,116 @@ public enum ScheduleParser {
             days: days, date: date, whenRanges: whenRanges, lengthRanges: length
         )
     }
+
+    /// What a launcher text says about days: "weekdays", "Mondays and Fridays",
+    /// "weekly" (this weekday, every week), "today", "tomorrow". When you correct
+    /// yourself ("Mondays, actually Wednesdays"), the days after the correction win.
+    static func dayMatches(_ lower: String, calendar: Calendar, now: Date) -> (days: [Int]?, once: Int?, weekly: Bool, recurring: Bool, ranges: [NSRange], words: [String]) {
+        let ns = lower as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        let dayWord = "(?:sun|mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat)(?:day|days|s)?|(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?"
+        let dayRE = try! NSRegularExpression(pattern: "\\b(every\\s*day|everyday|daily|each day|every\\s+weekday|weekdays|week\\s*days|weekends?|every\\s+weekend|every\\s+week|each\\s+week|once\\s+a\\s+week|weekly|today|tonight|tomorrow|(?:every\\s+|each\\s+|on\\s+)?(?:\(dayWord))(?:\\s*(?:,|/|and|&|\\s)\\s*(?:\(dayWord)))*)\\b")
+        let fixRE = try! NSRegularExpression(pattern: "\\b(?:actually|i mean|no wait|wait no|scratch that|make that|rather|sorry)\\b|\\bno,")
+        let lastFix = fixRE.matches(in: lower, range: full).last.map { $0.range.location + $0.range.length }
+        let all = dayRE.matches(in: lower, range: full)
+        var days: [Int]?
+        var once: Int?
+        var weekly = false
+        var recurring = false
+        var ranges: [NSRange] = []
+        var words: [String] = []
+        // Every day word counts for the highlight and comes out of the name, but
+        // only the ones after the last correction set the days.
+        let useFrom = lastFix.flatMap { f in all.contains { $0.range.location >= f } ? f : nil } ?? 0
+        for m in all {
+            let w = ns.substring(with: m.range)
+            ranges.append(m.range)
+            words.append(w)
+            guard m.range.location >= useFrom else { continue }
+            if w.range(of: "every\\s*day|everyday|daily|each day", options: .regularExpression) != nil { days = Array(0...6); recurring = true }
+            else if w.range(of: "weekday|week\\s*days", options: .regularExpression) != nil { days = Array(1...5); recurring = true }
+            else if w.contains("weekend") { days = [0, 6]; recurring = true }
+            else if w.range(of: "every\\s+week$|each\\s+week$|once\\s+a\\s+week|weekly", options: .regularExpression) != nil { weekly = true; recurring = true }
+            else if w == "today" || w == "tonight" { once = 0 }
+            else if w == "tomorrow" { once = 1 }
+            else {
+                let list = w.components(separatedBy: CharacterSet(charactersIn: " ,/&"))
+                    .compactMap { dayNumbers[$0] }
+                if !list.isEmpty {
+                    days = Array(Set((days ?? []) + list)).sorted()
+                    // "Wednesdays", "every Wednesday", "each Monday": again and again.
+                    // A single "Monday" could be just once, so it doesn't count.
+                    let tokens = w.components(separatedBy: CharacterSet(charactersIn: " ,/&"))
+                    if w.hasPrefix("every") || w.hasPrefix("each") || tokens.contains(where: { pluralDays.contains($0) }) {
+                        recurring = true
+                    }
+                }
+            }
+        }
+        if weekly, days == nil {
+            days = [calendar.component(.weekday, from: now) - 1]
+        }
+        return (days, once, weekly, recurring, ranges, words)
+    }
+
+    /// A routine without a time yet: "Wednesdays record YouTube content", "weekly
+    /// planning on Fridays for an hour". The launcher opens the planner with it
+    /// filled in, so only the time is left to pick. Needs a word that means
+    /// "again and again" (Wednesdays, every Wednesday, weekly, weekdays, daily).
+    public static func routineIntent(_ input: String, now: Date = Date(), calendar: Calendar = .current) -> RoutineIntent? {
+        let lower = input.lowercased()
+            .replacingOccurrences(of: "–", with: "-").replacingOccurrences(of: "—", with: "-")
+        let found = dayMatches(lower, calendar: calendar, now: now)
+        guard found.recurring, let days = found.days, !days.isEmpty else { return nil }
+        var rest = lower
+        for w in found.words {
+            if let r = rest.range(of: w) { rest.replaceSubrange(r, with: " ") }
+        }
+        for phrase in ["i mean", "no wait", "wait no", "scratch that", "make that", "i want to", "i'd like to", "let's", "lets",
+                       "make a routine", "create a routine", "set up a routine", "add a routine", "new routine", "a routine", "routine"] {
+            rest = rest.replacingOccurrences(of: "\\b\(phrase)\\b", with: " ", options: .regularExpression)
+        }
+        var duration: TimeInterval?
+        var name: String?
+        if let d = DurationParser.parse(rest) {
+            duration = d.seconds
+            name = d.label
+        }
+        if name == nil {
+            let words = DurationParser.tokenize(rest).filter { !scheduleFiller.contains($0) && !rambleFiller.contains($0) }
+            name = DurationParser.cleanLabel(words)
+        } else if let n = name {
+            let words = DurationParser.tokenize(n).filter { !scheduleFiller.contains($0) && !rambleFiller.contains($0) }
+            name = DurationParser.cleanLabel(words)
+        }
+        return RoutineIntent(name: name.map { restoreCase($0, from: input) } ?? "", days: days, duration: duration)
+    }
+
+    static let pluralDays: Set<String> = [
+        "sundays", "mondays", "tuesdays", "wednesdays", "thursdays", "fridays", "saturdays", "suns", "mons", "fris", "sats",
+    ]
+
+    /// Names are read from lowercased text; this puts back the capitals you
+    /// typed or said ("YouTube", "Q3", "Sam"), and capitalises the first word.
+    public static func restoreCase(_ label: String, from input: String) -> String {
+        var original: [String: String] = [:]
+        for w in input.components(separatedBy: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "'’-")).inverted) where !w.isEmpty {
+            if original[w.lowercased()] == nil { original[w.lowercased()] = w }
+        }
+        let words = label.components(separatedBy: " ").map { w -> String in
+            guard let o = original[w.lowercased()], o != o.lowercased() else { return w }
+            return o
+        }
+        var out = words.joined(separator: " ")
+        if let f = out.first, f.isLowercase { out = f.uppercased() + out.dropFirst() }
+        return out
+    }
+
+    /// Words people say while thinking, which never belong in a task's name.
+    static let rambleFiller: Set<String> = [
+        "um", "uh", "umm", "uhh", "hmm", "okay", "ok", "so", "actually", "sorry", "rather", "weekly", "recurring", "repeat", "repeating",
+        "no", "wait",
+    ]
 
     static let dayNumbers: [String: Int] = [
         "sun": 0, "sunday": 0, "sundays": 0, "suns": 0,

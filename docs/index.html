@@ -275,6 +275,11 @@
   .w2 .dial .ctr { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
   .w2 .dial .ctr b { font-size: 31px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .w2 .dial .ctr span { font-size: 11px; color: #9C948B; }
+  .w2 .q2 { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 8px; }
+  .w2 .q2 .say { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 9px; background: rgba(255,255,255,.07); color: #F3EEE7; font-size: 13px; font-weight: 500; }
+  .w2 .q2 .say svg { width: 12px; height: 12px; color: #F2A36E; flex: none; } .w2 .q2 .say span { flex: 1; white-space: nowrap; }
+  .w2 .q2 .say kbd { font: 600 10px var(--sans); color: #ABA39A; padding: 2px 5px; border-radius: 5px; border: 1px solid rgba(255,255,255,.14); }
+  .w2 .q2 .say:hover { background: rgba(255,255,255,.1); }
   .w2 .pre { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 6px 15px 2px; }
   .w2 .pre .chip { padding: 5px 0; text-align: center; font-size: 12px; } .w2 .pre .chip.on { background: #F2A36E; color: #1B1714; font-weight: 600; }
   .w2 .dft i { display: block; }
@@ -364,6 +369,8 @@
   .l2 .seg { display: inline-flex; margin: 2px 16px 0; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 13px; }
   .l2 .seg span { padding: 5px 12px; border-radius: 6px; color: #ABA39A; } .l2 .seg span.on { background: rgba(255,255,255,.1); color: #F3EEE7; font-weight: 600; }
   .l2 .lf { display: flex; justify-content: space-between; padding: 8px 16px 10px; font-size: 12px; color: #6F675F; }
+  .l2 .lf > span:first-child { display: flex; gap: 14px; align-items: center; }
+  .l2 .lplan { display: inline-flex; gap: 5px; align-items: center; color: #F2A36E; font-weight: 600; cursor: pointer; } .l2 .lplan svg { width: 11px; height: 11px; }
   .l2 .wave { display: flex; gap: 3px; align-items: center; height: 26px; } .l2 .wave i { width: 3px; border-radius: 2px; background: #F2A36E; transition: height .1s; }
   .l2 .steps { display: grid; gap: 4px; padding: 4px 16px 6px; font-size: 13.5px; }
   .l2 .steps div { display: flex; gap: 10px; } .l2 .steps span { color: #8F877F; font-variant-numeric: tabular-nums; width: 40px; }
@@ -2017,12 +2024,12 @@
       <div>
         <svg viewBox="0 0 24 24"><path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10.2 16.4a3 3 0 0 1 3.6 0M3 3l18 18"/></svg>
         <h3>Offline, always</h3>
-        <p>No network access at all. Your timers, sessions and settings stay on your Mac.</p>
+        <p>No network access at all. Your timers, plans, settings and a short list of recent tasks stay on your Mac. Clear the recents from the launcher any time.</p>
       </div>
       <div>
         <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
         <h3>Voice stays local</h3>
-        <p>Speech is recognised on-device, only while you're talking, and never stored.</p>
+        <p>Speech is recognised on-device, only while you're talking. The audio is never kept; only the words you start, as a task's name.</p>
       </div>
       <div>
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M14 13h4"/></svg>
@@ -2517,12 +2524,12 @@
       <div class="trk"><i data-p="${t.id}" style="width:${100 * (1 - t.left / t.total)}%"></i></div>`;
     const stepper = (label, extra = '') => `<div class="row">${label}<span class="stp"><button data-a="minus">−</button><span data-a="step" class="act" title="Change the step">${S.step || 5} min ⌄</span><button data-a="plus">+</button></span>${extra}</div>`;
     const VIEWS = {
-      idle: () => `<div class="card"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="mic" title="Say it">${IC.mic}</button><button class="ib" data-a="fold" title="Fold">${IC.up}</button></div><hr>
+      idle: () => `<div class="card"><div class="q2"><button class="say" data-a="new" title="Opens the launcher">${IC.mic}<span>Say or type a task</span><kbd>⌥ Space</kbd></button><button class="ib" data-a="plan" title="Plan a session or routine">${IC.calK}</button><button class="ib" data-a="fold" title="Fold">${IC.up}</button></div><hr>
         <div class="lbl">Start one now</div>
         <div class="chips">${[5, 15, 25, 45].map(m => `<button class="chip" data-a="chip" data-m="${m}">${m}m</button>`).join('')}<button class="chip" data-a="chip" data-m="60">1h</button><button class="chip" data-a="dialnew" title="Pick a time">${IC.dial}</button></div>
         <div class="chips w3"><button class="chip" data-a="pomo">${IC.pomo} Pomodoro</button><button class="chip" data-a="session">${IC.list} Session</button><button class="chip" data-a="routine">${IC.routine} Routine</button></div>
         <div class="ftq"><span class="act" data-a="help" style="display:flex;gap:5px;align-items:center">${IC.help} Help</span><span>drag to move</span></div></div>`,
-      fold: () => `<div class="card"><div class="q" data-a="new" style="cursor:text"><span class="dot"></span><span class="ph">What are you working on?</span><button class="ib" data-a="mic" title="Say it">${IC.mic}</button><button class="ib" data-a="unfold" title="Open">${IC.down}</button></div></div>`,
+      fold: () => `<div class="card"><div class="q2"><button class="say" data-a="new" title="Opens the launcher">${IC.mic}<span>Say or type a task</span><kbd>⌥ Space</kbd></button><button class="ib" data-a="plan" title="Plan a session or routine">${IC.calK}</button><button class="ib" data-a="unfold" title="Open">${IC.down}</button></div></div>`,
       pill: () => { const t = prim(); return `<div class="card pill"><span class="dot"></span><span class="nm">${h(t.name)}</span><span class="tm" data-a="dial" data-t="${t.id}">${fmt(t.left)}</span>
         <button class="ib fill" data-a="expand">${IC.down}</button><span class="bar"><i data-p="${t.id}" style="width:${100 * (1 - t.left / t.total)}%"></i></span></div>`; },
       open: () => { const t = prim(), rest = S.timers.slice(1); return `<div class="card">${head(t)}
@@ -2571,7 +2578,7 @@
         <div class="pe-row"><label>Repeat</label>${['Today', 'Weekdays', 'Every day'].map(r => chip(repName(p) === r, 'prep', r, r)).join('')}</div>
         <div class="pe-row"><label></label>${DAYS.map((d, i) => `<button class="pc sq ${(p.days || []).includes(i) ? 'on' : ''}" data-a="pday" data-v="${i}" title="${DAYN[i]}">${d}</button>`).join('')}</div>
         <div class="pe-bh"><b>${segs.length} time block${segs.length > 1 ? 's' : ''}</b>${p.split ? '<button class="pc" data-a="psplit" data-v="1">Don\'t split</button>' : ''}</div>
-        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk ${sg.brk ? 'brk' : ''}"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${sg.brk ? IC.leaf + ' ' : ''}${h(sg.name)}</span><button class="pm" data-a="pblk" data-v="-5" data-i="${segs.indexOf(sg)}">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="5" data-i="${segs.indexOf(sg)}">+</button></div>`; at += sg.len; return r; }).join('')
+        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk ${sg.brk ? 'brk' : ''}"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span><span class="nm2">${sg.brk ? IC.leaf + ' ' : ''}${h(sg.name)}</span><button class="pm" data-a="pblk" data-v="-1" data-i="${segs.indexOf(sg)}" title="1 min shorter">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="1" data-i="${segs.indexOf(sg)}" title="1 min longer">+</button></div>`; at += sg.len; return r; }).join('')
           : `<div class="pe-row"><label style="width:auto;margin-right:8px">Split evenly</label>${[2, 3, 4].map(n => `<button class="pc sq" data-a="psplit" data-v="${n}">${n}</button>`).join('')}</div>`}
         <div class="pe-add"><span class="act" data-a="padd">＋ ${p.split ? 'Add another' : 'Add a time block'}</span><span class="act" data-a="pbrk">＋ Add a break</span></div>
         <div class="pe-f"><span class="del act" data-a="pclose">Delete</span><button class="pc" data-a="pnow" title="Start it now instead of later">Start now</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
@@ -2659,7 +2666,7 @@
         <span class="ic">${L.mic ? `<span class="wave" data-id="l2-wave">${'<i style="height:4px"></i>'.repeat(14)}</span>` : ''}<span class="lmic ${L.mic ? 'on' : ''}">${IC.mic}</span><span class="lx" style="cursor:pointer">${IC.x}</span></span></div>
         <div class="pv">${pv || '<span style="color:#6F675F;font-size:13px">Type a task and a time, like “Reply to emails 25m”</span>'}${pv ? '<span class="ret">Return to start <kbd>↩</kbd></span>' : ''}</div>
         <div class="seg"><span class="${tab === 0 ? 'on' : ''}">Start now</span><span class="${tab === 1 ? 'on' : ''}">Later today</span><span class="${tab === 2 ? 'on' : ''}">Routine</span></div>
-        <div class="lf"><span>Show less</span><span>esc or click outside to close · drag the edge to move</span></div>`;
+        <div class="lf"><span><b class="lplan">${IC.calK} Plan it in the planner</b><span>Show less</span></span><span>esc or click outside to close · drag the edge to move</span></div>`;
       if (LA.classList.contains('on') && SCR.closest('.feat')) LA.style.top = Math.max(8, (SCR.clientHeight - LA.offsetHeight * .82) / 2) + 'px';
       return m;
     }
@@ -2750,8 +2757,12 @@
       else if (a === 'prep') { S.plan.days = { Today: [], Weekdays: [0, 1, 2, 3, 4], 'Every day': [0, 1, 2, 3, 4, 5, 6] }[b.dataset.v]; render(); }
       else if (a === 'pday') { const d = +b.dataset.v, ds = new Set(S.plan.days || []); ds.has(d) ? ds.delete(d) : ds.add(d); S.plan.days = [...ds].sort(); render(); }
       else if (a === 'padd' || a === 'pbrk') { const P = S.plan; if (!P.split) { P.blocks = [{ name: P.title, len: P.len }]; P.split = true; }
-        P.blocks.push(a === 'pbrk' ? { name: 'Move break', len: 5, brk: true } : { name: 'Block ' + (P.blocks.filter(x => !x.brk).length + 1), len: 15 });
-        P.len = P.blocks.reduce((n, x) => n + x.len, 0); P.start = Math.min(P.start, 765 - P.len); render(); }
+        if (a === 'pbrk') {   // a break keeps the session as long as you set it: its minutes come from the longest block
+          const before = P.blocks.reduce((n, x) => n + x.len, 0); P.blocks.push({ name: 'Move break', len: 5, brk: true });
+          let over = 5; while (over > 0) { const w = P.blocks.filter(x => !x.brk && x.len > 1).sort((x, y) => y.len - x.len)[0]; if (!w) break; w.len--; over--; }
+          P.len = before;
+        } else { P.blocks.push({ name: 'Block ' + (P.blocks.filter(x => !x.brk).length + 1), len: 15 }); P.len = P.blocks.reduce((n, x) => n + x.len, 0); }
+        P.start = Math.min(P.start, 765 - P.len); render(); }
       else if (a === 'pnow') { const P = S.plan, bl = P.split ? P.blocks : [{ name: P.title, len: P.len }];
         if (bl.length > 1) startSession(P.title, bl.map(x => [x.name, x.len * 60])); else { S.timers.unshift(T(P.title, P.len * 60)); render(S.timers.length > 1 ? 'open' : 'pill'); } }
       else if (a === 'pblk') { const bl = S.plan.blocks[+b.dataset.i]; bl.len = Math.max(5, bl.len + +b.dataset.v); S.plan.len = S.plan.blocks.reduce((n, x) => n + x.len, 0); render(); }
@@ -2856,7 +2867,7 @@
         for (let m = 685; m >= 675; m -= 5) { S.plan.start = m; render(); await point(k, ses(), 200); }
         await wait(k, 900); await point(k, '[data-a="plen"][data-v="60"]', 900); await click(k, '[data-a="plen"][data-v="60"]'); S.plan.len = 60; render(); await wait(k, 1400);
         await point(k, '[data-a="psplit"][data-v="3"]', 900); await click(k, '[data-a="psplit"][data-v="3"]'); splitPlan(3); render(); await wait(k, 1800);
-        await point(k, '[data-a="pbrk"]', 900); await click(k, '[data-a="pbrk"]'); S.plan.blocks.splice(2, 0, { name: 'Move break', len: 5, brk: true }); S.plan.len += 5; S.plan.start = Math.min(S.plan.start, 765 - S.plan.len); render(); await wait(k, 2000);
+        await point(k, '[data-a="pbrk"]', 900); await click(k, '[data-a="pbrk"]'); S.plan.blocks.splice(2, 0, { name: 'Move break', len: 5, brk: true }); S.plan.blocks[1].len -= 5; render(); await wait(k, 2000);
         await point(k, '[data-a="prep"][data-v="Weekdays"]', 900); await click(k, '[data-a="prep"][data-v="Weekdays"]'); S.plan.days = [0, 1, 2, 3, 4]; render(); await wait(k, 1800);
         await point(k, '[data-a="plansave"]', 900); await click(k, '[data-a="plansave"]'); S.card = plannedCard(); S.card.under = false; render('card'); await point(k, park(), 1200); await wait(k, 5200); } },
       { t: 'Routines for your week', d: 'Write it once: “Deep work 9–10:30 weekdays”. Temro asks when it\'s time.', try: 'Deep work 9-10:30 weekdays', async run(k) {
@@ -2894,7 +2905,9 @@
     if (idx < 0) {   // the Try screen: nothing plays by itself, everything is yours
       auto = false; resume = false;
       new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
-      LA.addEventListener('click', e => { if (e.target.closest('.lmic')) voice(); else if (e.target.closest('.lx')) { lClose(); KB.blur(); } });
+      LA.addEventListener('click', e => { if (e.target.closest('.lmic')) voice(); else if (e.target.closest('.lx')) { lClose(); KB.blur(); }
+        else if (e.target.closest('.lplan')) { const t = L.text.replace(/\s*\d+\s*(m|min|minutes|h|hours?)\b.*$/i, '').trim(); lClose(); KB.blur();
+          S.plan = { title: t || 'Work session', start: 660, len: 60, split: false }; render('plan'); } });
       // click anywhere else on the screen to close the launcher, or press Esc
       SCR.addEventListener('pointerdown', e => { if (LA.classList.contains('on') && !LA.contains(e.target)) { lClose(); KB.blur(); } });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && LA.classList.contains('on')) { lClose(); KB.blur(); } });
@@ -2931,7 +2944,7 @@
       const TOPICS = [
         { q: 'How do I start a timer?', k: /start|timer|begin|new/i, prep: () => { if (S.view !== 'idle') { S.timers = []; S.ses = S.pomo = null; render('idle'); } },
           steps: [['Click a length, like 25m. It starts right away.', '[data-a="chip"][data-m="25"]'],
-                  ['Or click here, type what you\'re doing and a time, like “Reply to emails 25m”, and press Return.', '.q[data-a="new"]'],
+                  ['Or click Say or type a task to open the launcher, say or type it, like “Reply to emails 25m”, and press Return.', '.say[data-a="new"]'],
                   ['Or press ⌥ Space from any app to open the same launcher.', null]] },
         { q: 'How do I end a session?', k: /end|stop|session|skip|finish/i, prep: () => { if (!S.ses) startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); else render('session'); },
           steps: [['Done early? Click Next block to move on to the next one.', '[data-a="snext"]'],

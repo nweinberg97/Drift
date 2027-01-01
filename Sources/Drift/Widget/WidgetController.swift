@@ -1,4 +1,5 @@
 import AppKit
+import DriftCore
 import Combine
 import SwiftUI
 
@@ -271,6 +272,29 @@ final class WidgetController: NSObject, NSWindowDelegate {
         show()
         ui.editBlock(id, schedule: schedule, routine: routine)
         focus()
+    }
+
+    /// A routine said in the launcher without a time: the planner opens with
+    /// its name, days and length filled in, and only the time left to pick.
+    func planRoutine(_ intent: RoutineIntent) {
+        steppedAside = false
+        show()
+        ui.editBlock(nil, schedule: schedule, routine: true, days: intent.days, name: intent.name, duration: intent.duration)
+        focus()
+    }
+
+    /// The launcher's "Plan it in the planner": a new plan with what was typed.
+    func planNew(name: String, duration: TimeInterval?) {
+        steppedAside = false
+        show()
+        ui.editBlock(nil, schedule: schedule, name: name, duration: duration)
+        focus()
+    }
+
+    /// Opening Temro: the launcher comes up by itself, and the widget waits
+    /// until it closes, so there's only ever one thing on screen.
+    func waitForLauncher() {
+        steppedAside = true
     }
 
     /// Deletes a planned session or routine, with Undo in the widget.

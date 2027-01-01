@@ -44,6 +44,47 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(fromTo.days, Array(0...6))
     }
 
+    /// The way people actually say routines, including the way they think out loud.
+    func testSpokenRoutines() throws {
+        let yt = try XCTUnwrap(parse("Wednesdays, 9 to 11 a.m., record YouTube content"))
+        XCTAssertEqual(yt.name, "Record YouTube content")
+        XCTAssertEqual(yt.startMinute, 9 * 60)
+        XCTAssertEqual(yt.duration, 2 * 3_600)
+        XCTAssertEqual(yt.days, [3])
+
+        let weekly = try XCTUnwrap(parse("Weekly on Mondays from 9 to 11 AM record YouTube content"))
+        XCTAssertEqual(weekly.days, [1])
+        XCTAssertEqual(weekly.name, "Record YouTube content")
+
+        // Change of mind: the days after "actually" win.
+        let fixed = try XCTUnwrap(parse("Mondays, actually Wednesdays 9-11am record YouTube content"))
+        XCTAssertEqual(fixed.days, [3])
+        XCTAssertEqual(fixed.name, "Record YouTube content")
+
+        // "weekly" with no day: this weekday (the test's "now" is a Monday).
+        XCTAssertEqual(parse("Weekly review at 4pm for 30m")?.days, [1])
+    }
+
+    /// No time yet: still a routine, for the planner to finish.
+    func testRoutineWithoutATime() throws {
+        let r = try XCTUnwrap(ScheduleParser.routineIntent("Wednesdays record YouTube content for 2 hours", now: monday8pm, calendar: calendar))
+        XCTAssertEqual(r.days, [3])
+        XCTAssertEqual(r.name, "Record YouTube content")
+        XCTAssertEqual(r.duration, 2 * 3_600)
+
+        let ramble = try XCTUnwrap(ScheduleParser.routineIntent("um so weekly, Mondays, no, Wednesdays record YouTube content", now: monday8pm, calendar: calendar))
+        XCTAssertEqual(ramble.days, [3])
+        XCTAssertEqual(ramble.name, "Record YouTube content")
+        XCTAssertNil(ramble.duration)
+
+        XCTAssertEqual(ScheduleParser.routineIntent("make a routine for gym every Monday and Friday", now: monday8pm, calendar: calendar)?.days, [1, 5])
+        XCTAssertEqual(ScheduleParser.routineIntent("Stretch weekdays", now: monday8pm, calendar: calendar)?.days, [1, 2, 3, 4, 5])
+
+        // Just once, or no days at all: not a routine.
+        XCTAssertNil(ScheduleParser.routineIntent("Plan Sunday dinner 30m", now: monday8pm, calendar: calendar))
+        XCTAssertNil(ScheduleParser.routineIntent("Reply to emails 25m", now: monday8pm, calendar: calendar))
+    }
+
     func testAtWithLength() throws {
         let email = try XCTUnwrap(parse("Email at 1pm for 30m"))
         XCTAssertEqual(email.name, "Email")

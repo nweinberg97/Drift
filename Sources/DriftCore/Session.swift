@@ -109,6 +109,36 @@ extension Array where Element == TimeBlock {
         return 1
     }
 
+    /// The planner's "+ Add a break": the breaks go in, and the session stays
+    /// as long as you set it. Their minutes come out of the work blocks, a
+    /// minute at a time from the longest, never leaving one under a minute.
+    @discardableResult
+    public mutating func addBreaksKeepingLength(_ kind: BreakKind?, atEnd: Bool = false) -> Int {
+        let total = reduce(0) { $0 + $1.seconds }
+        let added: Int
+        if atEnd {
+            append(.rest(kind, seconds: TimeBlock.breakLength(kind)))
+            added = 1
+        } else {
+            added = addBreaks(kind)
+        }
+        fit(to: total)
+        return added
+    }
+
+    /// Trims work blocks, a minute at a time from the longest, until the whole
+    /// session fits `total` again (or nothing more can give).
+    public mutating func fit(to total: TimeInterval) {
+        var excess = reduce(0) { $0 + $1.seconds } - total
+        while excess > 0 {
+            guard let i = indices.filter({ !self[$0].isBreak && self[$0].seconds > 60 })
+                .max(by: { self[$0].seconds < self[$1].seconds }) else { break }
+            let take = Swift.min(excess, 60, self[i].seconds - 60)
+            self[i].seconds -= take
+            excess -= take
+        }
+    }
+
     /// Moves the block at `from` to `to`, shifting the ones in between.
     public mutating func moveBlock(from: Int, to: Int) {
         guard indices.contains(from), indices.contains(to), from != to else { return }

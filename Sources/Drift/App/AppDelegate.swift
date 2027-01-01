@@ -125,6 +125,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
         composer.onClose = { [weak self] in self?.widget.stepAside(false) }
         widget.openHelp = { [weak self] in self?.helpWindow.show() }
         composer.openPlanner = { [weak self] routine in self?.widget.editBlock(nil, routine: routine) }
+        composer.openPlan = { [weak self] name, length in self?.widget.planNew(name: name, duration: length) }
+        runner.openRoutine = { [weak self] intent in self?.widget.planRoutine(intent) }
         widget.openVoice = { [weak self] in self?.composer.show(listening: true) }
         widget.acknowledge = { [weak self] in self?.stopAlert() }
         chimes.onRingingEnded = { [weak self] in self?.widget.ui.alerting = false }
@@ -210,16 +212,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, TimerStoreDelegate {
             andEventID: AEEventID(kAEGetURL)
         )
 
-        // The widget always shows when Temro opens, so it's clear the app is
-        // running. ⌥T hides it again.
-        settings.widgetHidden = false
-        widget.show()
         // First launch: show where everything is. After that, with nothing
-        // running, Temro opens on the launcher, ready to type.
+        // running, Temro opens on the launcher alone, ready to talk or type;
+        // the widget comes in when the launcher closes. With something
+        // running, the widget shows, so it's clear the app is running.
+        settings.widgetHidden = false
         if !settings.hasSeenWelcome {
+            widget.show()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.welcome.show() }
         } else if store.timers.isEmpty, schedule.prompt == nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.composer.show() }
+            widget.waitForLauncher()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.composer.show() }
+        } else {
+            widget.show()
         }
         syncNotifications()
         syncFocusSound()

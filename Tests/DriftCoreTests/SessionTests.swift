@@ -240,4 +240,21 @@ final class SessionTests: XCTestCase {
         b.moveBlock(from: 0, to: 2)
         XCTAssertEqual(b.map(\.name), ["B", "C", "A", "D"])
     }
+
+    /// Adding breaks in the planner never makes the session longer than you set.
+    func testBreaksKeepTheLength() {
+        var blocks = [TimeBlock(name: "A", seconds: 900), TimeBlock(name: "B", seconds: 900),
+                      TimeBlock(name: "C", seconds: 900), TimeBlock(name: "D", seconds: 900)]
+        let added = blocks.addBreaksKeepingLength(nil)
+        XCTAssertEqual(added, 3)
+        XCTAssertEqual(blocks.count, 7)
+        XCTAssertEqual(blocks.reduce(0) { $0 + $1.seconds }, 3_600)
+        XCTAssertTrue(blocks.allSatisfy { $0.seconds >= 60 })
+
+        var one = [TimeBlock(name: "Write", seconds: 3_600)]
+        one.addBreaksKeepingLength(.move, atEnd: true)
+        XCTAssertEqual(one.reduce(0) { $0 + $1.seconds }, 3_600)
+        XCTAssertEqual(one.first?.seconds, 3_540)
+        XCTAssertTrue(one.last?.isBreak == true)
+    }
 }

@@ -160,7 +160,8 @@ extension WidgetUIState {
 
     /// Opens the editor on an existing block (as it runs today) or a new one:
     /// later today, or a routine.
-    func editBlock(_ id: UUID?, schedule: ScheduleStore, routine: Bool = false, start: Int? = nil, days: [Int]? = nil) {
+    func editBlock(_ id: UUID?, schedule: ScheduleStore, routine: Bool = false, start: Int? = nil, days: [Int]? = nil,
+                   name: String = "", duration: TimeInterval? = nil) {
         closeDial(commit: true, store: nil)
         renamingID = nil
         let now = schedule.now
@@ -178,7 +179,7 @@ extension WidgetUIState {
             let start = start ?? (routine ? 9 * 60 : min(23 * 60 + 30, (nowMinute / 15 + 1) * 15 + 15))
             var date = schedule.dayKey
             if !routine, start <= nowMinute, let t = cal.date(byAdding: .day, value: 1, to: now) { date = Schedule.dayKey(t) }
-            draft = BlockDraft(id: nil, name: "", startMinute: start, duration: 3_600, days: routine ? (days ?? [1, 2, 3, 4, 5]) : nil,
+            draft = BlockDraft(id: nil, name: name, startMinute: start, duration: duration ?? 3_600, days: routine ? (days ?? [1, 2, 3, 4, 5]) : nil,
                                date: date, original: nil, windowStart: 0)
         }
         BlockTimeline.frame(&draft, force: true)
@@ -2019,7 +2020,7 @@ private struct BlockEditor: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 13.5, weight: .semibold))
                 .focused($nameFocused)
-                .onSubmit { save(todayOnly: false) }
+                .onSubmit { nameFocused = false }
                 .padding(.horizontal, 9)
                 .frame(height: 28)
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
@@ -2156,11 +2157,13 @@ private struct BlockEditor: View {
                         .buttonStyle(PillButtonStyle())
                     Button(allLabel(block)) { save(todayOnly: false) }
                         .buttonStyle(PillButtonStyle(prominent: true))
-                        .keyboardShortcut(.defaultAction)
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .help("Save (⌘Return)")
                 } else {
                     Button(draft.id != nil ? "Save" : draft.days == nil ? "Plan it" : "Add routine") { save(todayOnly: false) }
                         .buttonStyle(PillButtonStyle(prominent: true))
-                        .keyboardShortcut(.defaultAction)
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .help("Save (⌘Return). Return only finishes typing.")
                         .guideAnchor("planner.planIt")
                 }
             }
@@ -2253,16 +2256,16 @@ private struct BlockEditor: View {
                 .frame(height: 22)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.control))
             }
-            Button("−") { resizeStep(i, by: -ui.nudgeStep) }
+            Button("−") { resizeStep(i, by: -1) }
                 .buttonStyle(PillButtonStyle(square: true))
-                .help("\(ui.nudgeStep) min shorter")
+                .help("1 min shorter")
             Text(TimeFormatter.compact(step.seconds))
                 .font(.system(size: 11.5, weight: .medium).monospacedDigit())
                 .foregroundStyle(Theme.secondaryText)
                 .frame(minWidth: 40)
-            Button("+") { resizeStep(i, by: ui.nudgeStep) }
+            Button("+") { resizeStep(i, by: 1) }
                 .buttonStyle(PillButtonStyle(square: true))
-                .help("\(ui.nudgeStep) min longer")
+                .help("1 min longer")
             BlockRowMenu(canMoveUp: i > 0, canMoveDown: i < steps.count - 1, isBreak: step.isBreak) { edit in
                 if edit == .delete { removeStep(i) } else { editSteps { $0.apply(edit, at: i) } }
             }
@@ -2323,7 +2326,7 @@ private struct BlockEditor: View {
     /// "+ Add a break": between every block, or one at the end.
     private func addBreakMenu(_ draft: BlockDraft) -> some View {
         AddBreakMenu(add: { kind in
-            withAnimation(Theme.quick) { editSteps(draft) { $0.addBreaks(kind) } }
+            withAnimation(Theme.quick) { editSteps(draft) { $0.addBreaksKeepingLength(kind) } }
         }, atEnd: { addBreak($0, draft) })
     }
 
@@ -2340,10 +2343,9 @@ private struct BlockEditor: View {
 
     private func addBreak(_ kind: BreakKind?, _ draft: BlockDraft) {
         var steps = draft.steps ?? [TimeBlock(name: draft.name.isEmpty ? "Part 1" : draft.name, seconds: draft.duration)]
-        let length = TimeBlock.breakLength(kind)
-        steps.append(.rest(kind, seconds: length))
+        steps.addBreaksKeepingLength(kind, atEnd: true)
         ui.blockDraft?.steps = steps
-        ui.blockDraft?.duration = draft.duration + length
+        ui.blockDraft?.duration = steps.reduce(0) { $0 + $1.seconds }
         reframe()
     }
 
