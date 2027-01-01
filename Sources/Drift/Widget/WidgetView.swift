@@ -364,7 +364,7 @@ struct WidgetView: View {
                     }
                 } else {
                     PrimaryRow(timer: primary, store: store, ui: ui, scale: scale,
-                               othersCount: store.others.count, actions: actions, embers: settings.embers)
+                               othersCount: store.others.count, actions: actions, embers: settings.embers, settings: settings)
                     if !ui.expanded, ui.dialID == nil, ui.renamingID == nil, ui.typingID == nil,
                        !primary.isFinished, !primary.isWaiting {
                         // Always laid out, folded to no height until you point
@@ -508,6 +508,8 @@ private struct PrimaryRow: View {
     let othersCount: Int
     let actions: WidgetActions
     var embers = true
+    /// For the focus sound beside the time, when the widget is open.
+    var settings: AppSettings?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var timeHover = false
@@ -583,6 +585,11 @@ private struct PrimaryRow: View {
                         .help("Dismiss")
                         .accessibilityLabel("Dismiss finished timer")
                 } else if ui.expanded || timer.isPaused {
+                    // Open, the focus sound sits right beside the timer it plays for.
+                    if ui.expanded, let settings, settings.featureSounds {
+                        FocusSoundChip(settings: settings, compact: true, size: 26 * scale)
+                            .guideAnchor("widget.focusSound")
+                    }
                     // Folded, the header is one quiet line: pause lives in the
                     // controls that show when you point at the widget.
                     Button { store.toggle(timer.id) } label: {
@@ -908,19 +915,20 @@ private struct ExpandedSection: View {
                     .accessibilityLabel("Plan")
                     .guideAnchor("widget.plan")
                 }
-                // Help is always one click away, running timer or not.
-                Button { actions.openHelp() } label: {
-                    Image(systemName: "questionmark.circle")
+                // Help lives under Today when there's a plan; otherwise here,
+                // next to Plan. Never two.
+                if !(settings.featurePlan && !schedule.blocks.isEmpty) {
+                    Button { actions.openHelp() } label: {
+                        Image(systemName: "questionmark.circle")
+                    }
+                    .buttonStyle(IconButtonStyle(size: 26, tint: Theme.secondaryText))
+                    .help("Help: ask how to do anything, in your own words")
+                    .accessibilityLabel("Help")
+                    .guideAnchor("widget.help")
                 }
-                .buttonStyle(IconButtonStyle(size: 26, tint: Theme.secondaryText))
-                .help("Help: ask how to do anything, in your own words")
-                .accessibilityLabel("Help")
-                .guideAnchor("widget.help")
-                Spacer(minLength: 4)
-                if settings.featureSounds {
-                    FocusSoundChip(settings: settings)
-                        .guideAnchor("widget.focusSound")
-                }
+                // Hide stays alone on the far right. The focus sound moved up,
+                // next to the timer it plays for.
+                Spacer(minLength: 24)
                 Button { actions.hide() } label: {
                     Text("Hide \(settings.shortcuts[.toggleWidget]?.display ?? "⌥T")")
                 }
@@ -1116,6 +1124,9 @@ private struct PomodoroStrip: View {
 /// on or off and picks the sound.
 private struct FocusSoundChip: View {
     @ObservedObject var settings: AppSettings
+    /// Just the headphones, glowing when a sound is on: for beside the time.
+    var compact = false
+    var size: CGFloat = 26
 
     var body: some View {
         Menu {
@@ -1139,17 +1150,25 @@ private struct FocusSoundChip: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "headphones").font(.system(size: 10, weight: .semibold))
-                Text(settings.focusSoundEnabled ? settings.soundscape.title : "Off")
+            if compact {
+                Image(systemName: "headphones")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(settings.focusSoundEnabled ? Theme.accent : Theme.secondaryText)
+                    .frame(width: size, height: size)
+                    .contentShape(Rectangle())
+            } else {
+                HStack(spacing: 5) {
+                    Image(systemName: "headphones").font(.system(size: 10, weight: .semibold))
+                    Text(settings.focusSoundEnabled ? settings.soundscape.title : "Off")
+                }
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(settings.focusSoundEnabled ? Theme.accent : Theme.secondaryText)
             }
-            .font(.system(size: 11.5, weight: .medium))
-            .foregroundStyle(settings.focusSoundEnabled ? Theme.accent : Theme.secondaryText)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("Focus sound: plays softly while a timer runs and goes quiet on breaks")
+        .help(compact ? "Focus sound: \(settings.focusSoundEnabled ? settings.soundscape.title : "off"). Plays softly while a timer runs." : "Focus sound: plays softly while a timer runs and goes quiet on breaks")
         .accessibilityLabel(settings.focusSoundEnabled ? "Focus sound: \(settings.soundscape.title)" : "Focus sound off")
     }
 }
@@ -1809,11 +1828,21 @@ private struct TodaySection: View {
                     ui.delete(entry.block.id, schedule: schedule)
                 })
             }
-            if !earlier.isEmpty {
-                Button(showEarlier ? "Hide earlier" : "Show \(earlier.count) earlier") { showEarlier.toggle() }
-                    .buttonStyle(QuietButtonStyle())
-                    .padding(.leading, 6 * scale)
+            HStack(spacing: 4) {
+                if !earlier.isEmpty {
+                    Button(showEarlier ? "Hide earlier" : "Show \(earlier.count) earlier") { showEarlier.toggle() }
+                        .buttonStyle(QuietButtonStyle())
+                }
+                Spacer(minLength: 4)
+                // Help sits with the planning things, bottom right.
+                Button { actions.openHelp() } label: { Image(systemName: "questionmark.circle") }
+                    .buttonStyle(IconButtonStyle(size: 24, tint: Theme.tertiaryText))
+                    .help("Help: ask how to do anything, in your own words")
+                    .accessibilityLabel("Help")
+                    .guideAnchor("widget.help")
             }
+            .padding(.leading, 6 * scale)
+            .padding(.trailing, 7 * scale)
         }
         .padding(.bottom, 3)
     }

@@ -47,6 +47,7 @@ Requirements: macOS 13 Ventura or newer. If the build fails on an older Mac, upd
 - **Start now from the planner.** Planning something new? **Start now** runs it straight away, blocks and breaks included.
 - **`temro://` links** for Shortcuts, Siri and Raycast. Older `drift://` links still work.
 - **Opens on the launcher.** With nothing running, Temro opens on the launcher alone, ready to talk or type. The widget comes in when you close it, so there's never two things at once.
+- **Fewer choices in the open widget.** The focus sound is a pair of headphones right beside the time (they glow while a sound plays). Help sits at the bottom right of Today when you have a plan, or next to Plan when you don't. Hide stays alone on the far right.
 - **Clearer buttons on the widget.** With nothing running it shows **Say or type a task** (opens the launcher) and a calendar (opens the planner), instead of a box that looked like you could type in it. One Help button, not two.
 - **The widget starts top-right.** With nothing running, it opens like a small launcher: quick lengths, a dial, Pomodoro, Session, Routine and Help.
 - **Saved sessions** can be started, edited and deleted from the menu bar, and saved (or updated) right from the Session complete card.

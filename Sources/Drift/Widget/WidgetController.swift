@@ -456,7 +456,7 @@ final class WidgetController: NSObject, NSWindowDelegate {
         panel.returnKeyboard()
         guard panel.isKeyWindow else { return }
         panel.orderOut(nil)
-        if !settings.widgetHidden { panel.orderFrontRegardless() }
+        if !settings.widgetHidden, !steppedAside { panel.orderFrontRegardless() }
     }
 
     private func handleEscape() {
@@ -627,7 +627,8 @@ final class WidgetController: NSObject, NSWindowDelegate {
     /// that exists (back on its own display if that one has returned), mostly
     /// inside the visible area, fully opaque and in front.
     func reassert() {
-        guard !settings.widgetHidden, hideWork == nil else { return }
+        // Not while it's stepped aside for the launcher: that's on purpose.
+        guard !settings.widgetHidden, hideWork == nil, !steppedAside else { return }
         guard !NSScreen.screens.isEmpty else { return }
         let size = panel.frame.size
         repositioning = true
