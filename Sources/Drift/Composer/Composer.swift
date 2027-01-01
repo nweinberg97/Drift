@@ -421,7 +421,7 @@ struct ComposerView: View {
                         .padding(.horizontal, 8)
                         .frame(height: 24)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(on ? kind.color : Theme.control))
+                            .fill(on ? kind.tint : Theme.control))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -1170,8 +1170,8 @@ struct SessionSteps: View {
                     Text(item.offset == 0 && spec.schedule == nil ? "now" : Schedule.time(Int(at.rounded()), suffix: false))
                         .foregroundStyle(Theme.tertiaryText)
                     if let kind {
-                        Image(systemName: kind.symbol).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(kind.color)
-                        Text(kind.title).fontWeight(.semibold).foregroundStyle(kind.color).lineLimit(1)
+                        Image(systemName: kind.symbol).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(kind.tint)
+                        Text(kind.title).fontWeight(.semibold).foregroundStyle(kind.tint).lineLimit(1)
                     } else {
                         Text(item.element.name).foregroundStyle(item.element.isBreak ? Theme.secondaryText : Theme.primaryText).lineLimit(1)
                     }
@@ -1181,7 +1181,7 @@ struct SessionSteps: View {
                 .padding(.horizontal, 8)
                 .frame(height: 22)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(kind.map { $0.color.opacity(0.14) } ?? Theme.control))
+                    .fill(kind.map { $0.tint.opacity(0.14) } ?? Theme.control))
             }
         }
         .accessibilityElement(children: .combine)

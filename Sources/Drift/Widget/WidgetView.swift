@@ -1261,6 +1261,7 @@ struct TimerKindLine: View {
         HStack(spacing: 4) {
             Image(systemName: kind.symbol)
                 .font(.system(size: 8.5 * scale, weight: .semibold))
+                .foregroundStyle(kind.tint)
                 .frame(width: 11 * scale)
             Text(kind.title).fontWeight(.semibold)
                 .foregroundStyle(Theme.secondaryText)
@@ -2628,7 +2629,7 @@ struct BlockTimeline: View {
                     let sw = w * CGFloat(item.element.seconds / total)
                     ZStack(alignment: .trailing) {
                         Rectangle().fill(item.element.isBreak
-                                         ? (item.element.breakKind?.color ?? Theme.secondaryText)
+                                         ? (item.element.breakKind?.tint ?? Theme.secondaryText)
                                          : Theme.accent.opacity(item.offset % 2 == 0 ? 1 : 0.8))
                         Text(item.element.name)
                             .font(.system(size: 10.5, weight: .semibold))
@@ -3029,7 +3030,7 @@ struct PomodoroBreakKinds: View {
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(on ? Color.white : Theme.secondaryText)
                         .frame(width: 24, height: 20)
-                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(on ? kind.color : Theme.control))
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(on ? kind.tint : Theme.control))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

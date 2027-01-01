@@ -2820,7 +2820,7 @@
     /* ---------- the scenes, simplest first ---------- */
     const SCENES = [
       { t: 'Start a timer', d: 'Pick a length. A small timer settles into the corner and counts quietly.', try: '25m', async run(k) {
-        render('idle'); await wait(k, 2200); await point(k, '[data-m="25"]', 1100); await wait(k, 500); await click(k, '[data-m="25"]');
+        render('idle'); await wait(k, 600); await point(k, '[data-m="25"]', 900); await wait(k, 500); await click(k, '[data-m="25"]');
         S.timers = [T('Focus', 1500)]; render('pill'); await point(k, park(), 1300); await wait(k, 4200);
         await point(k, '[data-a="expand"]', 1100); await wait(k, 400); await click(k, '[data-a="expand"]'); render('open'); await point(k, park(), 1200); await wait(k, 4600);
         await point(k, '[data-a="collapse"]', 1100); await click(k, '[data-a="collapse"]'); render('pill'); await point(k, park(), 1200); await wait(k, 3000); } },
@@ -2837,7 +2837,7 @@
         lClose(); S.timers.push(T('Prep for standup', 600)); render('open'); await wait(k, 1500);
         const last = S.timers[2]; await click(k, `[data-a="pause"][data-id="${last.id}"]`); last.run = false; render(); await wait(k, 2500); } },
       { t: 'Type it in the launcher', d: 'Press ⌥ Space anywhere. Write what you\'re doing and for how long.', try: 'Reply to emails 25m', async run(k) {
-        render('idle'); await wait(k, 2000); await keys(k, ['⌥', 'Space'], 1300); lOpen(); await wait(k, 1100);
+        render('idle'); await wait(k, 600); await keys(k, ['⌥', 'Space'], 1000); lOpen(); await wait(k, 1100);
         await type(k, 'Reply to emails 25m', 11); await wait(k, 1800); await keys(k, ['↩'], 900); lClose();
         S.timers = [T('Reply to emails', 1500)]; render('pill'); await wait(k, 5200); } },
       { t: 'Or just say it', d: 'Press ⌥ Space twice and just say it. It\'s understood on your Mac.', try: 'voice', async run(k) {
@@ -2845,12 +2845,12 @@
         await say(k, 'Code review for an hour and a half'); await wait(k, 1100); lClose(); 
         S.timers = [T('Code review', 5400)]; render('pill'); await wait(k, 3000); } },
       { t: 'Pomodoro', d: 'Twenty-five minutes of focus, then a short break with something to do.', try: 'pomodoro', async run(k) {
-        render('idle'); await wait(k, 1800); await point(k, '[data-a="pomo"]', 1100); await wait(k, 400); await click(k, '[data-a="pomo"]'); startPomo();
+        render('idle'); await wait(k, 600); await point(k, '[data-a="pomo"]', 900); await wait(k, 400); await click(k, '[data-a="pomo"]'); startPomo();
         await point(k, park(), 1200); await wait(k, 4200);
         await later(k, '25 minutes later', 1600); prim().left = 6; await wait(k, 6400);
         pomoNext(); S.pomo.kind = 'breathe'; render('pomo'); await wait(k, 14000); } },
       { t: 'Line up a session', d: 'A few blocks in one line. Each begins as the last ends, with a moment between.', try: 'Inbox 10m, plan the day 10m, review calendar 5m', async run(k) {
-        render('idle'); await wait(k, 1500); await keys(k, ['⌥', 'Space'], 1200); lOpen(); await wait(k, 900);
+        render('idle'); await wait(k, 600); await keys(k, ['⌥', 'Space'], 1000); lOpen(); await wait(k, 900);
         await type(k, 'Inbox 10m, plan the day 10m, calendar 5m', 14); await wait(k, 1800); await keys(k, ['↩'], 900);
         lClose(); startSession('Morning startup', [['Inbox', 600], ['Plan the day', 600], ['Review calendar', 300]]); await wait(k, 4500);
         await later(k, '10 minutes later', 1600); prim().left = 4; while (prim().left > 0) await wait(k, 100);
@@ -2858,7 +2858,7 @@
         for (let s = 5; s > 0; s--) { const e = $w('w2-in'); if (e) e.textContent = s; await wait(k, 1000); }
         nextBlock(); await wait(k, 5000); } },
       { t: 'Plan it on a timeline', d: 'Drag a work session into place, set how long, split it into blocks. It begins on time.', try: 'Writing sprint at 11:15 for 1h', async run(k) {
-        S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 2000);
+        S.timers = [T('Draft proposal', 2700, { left: 1500 })]; render('open'); await wait(k, 700);
         await point(k, '[data-a="plan"]', 1100); await click(k, '[data-a="plan"]'); S.plan = { title: 'Work session', start: 645, len: 45, split: false }; render('plan'); await wait(k, 1800);
         const ses = () => WG.querySelector('[data-id="w2-bl"]');
         await point(k, ses(), 650); await wait(k, 300);
@@ -3004,7 +3004,7 @@
       const was = onScreen; onScreen = e.isIntersecting;
       if (onScreen && !was && resume) play();
       else if (!onScreen && was) { resume = auto || resume; if (auto) { run++; auto = false; } }
-    }, { threshold: 0.45 }).observe(root);
+    }, { threshold: 0.25 }).observe(root);
     return SCENES[idx];
   }
   {

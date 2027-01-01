@@ -18,6 +18,20 @@ extension BreakKind {
         }
     }
 
+    /// A quiet colour per kind for its icon in plans, lists and menus, so a
+    /// plan reads at a glance: water is blue, a walk is green. Pictures, break
+    /// cards and embers keep the warm palette (`color`). Muted to sit in it.
+    var tint: Color {
+        switch self {
+        case .move: return Self.dynamic(0xB86A1E, 0xF0A35E)
+        case .workout: return Self.dynamic(0xB4452E, 0xEF7B62)
+        case .walk: return Self.dynamic(0x4F7D3A, 0x93C47D)
+        case .hydrate: return Self.dynamic(0x2F6FA8, 0x7DB7E8)
+        case .snack: return Self.dynamic(0x9A7418, 0xE2BE62)
+        case .breathe: return Self.dynamic(0x6B5BB0, 0xB3A6EC)
+        }
+    }
+
     var symbol: String {
         switch self {
         case .move: return "figure.flexibility"
@@ -53,10 +67,10 @@ struct BreakChip: View {
                 .font(.system(size: 11 * scale, weight: .semibold))
                 .lineLimit(1)
         }
-        .foregroundStyle(kind.color)
+        .foregroundStyle(kind.tint)
         .padding(.horizontal, 7 * scale)
         .frame(height: 20 * scale)
-        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.color.opacity(0.14)))
+        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.tint.opacity(0.14)))
         .fixedSize()
     }
 }
@@ -341,8 +355,9 @@ struct BreakCard: View {
             HStack(spacing: 7) {
                 Image(systemName: kind.symbol)
                     .font(.system(size: 10 * s, weight: .semibold))
+                    .foregroundStyle(kind.tint)
                     .frame(width: 20 * s, height: 20 * s)
-                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.color.opacity(0.16)))
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.tint.opacity(0.16)))
                 kindMenu(kind)
                     .guideAnchor("break.kind")
                 Spacer(minLength: 6)
@@ -591,9 +606,9 @@ struct BreakSettingsSection: View {
                     .help("Use \(kind.title) for short breaks")
                 Image(systemName: kind.symbol)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(kind.color)
+                    .foregroundStyle(kind.tint)
                     .frame(width: 22, height: 22)
-                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.color.opacity(0.15)))
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(kind.tint.opacity(0.15)))
                 Text(kind.title).fontWeight(.medium)
                 Spacer()
                 Button {
@@ -672,7 +687,7 @@ struct BreakRow: View {
                 } else {
                     Image(systemName: kind.symbol)
                         .font(.system(size: 13 * s, weight: .semibold))
-                        .foregroundStyle(kind.color)
+                        .foregroundStyle(kind.tint)
                 }
             }
             .frame(width: 32 * s, height: 40 * s)
