@@ -288,9 +288,11 @@
   .try-screen .w2 > .card { max-height: 640px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
   .w2 iframe.w2-brk { display: block; width: calc(100% - 12px); height: 262px; margin: 6px 6px 2px; border: 0; border-radius: 12px; background: transparent; color-scheme: dark; }
   .w2 .pe-add { display: flex; gap: 18px; padding: 6px 15px 2px; font-size: 12.5px; color: #F2A36E; font-weight: 600; }
+  .w2 .stp .act { display: inline-flex; align-items: center; gap: 3px; } .w2 .stp .chev { width: 10px; height: 10px; }
+  .w2 .pe-add .act { display: inline-flex; align-items: center; gap: 4px; } .w2 .pe-add .chev { width: 10px; height: 10px; flex: none; }
   .w2 .pe-blk { position: relative; }
   .w2 .pe-blk .bkb { all: unset; cursor: pointer; flex: 1; display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: 600;
-    color: var(--bk); background: color-mix(in srgb, var(--bk) 14%, transparent); } .w2 .pe-blk .bkb svg { width: 12px; height: 12px; flex: none; } .w2 .bkb .chev { margin-left: auto; opacity: .7; }
+    color: var(--bk); background: color-mix(in srgb, var(--bk) 14%, transparent); } .w2 .pe-blk .bkb svg { width: 12px; height: 12px; flex: none; } .w2 .bkb .chev { margin-left: auto; width: 10px; height: 10px; opacity: .75; flex: none; }
   .w2 .kmenu { position: absolute; z-index: 5; left: 40px; bottom: calc(100% + 2px); width: 150px; padding: 5px; border-radius: 10px; background: #2A2521; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 14px 30px -10px rgba(0,0,0,.8); }
   .l2 .rico { display: inline-flex; width: 13px; height: 13px; color: #F2A36E; margin-right: 2px; } .l2 .rico svg { width: 13px; height: 13px; }
   .w2 .pe-hint { margin: 2px 15px 6px; padding: 6px 9px; border-radius: 8px; font-size: 12px; color: #F2C29C; background: rgba(242,163,110,.1); }
@@ -2262,6 +2264,8 @@
     snack: { n: 'Snack', c: '#E2BE62', i: '<path d="M8 4.5c-3-1.5-5.5.5-5.5 4s2.5 6.5 5.5 5c3 1.5 5.5-1.5 5.5-5s-2.5-5.5-5.5-4zM8 4.5C8 3 9 1.5 10.5 1.2"/>' },
     breathe: { n: 'Breathe', c: '#B3A6EC', i: '<path d="M1.5 5.5h8a2 2 0 1 0-2-2M1.5 8.5h11a2 2 0 1 1-2 2M1.5 11.5h5"/>' },
   };
+  // a small drawn chevron for menus, centred on the text beside it
+  const CHEV = '<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 3.75 5 6.25 7.5 3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const bkIcon = k => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${(BK[k] || BK.move).i}</svg>`;
   const DAYL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const DAYW = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
@@ -2572,7 +2576,7 @@
     const head = (t, big = true) => `<div class="hd"><span class="dot"></span><span class="nm">${h(t.name)}</span><span class="tm ${big ? 'big' : ''}" data-a="dial" data-t="${t.id}">${fmt(t.left)}</span>
       <button class="ib act ${sndOn() ? 'snd-on' : ''}" data-a="snd" title="Focus sound: ${sndLabel()}">${IC.phones}</button><button class="ib" data-a="pause" data-id="${t.id}">${t.run ? IC.pause : IC.play}</button><button class="ib" data-a="close" data-id="${t.id}">${IC.x}</button><button class="ib" data-a="collapse">${IC.up}</button></div>
       <div class="trk"><i data-p="${t.id}" style="width:${100 * (1 - t.left / t.total)}%"></i></div>`;
-    const stepper = (label, extra = '') => `<div class="row">${label}<span class="stp"><button data-a="minus">−</button><span data-a="step" class="act" title="Change the step">${S.step || 5} min ⌄</span><button data-a="plus">+</button></span>${extra}</div>`;
+    const stepper = (label, extra = '') => `<div class="row">${label}<span class="stp"><button data-a="minus">−</button><span data-a="step" class="act" title="Change the step">${S.step || 5} min${CHEV}</span><button data-a="plus">+</button></span>${extra}</div>`;
     const VIEWS = {
       idle: () => `<div class="card"><div class="q2"><button class="say" data-a="new" title="Opens the launcher">${IC.mic}<span>Say or type a task</span><kbd>⌥ Space</kbd></button><button class="ib" data-a="plan" title="Plan a session or routine">${IC.calK}</button><button class="ib" data-a="fold" title="Fold">${IC.up}</button></div><hr>
         <div class="lbl">Start one now</div>
@@ -2628,9 +2632,9 @@
         <div class="pe-row"><label>Repeat</label>${['Today', 'Weekdays', 'Every day'].map(r => chip(repName(p) === r, 'prep', r, r)).join('')}</div>
         <div class="pe-row"><label></label>${DAYS.map((d, i) => `<button class="pc sq ${(p.days || []).includes(i) ? 'on' : ''}" data-a="pday" data-v="${i}" title="${DAYN[i]}">${d}</button>`).join('')}</div>
         <div class="pe-bh"><b>${segs.length} time block${segs.length > 1 ? 's' : ''}</b>${p.split ? '<button class="pc" data-a="psplit" data-v="1">Don\'t split</button>' : ''}</div>
-        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk ${sg.brk ? 'brk' : ''}"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span>${sg.brk ? `<button class="nm2 bkb" data-a="pbkopen" data-i="${segs.indexOf(sg)}" style="--bk:${BK[sg.kind || 'move'].c}" title="Change the kind of break">${bkIcon(sg.kind)}${BK[sg.kind || 'move'].n} break<span class="chev">⌄</span></button>${p.kmenu === segs.indexOf(sg) ? kindMenu('pbkset', segs.indexOf(sg), sg.kind) : ''}` : `<span class="nm2">${h(sg.name)}</span>`}<button class="pm" data-a="pblk" data-v="-1" data-i="${segs.indexOf(sg)}" title="1 min shorter">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="1" data-i="${segs.indexOf(sg)}" title="1 min longer">+</button></div>`; at += sg.len; return r; }).join('')
+        ${p.split ? segs.map(sg => { const r = `<div class="pe-blk ${sg.brk ? 'brk' : ''}"><span class="hdl">≡</span><span class="at">${hm(at).replace(/ [AP]M/, '')}</span>${sg.brk ? `<button class="nm2 bkb" data-a="pbkopen" data-i="${segs.indexOf(sg)}" style="--bk:${BK[sg.kind || 'move'].c}" title="Change the kind of break">${bkIcon(sg.kind)}${BK[sg.kind || 'move'].n} break${CHEV}</button>${p.kmenu === segs.indexOf(sg) ? kindMenu('pbkset', segs.indexOf(sg), sg.kind) : ''}` : `<span class="nm2">${h(sg.name)}</span>`}<button class="pm" data-a="pblk" data-v="-1" data-i="${segs.indexOf(sg)}" title="1 min shorter">−</button><b>${sg.len}m</b><button class="pm" data-a="pblk" data-v="1" data-i="${segs.indexOf(sg)}" title="1 min longer">+</button></div>`; at += sg.len; return r; }).join('')
           : `<div class="pe-row"><label style="width:auto;margin-right:8px">Split evenly</label>${[2, 3, 4].map(n => `<button class="pc sq" data-a="psplit" data-v="${n}">${n}</button>`).join('')}</div>`}
-        <div class="pe-add"><span class="act" data-a="padd">＋ ${p.split ? 'Add another' : 'Add a time block'}</span><span class="act" data-a="pbrkmenu">＋ Add a break ⌄</span>${p.kmenu === 'add' ? kindMenu('pbrk', -1) : ''}</div>
+        <div class="pe-add"><span class="act" data-a="padd">＋ ${p.split ? 'Add another' : 'Add a time block'}</span><span class="act" data-a="pbrkmenu">＋ Add a break${CHEV}</span>${p.kmenu === 'add' ? kindMenu('pbrk', -1) : ''}</div>
         <div class="pe-f"><span class="del act" data-a="pclose">Delete</span><button class="pc" data-a="pnow" title="Start it now instead of later">Start now</button><span style="flex:1"></span><button class="pc" data-a="cardok">Cancel</button><button class="pc on" data-a="plansave">Save</button></div></div>`; },
       card: () => { const c = S.card; return `<div class="card"><div class="warm"><div class="k">${c.icon || IC.cal.replace('<svg', '<svg style="width:12px;height:12px"')} ${c.k}</div><h4>${h(c.title)}</h4><p style="color:#F3EEE7">${c.when}</p>
         ${c.rows ? `<div class="sm">${c.rows.map(r => `<span>${r[0]}</span><span>${h(r[1])}</span><span>${r[2]}</span>`).join('')}</div>` : ''}<p style="margin-top:4px">${c.note}</p>
@@ -2825,7 +2829,7 @@
         render(); }
       else if (a === 'pnow') { const P = S.plan, bl = P.split ? P.blocks : [{ name: P.title, len: P.len }];
         if (bl.length > 1) startSession(P.title, bl.map(x => [x.name, x.len * 60])); else { S.timers.unshift(T(P.title, P.len * 60)); render(S.timers.length > 1 ? 'open' : 'pill'); } }
-      else if (a === 'pblk') { const bl = S.plan.blocks[+b.dataset.i]; bl.len = Math.max(5, bl.len + +b.dataset.v); S.plan.len = S.plan.blocks.reduce((n, x) => n + x.len, 0); render(); }
+      else if (a === 'pblk') { const bl = S.plan.blocks[+b.dataset.i]; bl.len = Math.max(1, bl.len + +b.dataset.v); S.plan.len = S.plan.blocks.reduce((n, x) => n + x.len, 0); render(); }
       else if (a === 'dial') { S.dial = { min: Math.round((prim() ? prim().left : 1500) / 60), back: S.view }; render('dial'); }
       else if (a === 'dialnew') { S.dial = { min: 25, back: S.view, isNew: true }; render('dial'); }
       else if (a === 'dpre') { S.dial.min = +b.dataset.m; if (S.dial.isNew) { S.timers.unshift(T('Focus', S.dial.min * 60)); render(S.timers.length > 1 ? 'open' : 'pill'); } else { prim().left = S.dial.min * 60; prim().total = Math.max(prim().total, prim().left); render(S.dial.back); } }
