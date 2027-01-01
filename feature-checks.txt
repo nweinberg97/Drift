@@ -1,0 +1,62 @@
+Feature checks: 60 passed, 0 failed
+PASS  Shortcuts default to ⌥Space, ⌥T and ⌥V
+PASS  Pomodoro short breaks default to Move, Hydrate and Breathe, mixed
+PASS  Launcher starts showing everything (compact is opt-in)
+PASS  Guided breaks are on by default
+PASS  Embers are on by default
+PASS  “Write the intro 25m” starts a 25-minute timer for the intro
+PASS  A timer you start goes to Recents
+PASS  A bare length (“45m”) starts a 45-minute timer
+PASS  Pause stops the clock
+PASS  Resume starts it again
+PASS  +5 min adds five minutes
+PASS  −5 min takes five minutes off
+PASS  Adjust time… sets the time left exactly
+PASS  Rename changes the name (first letter capitalised)
+PASS  Two timers can run at once
+PASS  Cancel removes just that timer
+PASS  A typed session becomes one timer with its blocks in order
+PASS  “stretch 5m” in a session is a Move break
+PASS  A session you run goes to Recent, not Saved
+PASS  Save keeps a session under Saved
+PASS  Typing a saved session's name runs it
+PASS  Clear all empties Recents but keeps Saved
+PASS  × removes one recent and keeps the rest
+PASS  Unsave removes a saved session
+PASS  Editing a saved session renames it and keeps its place
+PASS  Renaming onto another saved session's name replaces that one
+PASS  Deleting a saved session says where it was, for Undo
+PASS  Undo puts a deleted saved session back where it was
+PASS  A run with extra time still matches its saved session
+PASS  Longer blocks no longer match the saved session
+PASS  Changing a saved session while it runs asks to save the changes
+PASS  Save changes updates the saved session
+PASS  Closing the editor with no changes doesn't ask
+PASS  + on a planned session changes its block and keeps the end
+PASS  A planned session moved in the planner ends at its new end
+PASS  − on a session shortens the block you're on
+PASS  Pomodoro starts, and its first break is one of your kinds
+PASS  Changing break kinds mid-Pomodoro chooses the coming break again
+PASS  Picking Walk adds it to the Pomodoro breaks
+PASS  Unpicking Walk takes it out again
+PASS  The last kind can't be unpicked
+PASS  “Pick one for me” mixes kinds and never repeats one twice in a row
+PASS  “Email at 1pm for 30m” plans it for later today
+PASS  “Deep work 9-10:30 weekdays” makes a weekday routine
+PASS  “Wednesdays record YouTube content” is a routine for Wednesdays
+PASS  Saying it opens the planner with the days and length filled in
+PASS  A plain timer is still a timer
+PASS  At least 14 Move and 12 Walk breaks
+PASS  No jumping or risky moves in the library
+PASS  Every break has its own id
+PASS  Help loads inside the app
+PASS  Help answers “How do I start a timer?”
+PASS  Help answers “Where did my widget go?”
+PASS  Help answers “How do I add a break to a session?”
+PASS  Help answers “How do I make a routine?”
+PASS  Help answers “Can Pomodoro breaks be stretches?”
+PASS  Help answers “How do I open Temro at login?”
+PASS  Help answers “How do I save a session?”
+PASS  Help's own example “My routine didn't start” gets its fix
+PASS  Help says no to things outside Temro
+Help pointer targets: 57 seen on screen, 6 not seen in these scenes: breaks.sidebar, breaks.start, breaks.swap, menubar.icon, planner.useSaved, settings.purchase
